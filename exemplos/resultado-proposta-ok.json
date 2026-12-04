@@ -1,9 +1,12 @@
 {
-  "numero": 142,
+  "lacuna": "L-001",
+  "testes_ok": true,
   "agente": "trabalhador-regras-precisao",
   "area": "regras-precisao",
-  "ci_verde": true,
-  "arquivos_alterados": ["audit-rules/packs/java-cert-sonar/rules/sqli-jpa.yml", "audit-rules/packs/java-cert-sonar/rules/tests/sqli-jpa/positivo.java"],
+  "arquivos_alterados": [
+    "audit-rules/packs/java-cert-sonar/rules/sqli-jpa.yml",
+    "audit-rules/packs/java-cert-sonar/rules/tests/sqli-jpa/positivo.java"
+  ],
   "recall_validacao_antes": 57.0,
   "recall_validacao_depois": 58.4,
   "falso_positivo_antes": 14.2,

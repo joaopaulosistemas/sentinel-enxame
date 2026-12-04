@@ -4,8 +4,8 @@ Princípios que valem para toda spec, plano e tarefa deste repositório. Eles he
 
 ## Princípios
 
-### I. Fora do Sentinel
-Toda a maquinaria do enxame (agentes, reivindicações, quadro, fila, portões, estado, escritório) vive aqui. No Sentinel entram só os PRs de evolução e, quando o João decidir, os ajustes de CI que o enxame precisa para medir.
+### I. O Sentinel é intocável
+Toda a maquinaria e todo o trabalho do enxame vivem aqui. O enxame só lê o Sentinel: clona em `trabalho/L-NNN/` com push bloqueado, testa ali e entrega propostas em `propostas/L-NNN/`. O João aprova ou rejeita cada proposta; nada é aplicado no Sentinel sem ele pedir. O cliente do GitHub é só de leitura.
 
 ### II. Teste junto com o código (inegociável)
 Toda funcionalidade nova nasce com teste unitário em `tests/`. Chamadas ao GitHub passam por um executor injetável, para serem testadas sem rede.
@@ -14,16 +14,16 @@ Toda funcionalidade nova nasce com teste unitário em `tests/`. Chamadas ao GitH
 Python 3.10 ou mais novo, sem dependências externas. Nada para instalar na máquina do João.
 
 ### IV. Treino e validação separados
-Nenhum agente toca `audit-rules/calibracao/` do Sentinel. Os números do conjunto de validação só chegam ao enxame pela CI, pelo Verificador.
+Nenhum agente toca `audit-rules/calibracao/` do Sentinel. Os números do conjunto de validação só chegam ao enxame como números (métricas da proposta ou da CI da `main`), lidos pelo Verificador.
 
 ### V. Honestidade nos números
-Portão sem número conta como veto. O LOG registra o que foi verificado e o que não foi.
+Métrica sem número não vira número inventado: fica `null` e aparece como pendência no parecer da proposta, para o João decidir com isso à vista. O LOG e o parecer registram o que foi verificado e o que não foi.
 
 ### VI. Seco por padrão
-Todo comando que muda o GitHub ou os arquivos de estado roda em modo de simulação, a menos que receba `--executar`.
+A rodada da Cabeça roda em modo de simulação, a menos que receba `--executar`. Nenhum comando escreve no GitHub.
 
 ### VII. Um dono por arquivo
 Cada caminho do Sentinel tem no máximo uma área dona. Arquivos quentes só a Cabeça mexe. `conferir-areas` roda na CI.
 
 ### VIII. Mudanças pequenas e reversíveis
-Merge só com CI verde. Perguntar ao João antes de apagar dados, mexer em `.github/` do Sentinel ou qualquer ação irreversível.
+Proposta só vai para o João com os testes rodados e passando. Perguntar ao João antes de apagar dados ou qualquer ação irreversível.

@@ -29,7 +29,7 @@ h1{margin:0;font-size:24px;line-height:1.4;color:#FFF;text-shadow:4px 4px 0 #6D2
   <div style="display:flex;flex-direction:column;gap:10px;min-width:0">
     <p class="px tag" id="rotulo">SENTINEL AUDIT TOOL</p>
     <h1 class="px">Escritório do Enxame de Agentes</h1>
-    <p class="sub">Cada personagem é um agente dono de uma área do código. Eles codam na mesa, levam o trabalho até a fila da Cabeça, que integra um de cada vez, e o Verificador mede tudo no laboratório.</p>
+    <p class="sub">Cada personagem é um agente dono de uma área do código. Eles codam numa cópia local do Sentinel e entregam propostas; a Cabeça confere os portões, o Verificador lê os números e o João aprova. O Sentinel não é tocado.</p>
   </div>
   <p class="carimbo" id="carimbo"></p>
 </header>
@@ -76,7 +76,7 @@ h1{margin:0;font-size:24px;line-height:1.4;color:#FFF;text-shadow:4px 4px 0 #6D2
   <div class="abs" style="left:20px;top:20px;width:330px;height:170px;box-sizing:border-box;border:8px solid #334155;background:#93C5FD"></div>
   <div class="abs" style="left:28px;top:28px;width:314px;height:12px;background:#60A5FA"></div>
   <span class="px abs" style="left:36px;top:48px;font-size:9px;color:#0F172A">SALA DA CABEÇA</span>
-  <span class="abs" id="ondaSala" style="left:36px;top:62px;font-size:18px;color:#1E3A8A">integra em série</span>
+  <span class="abs" id="ondaSala" style="left:36px;top:62px;font-size:18px;color:#1E3A8A">propostas → João</span>
   <span class="abs" style="left:262px;top:182px;width:72px;height:8px;background:#C9A27A"></span>
   <div class="mesa" style="left:110px;top:112px;width:150px;height:32px"></div>
   <div class="scr" id="telaCabeca" style="left:206px;top:80px;width:44px;height:32px"><span class="ln"></span><span class="ln"></span><span class="ln"></span></div>
@@ -84,7 +84,7 @@ h1{margin:0;font-size:24px;line-height:1.4;color:#FFF;text-shadow:4px 4px 0 #6D2
   <div class="abs" style="left:610px;top:20px;width:330px;height:170px;box-sizing:border-box;border:8px solid #4C1D95;background:#DDD6FE"></div>
   <div class="abs" style="left:618px;top:28px;width:314px;height:12px;background:#C4B5FD"></div>
   <span class="px abs" style="left:626px;top:48px;font-size:9px;color:#2E1065">LAB DO VERIFICADOR</span>
-  <span class="abs" style="left:626px;top:62px;font-size:18px;color:#4C1D95">mede às cegas na CI</span>
+  <span class="abs" style="left:626px;top:62px;font-size:18px;color:#4C1D95">lê só os números da proposta</span>
   <span class="abs" style="left:618px;top:182px;width:72px;height:8px;background:#C9A27A"></span>
   <div class="mesa" style="left:700px;top:112px;width:170px;height:32px"></div>
   <div class="abs lab" style="left:804px;top:70px;width:58px;height:42px;background:#0F172A;border:3px solid #475569;padding:3px 5px;box-sizing:border-box;display:flex;align-items:flex-end;gap:4px;z-index:2"><span class="bar"></span><span class="bar"></span><span class="bar"></span></div>
@@ -113,8 +113,8 @@ h1{margin:0;font-size:24px;line-height:1.4;color:#FFF;text-shadow:4px 4px 0 #6D2
 </style>
 <aside class="lado" aria-label="Painel">
   <div class="panel metricas">
-    <div><p class="rot">Mergeados</p><p class="px num" id="mMerge">—</p></div>
-    <div><p class="rot">Na fila</p><p class="px num" id="mFila">—</p></div>
+    <div><p class="rot">Aprovadas</p><p class="px num" id="mMerge">—</p></div>
+    <div><p class="rot">Esperando você</p><p class="px num" id="mFila">—</p></div>
     <div><p class="rot">Em andamento</p><p class="px num" id="mAnd">—</p></div>
     <div><p class="rot">Backlog</p><p class="px num" id="mBack">—</p></div>
   </div>
@@ -123,7 +123,7 @@ h1{margin:0;font-size:24px;line-height:1.4;color:#FFF;text-shadow:4px 4px 0 #6D2
     <p id="selArea" style="margin:0;font-size:18px;color:#475569"></p>
     <p style="margin:0"><strong>Lacuna:</strong> <span id="selLacuna"></span></p>
     <p style="margin:0"><strong>Status:</strong> <span id="selStatus"></span></p>
-    <p style="margin:0"><strong>PR:</strong> <span id="selPr"></span></p>
+    <p style="margin:0"><strong>Proposta:</strong> <span id="selPr"></span></p>
     <p id="selNota" style="margin:0;font-size:18px;color:#475569"></p>
   </div>
   <div class="panel" style="display:flex;flex-direction:column;gap:10px">
@@ -142,16 +142,14 @@ const STATUS = {
   "aguardando-vaga": { rotulo: "Aguardando vaga", bolha: "aguardando vaga", anim: "", tom: "normal" },
   "planejando": { rotulo: "Planejando", bolha: "planejando", anim: "think", tom: "normal" },
   "codando": { rotulo: "Codando", bolha: "codando", anim: "typing", tom: "normal", tela: true },
-  "aguardando-ci": { rotulo: "Aguardando CI", bolha: "esperando CI", anim: "", tom: "normal" },
-  "na-fila": { rotulo: "Na fila de merge", bolha: "", anim: "", tom: "normal" },
-  "mergeado": { rotulo: "Mergeado", bolha: "mergeado!", anim: "cheer", tom: "ok" },
+  "aguardando-aprovacao": { rotulo: "Esperando o João aprovar", bolha: "", anim: "", tom: "normal" },
+  "aprovada": { rotulo: "Aprovada pelo João", bolha: "aprovada!", anim: "cheer", tom: "ok" },
   "vetado": { rotulo: "Vetado: corrigindo", bolha: "vetado!", anim: "shake", tom: "bad" }
 };
 const NOTAS = {
-  "na-fila": "Esperando a vez: a Cabeça integra um merge por rodada, com CI verde e portões ok.",
-  "aguardando-ci": "Primeiro da fila: o Verificador mede quando a CI do PR terminar.",
-  "mergeado": "Entregue na onda. Só a Cabeça atualiza contadores, versão e LOG.md.",
-  "vetado": "A Cabeça devolveu o PR com os vetos; ele só volta à fila com commit novo.",
+  "aguardando-aprovacao": "Passou nos portões. Veja propostas/<lacuna>/parecer.md e decida: python -m enxame aprovar ou rejeitar.",
+  "aprovada": "Aprovada pelo João. O Sentinel continua intocado: o patch só é aplicado quando ele pedir.",
+  "vetado": "Devolvida com os vetos (da Cabeça ou do João); só volta com uma versão nova do patch.",
   "aguardando-vaga": "Sem lacuna nesta onda: a Cabeça despacha quando houver backlog para a área."
 };
 const SH = ["#2563EB","#EA580C","#059669","#DB2777","#0891B2","#CA8A04","#4F46E5","#16A34A","#E11D48","#7C3AED"];
@@ -202,11 +200,11 @@ function pessoa(x, y, z, anim, bolha, tom, cor) {
 const quando = ESTADO.atualizado_em ? new Date(ESTADO.atualizado_em) : null;
 texto("rotulo", "SENTINEL AUDIT TOOL · " + (ESTADO.onda ? "ONDA-" + ESTADO.onda : "SEM ONDA ABERTA"));
 texto("carimbo", quando ? "Foto da rodada de " + quando.toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }) : "");
-texto("ondaSala", ESTADO.onda ? "integra em série → onda-" + ESTADO.onda : "sem onda aberta");
+texto("ondaSala", ESTADO.onda ? "propostas → João · onda-" + ESTADO.onda : "sem onda aberta");
 const M = ESTADO.metricas || {};
-const totalOnda = (M.mergeados || 0) + (M.em_andamento || 0);
-texto("mMerge", (M.mergeados || 0) + "/" + totalOnda);
-texto("mFila", M.na_fila || 0);
+const totalOnda = (M.aprovadas || 0) + (M.aguardando_aprovacao || 0) + (M.em_andamento || 0);
+texto("mMerge", (M.aprovadas || 0) + "/" + totalOnda);
+texto("mFila", M.aguardando_aprovacao || 0);
 texto("mAnd", M.em_andamento || 0);
 texto("mBack", M.backlog || 0);
 
@@ -214,7 +212,7 @@ texto("mBack", M.backlog || 0);
 const agentes = ESTADO.agentes || [];
 const tres = agentes.length <= 3;
 const posFila = {};
-(ESTADO.fila || []).forEach((f, k) => { posFila[f.pr] = k; });
+(ESTADO.propostas || []).forEach((f, k) => { posFila[f.lacuna] = k; });
 function mesa(i) { return tres ? { x: 120 + i * 270, y: 330 } : { x: 30 + (i % 5) * 186, y: 310 + Math.floor(i / 5) * 150 }; }
 
 let selecionado = 0;
@@ -228,8 +226,8 @@ function mostrar(i) {
   texto("selNome", a.nome); texto("selArea", a.area);
   texto("selLacuna", a.lacuna_id ? a.lacuna_id + " · " + a.lacuna : null);
   texto("selStatus", s.rotulo);
-  texto("selPr", a.pr ? "#" + a.pr : null);
-  texto("selNota", NOTAS[a.status] || "Trabalha só nos arquivos da própria área, em worktree isolada.");
+  texto("selPr", a.proposta);
+  texto("selNota", NOTAS[a.status] || "Trabalha só nos arquivos da própria área, numa cópia local do Sentinel com push bloqueado.");
 }
 
 agentes.forEach((a, i) => {
@@ -248,29 +246,29 @@ agentes.forEach((a, i) => {
 
   const cor = { camisa: SH[i % 10], pele: SK[i % 10], cabelo: HR[i % 10], longo: i % 3 === 1 };
   let x = p.x + 22, y = p.y + 6, z = 1, anim = s.anim, bolha = s.bolha;
-  if ((a.status === "na-fila" || a.status === "aguardando-ci") && a.pr in posFila) {
-    const k = posFila[a.pr];
-    x = 372 + k * 44; y = 206; z = 4; bolha = a.status === "aguardando-ci" ? "esperando CI" : "#" + (k + 1);
+  if (a.status === "aguardando-aprovacao" && a.lacuna_id in posFila) {
+    const k = posFila[a.lacuna_id];
+    x = 372 + k * 44; y = 206; z = 4; bolha = k === 0 ? "esperando João" : "#" + (k + 1);
   }
   pessoa(x, y, z, anim, bolha, s.tom, cor);
 });
 
 // ---------- Cabeça e Verificador ----------
-const fila = ESTADO.fila || [];
+const fila = ESTADO.propostas || [];
 const vetando = agentes.some(a => a.status === "vetado");
-const medindo = agentes.filter(a => a.status === "aguardando-ci").length;
+const medindo = agentes.filter(a => a.status === "codando").length;
 const integrando = fila.length > 0;
 if (integrando) document.getElementById("telaCabeca").classList.add("on");
 if (medindo) document.querySelectorAll(".lab").forEach(n => n.classList.add("lab-on"));
-const bolhaCabeca = !ESTADO.onda ? "sem onda" : vetando ? "vetando choque!" : integrando ? "integrando fila" : "coordenando";
+const bolhaCabeca = !ESTADO.onda ? "sem onda" : vetando ? "devolveu proposta" : integrando ? fila.length + " p/ o João" : "coordenando";
 pessoa(165, 72, 1, integrando ? "typing" : "think", bolhaCabeca, vetando ? "bad" : "normal",
        { camisa: "#0F172A", pele: "#C68642", cabelo: "#1C1917", longo: false });
-pessoa(755, 72, 1, medindo ? "typing" : "", medindo ? "medindo " + medindo + (medindo > 1 ? " branches" : " branch") : "ocioso", "normal",
+pessoa(755, 72, 1, medindo ? "typing" : "", medindo ? "esperando " + medindo + (medindo > 1 ? " propostas" : " proposta") : "ocioso", "normal",
        { camisa: "#6D28D9", pele: "#F1C7A5", cabelo: "#7C2D12", longo: true });
 
 // ---------- mural ----------
-const TOM_EVENTO = { "mergeado": "ok", "onda-fechada": "ok", "onda-aberta": "ok", "vetado": "bad", "alerta": "bad", "erro": "bad",
-                     "recolhida": "warn", "aguardando-ci": "warn", "onda-fechando": "ok" };
+const TOM_EVENTO = { "aprovada": "ok", "onda-fechada": "ok", "onda-aberta": "ok", "vetado": "bad", "alerta": "bad", "erro": "bad",
+                     "recolhida": "warn", "aguardando-aprovacao": "warn" };
 const mural = document.getElementById("mural");
 const recentes = (ESTADO.eventos || []).slice(-7).reverse();
 if (!recentes.length) el("li", { textContent: "Nada ainda: a primeira rodada da Cabeça escreve aqui." }, mural);

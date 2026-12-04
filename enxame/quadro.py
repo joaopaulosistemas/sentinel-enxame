@@ -1,4 +1,8 @@
-"""Quadro kanban de lacunas, com ondas funcionando como sprints."""
+"""Quadro kanban de lacunas, com ondas funcionando como sprints.
+
+O Sentinel é intocável: a onda existe só aqui. Uma lacuna termina como proposta (patch + testes + métricas) em
+`propostas/L-NNN/`, que o João aprova (`feito`) ou rejeita (`devolvida`).
+"""
 from __future__ import annotations
 
 import json
@@ -9,12 +13,12 @@ from pathlib import Path
 TRANSICOES = {
     "backlog": {"planejada"},
     "planejada": {"em-andamento", "backlog"},
-    "em-andamento": {"revisao", "backlog"},
-    "revisao": {"feito", "devolvida"},
-    "devolvida": {"revisao", "backlog"},
+    "em-andamento": {"aguardando-aprovacao", "devolvida", "backlog"},
+    "aguardando-aprovacao": {"feito", "devolvida"},
+    "devolvida": {"aguardando-aprovacao", "backlog"},
     "feito": set(),
 }
-OCUPADAS = {"planejada", "em-andamento", "revisao", "devolvida"}
+OCUPADAS = {"planejada", "em-andamento", "aguardando-aprovacao", "devolvida"}
 
 
 class ErroDeQuadro(ValueError):
@@ -35,19 +39,32 @@ class Lacuna:
     status: str = "backlog"
     onda: int | None = None
     agente: str | None = None
-    pr: int | None = None
-    sha_vetado: str | None = None
+    versao: str | None = None  # versão (hash do patch) da proposta que está com o João
+    versao_vetada: str | None = None  # versão devolvida; só uma versão nova volta a ser avaliada
     historico: list[dict] = field(default_factory=list)
 
 
 @dataclass
 class Onda:
     numero: int
-    status: str = "aberta"
-    branch: str = ""
+    status: str = "aberta"  # aberta ou fechada; não existe branch no Sentinel
     aberta_em: str = ""
-    pr_main: int | None = None
     fechada_em: str | None = None
+
+
+def _migrar_lacuna(l: dict) -> dict:
+    """Quadro do tempo dos PRs: `pr` some, `sha_vetado` não vale como versão de patch e `revisao` vira aprovação."""
+    l = {k: v for k, v in l.items() if k not in ("pr", "sha_vetado")}
+    if l.get("status") == "revisao":
+        l["status"] = "aguardando-aprovacao"
+    return l
+
+
+def _migrar_onda(o: dict) -> dict:
+    o = {k: v for k, v in o.items() if k not in ("branch", "pr_main")}
+    if o.get("status") == "fechando":
+        o["status"] = "aberta"
+    return o
 
 
 class Quadro:
@@ -62,7 +79,8 @@ class Quadro:
         if not caminho.exists():
             return cls()
         dados = json.loads(caminho.read_text(encoding="utf-8"))
-        return cls([Lacuna(**l) for l in dados.get("lacunas", [])], [Onda(**o) for o in dados.get("ondas", [])])
+        return cls([Lacuna(**_migrar_lacuna(l)) for l in dados.get("lacunas", [])],
+                   [Onda(**_migrar_onda(o)) for o in dados.get("ondas", [])])
 
     def para_dict(self) -> dict:
         return {"ondas": [asdict(o) for o in self.ondas], "lacunas": [asdict(l) for l in self.lacunas]}
@@ -105,7 +123,7 @@ class Quadro:
         l.historico.append({"em": quando or _agora(), "de": l.status, "para": para, "motivo": motivo})
         l.status = para
         if para == "backlog":
-            l.onda, l.agente, l.pr, l.sha_vetado = None, None, None, None
+            l.onda, l.agente, l.versao, l.versao_vetada = None, None, None, None
         for chave, valor in campos.items():
             setattr(l, chave, valor)
         return l
@@ -115,14 +133,14 @@ class Quadro:
 
     # ---------- ondas ----------
     def onda_atual(self) -> Onda | None:
-        abertas = [o for o in self.ondas if o.status in ("aberta", "fechando")]
+        abertas = [o for o in self.ondas if o.status == "aberta"]
         return abertas[-1] if abertas else None
 
-    def abrir_onda(self, prefixo: str, quando: str | None = None) -> Onda:
+    def abrir_onda(self, quando: str | None = None) -> Onda:
         if self.onda_atual():
             raise ErroDeQuadro(f"A onda {self.onda_atual().numero} ainda não foi fechada.")
         numero = (max((o.numero for o in self.ondas), default=0)) + 1
-        onda = Onda(numero, "aberta", f"{prefixo}{numero}", quando or _agora())
+        onda = Onda(numero, "aberta", quando or _agora())
         self.ondas.append(onda)
         return onda
 
@@ -137,7 +155,7 @@ class Quadro:
     def areas_ocupadas(self) -> set[str]:
         return {l.area for l in self.lacunas if l.status in OCUPADAS}
 
-    def planejar(self, vagas: int, onda: Onda, prefixo_trabalho: str = "enxame/") -> list[dict]:
+    def planejar(self, vagas: int, onda: Onda) -> list[dict]:
         """Escolhe, para cada área livre, a lacuna de maior prioridade do backlog, até preencher as vagas."""
         ocupadas = self.areas_ocupadas()
         livres = max(0, vagas - len(ocupadas))
@@ -149,6 +167,6 @@ class Quadro:
             if l.area in ocupadas:
                 continue
             ocupadas.add(l.area)
-            escolhidas.append({"lacuna": l.id, "titulo": l.titulo, "area": l.area,
-                               "branch": f"{prefixo_trabalho}{l.area}/{l.id.lower()}", "base": onda.branch})
+            escolhidas.append({"lacuna": l.id, "titulo": l.titulo, "area": l.area, "onda": onda.numero,
+                               "copia": f"trabalho/{l.id}", "proposta": f"propostas/{l.id}"})
         return escolhidas

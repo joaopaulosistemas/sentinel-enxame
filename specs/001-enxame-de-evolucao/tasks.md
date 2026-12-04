@@ -41,3 +41,12 @@
 - [ ] T019 (João) D1: calibração e artefato `metricas-enxame` para branches `enxame/` na CI do Sentinel
 - [ ] T020 (João) D2: reliberar a spec 003 do Sentinel
 - [ ] T021 (João) D3: trocar o agendamento do `sentinel-ciclo` pela rodada da Cabeça
+
+## 2026-12-04: modo proposta (pedido do João: "o Sentinel é intocável")
+
+- [x] T030 `gh.py` só de leitura: `somente_leitura` recusa método diferente de GET e campos de corpo; métodos de escrita removidos
+- [x] T031 `copia.py`: clone raso em `trabalho/L-NNN/` com push bloqueado (URL inválida + hook `pre-push`); patch contra a base
+- [x] T032 `proposta.py`: `propor` roda os testes na cópia e grava `propostas/L-NNN/` (patch, proposta.json); `parecer.md` pela Cabeça
+- [x] T033 Portões sobre a proposta (`testes-falharam`, `proposta-vazia`); métrica sem número vira pendência para o João
+- [x] T034 Quadro: `revisao` → `aguardando-aprovacao`; onda só no quadro; `aprovar`/`rejeitar` do João; fila de merge e verificador de PR removidos
+- [x] T035 Escritório: painel "Esperando você" no lugar da fila de merge

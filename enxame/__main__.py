@@ -10,11 +10,19 @@
     python -m enxame quadro mover L-001 backlog --motivo "..."
     python -m enxame quadro listar [--status backlog]
     python -m enxame planejar
-    python -m enxame onda status | onda abrir [--executar]
+    python -m enxame onda status | onda abrir
     python -m enxame renovar R-0001
-    python -m enxame verificar 123 --sha <commit> --area regras-precisao --agente trabalhador-regras-precisao
+    python -m enxame preparar L-001                       cópia local do Sentinel em trabalho/L-001 (push bloqueado)
+    python -m enxame propor L-001 --teste "cmd" [--teste ...] [--metricas-antes a.json] [--metricas-depois d.json]
+                                  [--nao-verificado "..."]
+    python -m enxame propostas                            o que espera o João
+    python -m enxame aprovar L-001 [--motivo "..."]       só o João
+    python -m enxame rejeitar L-001 --motivo "..."        só o João
     python -m enxame rodada [--executar]
     python -m enxame escritorio
+
+O Sentinel é intocável: nenhum comando escreve nele. O resultado de cada lacuna é uma proposta em propostas/L-NNN/
+(patch, testes e métricas) que o João aprova ou rejeita. Aplicar uma proposta aprovada só quando o João pedir.
 
 Código de saída 0 = liberado, 1 = vetado, 2 = erro de uso.
 """
@@ -26,13 +34,12 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
-from . import escritorio, extrair_regras, portoes, reivindicacoes
+from . import copia, escritorio, estado, extrair_regras, log, portoes, proposta, reivindicacoes
 from .areas import MapaDeAreas
 from .gh import ErroGh, GitHub
 from .quadro import ErroDeQuadro, Quadro
 from .reivindicacoes import AssinaturaDeRegra, Reivindicacao, Veto
 from .rodada import Rodada
-from .verificador import verificar
 
 
 def _ler(caminho: Path, padrao=None):
@@ -65,6 +72,28 @@ def _vetos_da_lacuna(nova: Reivindicacao, quadro: Quadro) -> list[Veto]:
     return []
 
 
+def _metricas_da_main(config) -> dict | None:
+    """Métricas da última CI verde da main do Sentinel (só leitura), usadas como "antes" quando o trabalhador não mediu."""
+    try:
+        return GitHub(config["alvo"]["repositorio"]).metricas_da_branch(config["alvo"]["branch_base"])
+    except (ErroGh, OSError, ValueError):
+        return None
+
+
+def _registrar_decisao(raiz: Path, quadro: Quadro, mapa: MapaDeAreas, agora: datetime, tipo: str, mensagem: str,
+                       evidencia: str) -> None:
+    """Decisão do João: quadro, LOG, foto e escritório ficam em dia sem esperar a próxima rodada."""
+    onda = quadro.onda_atual()
+    evento = {"em": agora.isoformat(), "onda": onda.numero if onda else None, "tipo": tipo, "mensagem": mensagem,
+              "evidencia": evidencia}
+    quadro.salvar(raiz / "estado/quadro.json")
+    log.registrar(raiz / "estado/LOG.md", evento["em"], evento["onda"], mensagem, evidencia)
+    foto = estado.montar_do_quadro(quadro, mapa, [evento], estado.eventos_anteriores(raiz / "estado/estado.json"), agora)
+    estado.gravar(foto, raiz / "estado/estado.json")
+    if (raiz / "escritorio/modelo.html").exists():
+        escritorio.gerar(foto, raiz / "escritorio/modelo.html", raiz / "escritorio/index.html")
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="enxame")
     p.add_argument("--raiz", type=Path, default=Path.cwd(), help="pasta do projeto sentinel-enxame")
@@ -81,11 +110,17 @@ def main(argv: list[str] | None = None) -> int:
     qm = qs.add_parser("mover"); qm.add_argument("id"); qm.add_argument("para"); qm.add_argument("--motivo", default="")
     ql = qs.add_parser("listar"); ql.add_argument("--status")
     sub.add_parser("planejar")
-    o = sub.add_parser("onda"); o.add_argument("acao", choices=["status", "abrir"]); o.add_argument("--executar", action="store_true")
+    o = sub.add_parser("onda"); o.add_argument("acao", choices=["status", "abrir"])
     rn = sub.add_parser("renovar"); rn.add_argument("id")
-    v = sub.add_parser("verificar"); v.add_argument("pr", type=int); v.add_argument("--sha", required=True)
-    v.add_argument("--area", required=True); v.add_argument("--agente", required=True)
-    rd = sub.add_parser("rodada"); rd.add_argument("--executar", action="store_true", help="escreve no GitHub e no estado")
+    pp = sub.add_parser("preparar"); pp.add_argument("lacuna")
+    pr = sub.add_parser("propor"); pr.add_argument("lacuna")
+    pr.add_argument("--teste", action="append", default=[], help="comando rodado na cópia; repita para vários")
+    pr.add_argument("--metricas-antes", type=Path); pr.add_argument("--metricas-depois", type=Path)
+    pr.add_argument("--nao-verificado", action="append", default=[])
+    sub.add_parser("propostas")
+    ap = sub.add_parser("aprovar"); ap.add_argument("lacuna"); ap.add_argument("--motivo", default="aprovada pelo João")
+    rj = sub.add_parser("rejeitar"); rj.add_argument("lacuna"); rj.add_argument("--motivo", required=True)
+    rd = sub.add_parser("rodada"); rd.add_argument("--executar", action="store_true", help="grava o estado (nunca escreve no Sentinel)")
     sub.add_parser("escritorio")
     args = p.parse_args(argv)
 
@@ -148,7 +183,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if args.comando == "recolher":
-        rodada = Rodada(raiz, gh=None, executar=True, agora=agora)
+        rodada = Rodada(raiz, executar=True, agora=agora)
         rodada.recolher()
         rodada.quadro.salvar(caminho_quadro)
         _gravar(caminho_ativas, {"ativas": [a.para_dict() for a in rodada.reivs]})
@@ -191,8 +226,7 @@ def main(argv: list[str] | None = None) -> int:
         if onda is None:
             print("Nenhuma onda aberta: a rodada abre a próxima quando houver backlog.")
             return 0
-        print(json.dumps(quadro.planejar(config["trabalhadores_ativos"], onda, config["alvo"]["prefixo_trabalho"]),
-                         ensure_ascii=False, indent=2))
+        print(json.dumps(quadro.planejar(config["trabalhadores_ativos"], onda), ensure_ascii=False, indent=2))
         return 0
 
     if args.comando == "onda":
@@ -203,33 +237,76 @@ def main(argv: list[str] | None = None) -> int:
             else:
                 lacunas = quadro.lacunas_da_onda(onda.numero)
                 feitas = sum(1 for l in lacunas if l.status == "feito")
-                print(f"Onda {onda.numero} ({onda.status}) em {onda.branch}: {feitas}/{len(lacunas)} lacuna(s) feitas.")
+                print(f"Onda {onda.numero} ({onda.status}): {feitas}/{len(lacunas)} lacuna(s) aprovadas pelo João.")
             return 0
         try:
-            nova_onda = quadro.abrir_onda(config["alvo"]["prefixo_onda"], agora.isoformat())
+            nova_onda = quadro.abrir_onda(agora.isoformat())
         except ErroDeQuadro as erro:
             print(f"ERRO {erro}")
             return 2
-        if not args.executar:
-            print(f"(seco) Abriria a onda {nova_onda.numero} em {nova_onda.branch}. Use --executar para criar a branch.")
-            return 0
-        GitHub(config["alvo"]["repositorio"]).criar_branch(nova_onda.branch, config["alvo"]["branch_base"])
         quadro.salvar(caminho_quadro)
-        print(f"Onda {nova_onda.numero} aberta em {nova_onda.branch}.")
+        print(f"Onda {nova_onda.numero} aberta (só no quadro).")
         return 0
 
-    if args.comando == "verificar":
-        onda = quadro.onda_atual()
-        base = onda.branch if onda else config["alvo"]["branch_base"]
-        resultado = verificar(GitHub(config["alvo"]["repositorio"]), args.pr, args.sha, args.agente, args.area, base)
-        if resultado.situacao == "pendente":
-            print(f"PR #{args.pr}: CI ainda rodando.")
-            return 0
-        print(json.dumps(resultado.resultado.para_dict(), ensure_ascii=False, indent=2))
+    if args.comando == "preparar":
+        try:
+            l = quadro.lacuna(args.lacuna)
+            if l.status not in ("planejada", "em-andamento", "devolvida"):
+                raise ErroDeQuadro(f"{l.id} está em '{l.status}': só se prepara cópia para lacuna da onda.")
+            info = copia.preparar(raiz, config["alvo"]["repositorio"], l.id, config["alvo"]["branch_base"])
+        except (ErroDeQuadro, copia.ErroDeCopia) as erro:
+            print(f"ERRO {erro}")
+            return 2
+        print(f"Cópia de {info['lacuna']} em {info['copia']} (base {info['base'][:12]}, push bloqueado).")
+        return 0
+
+    if args.comando == "propor":
+        if not args.teste:
+            print("ERRO Informe ao menos um --teste: proposta sem teste rodado não vai para o João.")
+            return 2
+        try:
+            l = quadro.lacuna(args.lacuna)
+            if l.status not in ("em-andamento", "devolvida"):
+                raise ErroDeQuadro(f"{l.id} está em '{l.status}': só se propõe lacuna reivindicada.")
+            antes = _ler(args.metricas_antes) if args.metricas_antes else _metricas_da_main(config)
+            depois = _ler(args.metricas_depois) if args.metricas_depois else None
+            dados = proposta.propor(raiz, l, args.teste, antes, depois, args.nao_verificado, agora.isoformat())
+        except (ErroDeQuadro, proposta.ErroDeProposta, copia.ErroDeCopia) as erro:
+            print(f"ERRO {erro}")
+            return 2
+        falhas = [t["comando"] for t in dados["testes"] if not t["passou"]]
+        print(f"Proposta {dados['lacuna']} versão {dados['versao']}: {len(dados['arquivos'])} arquivo(s), "
+              f"{len(dados['testes']) - len(falhas)}/{len(dados['testes'])} teste(s) passaram. A próxima rodada da Cabeça avalia.")
+        return 1 if falhas else 0
+
+    if args.comando == "propostas":
+        esperando = quadro.por_status("aguardando-aprovacao")
+        if not esperando:
+            print("Nenhuma proposta esperando aprovação.")
+        for l in esperando:
+            print(f"{l.id}  versão {l.versao}  {l.area:<22} {l.titulo}  → propostas/{l.id}/parecer.md")
+        return 0
+
+    if args.comando in ("aprovar", "rejeitar"):
+        try:
+            l = quadro.lacuna(args.lacuna)
+            if l.status != "aguardando-aprovacao":
+                raise ErroDeQuadro(f"{l.id} está em '{l.status}': só se decide proposta que espera aprovação.")
+            if args.comando == "aprovar":
+                quadro.mover(l.id, "feito", args.motivo, agora.isoformat())
+                mensagem = f"João aprovou a proposta {l.id} (versão {l.versao}). O Sentinel continua intocado até ele pedir a aplicação."
+            else:
+                quadro.mover(l.id, "devolvida", args.motivo, agora.isoformat(), versao_vetada=l.versao)
+                mensagem = f"João rejeitou a proposta {l.id} (versão {l.versao}): volta para {l.agente}."
+        except ErroDeQuadro as erro:
+            print(f"ERRO {erro}")
+            return 2
+        _registrar_decisao(raiz, quadro, mapa, agora, "aprovada" if args.comando == "aprovar" else "vetado", mensagem, args.motivo)
+        print(mensagem)
         return 0
 
     if args.comando == "rodada":
-        relatorio = Rodada(raiz, GitHub(config["alvo"]["repositorio"]), args.executar, agora).rodar()
+        relatorio = Rodada(raiz, args.executar, agora).rodar()
         relatorio.pop("estado")
         print(json.dumps(relatorio, ensure_ascii=False, indent=2))
         return 0
@@ -238,21 +315,20 @@ def main(argv: list[str] | None = None) -> int:
         foto = _ler(raiz / "estado/estado.json")
         if foto is None:
             # Antes da primeira rodada executada: o escritório mostra o quadro como está (sem onda, sem eventos).
-            from . import estado
-            from .fila import FilaDeMerge
-            foto = estado.montar_do_quadro(quadro, FilaDeMerge.carregar(raiz / "estado/fila.json"), mapa, [], [], agora)
+            foto = estado.montar_do_quadro(quadro, mapa, [], [], agora)
             print("Sem estado/estado.json: escritório montado direto do quadro.")
         escritorio.gerar(foto, raiz / "escritorio/modelo.html", raiz / "escritorio/index.html")
         print("escritorio/index.html gerado.")
         return 0
 
     if args.comando == "portoes":
-        pr = portoes.ResultadoDoPR.de_dict(_ler(args.arquivo))
-        vetos = portoes.avaliar(pr, mapa, config["portoes"])
+        res = portoes.ResultadoDaProposta.de_dict(_ler(args.arquivo))
+        vetos = portoes.avaliar(res, mapa, config["portoes"])
         if vetos:
             _imprimir_vetos(vetos)
             return 1
-        print(f"PORTÕES OK: PR #{pr.numero} pode entrar na fila de merge.")
+        pend = portoes.pendencias(res)
+        print(f"PORTÕES OK: {res.lacuna} pode ir para a aprovação do João." + (f" Sem número: {', '.join(pend)}." if pend else ""))
         return 0
 
     return 2

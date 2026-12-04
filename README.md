@@ -1,25 +1,29 @@
 # sentinel-enxame
 
-Coordenação do enxame de agentes que evolui o [Sentinel](https://github.com/joaopaulosistemas/sentinel), **fora do repositório do Sentinel**. Aqui ficam os agentes, o mapa de áreas, as reivindicações, os portões, a fila de merge e o estado que alimenta o escritório. No Sentinel entram só os PRs de evolução.
+Coordenação do enxame de agentes que evolui o [Sentinel](https://github.com/joaopaulosistemas/sentinel). **O Sentinel é intocável:** o enxame só lê o Sentinel, testa as mudanças numa cópia local e entrega propostas aqui. O João aprova ou rejeita cada uma; aplicar uma proposta aprovada no Sentinel só quando ele pedir.
 
 ## Como funciona
 
 ```
-sentinel-enxame (este repo)             sentinel (alvo)
-┌─────────────────────────┐             ┌──────────────────────────┐
-│ Cabeça (agendamento 4h) │── dispara ─▶│ worktree por trabalhador │
-│  reivindicações/portões │             │ branch enxame/<área>/... │
-│  fila de merge em série │◀── CI ──────│ PR → evolucao/onda-N     │
-│  estado.json → escritório│── merge ──▶│ onda-N → main (CI verde) │
-└─────────────────────────┘             └──────────────────────────┘
+sentinel-enxame (este repo)                       sentinel (só leitura)
+┌────────────────────────────────┐                ┌──────────────────────┐
+│ Cabeça (rodada)                │◀── clone ──────│ main                 │
+│ trabalho/L-NNN  cópia local,   │◀── métricas ───│ CI da main ("antes") │
+│                 push bloqueado │                └──────────────────────┘
+│ propostas/L-NNN patch+testes+  │
+│                 métricas       │── parecer ──▶ João: aprovar / rejeitar
+│ estado.json → escritório       │
+└────────────────────────────────┘
 ```
 
-1. A Cabeça roda a cada 4h no plano Pro do João, como tarefa agendada: `python -m enxame rodada --executar`.
-2. As lacunas vivem no quadro (`estado/quadro.json`): backlog → planejada → em-andamento → revisão → feito (ou devolvida). Uma onda é um sprint com branch `evolucao/onda-N`.
-3. Cada trabalhador reivindica a lacuna e os caminhos antes de codar (`python -m enxame reivindicar`). Choques de área, arquivos quentes, sobreposição e regra duplicada são vetados.
-4. O trabalhador entrega um PR no Sentinel contra a onda. A CI do Sentinel mede e publica os números na anotação `metricas-enxame` do check (e no artefato de mesmo nome, como reserva).
-5. A rodada lê só números (CI, arquivos, métricas), roda os portões e faz um merge por vez. Quando todas as lacunas da onda estão feitas, abre o PR da onda para `main`.
-6. A rodada grava o estado, o LOG e `escritorio/index.html` (pixel art, abre direto no navegador). A Cabeça republica essa página no Claude a cada rodada, sempre no mesmo link privado do João.
+1. A Cabeça roda `python -m enxame rodada --executar` (manual por enquanto; agendada a cada 4h no D3).
+2. As lacunas vivem no quadro (`estado/quadro.json`): backlog → planejada → em-andamento → aguardando-aprovacao → feito (ou devolvida). A onda é um sprint que existe só no quadro.
+3. Cada trabalhador reivindica a lacuna e os caminhos antes de codar (`reivindicar`). Choques de área, arquivos quentes, sobreposição e regra duplicada são vetados.
+4. `preparar L-NNN` clona o Sentinel em `trabalho/L-NNN/` com três travas contra escrita: URL de push inválida, hook `pre-push` que recusa tudo e clone raso. O trabalhador coda e testa ali.
+5. `propor L-NNN --teste "..."` roda os testes na cópia e grava `propostas/L-NNN/` (`mudanca.patch`, `proposta.json`).
+6. A rodada passa os portões só com números (arquivos, testes, métricas) e escreve `parecer.md`. Veto devolve ao trabalhador; sem veto a proposta espera o João. Métrica que não pôde ser medida fica sem número e aparece como pendência no parecer.
+7. O João decide com `aprovar L-NNN` ou `rejeitar L-NNN --motivo "..."`. Aprovar não muda o Sentinel.
+8. A rodada grava o estado, o LOG e `escritorio/index.html`, que a Cabeça republica no mesmo link privado do João.
 
 Especificação completa: `specs/001-enxame-de-evolucao/` (Spec Kit) e a constituição em `.specify/memory/constitution.md`.
 
@@ -32,8 +36,10 @@ Especificação completa: `specs/001-enxame-de-evolucao/` (Spec Kit) e a constit
 | `config/regras_existentes.json` | Assinaturas (CWE + linguagem + ponto de risco) das regras do Sentinel, geradas pelo `extrair-regras` |
 | `enxame/` | Núcleo em Python, só biblioteca padrão |
 | `.claude/agents/` | Cabeça, trabalhador e verificador |
-| `estado/` | Quadro, fila, reivindicações ativas, estado do escritório e LOG |
-| `exemplos/` | Modelos de reivindicação e de resultado de PR |
+| `estado/` | Quadro, reivindicações ativas, estado do escritório e LOG |
+| `propostas/` | Uma pasta por lacuna: patch, proposta.json e parecer da Cabeça |
+| `trabalho/` | Cópias locais do Sentinel (fora do git) |
+| `exemplos/` | Modelos de reivindicação e de resultado de proposta |
 | `escritorio/` | `modelo.html` (pixel art) e o `index.html` gerado a cada rodada |
 | `specs/`, `.specify/` | Especificação, plano, modelo de dados, contrato de métricas e tarefas |
 
@@ -41,19 +47,20 @@ Especificação completa: `specs/001-enxame-de-evolucao/` (Spec Kit) e a constit
 
 ```bash
 python -m enxame rodada                                       # ensaio seco da rodada da Cabeça
-python -m enxame rodada --executar                            # escreve no GitHub e no estado
+python -m enxame rodada --executar                            # grava o estado (nunca escreve no Sentinel)
 python -m enxame quadro adicionar --titulo "..." --area profundidade --prioridade 2
 python -m enxame quadro listar --status backlog
-python -m enxame quadro mover L-001 backlog --motivo "..."
 python -m enxame onda status
 python -m enxame planejar                                     # o que seria despachado agora
 python -m enxame reivindicar exemplos/reivindicacao-ok.json   # 0 = liberada, 1 = vetada
 python -m enxame renovar R-0001                               # sinal de vida do trabalhador
-python -m enxame verificar 123 --sha <commit> --area profundidade --agente trabalhador-profundidade
+python -m enxame preparar L-001                               # cópia local do Sentinel, push bloqueado
+python -m enxame propor L-001 --teste "python3 scripts/testar-pacote.py ..." --metricas-depois m.json
+python -m enxame propostas                                    # o que espera o João
+python -m enxame aprovar L-001                                # João
+python -m enxame rejeitar L-001 --motivo "..."                # João
+python -m enxame portoes exemplos/resultado-proposta-ok.json  # 0 = pode ir para o João
 python -m enxame escritorio                                   # regenera o index.html a partir do estado
-python -m enxame liberar R-0001
-python -m enxame recolher                                     # devolve reivindicações vencidas
-python -m enxame portoes exemplos/pr-ok.json                  # 0 = pode entrar na fila
 python -m enxame extrair-regras ../sentinel                   # regenera config/regras_existentes.json
 python -m enxame conferir-areas ../sentinel                   # falha se um arquivo tiver dois donos ou uma área ficar vazia
 python -m unittest discover -s tests -t .
@@ -65,6 +72,5 @@ Não precisa instalar nada: só Python 3.10 ou mais novo, que já vem no runner 
 
 - `config/areas.json` foi conferido contra o Sentinel em 2026-12-04: 216 arquivos em Regras e precisão, 44 em Profundidade, 255 em Arquitetura e dashboard, nenhum com dois donos. Os demais ficam sem dono e só entram com pedido à Cabeça.
 - Rodar `extrair-regras` de novo a cada onda, porque as regras do Sentinel mudam.
-- Dar à Cabeça acesso de escrita aos dois repositórios.
-- **D1 (no Sentinel), feito:** o job `metricas-enxame` da CI (Sentinel #404 e #405) roda em PR `enxame/*`, em PR contra `evolucao/*` e no push de `evolucao/**`. Ele publica os números do contrato `specs/001-enxame-de-evolucao/contracts/metricas-enxame.md`. Sem eles, todo PR é vetado por `metrica-ausente`, de propósito.
-- **Só REST:** nas sessões do Claude, a API GraphQL do GitHub e o download de artefatos são bloqueados. Por isso `enxame/gh.py` usa só `gh api` e `gh run list` e lê as métricas da anotação do check.
+- **Medição local:** recall e falso positivo exigem o OWASP Benchmark com o Semgrep rodando na cópia. Enquanto não der para medir na sessão, essas métricas saem como pendência no parecer, e o "antes" vem da última CI verde da `main` (anotação `metricas-enxame`, lida por REST).
+- **Só leitura no GitHub:** `enxame/gh.py` recusa qualquer chamada que não seja leitura, antes de ela chegar ao `gh`.

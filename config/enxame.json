@@ -2,12 +2,13 @@
   "alvo": {
     "repositorio": "joaopaulosistemas/sentinel",
     "branch_base": "main",
-    "prefixo_onda": "evolucao/onda-",
-    "prefixo_trabalho": "enxame/"
+    "_nota": "Só leitura: o Sentinel é intocável. O enxame clona, propõe e o João aprova."
   },
   "trabalhadores_ativos": 2,
   "prazo_reivindicacao_horas": 8,
-  "cota": { "limite_por_janela": 60 },
+  "cota": {
+    "limite_por_janela": 60
+  },
   "portoes": {
     "queda_max_recall_validacao_pontos": 1.0,
     "aumento_max_falso_positivo_pontos": 0.0,

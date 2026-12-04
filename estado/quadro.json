@@ -1,5 +1,12 @@
 {
-  "ondas": [],
+  "ondas": [
+    {
+      "numero": 1,
+      "status": "aberta",
+      "aberta_em": "2026-12-04T16:00:56.698123+00:00",
+      "fechada_em": null
+    }
+  ],
   "lacunas": [
     {
       "id": "L-001",
@@ -7,17 +14,29 @@
       "area": "regras-precisao",
       "eixo": "1",
       "prioridade": 1,
-      "status": "backlog",
-      "onda": null,
-      "agente": null,
-      "pr": null,
-      "sha_vetado": null,
+      "status": "em-andamento",
+      "onda": 1,
+      "agente": "trabalhador-regras-precisao",
+      "versao": null,
+      "versao_vetada": null,
       "historico": [
         {
           "em": "2026-12-04T13:16:08.918149+00:00",
           "de": null,
           "para": "backlog",
           "motivo": "criada"
+        },
+        {
+          "em": "2026-12-04T16:00:56.698123+00:00",
+          "de": "backlog",
+          "para": "planejada",
+          "motivo": "onda 1"
+        },
+        {
+          "em": "2026-12-04T16:01:48.860552+00:00",
+          "de": "planejada",
+          "para": "em-andamento",
+          "motivo": "reivindicação R-L001-cmdi"
         }
       ]
     }

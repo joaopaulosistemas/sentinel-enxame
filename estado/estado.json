@@ -1,0 +1,53 @@
+{
+  "versao": 1,
+  "atualizado_em": "2026-12-04T16:00:56.698123+00:00",
+  "onda": 1,
+  "agentes": [
+    {
+      "id": "trabalhador-regras-precisao",
+      "nome": "Regras e precisão",
+      "area": "regras-precisao",
+      "status": "planejando",
+      "lacuna": "OWASP Benchmark: subir cmdi (hoje 0,06) tratando exec com argumentos de ambiente e ProcessBuilder.command(...), sem olhar os casos de validação",
+      "lacuna_id": "L-001",
+      "proposta": null
+    },
+    {
+      "id": "trabalhador-profundidade",
+      "nome": "Profundidade",
+      "area": "profundidade",
+      "status": "aguardando-vaga",
+      "lacuna": null,
+      "lacuna_id": null,
+      "proposta": null
+    },
+    {
+      "id": "trabalhador-arquitetura-dashboard",
+      "nome": "Arquitetura e dashboard",
+      "area": "arquitetura-dashboard",
+      "status": "aguardando-vaga",
+      "lacuna": null,
+      "lacuna_id": null,
+      "proposta": null
+    }
+  ],
+  "propostas": [],
+  "metricas": {
+    "aprovadas": 0,
+    "aguardando_aprovacao": 0,
+    "backlog": 0,
+    "em_andamento": 1
+  },
+  "eventos": [
+    {
+      "em": "2026-12-04T16:00:56.698123+00:00",
+      "tipo": "onda-aberta",
+      "mensagem": "Onda 1 aberta (só no quadro: o Sentinel não é tocado)."
+    },
+    {
+      "em": "2026-12-04T16:00:56.698123+00:00",
+      "tipo": "planejada",
+      "mensagem": "L-001 (regras-precisao) despachada para trabalhador-regras-precisao."
+    }
+  ]
+}

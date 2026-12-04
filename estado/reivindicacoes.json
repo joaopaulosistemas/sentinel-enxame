@@ -1,3 +1,19 @@
 {
-  "ativas": []
+  "ativas": [
+    {
+      "id": "R-L001-cmdi",
+      "agente": "trabalhador-regras-precisao",
+      "area": "regras-precisao",
+      "lacuna": "OWASP Benchmark: subir cmdi tratando exec com argumentos de ambiente e ProcessBuilder.command(...) (altera regras existentes sentinel-command-injection*; nenhuma regra nova)",
+      "caminhos": [
+        "audit-rules/packs/core-security/rules/sentinel-injection.yml",
+        "audit-rules/packs/core-security/tests/sentinel-injection.java",
+        "audit-rules/packs/core-security/remediation/remediation.yml"
+      ],
+      "criada_em": "2026-12-04T16:01:37+00:00",
+      "regras": [],
+      "lacuna_id": "L-001",
+      "renovada_em": null
+    }
+  ]
 }
