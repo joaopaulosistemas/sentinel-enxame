@@ -20,9 +20,12 @@ ARQ_REGRAS = "audit-rules/packs/java-cert-sonar/rules/nova.yml"
 ARQ_PROF = "audit-api/joern/consulta.sc"
 
 
-def projeto_temporario(pasta: Path) -> Path:
+def projeto_temporario(pasta: Path, ativos: int = 2, por_area: int = 1) -> Path:
     for sub in ("config", "escritorio"):
         shutil.copytree(RAIZ / sub, pasta / sub)
+    config = json.loads((pasta / "config/enxame.json").read_text(encoding="utf-8"))
+    config.update(trabalhadores_ativos=ativos, trabalhadores_por_area=por_area)
+    (pasta / "config/enxame.json").write_text(json.dumps(config), encoding="utf-8")
     (pasta / "estado").mkdir()
     q = Quadro()
     areas = json.loads((RAIZ / "config/areas.json").read_text(encoding="utf-8"))["areas"].keys()
@@ -118,7 +121,15 @@ class TestRodada(unittest.TestCase):
         self.assertIn("+rules: []", (self.raiz / "propostas/L-001/mudanca.patch").read_text())
 
         rel = self.rodar(1)
-        self.assertEqual(rel["aguardando_aprovacao"], ["L-001"])
+        self.assertEqual(rel["stage"], ["L-001"])
+        self.assertEqual([d["lacuna"] for d in rel["despachar"]], ["L-003"])  # a área livre recebe trabalho novo
+        pilha = (self.raiz / "stage/PILHA.md").read_text()
+        self.assertIn("1. L-001 · Precisão de SQLi em JPA", pilha)
+        self.assertIn("Testes que passaram: 1/1", pilha)
+        foto = json.loads((self.raiz / "estado/estado.json").read_text())
+        self.assertEqual((foto["metricas"]["no_stage"], foto["stage"][0]["lacuna"]), (1, "L-001"))
+        reivs = json.loads((self.raiz / "estado/reivindicacoes.json").read_text())["ativas"]
+        self.assertFalse(any(r["lacuna_id"] == "L-001" for r in reivs))  # no stage, os caminhos ficam livres
         l = self.quadro().lacuna("L-001")
         self.assertEqual((l.status, l.versao), ("aguardando-aprovacao", dados["versao"]))
         parecer = (self.raiz / "propostas/L-001/parecer.md").read_text()
@@ -126,14 +137,16 @@ class TestRodada(unittest.TestCase):
         self.assertIn("recall_validacao_depois", parecer)  # sem número: o João vê
         self.assertEqual(self.rodar(2)["eventos"], [])  # nada a fazer até o João decidir
 
-        codigo, saida = cli(self.raiz, "propostas")
-        self.assertIn("L-001", saida)
+        codigo, saida = cli(self.raiz, "stage")
+        self.assertIn("1. L-001", saida)
         self.assertEqual(cli(self.raiz, "aprovar", "L-002")[0], 2)  # não está esperando aprovação
         self.assertEqual(cli(self.raiz, "aprovar", "L-001")[0], 0)
         self.assertEqual(self.quadro().lacuna("L-001").status, "feito")
         foto = json.loads((self.raiz / "estado/estado.json").read_text())
         self.assertEqual(foto["metricas"]["aprovadas"], 1)
-        self.assertIn("João aprovou", foto["eventos"][-1]["mensagem"])
+        self.assertIn("CEO aprovou", foto["eventos"][-1]["mensagem"])
+        self.assertEqual(foto["stage"], [])
+        self.assertIn("Pilha vazia", (self.raiz / "stage/PILHA.md").read_text())
 
     def test_proposta_fora_da_area_e_devolvida_e_so_versao_nova_volta(self):
         self.rodar()
@@ -153,6 +166,43 @@ class TestRodada(unittest.TestCase):
         propor(self.raiz, "L-002")
         self.rodar(3)
         self.assertEqual(self.quadro().lacuna("L-002").status, "aguardando-aprovacao")
+
+    def test_onda_fecha_com_propostas_no_stage_e_o_enxame_segue(self):
+        self.rodar()
+        for id, area, arq in (("L-001", "regras-precisao", ARQ_REGRAS), ("L-002", "profundidade", ARQ_PROF)):
+            reivindicar(self.raiz, f"R-{id}", id, area, arq)
+            escrever(copia_local(self.raiz, id), arq, "x\n")
+            propor(self.raiz, id)
+        rel = self.rodar(1)
+        tipos = [e["tipo"] for e in rel["eventos"]]
+        self.assertEqual(tipos[:3], ["aguardando-aprovacao", "aguardando-aprovacao", "onda-fechada"])
+        self.assertIn("2 no stage", rel["eventos"][2]["mensagem"])
+        self.assertEqual((rel["onda"], [d["lacuna"] for d in rel["despachar"]], rel["stage"]), (2, ["L-003"], ["L-001", "L-002"]))
+
+    def test_stage_avisa_propostas_que_mexem_no_mesmo_arquivo(self):
+        q = self.quadro()
+        q.adicionar("Outra de regras", "regras-precisao", ["regras-precisao"], prioridade=1, quando=T0.isoformat())
+        q.salvar(self.raiz / "estado/quadro.json")
+        self.rodar()
+        reivindicar(self.raiz, "R-1", "L-001", "regras-precisao", ARQ_REGRAS)
+        escrever(copia_local(self.raiz, "L-001"), ARQ_REGRAS, "a\n")
+        propor(self.raiz, "L-001")
+        rel = self.rodar(1)
+        self.assertEqual([d["lacuna"] for d in rel["despachar"]], ["L-004"])
+        reivindicar(self.raiz, "R-4", "L-004", "regras-precisao", ARQ_REGRAS)
+        escrever(copia_local(self.raiz, "L-004"), ARQ_REGRAS, "b\n")
+        propor(self.raiz, "L-004")
+        self.rodar(2)
+        codigo, saida = cli(self.raiz, "stage")
+        self.assertIn("L-001", saida.splitlines()[0]); self.assertIn("conflita com L-004", saida.splitlines()[0])
+        self.assertIn("Conflita com: L-001", (self.raiz / "stage/PILHA.md").read_text())
+
+    def test_devolvida_de_onda_fechada_ainda_e_avaliada(self):
+        self.test_onda_fecha_com_propostas_no_stage_e_o_enxame_segue()
+        self.assertEqual(cli(self.raiz, "rejeitar", "L-001", "--motivo", "refazer")[0], 0)
+        escrever(self.raiz / "trabalho/L-001", ARQ_REGRAS, "y\n")
+        propor(self.raiz, "L-001")
+        self.assertEqual(self.rodar(2)["stage"], ["L-002", "L-001"])
 
     def test_teste_que_falha_veta(self):
         self.rodar()
@@ -213,6 +263,95 @@ class TestRodada(unittest.TestCase):
         self.rodar()
         rel = self.rodar(9, executar=False)
         self.assertIn("recolhida", [e["tipo"] for e in rel["eventos"]])
+
+
+class TestAvisosDoStage(unittest.TestCase):
+    def test_stage_avisa_mudanca_na_ci(self):
+        with tempfile.TemporaryDirectory() as d:
+            raiz = projeto_temporario(Path(d), ativos=6)
+            q = Quadro.carregar(raiz / "estado/quadro.json")
+            q.adicionar("Workflow de PR", "integracao-operacao", ["integracao-operacao"], prioridade=1, quando=T0.isoformat())
+            q.salvar(raiz / "estado/quadro.json")
+            rel = Rodada(raiz, True, T0).rodar()
+            self.assertIn("L-004", [x["lacuna"] for x in rel["despachar"]])
+            self.assertEqual(reivindicar(raiz, "R-4", "L-004", "integracao-operacao", ".github/workflows/pr.yml")[0], 0)
+            escrever(copia_local(raiz, "L-004"), ".github/workflows/pr.yml", "on: pull_request\n")
+            self.assertEqual(propor(raiz, "L-004")[0], 0)
+            Rodada(raiz, True, T0 + timedelta(hours=1)).rodar()
+            pilha = (raiz / "stage/PILHA.md").read_text()
+            self.assertIn("Atenção: .github/workflows/pr.yml: muda a CI do Sentinel", pilha)
+            foto = json.loads((raiz / "estado/estado.json").read_text())
+            self.assertTrue(foto["stage"][0]["avisos"])
+
+
+class TestDuasVagasPorArea(unittest.TestCase):
+    def setUp(self):
+        self._pasta = tempfile.TemporaryDirectory()
+        self.raiz = projeto_temporario(Path(self._pasta.name), ativos=6, por_area=2)
+        q = Quadro.carregar(self.raiz / "estado/quadro.json")
+        areas = ["regras-precisao", "profundidade", "arquitetura-dashboard"]
+        for n in range(3):
+            q.adicionar(f"Regras extra {n}", "regras-precisao", areas, prioridade=2, quando=T0.isoformat())
+        q.salvar(self.raiz / "estado/quadro.json")
+
+    def tearDown(self):
+        self._pasta.cleanup()
+
+    def test_duas_pessoas_por_area_e_uma_mesa_por_vaga(self):
+        rel = Rodada(self.raiz, True, T0).rodar()
+        por_agente = {d["lacuna"]: d["agente"] for d in rel["despachar"]}
+        self.assertEqual(por_agente, {"L-001": "trabalhador-regras-precisao-1", "L-004": "trabalhador-regras-precisao-2",
+                                      "L-002": "trabalhador-profundidade-1", "L-003": "trabalhador-arquitetura-dashboard-1"})
+        foto = json.loads((self.raiz / "estado/estado.json").read_text())
+        self.assertEqual([a["id"] for a in foto["agentes"]][:6], ["trabalhador-regras-precisao-1", "trabalhador-profundidade-1",
+                                                                  "trabalhador-arquitetura-dashboard-1", "trabalhador-backend-qualidade-1",
+                                                                  "trabalhador-integracao-operacao-1", "trabalhador-regras-precisao-2"])
+        self.assertEqual(len(foto["agentes"]), 10)  # 5 áreas × 2 mesas; só 6 trabalham ao mesmo tempo
+        status = {a["id"]: a["status"] for a in foto["agentes"]}
+        self.assertEqual((status["trabalhador-regras-precisao-2"], status["trabalhador-profundidade-2"]), ("planejando", "aguardando-vaga"))
+
+    def test_reivindicacao_mantem_a_vaga_e_choque_de_arquivo_e_vetado(self):
+        Rodada(self.raiz, True, T0).rodar()
+        self.assertEqual(reivindicar(self.raiz, "R-1", "L-001", "regras-precisao", ARQ_REGRAS)[0], 0)
+        self.assertEqual(Quadro.carregar(self.raiz / "estado/quadro.json").lacuna("L-001").agente, "trabalhador-regras-precisao-1")
+        codigo, saida = reivindicar(self.raiz, "R-4", "L-004", "regras-precisao", ARQ_REGRAS)
+        self.assertEqual(codigo, 1)
+        self.assertIn("sobreposicao", saida)
+
+    def test_vaga_liberada_no_stage_recebe_a_proxima(self):
+        Rodada(self.raiz, True, T0).rodar()
+        reivindicar(self.raiz, "R-1", "L-001", "regras-precisao", ARQ_REGRAS)
+        escrever(copia_local(self.raiz, "L-001"), ARQ_REGRAS, "x\n")
+        propor(self.raiz, "L-001")
+        rel = Rodada(self.raiz, True, T0 + timedelta(hours=1)).rodar()
+        self.assertEqual([(d["lacuna"], d["agente"]) for d in rel["despachar"]], [("L-005", "trabalhador-regras-precisao-1")])
+
+
+class TestTrava(unittest.TestCase):
+    def test_seis_trabalhadores_reivindicando_ao_mesmo_tempo_nao_perdem_reserva(self):
+        import threading
+        from enxame.__main__ import main as cli_main
+        with tempfile.TemporaryDirectory() as d:
+            raiz = projeto_temporario(Path(d), ativos=6, por_area=2)
+            arquivos = []
+            for n in range(6):
+                a = raiz / f"r{n}.json"
+                a.write_text(json.dumps({"id": f"R-{n}", "agente": f"trabalhador-regras-precisao-{n}", "area": "regras-precisao",
+                                         "lacuna": "x", "caminhos": [f"audit-rules/packs/java-cert-sonar/rules/r{n}.yml"],
+                                         "criada_em": datetime.now(timezone.utc).isoformat()}))
+                arquivos.append(a)
+            barreira = threading.Barrier(6)
+
+            def reivindica(a):
+                barreira.wait()
+                with redirect_stdout(io.StringIO()):
+                    cli_main(["--raiz", str(raiz), "reivindicar", str(a)])
+
+            fios = [threading.Thread(target=reivindica, args=(a,)) for a in arquivos]
+            for f in fios: f.start()
+            for f in fios: f.join()
+            ativas = json.loads((raiz / "estado/reivindicacoes.json").read_text())["ativas"]
+            self.assertEqual(sorted(a["id"] for a in ativas), [f"R-{n}" for n in range(6)])
 
 
 class TestCLINova(unittest.TestCase):

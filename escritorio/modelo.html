@@ -29,7 +29,7 @@ h1{margin:0;font-size:24px;line-height:1.4;color:#FFF;text-shadow:4px 4px 0 #6D2
   <div style="display:flex;flex-direction:column;gap:10px;min-width:0">
     <p class="px tag" id="rotulo">SENTINEL AUDIT TOOL</p>
     <h1 class="px">Escritório do Enxame de Agentes</h1>
-    <p class="sub">Cada personagem é um agente dono de uma área do código. Eles codam numa cópia local do Sentinel e entregam propostas; a Cabeça confere os portões, o Verificador lê os números e o João aprova. O Sentinel não é tocado.</p>
+    <p class="sub">Cada personagem é um agente dono de uma área do código. Eles codam numa cópia local do Sentinel e entregam propostas; a Cabeça confere os portões e manda para o stage, a pilha do CEO. O João, o CEO, aprova ou rejeita. O Sentinel não é tocado.</p>
   </div>
   <p class="carimbo" id="carimbo"></p>
 </header>
@@ -81,6 +81,14 @@ h1{margin:0;font-size:24px;line-height:1.4;color:#FFF;text-shadow:4px 4px 0 #6D2
   <div class="mesa" style="left:110px;top:112px;width:150px;height:32px"></div>
   <div class="scr" id="telaCabeca" style="left:206px;top:80px;width:44px;height:32px"><span class="ln"></span><span class="ln"></span><span class="ln"></span></div>
 
+  <div class="abs" style="left:362px;top:20px;width:236px;height:170px;box-sizing:border-box;border:8px solid #92400E;background:#FEF3C7"></div>
+  <div class="abs" style="left:370px;top:28px;width:220px;height:12px;background:#FCD34D"></div>
+  <span class="px abs" style="left:378px;top:48px;font-size:9px;color:#78350F">SALA DO CEO</span>
+  <span class="abs" style="left:378px;top:62px;font-size:18px;color:#92400E">aprova o stage</span>
+  <span class="abs" style="left:440px;top:182px;width:72px;height:8px;background:#C9A27A"></span>
+  <div class="mesa" style="left:396px;top:112px;width:170px;height:32px;background:#451A03;border-top-color:#92400E"></div>
+  <div class="abs" id="pilhaCeo" style="left:516px;top:112px;width:40px;height:0;z-index:3"></div>
+
   <div class="abs" style="left:610px;top:20px;width:330px;height:170px;box-sizing:border-box;border:8px solid #4C1D95;background:#DDD6FE"></div>
   <div class="abs" style="left:618px;top:28px;width:314px;height:12px;background:#C4B5FD"></div>
   <span class="px abs" style="left:626px;top:48px;font-size:9px;color:#2E1065">LAB DO VERIFICADOR</span>
@@ -90,7 +98,7 @@ h1{margin:0;font-size:24px;line-height:1.4;color:#FFF;text-shadow:4px 4px 0 #6D2
   <div class="abs lab" style="left:804px;top:70px;width:58px;height:42px;background:#0F172A;border:3px solid #475569;padding:3px 5px;box-sizing:border-box;display:flex;align-items:flex-end;gap:4px;z-index:2"><span class="bar"></span><span class="bar"></span><span class="bar"></span></div>
   <div class="abs lab" style="left:880px;top:92px;width:20px;height:20px;z-index:2"><span class="lamp" style="display:block;width:20px;height:20px;background:#A78BFA;border:3px solid #2E1065;box-sizing:border-box"></span></div>
 
-  <span class="px abs" style="left:372px;top:276px;font-size:8px;color:#451A03">FILA DE MERGE</span>
+  <span class="px abs" style="left:372px;top:276px;font-size:8px;color:#451A03">STAGE · FILA DO CEO</span>
   <span class="abs" style="left:368px;top:266px;width:440px;height:4px;background:repeating-linear-gradient(90deg,#78350F 0 12px,transparent 12px 20px)"></span>
 
   <div class="abs" style="left:880px;top:216px;width:44px;height:60px;background:#3F3F46;border:3px solid #18181B;box-sizing:border-box"></div>
@@ -109,14 +117,24 @@ h1{margin:0;font-size:24px;line-height:1.4;color:#FFF;text-shadow:4px 4px 0 #6D2
 .metricas p{margin:0}.rot{font-size:18px;color:#475569}.num{margin-top:4px!important;font-size:18px}
 .mural{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
 .mural li{display:flex;gap:10px;font-size:19px;line-height:1.1}
+.folha{position:absolute;left:0;width:34px;height:5px;background:#FFF;border:2px solid #0F172A;box-sizing:border-box}
+.folha.conf{background:#FDBA74}
+.pilha{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px}
+.pilha li{border-top:3px dashed #D6C3A5;padding-top:8px;font-size:18px;line-height:1.15}
+.pilha li:first-child{border-top:0;padding-top:0}
+.pilha code{font-family:VT323,monospace;background:#F5E6CC;padding:0 3px}
 .e-ok{color:#14532D}.e-bad{color:#991B1B;font-weight:600}.e-warn{color:#9A3412;font-weight:600}
 </style>
 <aside class="lado" aria-label="Painel">
   <div class="panel metricas">
     <div><p class="rot">Aprovadas</p><p class="px num" id="mMerge">—</p></div>
-    <div><p class="rot">Esperando você</p><p class="px num" id="mFila">—</p></div>
+    <div><p class="rot">No stage</p><p class="px num" id="mFila">—</p></div>
     <div><p class="rot">Em andamento</p><p class="px num" id="mAnd">—</p></div>
     <div><p class="rot">Backlog</p><p class="px num" id="mBack">—</p></div>
+  </div>
+  <div class="panel" style="display:flex;flex-direction:column;gap:10px">
+    <h2 class="px" style="margin:0;font-size:12px;line-height:1.5">Mesa do CEO · stage</h2>
+    <ol class="pilha" id="pilha"></ol>
   </div>
   <div class="panel" style="display:flex;flex-direction:column;gap:6px" aria-live="polite">
     <h2 class="px" id="selNome" style="margin:0;font-size:12px;line-height:1.5"></h2>
@@ -142,14 +160,14 @@ const STATUS = {
   "aguardando-vaga": { rotulo: "Aguardando vaga", bolha: "aguardando vaga", anim: "", tom: "normal" },
   "planejando": { rotulo: "Planejando", bolha: "planejando", anim: "think", tom: "normal" },
   "codando": { rotulo: "Codando", bolha: "codando", anim: "typing", tom: "normal", tela: true },
-  "aguardando-aprovacao": { rotulo: "Esperando o João aprovar", bolha: "", anim: "", tom: "normal" },
+  "aguardando-aprovacao": { rotulo: "No stage do CEO", bolha: "", anim: "", tom: "normal" },
   "aprovada": { rotulo: "Aprovada pelo João", bolha: "aprovada!", anim: "cheer", tom: "ok" },
   "vetado": { rotulo: "Vetado: corrigindo", bolha: "vetado!", anim: "shake", tom: "bad" }
 };
 const NOTAS = {
-  "aguardando-aprovacao": "Passou nos portões. Veja propostas/<lacuna>/parecer.md e decida: python -m enxame aprovar ou rejeitar.",
-  "aprovada": "Aprovada pelo João. O Sentinel continua intocado: o patch só é aplicado quando ele pedir.",
-  "vetado": "Devolvida com os vetos (da Cabeça ou do João); só volta com uma versão nova do patch.",
+  "aguardando-aprovacao": "Passou nos portões e está na pilha do CEO (stage/PILHA.md). A área já está livre para a próxima lacuna.",
+  "aprovada": "Aprovada pelo CEO. O Sentinel continua intocado: o patch só é aplicado quando ele pedir.",
+  "vetado": "Devolvida com os vetos (da Cabeça ou do CEO); só volta com uma versão nova do patch.",
   "aguardando-vaga": "Sem lacuna nesta onda: a Cabeça despacha quando houver backlog para a área."
 };
 const SH = ["#2563EB","#EA580C","#059669","#DB2777","#0891B2","#CA8A04","#4F46E5","#16A34A","#E11D48","#7C3AED"];
@@ -204,7 +222,7 @@ texto("ondaSala", ESTADO.onda ? "propostas → João · onda-" + ESTADO.onda : "
 const M = ESTADO.metricas || {};
 const totalOnda = (M.aprovadas || 0) + (M.aguardando_aprovacao || 0) + (M.em_andamento || 0);
 texto("mMerge", (M.aprovadas || 0) + "/" + totalOnda);
-texto("mFila", M.aguardando_aprovacao || 0);
+texto("mFila", M.no_stage || 0);
 texto("mAnd", M.em_andamento || 0);
 texto("mBack", M.backlog || 0);
 
@@ -212,8 +230,18 @@ texto("mBack", M.backlog || 0);
 const agentes = ESTADO.agentes || [];
 const tres = agentes.length <= 3;
 const posFila = {};
-(ESTADO.propostas || []).forEach((f, k) => { posFila[f.lacuna] = k; });
-function mesa(i) { return tres ? { x: 120 + i * 270, y: 330 } : { x: 30 + (i % 5) * 186, y: 310 + Math.floor(i / 5) * 150 }; }
+(ESTADO.stage || []).forEach((f, k) => { posFila[f.lacuna] = k; });
+// uma coluna por área e uma fileira por vaga (as mesas chegam vaga por vaga: #1 de todas as áreas, depois #2...)
+const colunas = new Set(agentes.map(a => a.area)).size || 1;
+function mesa(i) {
+  if (tres) return { x: 120 + i * 270, y: 330 };
+  if (colunas <= 3) return { x: 120 + (i % colunas) * 270, y: 320 + Math.floor(i / colunas) * 215 };
+  return { x: 30 + (i % 5) * 186, y: 320 + Math.floor(i / 5) * 215 };
+}
+if (!tres) {  // a sala cresce para caber todas as fileiras de mesas
+  const fileiras = Math.ceil(agentes.length / (colunas <= 3 ? colunas : 5));
+  sala.style.height = Math.max(610, 320 + fileiras * 215) + "px";
+}
 
 let selecionado = 0;
 const crachas = [];
@@ -248,23 +276,47 @@ agentes.forEach((a, i) => {
   let x = p.x + 22, y = p.y + 6, z = 1, anim = s.anim, bolha = s.bolha;
   if (a.status === "aguardando-aprovacao" && a.lacuna_id in posFila) {
     const k = posFila[a.lacuna_id];
-    x = 372 + k * 44; y = 206; z = 4; bolha = k === 0 ? "esperando João" : "#" + (k + 1);
+    x = 372 + k * 44; y = 206; z = 4; bolha = k === 0 ? "esperando CEO" : "#" + (k + 1);
   }
   pessoa(x, y, z, anim, bolha, s.tom, cor);
 });
 
 // ---------- Cabeça e Verificador ----------
-const fila = ESTADO.propostas || [];
+const fila = ESTADO.stage || [];
 const vetando = agentes.some(a => a.status === "vetado");
 const medindo = agentes.filter(a => a.status === "codando").length;
 const integrando = fila.length > 0;
 if (integrando) document.getElementById("telaCabeca").classList.add("on");
 if (medindo) document.querySelectorAll(".lab").forEach(n => n.classList.add("lab-on"));
-const bolhaCabeca = !ESTADO.onda ? "sem onda" : vetando ? "devolveu proposta" : integrando ? fila.length + " p/ o João" : "coordenando";
+const bolhaCabeca = !ESTADO.onda ? "sem onda" : vetando ? "devolveu proposta" : "coordenando";
 pessoa(165, 72, 1, integrando ? "typing" : "think", bolhaCabeca, vetando ? "bad" : "normal",
        { camisa: "#0F172A", pele: "#C68642", cabelo: "#1C1917", longo: false });
 pessoa(755, 72, 1, medindo ? "typing" : "", medindo ? "esperando " + medindo + (medindo > 1 ? " propostas" : " proposta") : "ocioso", "normal",
        { camisa: "#6D28D9", pele: "#F1C7A5", cabelo: "#7C2D12", longo: true });
+
+// ---------- CEO e a pilha do stage ----------
+const pilhaCeo = document.getElementById("pilhaCeo");
+fila.slice(0, 12).forEach((f, k) => {
+  const folha = el("span", { className: "folha" + ((f.conflitos || []).length || (f.avisos || []).length ? " conf" : "") }, pilhaCeo);
+  folha.style.top = (-6 - k * 4) + "px"; folha.style.left = (k % 2 ? 2 : 0) + "px";
+});
+pessoa(420, 72, 1, fila.length ? "think" : "", fila.length ? fila.length + " para aprovar" : "stage vazio", fila.length ? "warn" : "ok",
+       { camisa: "#B45309", pele: "#C68642", cabelo: "#1C1917", longo: false });
+const listaPilha = document.getElementById("pilha");
+if (!fila.length) el("li", { textContent: "Stage vazio: nada esperando sua aprovação." }, listaPilha);
+fila.forEach(f => {
+  const li = el("li", {}, listaPilha);
+  el("strong", { textContent: (f.posicao || "") + ". " + f.lacuna + " · " + f.area }, li);
+  el("div", { textContent: f.titulo || "" }, li);
+  const det = [];
+  if (f.testes) det.push("testes " + f.testes);
+  if (f.arquivos) det.push(f.arquivos.length + " arquivo(s)");
+  if ((f.pendencias || []).length) det.push(f.pendencias.length + " métrica(s) sem número");
+  if (det.length) el("div", { textContent: det.join(" · ") }, li).style.color = "#475569";
+  if ((f.conflitos || []).length) el("div", { className: "e-warn", textContent: "conflita com " + f.conflitos.join(", ") }, li);
+  const cmd = el("div", {}, li);
+  el("code", { textContent: "python -m enxame aprovar " + f.lacuna }, cmd);
+});
 
 // ---------- mural ----------
 const TOM_EVENTO = { "aprovada": "ok", "onda-fechada": "ok", "onda-aberta": "ok", "vetado": "bad", "alerta": "bad", "erro": "bad",

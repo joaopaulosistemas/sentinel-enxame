@@ -1,0 +1,50 @@
+{
+  "lacuna": "L-001",
+  "titulo": "OWASP Benchmark: subir cmdi (hoje 0,06) tratando exec com argumentos de ambiente e ProcessBuilder.command(...), sem olhar os casos de validação",
+  "area": "regras-precisao",
+  "agente": "trabalhador-regras-precisao",
+  "onda": 1,
+  "base": "70677b7377184c1cece827b55b7feee02181936a",
+  "versao": "18edb0aecc37",
+  "arquivos": [
+    "audit-rules/packs/core-security/remediation/remediation.yml",
+    "audit-rules/packs/core-security/rules/sentinel-injection.yml",
+    "audit-rules/packs/core-security/tests/sentinel-injection.java"
+  ],
+  "testes": [
+    {
+      "comando": "env LC_ALL=C.UTF-8 PATH=/tmp/bench/venv/bin:/usr/local/bin:/usr/bin:/bin python3 scripts/testar-pacote.py audit-rules/packs/core-security",
+      "passou": true,
+      "codigo_saida": 0,
+      "saida_final": "audit-rules/packs/core-security: 0 problema(s)"
+    },
+    {
+      "comando": "env LC_ALL=C.UTF-8 python3 scripts/verificar-regras.py",
+      "passou": true,
+      "codigo_saida": 0,
+      "saida_final": "355 regras, 0 problema(s)"
+    },
+    {
+      "comando": "env LC_ALL=C.UTF-8 PATH=/tmp/bench/venv/bin:/usr/local/bin:/usr/bin:/bin python3 -m unittest discover -s scripts -p test_*.py",
+      "passou": true,
+      "codigo_saida": 0,
+      "saida_final": "  todas += (yaml.safe_load(open(f, encoding=\"utf-8\")) or {}).get(\"rules\", []) or []\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n/home/claude/sentinel-enxame/trabalho/L-001/scripts/testar-pacote.py:59: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmplgkb6l9o/pacote/tests/outra.java' mode='r' encoding='utf-8'>\n  positivos, oks = anotacoes(open(origem, encoding=\"utf-8\", errors=\"ignore\").read())\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n./home/claude/sentinel-enxame/trabalho/L-001/scripts/testar-pacote.py:33: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp1t09uoom/pacote/rules/a.yml' mode='r' encoding='utf-8'>\n  return [r[\"id\"] for r in (yaml.safe_load(open(caminho, encoding=\"utf-8\")) or {}).get(\"rules\", []) or []]\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n/home/claude/sentinel-enxame/trabalho/L-001/scripts/testar-pacote.py:52: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp1t09uoom/pacote/rules/a.yml' mode='r' encoding='utf-8'>\n  todas += (yaml.safe_load(open(f, encoding=\"utf-8\")) or {}).get(\"rules\", []) or []\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n/home/claude/sentinel-enxame/trabalho/L-001/scripts/testar-pacote.py:59: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp1t09uoom/pacote/tests/orfao.java' mode='r' encoding='utf-8'>\n  positivos, oks = anotacoes(open(origem, encoding=\"utf-8\", errors=\"ignore\").read())\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n./home/claude/sentinel-enxame/trabalho/L-001/scripts/testar-pacote.py:33: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp5icb9doe/pacote/rules/a.yml' mode='r' encoding='utf-8'>\n  return [r[\"id\"] for r in (yaml.safe_load(open(caminho, encoding=\"utf-8\")) or {}).get(\"rules\", []) or []]\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n/home/claude/sentinel-enxame/trabalho/L-001/scripts/testar-pacote.py:52: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp5icb9doe/pacote/rules/a.yml' mode='r' encoding='utf-8'>\n  todas += (yaml.safe_load(open(f, encoding=\"utf-8\")) or {}).get(\"rules\", []) or []\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n/home/claude/sentinel-enxame/trabalho/L-001/scripts/testar-pacote.py:59: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp5icb9doe/pacote/tests/orfao.java' mode='r' encoding='utf-8'>\n  positivos, oks = anotacoes(open(origem, encoding=\"utf-8\", errors=\"ignore\").read())\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n........./home/claude/sentinel-enxame/trabalho/L-001/scripts/test_verificar_regras.py:103: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/claude/sentinel-enxame/trabalho/L-001/audit-rules/packs/core-iac/rules/sentinel-dockerfile.yml' mode='r' encoding='utf-8'>\n  for r in (yaml.safe_load(open(f, encoding=\"utf-8\")) or {}).get(\"rules\", []):\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n/home/claude/sentinel-enxame/trabalho/L-001/scripts/test_verificar_regras.py:103: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/claude/sentinel-enxame/trabalho/L-001/audit-rules/packs/core-iac/rules/sentinel-dockerfile-user.yml' mode='r' encoding='utf-8'>\n  for r in (yaml.safe_load(open(f, encoding=\"utf-8\")) or {}).get(\"rules\", []):\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n/home/claude/sentinel-enxame/trabalho/L-001/scripts/test_verificar_regras.py:103: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/claude/sentinel-enxame/trabalho/L-001/audit-rules/packs/core-iac/rules/sentinel-dockerfile-extras.yml' mode='r' encoding='utf-8'>\n  for r in (yaml.safe_load(open(f, encoding=\"utf-8\")) or {}).get(\"rules\", []):\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n/home/claude/sentinel-enxame/trabalho/L-001/scripts/test_verificar_regras.py:103: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/claude/sentinel-enxame/trabalho/L-001/audit-rules/packs/core-iac/rules/sentinel-compose-k8s.yml' mode='r' encoding='utf-8'>\n  for r in (yaml.safe_load(open(f, encoding=\"utf-8\")) or {}).get(\"rules\", []):\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n.....................\n----------------------------------------------------------------------\nRan 115 tests in 21.782s\n\nOK"
+    }
+  ],
+  "metricas_antes": {
+    "recall_validacao": null,
+    "falso_positivo": null,
+    "regras_sem_teste": null,
+    "duplicacao_pct": null
+  },
+  "metricas_depois": {
+    "recall_validacao": 85.7,
+    "falso_positivo": 41.4,
+    "regras_sem_teste": [],
+    "duplicacao_pct": 0.0
+  },
+  "nao_verificado": [
+    "Validação OWASP Benchmark (só números do script): cmdi ficou igual, 0,190 antes e depois (TPR 0,846, FPR 0,656); recall 85,7% e FP 41,4% agregados iguais aos da base medida localmente com Opengrep v1.30.0. O ganho só apareceu no treino (cmdi 0,453 -> 0,531, FP 35 -> 30, TPR 100% mantido). Medição local com Opengrep v1.30.0 e Semgrep 1.172.0, não na CI. Os 16 FP de treino via new Test().doSomething(...) (chamada opaca ao taint intraprocedural), 8 de lista com remove/get(i), 3 de switch constante e 2 da regra genérica sentinel-command-injection não foram tratados. Não rodei mvn test/PackToolTest (Java/Quarkus só na CI). duplicacao_pct = 0,0 com jscpd fixado do repo, mas o único .java alterado é de tests/, que o jscpd ignora. Versão do core-security/pack.yml não foi subida (fora da reivindicação; LOG.md e PLACAR.md são arquivos quentes e não foram tocados). Campo commit das métricas = base 70677b7, pois a mudança não está commitada na cópia."
+  ],
+  "criada_em": "2026-12-04T16:11:14.608676+00:00"
+}

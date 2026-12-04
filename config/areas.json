@@ -1,5 +1,5 @@
 {
-  "_nota": "Caminhos conferidos contra joaopaulosistemas/sentinel em 2026-12-04. Uma pasta do Sentinel tem no máximo um dono.",
+  "_nota": "Caminhos conferidos contra joaopaulosistemas/sentinel em 2026-12-04 (5 áreas). Uma pasta do Sentinel tem no máximo um dono.",
   "arquivos_quentes": [
     "docs/evolucao/LOG.md",
     "docs/evolucao/PLACAR.md",
@@ -17,7 +17,9 @@
   "areas": {
     "regras-precisao": {
       "nome": "Regras e precisão",
-      "specs": ["004"],
+      "specs": [
+        "004"
+      ],
       "globs": [
         "audit-rules/packs/core-security/**",
         "audit-rules/packs/core-spring/**",
@@ -38,7 +40,10 @@
     },
     "profundidade": {
       "nome": "Profundidade",
-      "specs": ["005", "006"],
+      "specs": [
+        "005",
+        "006"
+      ],
       "globs": [
         "audit-api/joern/**",
         "audit-rules/packs/market-tools/tools/taint.yml",
@@ -52,7 +57,10 @@
     },
     "arquitetura-dashboard": {
       "nome": "Arquitetura e dashboard",
-      "specs": ["007", "001"],
+      "specs": [
+        "007",
+        "001"
+      ],
       "globs": [
         "audit-rules/packs/arq-*/**",
         "audit-rules/packs/core-architecture/**",
@@ -62,6 +70,68 @@
         "audit-dashboard/src/**",
         "audit-dashboard/e2e/**"
       ]
+    },
+    "backend-qualidade": {
+      "nome": "Backend e qualidade",
+      "specs": [],
+      "eixos": [
+        "4 quality gate e tendência",
+        "9 qualidade interna"
+      ],
+      "globs": [
+        "audit-api/src/main/java/com/sentinel/audit/service/**",
+        "audit-api/src/test/java/com/sentinel/audit/service/**",
+        "audit-api/src/main/java/com/sentinel/audit/repository/**",
+        "audit-api/src/test/java/com/sentinel/audit/repository/**",
+        "audit-api/src/main/java/com/sentinel/audit/model/**",
+        "audit-api/src/test/java/com/sentinel/audit/model/**",
+        "audit-api/src/main/java/com/sentinel/audit/dto/**",
+        "audit-api/src/test/java/com/sentinel/audit/dto/**",
+        "audit-api/src/main/java/com/sentinel/audit/insights/**",
+        "audit-api/src/test/java/com/sentinel/audit/insights/**",
+        "audit-api/src/main/java/com/sentinel/audit/review/**",
+        "audit-api/src/test/java/com/sentinel/audit/review/**",
+        "audit-api/src/main/java/com/sentinel/audit/actions/**",
+        "audit-api/src/test/java/com/sentinel/audit/actions/**",
+        "audit-api/src/main/java/com/sentinel/audit/settings/**",
+        "audit-api/src/test/java/com/sentinel/audit/settings/**",
+        "audit-api/src/main/java/com/sentinel/audit/events/**",
+        "audit-api/src/test/java/com/sentinel/audit/events/**",
+        "audit-api/src/main/java/com/sentinel/audit/tuning/**",
+        "audit-api/src/test/java/com/sentinel/audit/tuning/**",
+        "audit-api/src/main/java/com/sentinel/audit/iso/**",
+        "audit-api/src/test/java/com/sentinel/audit/iso/**",
+        "audit-api/src/main/java/com/sentinel/audit/config/**",
+        "audit-api/src/test/java/com/sentinel/audit/config/**",
+        "audit-api/src/main/resources/db/**"
+      ]
+    },
+    "integracao-operacao": {
+      "nome": "Integração e operação",
+      "specs": [],
+      "eixos": [
+        "3 padrões de saída (SBOM, release)",
+        "5 integração",
+        "8 operação"
+      ],
+      "globs": [
+        "audit-api/src/main/java/com/sentinel/audit/resource/**",
+        "audit-api/src/test/java/com/sentinel/audit/resource/**",
+        "audit-api/src/main/java/com/sentinel/audit/mcp/**",
+        "audit-api/src/test/java/com/sentinel/audit/mcp/**",
+        "audit-api/src/main/java/com/sentinel/audit/security/**",
+        "audit-api/src/test/java/com/sentinel/audit/security/**",
+        "audit-cli/**",
+        "deploy/**",
+        "docker-compose.yml",
+        ".github/workflows/**"
+      ]
     }
+  },
+  "sinalizar_no_stage": {
+    ".github/**": "muda a CI do Sentinel: vale para todo o projeto",
+    "deploy/keycloak/**": "mexe em autenticação",
+    "audit-api/src/main/java/com/sentinel/audit/security/**": "mexe em autenticação e autorização",
+    "audit-api/src/main/resources/db/**": "migração de banco: difícil de desfazer"
   }
 }

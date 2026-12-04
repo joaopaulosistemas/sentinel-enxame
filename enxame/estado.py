@@ -11,7 +11,7 @@ _STATUS_DA_LACUNA = {"planejada": "planejando", "em-andamento": "codando", "agua
 MAX_EVENTOS = 50
 
 
-def montar(onda, agentes: list[dict], propostas: list[dict], metricas: dict, eventos: list[dict],
+def montar(onda, agentes: list[dict], stage: list[dict], metricas: dict, eventos: list[dict],
            agora: datetime | None = None) -> dict:
     for a in agentes:
         if a["status"] not in STATUS_VALIDOS:
@@ -21,7 +21,7 @@ def montar(onda, agentes: list[dict], propostas: list[dict], metricas: dict, eve
         "atualizado_em": (agora or datetime.now(timezone.utc)).isoformat(),
         "onda": onda,
         "agentes": agentes,
-        "propostas": propostas,
+        "stage": stage,
         "metricas": metricas,
         "eventos": eventos[-MAX_EVENTOS:],
     }
@@ -37,28 +37,42 @@ def eventos_anteriores(caminho: Path) -> list[dict]:
         return []
 
 
-def montar_do_quadro(quadro, mapa, eventos_novos: list[dict], anteriores: list[dict], agora: datetime | None = None) -> dict:
-    """Um agente por área do mapa; o status vem da lacuna da área na onda atual. `propostas` são as que esperam o João."""
+def montar_do_quadro(quadro, mapa, eventos_novos: list[dict], anteriores: list[dict], agora: datetime | None = None,
+                     stage: list[dict] | None = None, por_area: int = 1) -> dict:
+    """Uma mesa por vaga (`por_area` por área); o status vem da lacuna mais recente daquela vaga.
+
+    As mesas saem vaga por vaga (todas as vagas 1, depois as 2...), para o escritório pôr cada área numa coluna.
+    `stage` é a pilha do CEO (stage.itens).
+    """
+    from .quadro import nome_da_vaga
+
     onda = quadro.onda_atual()
     agentes = []
-    for chave, area in mapa.areas.items():
-        lacunas = [l for l in quadro.lacunas if l.area == chave and onda and l.onda == onda.numero]
-        ativa = next((l for l in reversed(lacunas) if l.status != "feito"), None) or (lacunas[-1] if lacunas else None)
-        status = _STATUS_DA_LACUNA.get(ativa.status, "aguardando-vaga") if ativa else "aguardando-vaga"
-        agentes.append({"id": f"trabalhador-{chave}", "nome": area.nome, "area": chave, "status": status,
-                        "lacuna": ativa.titulo if ativa else None, "lacuna_id": ativa.id if ativa else None,
-                        "proposta": f"propostas/{ativa.id}" if ativa and ativa.versao else None})
-    esperando = [l for l in quadro.lacunas if l.status == "aguardando-aprovacao"]
-    propostas = [{"posicao": n + 1, "lacuna": l.id, "area": l.area, "titulo": l.titulo, "versao": l.versao}
-                 for n, l in enumerate(esperando)]
+    for vaga in range(1, por_area + 1):
+        for chave, area in mapa.areas.items():
+            agente = nome_da_vaga(chave, vaga)
+            # lacuna antiga sem vaga numerada (antes das vagas por área) conta como a vaga 1
+            da_vaga = [l for l in quadro.lacunas if l.area == chave and l.onda is not None
+                       and (l.agente == agente or (vaga == 1 and l.agente in (None, f"trabalhador-{chave}")))]
+            ativa = next((l for l in reversed(da_vaga) if l.status in ("planejada", "em-andamento", "devolvida")), None)
+            if ativa is None and onda:
+                ativa = next((l for l in reversed(da_vaga) if l.onda == onda.numero), None)
+            status = _STATUS_DA_LACUNA.get(ativa.status, "aguardando-vaga") if ativa else "aguardando-vaga"
+            nome = area.nome if por_area == 1 else f"{area.nome} #{vaga}"
+            agentes.append({"id": agente, "nome": nome, "area": chave, "vaga": vaga, "status": status,
+                            "lacuna": ativa.titulo if ativa else None, "lacuna_id": ativa.id if ativa else None,
+                            "proposta": f"propostas/{ativa.id}" if ativa and ativa.versao else None})
+    if stage is None:
+        stage = [{"posicao": n + 1, "lacuna": l.id, "area": l.area, "titulo": l.titulo, "versao": l.versao}
+                 for n, l in enumerate(quadro.por_status("aguardando-aprovacao"))]
     metricas = {
         "aprovadas": sum(1 for l in quadro.lacunas if onda and l.onda == onda.numero and l.status == "feito"),
-        "aguardando_aprovacao": len(esperando),
+        "no_stage": len(stage),
         "backlog": len(quadro.por_status("backlog")),
         "em_andamento": sum(1 for l in quadro.lacunas if l.status in ("planejada", "em-andamento", "devolvida")),
     }
     eventos = [{"em": e["em"], "tipo": e["tipo"], "mensagem": e["mensagem"]} for e in eventos_novos]
-    return montar(onda.numero if onda else None, agentes, propostas, metricas, anteriores + eventos, agora)
+    return montar(onda.numero if onda else None, agentes, stage, metricas, anteriores + eventos, agora)
 
 
 def gravar(foto: dict, caminho: Path) -> None:

@@ -4,7 +4,7 @@
     "branch_base": "main",
     "_nota": "Só leitura: o Sentinel é intocável. O enxame clona, propõe e o João aprova."
   },
-  "trabalhadores_ativos": 2,
+  "trabalhadores_ativos": 6,
   "prazo_reivindicacao_horas": 8,
   "cota": {
     "limite_por_janela": 60
@@ -13,5 +13,6 @@
     "queda_max_recall_validacao_pontos": 1.0,
     "aumento_max_falso_positivo_pontos": 0.0,
     "duplicacao_max_pct": 3.0
-  }
+  },
+  "trabalhadores_por_area": 2
 }

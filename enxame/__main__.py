@@ -15,9 +15,9 @@
     python -m enxame preparar L-001                       cópia local do Sentinel em trabalho/L-001 (push bloqueado)
     python -m enxame propor L-001 --teste "cmd" [--teste ...] [--metricas-antes a.json] [--metricas-depois d.json]
                                   [--nao-verificado "..."]
-    python -m enxame propostas                            o que espera o João
-    python -m enxame aprovar L-001 [--motivo "..."]       só o João
-    python -m enxame rejeitar L-001 --motivo "..."        só o João
+    python -m enxame stage                                a pilha do CEO (o João): propostas esperando aprovação
+    python -m enxame aprovar L-001 [--motivo "..."]       só o CEO
+    python -m enxame rejeitar L-001 --motivo "..."        só o CEO
     python -m enxame rodada [--executar]
     python -m enxame escritorio
 
@@ -29,12 +29,14 @@ Código de saída 0 = liberado, 1 = vetado, 2 = erro de uso.
 from __future__ import annotations
 
 import argparse
+import fcntl
 import json
 import sys
+from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 
-from . import copia, escritorio, estado, extrair_regras, log, portoes, proposta, reivindicacoes
+from . import copia, escritorio, estado, extrair_regras, log, portoes, proposta, reivindicacoes, stage
 from .areas import MapaDeAreas
 from .gh import ErroGh, GitHub
 from .quadro import ErroDeQuadro, Quadro
@@ -88,10 +90,30 @@ def _registrar_decisao(raiz: Path, quadro: Quadro, mapa: MapaDeAreas, agora: dat
               "evidencia": evidencia}
     quadro.salvar(raiz / "estado/quadro.json")
     log.registrar(raiz / "estado/LOG.md", evento["em"], evento["onda"], mensagem, evidencia)
-    foto = estado.montar_do_quadro(quadro, mapa, [evento], estado.eventos_anteriores(raiz / "estado/estado.json"), agora)
+    pilha = stage.itens(quadro, raiz, mapa)
+    foto = estado.montar_do_quadro(quadro, mapa, [evento], estado.eventos_anteriores(raiz / "estado/estado.json"), agora, pilha,
+                                   _ler(raiz / "config/enxame.json", {}).get("trabalhadores_por_area", 1))
     estado.gravar(foto, raiz / "estado/estado.json")
+    stage.escrever(pilha, raiz / "stage/PILHA.md", agora.isoformat())
     if (raiz / "escritorio/modelo.html").exists():
         escritorio.gerar(foto, raiz / "escritorio/modelo.html", raiz / "escritorio/index.html")
+
+
+# Sem trava: só leem o estado, ou só escrevem na pasta da própria lacuna (preparar e propor demoram: rodam clone e
+# testes, e não podem segurar os outros trabalhadores).
+SEM_TRAVA = {"conferir-areas", "planejar", "stage", "propostas", "portoes", "preparar", "propor"}
+
+
+@contextmanager
+def trava_do_estado(raiz: Path):
+    """Vários trabalhadores rodam o enxame ao mesmo tempo: quem lê e regrava o estado espera a vez (flock)."""
+    (raiz / "estado").mkdir(parents=True, exist_ok=True)
+    with open(raiz / "estado/.trava", "a", encoding="utf-8") as arquivo:
+        fcntl.flock(arquivo, fcntl.LOCK_EX)
+        try:
+            yield
+        finally:
+            fcntl.flock(arquivo, fcntl.LOCK_UN)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -117,12 +139,19 @@ def main(argv: list[str] | None = None) -> int:
     pr.add_argument("--teste", action="append", default=[], help="comando rodado na cópia; repita para vários")
     pr.add_argument("--metricas-antes", type=Path); pr.add_argument("--metricas-depois", type=Path)
     pr.add_argument("--nao-verificado", action="append", default=[])
-    sub.add_parser("propostas")
+    sub.add_parser("stage", aliases=["propostas"])
     ap = sub.add_parser("aprovar"); ap.add_argument("lacuna"); ap.add_argument("--motivo", default="aprovada pelo João")
     rj = sub.add_parser("rejeitar"); rj.add_argument("lacuna"); rj.add_argument("--motivo", required=True)
     rd = sub.add_parser("rodada"); rd.add_argument("--executar", action="store_true", help="grava o estado (nunca escreve no Sentinel)")
     sub.add_parser("escritorio")
     args = p.parse_args(argv)
+    if args.comando in SEM_TRAVA:
+        return _executar(args)
+    with trava_do_estado(args.raiz):
+        return _executar(args)
+
+
+def _executar(args) -> int:
 
     raiz: Path = args.raiz
     if args.comando == "conferir-areas":
@@ -166,7 +195,10 @@ def main(argv: list[str] | None = None) -> int:
             _imprimir_vetos(vetos)
             return 1
         if nova.lacuna_id and quadro.lacuna(nova.lacuna_id).status == "planejada":
-            quadro.mover(nova.lacuna_id, "em-andamento", f"reivindicação {nova.id}", agora.isoformat(), agente=nova.agente)
+            planejada = quadro.lacuna(nova.lacuna_id)
+            # a vaga que a Cabeça escolheu no planejamento continua dona da lacuna
+            quadro.mover(nova.lacuna_id, "em-andamento", f"reivindicação {nova.id}", agora.isoformat(),
+                         agente=planejada.agente or nova.agente)
             quadro.salvar(caminho_quadro)
         ativas = [a for a in ativas if a.id != nova.id] + [nova]
         _gravar(caminho_ativas, {"ativas": [a.para_dict() for a in ativas]})
@@ -226,7 +258,8 @@ def main(argv: list[str] | None = None) -> int:
         if onda is None:
             print("Nenhuma onda aberta: a rodada abre a próxima quando houver backlog.")
             return 0
-        print(json.dumps(quadro.planejar(config["trabalhadores_ativos"], onda), ensure_ascii=False, indent=2))
+        print(json.dumps(quadro.planejar(config["trabalhadores_ativos"], onda, config.get("trabalhadores_por_area", 1)),
+                         ensure_ascii=False, indent=2))
         return 0
 
     if args.comando == "onda":
@@ -279,25 +312,28 @@ def main(argv: list[str] | None = None) -> int:
               f"{len(dados['testes']) - len(falhas)}/{len(dados['testes'])} teste(s) passaram. A próxima rodada da Cabeça avalia.")
         return 1 if falhas else 0
 
-    if args.comando == "propostas":
-        esperando = quadro.por_status("aguardando-aprovacao")
-        if not esperando:
-            print("Nenhuma proposta esperando aprovação.")
-        for l in esperando:
-            print(f"{l.id}  versão {l.versao}  {l.area:<22} {l.titulo}  → propostas/{l.id}/parecer.md")
+    if args.comando in ("stage", "propostas"):
+        pilha = stage.itens(quadro, raiz, mapa)
+        if not pilha:
+            print("Stage vazio: nenhuma proposta esperando o CEO.")
+        for i in pilha:
+            aviso = f"  conflita com {', '.join(i['conflitos'])}" if i["conflitos"] else ""
+            print(f"{i['posicao']}. {i['lacuna']}  versão {i['versao']}  testes {i['testes']}  {i['area']:<22} {i['titulo']}{aviso}")
+        if pilha:
+            print("Detalhes em stage/PILHA.md e propostas/<lacuna>/parecer.md.")
         return 0
 
     if args.comando in ("aprovar", "rejeitar"):
         try:
             l = quadro.lacuna(args.lacuna)
             if l.status != "aguardando-aprovacao":
-                raise ErroDeQuadro(f"{l.id} está em '{l.status}': só se decide proposta que espera aprovação.")
+                raise ErroDeQuadro(f"{l.id} está em '{l.status}': só se decide proposta que está no stage.")
             if args.comando == "aprovar":
                 quadro.mover(l.id, "feito", args.motivo, agora.isoformat())
-                mensagem = f"João aprovou a proposta {l.id} (versão {l.versao}). O Sentinel continua intocado até ele pedir a aplicação."
+                mensagem = f"CEO aprovou a proposta {l.id} (versão {l.versao}). O Sentinel continua intocado até ele pedir a aplicação."
             else:
                 quadro.mover(l.id, "devolvida", args.motivo, agora.isoformat(), versao_vetada=l.versao)
-                mensagem = f"João rejeitou a proposta {l.id} (versão {l.versao}): volta para {l.agente}."
+                mensagem = f"CEO rejeitou a proposta {l.id} (versão {l.versao}): volta para {l.agente}."
         except ErroDeQuadro as erro:
             print(f"ERRO {erro}")
             return 2
@@ -315,7 +351,8 @@ def main(argv: list[str] | None = None) -> int:
         foto = _ler(raiz / "estado/estado.json")
         if foto is None:
             # Antes da primeira rodada executada: o escritório mostra o quadro como está (sem onda, sem eventos).
-            foto = estado.montar_do_quadro(quadro, mapa, [], [], agora)
+            foto = estado.montar_do_quadro(quadro, mapa, [], [], agora, stage.itens(quadro, raiz, mapa),
+                                           config.get("trabalhadores_por_area", 1))
             print("Sem estado/estado.json: escritório montado direto do quadro.")
         escritorio.gerar(foto, raiz / "escritorio/modelo.html", raiz / "escritorio/index.html")
         print("escritorio/index.html gerado.")

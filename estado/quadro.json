@@ -2,8 +2,14 @@
   "ondas": [
     {
       "numero": 1,
-      "status": "aberta",
+      "status": "fechada",
       "aberta_em": "2026-12-04T16:00:56.698123+00:00",
+      "fechada_em": "2026-12-04T16:17:41.025837+00:00"
+    },
+    {
+      "numero": 2,
+      "status": "aberta",
+      "aberta_em": "2026-12-04T16:21:48.191328+00:00",
       "fechada_em": null
     }
   ],
@@ -14,10 +20,10 @@
       "area": "regras-precisao",
       "eixo": "1",
       "prioridade": 1,
-      "status": "em-andamento",
+      "status": "aguardando-aprovacao",
       "onda": 1,
       "agente": "trabalhador-regras-precisao",
-      "versao": null,
+      "versao": "18edb0aecc37",
       "versao_vetada": null,
       "historico": [
         {
@@ -37,6 +43,266 @@
           "de": "planejada",
           "para": "em-andamento",
           "motivo": "reivindicação R-L001-cmdi"
+        },
+        {
+          "em": "2026-12-04T16:12:20.151905+00:00",
+          "de": "em-andamento",
+          "para": "aguardando-aprovacao",
+          "motivo": "proposta 18edb0aecc37 passou nos portões"
+        }
+      ]
+    },
+    {
+      "id": "L-002",
+      "titulo": "OWASP Benchmark: reduzir o FPR de pathtraver e trustbound (hoje 54-65%) com sanitizadores genéricos (normalize, getFileName, validação por lista), sem olhar os casos de validação",
+      "area": "regras-precisao",
+      "eixo": "precisao",
+      "prioridade": 1,
+      "status": "em-andamento",
+      "onda": 2,
+      "agente": "trabalhador-regras-precisao-1",
+      "versao": null,
+      "versao_vetada": null,
+      "historico": [
+        {
+          "em": "2026-12-04T16:21:42.747304+00:00",
+          "de": null,
+          "para": "backlog",
+          "motivo": "criada"
+        },
+        {
+          "em": "2026-12-04T16:21:48.191328+00:00",
+          "de": "backlog",
+          "para": "planejada",
+          "motivo": "onda 2"
+        },
+        {
+          "em": "2026-12-04T16:24:06.877327+00:00",
+          "de": "planejada",
+          "para": "em-andamento",
+          "motivo": "reivindicação R-L002"
+        }
+      ]
+    },
+    {
+      "id": "L-003",
+      "titulo": "OWASP Benchmark cmdi: tirar os falsos positivos de switch sobre constante e da regra genérica de concatenação (sentinel-command-injection), sem olhar os casos de validação",
+      "area": "regras-precisao",
+      "eixo": "precisao",
+      "prioridade": 2,
+      "status": "planejada",
+      "onda": 2,
+      "agente": "trabalhador-regras-precisao-2",
+      "versao": null,
+      "versao_vetada": null,
+      "historico": [
+        {
+          "em": "2026-12-04T16:21:42.812470+00:00",
+          "de": null,
+          "para": "backlog",
+          "motivo": "criada"
+        },
+        {
+          "em": "2026-12-04T16:21:48.191328+00:00",
+          "de": "backlog",
+          "para": "planejada",
+          "motivo": "onda 2"
+        }
+      ]
+    },
+    {
+      "id": "L-004",
+      "titulo": "Taint entre métodos do mesmo arquivo: seguir o dado em new X().metodo(...) (16 falsos positivos de cmdi no treino vêm daí), medindo no conjunto de treino",
+      "area": "profundidade",
+      "eixo": "cobertura",
+      "prioridade": 1,
+      "status": "planejada",
+      "onda": 2,
+      "agente": "trabalhador-profundidade-1",
+      "versao": null,
+      "versao_vetada": null,
+      "historico": [
+        {
+          "em": "2026-12-04T16:21:42.883318+00:00",
+          "de": null,
+          "para": "backlog",
+          "motivo": "criada"
+        },
+        {
+          "em": "2026-12-04T16:21:48.191328+00:00",
+          "de": "backlog",
+          "para": "planejada",
+          "motivo": "onda 2"
+        }
+      ]
+    },
+    {
+      "id": "L-005",
+      "titulo": "Taint em coleções: lista com remove/get(i) não deve contaminar o elemento limpo (8 falsos positivos de cmdi no treino), medindo no conjunto de treino",
+      "area": "profundidade",
+      "eixo": "precisao",
+      "prioridade": 2,
+      "status": "planejada",
+      "onda": 2,
+      "agente": "trabalhador-profundidade-2",
+      "versao": null,
+      "versao_vetada": null,
+      "historico": [
+        {
+          "em": "2026-12-04T16:21:42.949329+00:00",
+          "de": null,
+          "para": "backlog",
+          "motivo": "criada"
+        },
+        {
+          "em": "2026-12-04T16:21:48.191328+00:00",
+          "de": "backlog",
+          "para": "planejada",
+          "motivo": "onda 2"
+        }
+      ]
+    },
+    {
+      "id": "L-006",
+      "titulo": "Dashboard e2e (Playwright): cobrir relatório da auditoria e filtros de achados, o que falta para o eixo 7 chegar a 3",
+      "area": "arquitetura-dashboard",
+      "eixo": "dashboard",
+      "prioridade": 1,
+      "status": "em-andamento",
+      "onda": 2,
+      "agente": "trabalhador-arquitetura-dashboard-1",
+      "versao": null,
+      "versao_vetada": null,
+      "historico": [
+        {
+          "em": "2026-12-04T16:21:43.008229+00:00",
+          "de": null,
+          "para": "backlog",
+          "motivo": "criada"
+        },
+        {
+          "em": "2026-12-04T16:21:48.191328+00:00",
+          "de": "backlog",
+          "para": "planejada",
+          "motivo": "onda 2"
+        },
+        {
+          "em": "2026-12-04T16:23:47.190027+00:00",
+          "de": "planejada",
+          "para": "em-andamento",
+          "motivo": "reivindicação R-L006"
+        }
+      ]
+    },
+    {
+      "id": "L-007",
+      "titulo": "Pacote de arquitetura: casos positivos e negativos que faltam nas regras de camadas (core-architecture), com remediação revisada",
+      "area": "arquitetura-dashboard",
+      "eixo": "arquitetura",
+      "prioridade": 2,
+      "status": "em-andamento",
+      "onda": 2,
+      "agente": "trabalhador-arquitetura-dashboard-2",
+      "versao": null,
+      "versao_vetada": null,
+      "historico": [
+        {
+          "em": "2026-12-04T16:21:43.072145+00:00",
+          "de": null,
+          "para": "backlog",
+          "motivo": "criada"
+        },
+        {
+          "em": "2026-12-04T16:21:48.191328+00:00",
+          "de": "backlog",
+          "para": "planejada",
+          "motivo": "onda 2"
+        },
+        {
+          "em": "2026-12-04T16:25:27.393664+00:00",
+          "de": "planejada",
+          "para": "em-andamento",
+          "motivo": "reivindicação R-L007"
+        }
+      ]
+    },
+    {
+      "id": "L-008",
+      "titulo": "Quality gate por código novo: separar achados novos dos legados entre duas execuções (fingerprint estável) e o gate barrar só os novos, com testes",
+      "area": "backend-qualidade",
+      "eixo": "4",
+      "prioridade": 1,
+      "status": "backlog",
+      "onda": null,
+      "agente": null,
+      "versao": null,
+      "versao_vetada": null,
+      "historico": [
+        {
+          "em": "2026-12-04T16:28:48.367259+00:00",
+          "de": null,
+          "para": "backlog",
+          "motivo": "criada"
+        }
+      ]
+    },
+    {
+      "id": "L-009",
+      "titulo": "Qualidade interna da API: testes unitários dos serviços sem teste (service/, insights/, review/), começando pelos que calculam nota e tendência",
+      "area": "backend-qualidade",
+      "eixo": "9",
+      "prioridade": 2,
+      "status": "backlog",
+      "onda": null,
+      "agente": null,
+      "versao": null,
+      "versao_vetada": null,
+      "historico": [
+        {
+          "em": "2026-12-04T16:28:49.075735+00:00",
+          "de": null,
+          "para": "backlog",
+          "motivo": "criada"
+        }
+      ]
+    },
+    {
+      "id": "L-010",
+      "titulo": "Integração: exit code do audit-cli por severidade e um workflow de exemplo que comenta o resultado no PR, com testes do CLI",
+      "area": "integracao-operacao",
+      "eixo": "5",
+      "prioridade": 1,
+      "status": "backlog",
+      "onda": null,
+      "agente": null,
+      "versao": null,
+      "versao_vetada": null,
+      "historico": [
+        {
+          "em": "2026-12-04T16:28:49.486938+00:00",
+          "de": null,
+          "para": "backlog",
+          "motivo": "criada"
+        }
+      ]
+    },
+    {
+      "id": "L-011",
+      "titulo": "Operação: chart Helm com probes, limites de recurso e imagem fixada por digest; conferir com helm template/kubeconform no lugar de um cluster real",
+      "area": "integracao-operacao",
+      "eixo": "8",
+      "prioridade": 2,
+      "status": "backlog",
+      "onda": null,
+      "agente": null,
+      "versao": null,
+      "versao_vetada": null,
+      "historico": [
+        {
+          "em": "2026-12-04T16:28:50.073965+00:00",
+          "de": null,
+          "para": "backlog",
+          "motivo": "criada"
         }
       ]
     }

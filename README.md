@@ -11,19 +11,20 @@ sentinel-enxame (este repo)                       sentinel (só leitura)
 │ trabalho/L-NNN  cópia local,   │◀── métricas ───│ CI da main ("antes") │
 │                 push bloqueado │                └──────────────────────┘
 │ propostas/L-NNN patch+testes+  │
-│                 métricas       │── parecer ──▶ João: aprovar / rejeitar
+│                 métricas       │── stage ────▶ CEO (João): aprovar / rejeitar
 │ estado.json → escritório       │
 └────────────────────────────────┘
 ```
 
 1. A Cabeça roda `python -m enxame rodada --executar` (manual por enquanto; agendada a cada 4h no D3).
-2. As lacunas vivem no quadro (`estado/quadro.json`): backlog → planejada → em-andamento → aguardando-aprovacao → feito (ou devolvida). A onda é um sprint que existe só no quadro.
+2. As lacunas vivem no quadro (`estado/quadro.json`): backlog → planejada → em-andamento → aguardando-aprovacao (stage) → feito (ou devolvida). A onda é um sprint que existe só no quadro.
 3. Cada trabalhador reivindica a lacuna e os caminhos antes de codar (`reivindicar`). Choques de área, arquivos quentes, sobreposição e regra duplicada são vetados.
 4. `preparar L-NNN` clona o Sentinel em `trabalho/L-NNN/` com três travas contra escrita: URL de push inválida, hook `pre-push` que recusa tudo e clone raso. O trabalhador coda e testa ali.
 5. `propor L-NNN --teste "..."` roda os testes na cópia e grava `propostas/L-NNN/` (`mudanca.patch`, `proposta.json`).
-6. A rodada passa os portões só com números (arquivos, testes, métricas) e escreve `parecer.md`. Veto devolve ao trabalhador; sem veto a proposta espera o João. Métrica que não pôde ser medida fica sem número e aparece como pendência no parecer.
-7. O João decide com `aprovar L-NNN` ou `rejeitar L-NNN --motivo "..."`. Aprovar não muda o Sentinel.
-8. A rodada grava o estado, o LOG e `escritorio/index.html`, que a Cabeça republica no mesmo link privado do João.
+6. A rodada passa os portões só com números (arquivos, testes, métricas) e escreve `parecer.md`. Veto devolve ao trabalhador; sem veto a proposta vai para o **stage**, a pilha do CEO (`stage/PILHA.md`). Métrica que não pôde ser medida fica sem número e aparece como pendência.
+7. O enxame não espera o CEO: proposta no stage libera a área e os caminhos reivindicados, a onda fecha com as lacunas no stage e a próxima começa. Duas propostas no stage que mexem no mesmo arquivo aparecem como conflito, para o CEO decidir a ordem.
+8. O João, o CEO, decide com `aprovar L-NNN` ou `rejeitar L-NNN --motivo "..."`. Aprovar não muda o Sentinel; rejeitar devolve a lacuna ao trabalhador.
+9. A rodada grava o estado, o LOG, a pilha e `escritorio/index.html`, que a Cabeça republica no mesmo link privado do João. No escritório, o CEO fica na sala do meio com a pilha do stage na mesa.
 
 Especificação completa: `specs/001-enxame-de-evolucao/` (Spec Kit) e a constituição em `.specify/memory/constitution.md`.
 
@@ -31,13 +32,14 @@ Especificação completa: `specs/001-enxame-de-evolucao/` (Spec Kit) e a constit
 
 | Caminho | O que é |
 |---|---|
-| `config/enxame.json` | Repositório alvo, nº de trabalhadores, prazo das reivindicações, limites dos portões |
-| `config/areas.json` | Dono de cada pasta do Sentinel, arquivos quentes (só a Cabeça) e caminhos proibidos (conjunto de validação) |
+| `config/enxame.json` | Repositório alvo (só leitura), trabalhadores em paralelo (`trabalhadores_ativos`: 6) e por área (`trabalhadores_por_area`: 2), prazo das reivindicações, limites dos portões |
+| `config/areas.json` | Dono de cada pasta do Sentinel (5 áreas), arquivos quentes (só a Cabeça), caminhos proibidos (conjunto de validação) e caminhos que o stage sinaliza ao CEO (CI, autenticação, migração de banco) |
 | `config/regras_existentes.json` | Assinaturas (CWE + linguagem + ponto de risco) das regras do Sentinel, geradas pelo `extrair-regras` |
 | `enxame/` | Núcleo em Python, só biblioteca padrão |
 | `.claude/agents/` | Cabeça, trabalhador e verificador |
 | `estado/` | Quadro, reivindicações ativas, estado do escritório e LOG |
 | `propostas/` | Uma pasta por lacuna: patch, proposta.json e parecer da Cabeça |
+| `stage/PILHA.md` | A pilha do CEO: propostas que passaram nos portões, com testes, métricas, conflitos e o comando para decidir |
 | `trabalho/` | Cópias locais do Sentinel (fora do git) |
 | `exemplos/` | Modelos de reivindicação e de resultado de proposta |
 | `escritorio/` | `modelo.html` (pixel art) e o `index.html` gerado a cada rodada |
@@ -56,9 +58,9 @@ python -m enxame reivindicar exemplos/reivindicacao-ok.json   # 0 = liberada, 1 
 python -m enxame renovar R-0001                               # sinal de vida do trabalhador
 python -m enxame preparar L-001                               # cópia local do Sentinel, push bloqueado
 python -m enxame propor L-001 --teste "python3 scripts/testar-pacote.py ..." --metricas-depois m.json
-python -m enxame propostas                                    # o que espera o João
-python -m enxame aprovar L-001                                # João
-python -m enxame rejeitar L-001 --motivo "..."                # João
+python -m enxame stage                                        # a pilha do CEO
+python -m enxame aprovar L-001                                # CEO
+python -m enxame rejeitar L-001 --motivo "..."                # CEO
 python -m enxame portoes exemplos/resultado-proposta-ok.json  # 0 = pode ir para o João
 python -m enxame escritorio                                   # regenera o index.html a partir do estado
 python -m enxame extrair-regras ../sentinel                   # regenera config/regras_existentes.json
@@ -70,7 +72,7 @@ Não precisa instalar nada: só Python 3.10 ou mais novo, que já vem no runner 
 
 ## Antes da primeira onda
 
-- `config/areas.json` foi conferido contra o Sentinel em 2026-12-04: 216 arquivos em Regras e precisão, 44 em Profundidade, 255 em Arquitetura e dashboard, nenhum com dois donos. Os demais ficam sem dono e só entram com pedido à Cabeça.
+- `config/areas.json` foi conferido contra o Sentinel em 2026-12-04: 216 arquivos em Regras e precisão, 44 em Profundidade, 255 em Arquitetura e dashboard, 224 em Backend e qualidade (eixos 4 e 9), 119 em Integração e operação (eixos 3, 5 e 8), nenhum com dois donos. Ficam sem dono de propósito: `scripts/` (a régua de medição), `docs/`, `specs/` e `.specify/`; mudança ali só com pedido à Cabeça.
 - Rodar `extrair-regras` de novo a cada onda, porque as regras do Sentinel mudam.
 - **Medição local:** recall e falso positivo exigem o OWASP Benchmark com o Semgrep rodando na cópia. Enquanto não der para medir na sessão, essas métricas saem como pendência no parecer, e o "antes" vem da última CI verde da `main` (anotação `metricas-enxame`, lida por REST).
 - **Só leitura no GitHub:** `enxame/gh.py` recusa qualquer chamada que não seja leitura, antes de ela chegar ao `gh`.

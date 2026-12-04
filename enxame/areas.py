@@ -62,8 +62,10 @@ class Area:
 
 
 class MapaDeAreas:
-    def __init__(self, areas: dict[str, Area], arquivos_quentes: list[str], proibidos: list[str] | None = None):
+    def __init__(self, areas: dict[str, Area], arquivos_quentes: list[str], proibidos: list[str] | None = None,
+                 sinalizar: dict[str, str] | None = None):
         self.areas = areas
+        self.sinalizar = dict(sinalizar or {})  # glob → motivo: não veta, mas o stage avisa o CEO
         self.arquivos_quentes = [normalizar(a) for a in arquivos_quentes]
         self.proibidos = [normalizar(a) for a in (proibidos or [])]
 
@@ -78,10 +80,15 @@ class MapaDeAreas:
             chave: Area(chave, a["nome"], tuple(a["globs"]), tuple(a.get("specs", [])))
             for chave, a in dados["areas"].items()
         }
-        return cls(areas, dados.get("arquivos_quentes", []), dados.get("proibidos", []))
+        return cls(areas, dados.get("arquivos_quentes", []), dados.get("proibidos", []), dados.get("sinalizar_no_stage", {}))
 
     def donos(self, caminho: str) -> list[str]:
         return [chave for chave, area in self.areas.items() if area.contem(caminho)]
+
+    def sinais(self, caminho: str) -> list[str]:
+        """Motivos para o CEO olhar com mais cuidado (CI, autenticação, migração de banco)."""
+        caminho = normalizar(caminho)
+        return [motivo for glob, motivo in self.sinalizar.items() if _glob_para_regex(glob).match(caminho)]
 
     def eh_quente(self, caminho: str) -> bool:
         caminho = normalizar(caminho)

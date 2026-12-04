@@ -89,16 +89,16 @@ class TestOndas(unittest.TestCase):
         q.abrir_onda().status = "fechada"
         self.assertEqual(q.abrir_onda().numero, 2)
 
-    def test_pronta_para_fechar_so_com_tudo_feito(self):
-        q = quadro_com(("a", "profundidade", 3))
+    def test_pronta_para_fechar_quando_tudo_esta_no_stage_ou_aprovado(self):
+        q = quadro_com(("a", "profundidade", 3), ("b", "regras-precisao", 3))
         onda = q.abrir_onda()
         self.assertFalse(q.onda_pronta_para_fechar(onda))
-        q.mover("L-001", "planejada", onda=1)
-        for status in ("em-andamento", "aguardando-aprovacao"):
-            q.mover("L-001", status)
-        self.assertFalse(q.onda_pronta_para_fechar(onda))
-        q.mover("L-001", "feito")
-        self.assertTrue(q.onda_pronta_para_fechar(onda))
+        for id in ("L-001", "L-002"):
+            q.mover(id, "planejada", onda=1); q.mover(id, "em-andamento")
+        q.mover("L-001", "aguardando-aprovacao")
+        self.assertFalse(q.onda_pronta_para_fechar(onda))  # L-002 ainda codando
+        q.mover("L-002", "aguardando-aprovacao"); q.mover("L-002", "feito")
+        self.assertTrue(q.onda_pronta_para_fechar(onda))  # L-001 no stage não segura a onda
 
 
 class TestPlanejar(unittest.TestCase):
@@ -115,6 +115,14 @@ class TestPlanejar(unittest.TestCase):
         onda = q.abrir_onda()
         q.mover("L-001", "planejada", onda=1)
         self.assertEqual([p["lacuna"] for p in q.planejar(3, onda)], ["L-003"])
+
+    def test_lacuna_no_stage_libera_a_area(self):
+        q = quadro_com(("a", "profundidade", 1), ("b", "profundidade", 2))
+        onda = q.abrir_onda()
+        q.mover("L-001", "planejada", onda=1); q.mover("L-001", "em-andamento")
+        self.assertEqual(q.planejar(2, onda), [])
+        q.mover("L-001", "aguardando-aprovacao")
+        self.assertEqual([p["lacuna"] for p in q.planejar(2, onda)], ["L-002"])
 
     def test_sem_vaga_nao_planeja(self):
         q = quadro_com(("a", "profundidade", 1), ("b", "regras-precisao", 1))

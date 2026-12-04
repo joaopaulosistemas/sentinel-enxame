@@ -1,7 +1,8 @@
 """Uma rodada da Cabeça: recolher, onda, avaliar propostas, fechar onda, planejar e gravar.
 
 O Sentinel é intocável: a rodada não escreve no GitHub. A onda existe só no quadro; o trabalho de cada lacuna chega
-como proposta em `propostas/L-NNN/`, a Cabeça passa os portões e a proposta aprovada nos portões espera o João.
+como proposta em `propostas/L-NNN/`, a Cabeça passa os portões e a proposta aprovada nos portões vai para o stage, a
+pilha do CEO (o João). O enxame não espera o CEO: a área fica livre e a onda fecha com as lacunas no stage.
 
 Seca por padrão: sem `executar=True`, nada é gravado nos arquivos de estado; o relatório mostra o que seria feito.
 """
@@ -11,14 +12,10 @@ import json
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from . import escritorio, estado, log, portoes, proposta, reivindicacoes
+from . import escritorio, estado, log, portoes, proposta, reivindicacoes, stage
 from .areas import MapaDeAreas
 from .quadro import Quadro
 from .reivindicacoes import Reivindicacao
-
-
-def nome_do_agente(area: str) -> str:
-    return f"trabalhador-{area}"
 
 
 class Rodada:
@@ -69,8 +66,9 @@ class Rodada:
             self._evento("onda-aberta", f"Onda {onda.numero} aberta (só no quadro: o Sentinel não é tocado).")
         return onda
 
-    def avaliar_propostas(self, onda) -> None:
-        for l in self.quadro.lacunas_da_onda(onda.numero):
+    def avaliar_propostas(self) -> None:
+        """Toda proposta nova, de qualquer onda (uma devolvida pode voltar depois que a onda dela fechou)."""
+        for l in self.quadro.lacunas:
             if l.status not in ("em-andamento", "devolvida"):
                 continue
             dados = proposta.carregar(self.raiz, l.id)
@@ -91,43 +89,52 @@ class Rodada:
             else:
                 self.quadro.mover(l.id, "aguardando-aprovacao", f"proposta {dados['versao']} passou nos portões",
                                   self.quando, versao=dados["versao"])
+                # A proposta está congelada no stage: a reivindicação acaba e os caminhos ficam livres para o próximo.
+                # Se o CEO rejeitar, o trabalhador reivindica de novo (lacuna devolvida aceita reivindicação).
+                self.reivs = [r for r in self.reivs if r.lacuna_id != l.id]
                 sem = f"; sem número: {', '.join(pendentes)}" if pendentes else ""
-                self._evento("aguardando-aprovacao", f"Proposta {l.id} pronta para o João aprovar.",
+                self._evento("aguardando-aprovacao", f"Proposta {l.id} entrou no stage: espera o CEO.",
                              f"propostas/{l.id}/ (versão {dados['versao']}){sem}")
 
     def fechar_onda_se_pronta(self, onda) -> bool:
         if not self.quadro.onda_pronta_para_fechar(onda):
             return False
         onda.status, onda.fechada_em = "fechada", self.quando
-        aprovadas = ", ".join(l.id for l in self.quadro.lacunas_da_onda(onda.numero))
-        self._evento("onda-fechada", f"Onda {onda.numero} fechada: todas as propostas aprovadas pelo João ({aprovadas}).")
+        lacunas = self.quadro.lacunas_da_onda(onda.numero)
+        no_stage = [l.id for l in lacunas if l.status == "aguardando-aprovacao"]
+        aprovadas = [l.id for l in lacunas if l.status == "feito"]
+        self._evento("onda-fechada", f"Onda {onda.numero} fechada: {len(aprovadas)} aprovada(s), {len(no_stage)} no stage do CEO.",
+                     ", ".join(no_stage + aprovadas))
         return True
 
     def planejar(self, onda) -> None:
-        for escolha in self.quadro.planejar(self.config["trabalhadores_ativos"], onda):
-            agente = nome_do_agente(escolha["area"])
+        por_area = self.config.get("trabalhadores_por_area", 1)
+        for escolha in self.quadro.planejar(self.config["trabalhadores_ativos"], onda, por_area):
+            agente = escolha["agente"]
             self.quadro.mover(escolha["lacuna"], "planejada", f"onda {onda.numero}", self.quando, onda=onda.numero, agente=agente)
-            escolha["agente"] = agente
             self.despachar.append(escolha)
             self._evento("planejada", f"{escolha['lacuna']} ({escolha['area']}) despachada para {agente}.")
 
     # ---------- execução ----------
     def rodar(self) -> dict:
         self.recolher()
+        self.avaliar_propostas()
         onda = self.garantir_onda()
         if onda is not None:
-            self.avaliar_propostas(onda)
             if self.fechar_onda_se_pronta(onda):
                 onda = self.garantir_onda()  # backlog sobrando abre a próxima na mesma rodada
             if onda is not None and onda.status == "aberta":
                 self.planejar(onda)
+        self.pilha = stage.itens(self.quadro, self.raiz, self.mapa)
         foto = estado.montar_do_quadro(self.quadro, self.mapa, self.eventos,
-                                       estado.eventos_anteriores(self.raiz / "estado/estado.json"), self.agora)
+                                       estado.eventos_anteriores(self.raiz / "estado/estado.json"), self.agora, self.pilha,
+                                       self.config.get("trabalhadores_por_area", 1))
         if self.executar:
             self.gravar(foto)
         atual = self.quadro.onda_atual()
         return {"executado": self.executar, "onda": atual.numero if atual else None, "despachar": self.despachar,
-                "aguardando_aprovacao": [l.id for l in self.quadro.por_status("aguardando-aprovacao")],
+                "stage": [i["lacuna"] for i in self.pilha],
+                "devolvidas": [l.id for l in self.quadro.por_status("devolvida")],
                 "eventos": self.eventos, "estado": foto}
 
     def gravar(self, foto: dict) -> None:
@@ -137,6 +144,7 @@ class Rodada:
         (self.raiz / "estado/reivindicacoes.json").write_text(
             json.dumps({"ativas": [r.para_dict() for r in self.reivs]}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         estado.gravar(foto, self.raiz / "estado/estado.json")
+        stage.escrever(self.pilha, self.raiz / "stage/PILHA.md", self.quando)
         escritorio.gerar(foto, self.raiz / "escritorio/modelo.html", self.raiz / "escritorio/index.html")
         for e in self.eventos:
             log.registrar(self.raiz / "estado/LOG.md", e["em"], e["onda"], e["mensagem"], e["evidencia"])

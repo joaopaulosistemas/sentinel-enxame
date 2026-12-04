@@ -264,6 +264,31 @@ class TestExtrairRegras(unittest.TestCase):
             self.assertEqual(gerado["regras"][0]["origem"], "audit-rules/packs/core-security/rules/sentinel-injection.yml")
 
 
+class TestAreasNovas(unittest.TestCase):
+    def setUp(self):
+        self.mapa = MapaDeAreas.carregar(RAIZ / "config/areas.json")
+
+    def test_cada_pasta_tem_um_dono(self):
+        casos = {
+            "audit-api/src/main/java/com/sentinel/audit/service/AuditService.java": ["backend-qualidade"],
+            "audit-api/src/test/java/com/sentinel/audit/insights/XTest.java": ["backend-qualidade"],
+            "audit-api/src/main/resources/db/migration/V9__x.sql": ["backend-qualidade"],
+            "audit-api/src/main/java/com/sentinel/audit/mcp/Servidor.java": ["integracao-operacao"],
+            "audit-cli/src/main/java/Cli.java": ["integracao-operacao"],
+            "deploy/helm/values.yaml": ["integracao-operacao"],
+            ".github/workflows/ci.yml": ["integracao-operacao"],
+            "audit-api/src/main/java/com/sentinel/audit/analyzer/SarifReader.java": ["profundidade"],
+            "scripts/medir.sh": [],
+        }
+        for caminho, esperado in casos.items():
+            self.assertEqual(self.mapa.donos(caminho), esperado, caminho)
+
+    def test_sinais_para_o_ceo(self):
+        self.assertTrue(self.mapa.sinais(".github/workflows/ci.yml"))
+        self.assertTrue(self.mapa.sinais("audit-api/src/main/java/com/sentinel/audit/security/Oidc.java"))
+        self.assertEqual(self.mapa.sinais("audit-cli/pom.xml"), [])
+
+
 class TestConferirAreas(unittest.TestCase):
     def montar(self, s, arquivos):
         for a in arquivos:
@@ -273,7 +298,8 @@ class TestConferirAreas(unittest.TestCase):
 
     def test_mapa_real_sem_conflito_passa(self):
         with tempfile.TemporaryDirectory() as s:
-            self.montar(s, ["audit-rules/packs/core-security/rules/a.yml", "audit-api/joern/q.sc", "audit-dashboard/src/App.tsx"])
+            self.montar(s, ["audit-rules/packs/core-security/rules/a.yml", "audit-api/joern/q.sc", "audit-dashboard/src/App.tsx",
+                            "audit-api/src/main/java/com/sentinel/audit/service/S.java", "audit-cli/pom.xml"])
             self.assertEqual(main(["--raiz", str(RAIZ), "conferir-areas", s]), 0)
 
     def test_area_sem_arquivo_falha(self):

@@ -50,3 +50,8 @@
 - [x] T033 Portões sobre a proposta (`testes-falharam`, `proposta-vazia`); métrica sem número vira pendência para o João
 - [x] T034 Quadro: `revisao` → `aguardando-aprovacao`; onda só no quadro; `aprovar`/`rejeitar` do João; fila de merge e verificador de PR removidos
 - [x] T035 Escritório: painel "Esperando você" no lugar da fila de merge
+- [x] T036 Stage: `stage.py` monta a pilha do CEO (`stage/PILHA.md` e `stage` no estado), com conflitos entre propostas
+- [x] T037 Proposta no stage libera a área e a reivindicação; a onda fecha com lacunas no stage; devolvida de onda fechada volta a ser avaliada
+- [x] T038 Escritório: sala do CEO com a pilha na mesa e o painel "Mesa do CEO · stage"
+- [x] T039 Vagas por área: `trabalhadores_por_area` (2) e `trabalhadores_ativos` (6); vaga `trabalhador-<área>-<n>`; escritório com uma coluna por área e uma fileira por vaga
+- [x] T040 Trava (`flock` em `estado/.trava`) nos comandos que regravam o estado, para trabalhadores em paralelo

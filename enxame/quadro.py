@@ -18,7 +18,8 @@ TRANSICOES = {
     "devolvida": {"aguardando-aprovacao", "backlog"},
     "feito": set(),
 }
-OCUPADAS = {"planejada", "em-andamento", "aguardando-aprovacao", "devolvida"}
+OCUPADAS = {"planejada", "em-andamento", "devolvida"}  # no stage, a área fica livre: o enxame segue
+NO_STAGE_OU_FEITA = {"aguardando-aprovacao", "feito"}
 
 
 class ErroDeQuadro(ValueError):
@@ -149,24 +150,43 @@ class Quadro:
 
     def onda_pronta_para_fechar(self, onda: Onda) -> bool:
         lacunas = self.lacunas_da_onda(onda.numero)
-        return onda.status == "aberta" and bool(lacunas) and all(l.status == "feito" for l in lacunas)
+        return onda.status == "aberta" and bool(lacunas) and all(l.status in NO_STAGE_OU_FEITA for l in lacunas)
 
     # ---------- planejamento ----------
     def areas_ocupadas(self) -> set[str]:
         return {l.area for l in self.lacunas if l.status in OCUPADAS}
 
-    def planejar(self, vagas: int, onda: Onda) -> list[dict]:
-        """Escolhe, para cada área livre, a lacuna de maior prioridade do backlog, até preencher as vagas."""
-        ocupadas = self.areas_ocupadas()
-        livres = max(0, vagas - len(ocupadas))
+    def vagas_ocupadas(self) -> dict[str, list[str]]:
+        """Por área, os agentes (vagas) com lacuna em curso."""
+        ocupadas: dict[str, list[str]] = {}
+        for l in self.lacunas:
+            if l.status in OCUPADAS:
+                ocupadas.setdefault(l.area, []).append(l.agente or "")
+        return ocupadas
+
+    def planejar(self, vagas: int, onda: Onda, por_area: int = 1) -> list[dict]:
+        """Escolhe lacunas do backlog por prioridade, até `por_area` trabalhadores por área e `vagas` no total.
+
+        Cada escolha leva a vaga livre de menor número da área: `trabalhador-<área>-<n>`. Duas pessoas da mesma área
+        nunca mexem nos mesmos arquivos ao mesmo tempo: quem barra é a reivindicação (veto de sobreposição).
+        """
+        ocupadas = self.vagas_ocupadas()
+        livres = max(0, vagas - sum(len(v) for v in ocupadas.values()))
         candidatas = sorted(self.por_status("backlog"), key=lambda l: (l.prioridade, l.id))
         escolhidas: list[dict] = []
         for l in candidatas:
             if len(escolhidas) >= livres:
                 break
-            if l.area in ocupadas:
+            da_area = ocupadas.setdefault(l.area, [])
+            if len(da_area) >= por_area:
                 continue
-            ocupadas.add(l.area)
-            escolhidas.append({"lacuna": l.id, "titulo": l.titulo, "area": l.area, "onda": onda.numero,
+            vaga = next(n for n in range(1, por_area + 1) if nome_da_vaga(l.area, n) not in da_area)
+            agente = nome_da_vaga(l.area, vaga)
+            da_area.append(agente)
+            escolhidas.append({"lacuna": l.id, "titulo": l.titulo, "area": l.area, "onda": onda.numero, "agente": agente,
                                "copia": f"trabalho/{l.id}", "proposta": f"propostas/{l.id}"})
         return escolhidas
+
+
+def nome_da_vaga(area: str, numero: int) -> str:
+    return f"trabalhador-{area}-{numero}"

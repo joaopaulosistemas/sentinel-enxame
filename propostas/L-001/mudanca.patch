@@ -1,0 +1,184 @@
+diff --git a/audit-rules/packs/core-security/remediation/remediation.yml b/audit-rules/packs/core-security/remediation/remediation.yml
+index e9a03a9..6255259 100644
+--- a/audit-rules/packs/core-security/remediation/remediation.yml
++++ b/audit-rules/packs/core-security/remediation/remediation.yml
+@@ -321,7 +321,7 @@
+   regression-risk: LOW
+ 
+ - key: "sentinel-command-injection-requisicao"
+-  summary: "Não passe dado da requisição ao sistema operacional. Valide contra lista permitida e use argumentos separados no ProcessBuilder."
++  summary: "Não passe dado da requisição ao sistema operacional. Valide contra lista permitida e use argumentos separados no ProcessBuilder. Variáveis de ambiente do processo (exec(cmd, env), ProcessBuilder.environment()) só com nomes e valores fixos ou validados: LD_PRELOAD e PATH também executam código."
+   before: "Runtime.getRuntime().exec(request.getParameter(\"host\"));"
+   after: |-
+     if (!host.matches("[A-Za-z0-9.-]{1,253}")) throw new IllegalArgumentException();
+diff --git a/audit-rules/packs/core-security/rules/sentinel-injection.yml b/audit-rules/packs/core-security/rules/sentinel-injection.yml
+index a278611..ddf56e9 100644
+--- a/audit-rules/packs/core-security/rules/sentinel-injection.yml
++++ b/audit-rules/packs/core-security/rules/sentinel-injection.yml
+@@ -133,18 +133,51 @@ rules:
+       - pattern: $M.put($K, $X)
+         from: $X
+         to: $M
++    # Só receptor Runtime/ProcessBuilder: exec(...) e command(...) também existem em CLIs, executores e serviços de domínio.
+     pattern-sinks:
+       - patterns:
+           - pattern-either:
+-              - pattern: $R.exec($CMD, ...)
++              - pattern: Runtime.getRuntime().exec($CMD, ...)
++              - pattern: (Runtime $R).exec($CMD, ...)
++              - pattern: (java.lang.Runtime $R).exec($CMD, ...)
+               - pattern: new ProcessBuilder($CMD, ...)
+-              - pattern: $PB.command($CMD, ...)
++              - pattern: new java.lang.ProcessBuilder($CMD, ...)
++              # ProcessBuilder criado vazio e preenchido depois: pb.command(lista) / pb.command(vetor)
++              - pattern: (ProcessBuilder $PB).command($CMD, ...)
++              - pattern: (java.lang.ProcessBuilder $PB).command($CMD, ...)
++              - pattern: new ProcessBuilder(...).command($CMD, ...)
+           - focus-metavariable: $CMD
+-      # variáveis de ambiente do processo (LD_PRELOAD, PATH...) também executam código do atacante
++      # variáveis de ambiente do processo (LD_PRELOAD, PATH...) também executam código do atacante:
++      # exec(cmd, env[, dir]) e o mapa devolvido por ProcessBuilder.environment()
+       - patterns:
+-          - pattern: $R.exec($CMD, $ENV, ...)
++          - pattern-either:
++              - pattern: Runtime.getRuntime().exec($CMD, $ENV, ...)
++              - pattern: (Runtime $R).exec($CMD, $ENV, ...)
++              - pattern: (java.lang.Runtime $R).exec($CMD, $ENV, ...)
++          - focus-metavariable: $ENV
++      - patterns:
++          - pattern-either:
++              - pattern: (ProcessBuilder $PB).environment().put($K, $ENV)
++              - pattern: (java.lang.ProcessBuilder $PB).environment().put($K, $ENV)
++              - patterns:
++                  - pattern-inside: |
++                      $E = (ProcessBuilder $PB).environment();
++                      ...
++                  - pattern: $E.put($K, $ENV)
+           - focus-metavariable: $ENV
+     pattern-sanitizers:
++      # Leitura de um mapa pela mesma chave constante em que só se guardou texto constante: o valor é constante,
++      # mesmo que outra chave do mapa guarde dado da requisição (o propagador de map.put marca o mapa inteiro).
++      - patterns:
++          - pattern-inside: |
++              $MAP.put("$CHAVE", "$VALOR");
++              ...
++          - pattern-not-inside: |
++              $MAP.put("$CHAVE", "$VALOR");
++              ...
++              $MAP.put("$CHAVE", $OUTRO);
++              ...
++          - pattern: $MAP.get("$CHAVE")
+       - patterns:
+           - pattern: $ENC.$F(...)
+           - metavariable-regex:
+diff --git a/audit-rules/packs/core-security/tests/sentinel-injection.java b/audit-rules/packs/core-security/tests/sentinel-injection.java
+index 72ab6e5..9c561aa 100644
+--- a/audit-rules/packs/core-security/tests/sentinel-injection.java
++++ b/audit-rules/packs/core-security/tests/sentinel-injection.java
+@@ -187,6 +187,106 @@ class PropagacaoEmColecoes {
+     }
+ }
+ 
++// exec com ambiente, ProcessBuilder.command(...) e ProcessBuilder.environment(): só em receptor Runtime/ProcessBuilder.
++class CmdiExecAmbienteECommand {
++    interface Comando {
++        void exec(String linha);
++        Comando command(String nome);
++    }
++
++    void execTextoComAmbiente(javax.servlet.http.HttpServletRequest request) throws Exception {
++        String bar = request.getParameter("e");
++        String[] argsEnv = {bar};
++        Runtime r = Runtime.getRuntime();
++        // ruleid: sentinel-command-injection-requisicao
++        r.exec("/bin/ls", argsEnv, new java.io.File("/tmp"));
++    }
++
++    void execAmbienteConstante(javax.servlet.http.HttpServletRequest request) throws Exception {
++        String[] argsEnv = {"Foo=bar"};
++        Runtime r = Runtime.getRuntime();
++        // ok: sentinel-command-injection-requisicao
++        r.exec("/bin/ls", argsEnv);
++    }
++
++    void commandComLista(javax.servlet.http.HttpServletRequest request) throws Exception {
++        String bar = request.getHeader("X-Cmd");
++        java.util.List<String> argList = new java.util.ArrayList<String>();
++        argList.add("sh");
++        argList.add("-c");
++        argList.add("echo " + bar);
++        ProcessBuilder pb = new ProcessBuilder();
++        // ruleid: sentinel-command-injection-requisicao
++        pb.command(argList);
++        pb.start();
++    }
++
++    void commandComVetor(javax.servlet.http.HttpServletRequest request) throws Exception {
++        String bar = request.getParameter("c");
++        String[] args = {"sh", "-c", "echo " + bar};
++        ProcessBuilder pb = new ProcessBuilder();
++        // ruleid: sentinel-command-injection-requisicao
++        pb.command(args);
++    }
++
++    void ambienteDoProcessBuilder(javax.servlet.http.HttpServletRequest request) throws Exception {
++        String bar = request.getParameter("lib");
++        ProcessBuilder pb = new ProcessBuilder("/usr/bin/relatorio");
++        // ruleid: sentinel-command-injection-requisicao
++        pb.environment().put("LD_PRELOAD", bar);
++        java.util.Map<String, String> env = pb.environment();
++        // ruleid: sentinel-command-injection-requisicao
++        env.put("PATH", bar);
++        // ok: sentinel-command-injection-requisicao
++        env.put("LANG", "C.UTF-8");
++        pb.start();
++    }
++
++    void receptorQueNaoEProcesso(javax.servlet.http.HttpServletRequest request, Comando cli) throws Exception {
++        String bar = request.getParameter("c");
++        // ok: sentinel-command-injection-requisicao
++        cli.exec(bar);
++        // ok: sentinel-command-injection-requisicao
++        cli.command(bar);
++        java.util.Map<String, String> filtros = new java.util.HashMap<String, String>();
++        // ok: sentinel-command-injection-requisicao
++        filtros.put("nome", bar);
++    }
++
++    void mapaLidoPelaChaveConstante(javax.servlet.http.HttpServletRequest request) throws Exception {
++        String param = request.getParameter("c");
++        java.util.HashMap<String, Object> map = new java.util.HashMap<String, Object>();
++        map.put("keyA", "a_Value");
++        map.put("keyB", param);
++        String bar = (String) map.get("keyA");
++        String[] env = {bar};
++        // ok: sentinel-command-injection-requisicao
++        Runtime.getRuntime().exec(new String[] {"/bin/ls"}, env);
++    }
++
++    void mapaLidoPelaChaveDoUsuario(javax.servlet.http.HttpServletRequest request) throws Exception {
++        String param = request.getParameter("c");
++        java.util.HashMap<String, Object> map = new java.util.HashMap<String, Object>();
++        map.put("keyA", "a_Value");
++        map.put("keyB", param);
++        String bar = (String) map.get("keyB");
++        String[] env = {bar};
++        // ruleid: sentinel-command-injection-requisicao
++        Runtime.getRuntime().exec(new String[] {"/bin/ls"}, env);
++    }
++
++    void mapaChaveConstanteSobrescrita(javax.servlet.http.HttpServletRequest request) throws Exception {
++        String param = request.getParameter("c");
++        java.util.HashMap<String, Object> map = new java.util.HashMap<String, Object>();
++        map.put("keyA", "a_Value");
++        map.put("keyA", param);
++        String bar = (String) map.get("keyA");
++        String[] env = {bar};
++        // ruleid: sentinel-command-injection-requisicao
++        Runtime.getRuntime().exec(new String[] {"/bin/ls"}, env);
++    }
++}
++
+ class InjecaoComShellEmVariavel {
+ 
+     void shellPorSistemaOperacional(String comando, boolean windows) throws Exception {

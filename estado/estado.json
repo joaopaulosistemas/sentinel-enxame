@@ -1,42 +1,147 @@
 {
   "versao": 1,
-  "atualizado_em": "2026-12-04T16:00:56.698123+00:00",
-  "onda": 1,
+  "atualizado_em": "2026-12-04T16:28:54.182226+00:00",
+  "onda": 2,
   "agentes": [
     {
-      "id": "trabalhador-regras-precisao",
-      "nome": "Regras e precisão",
+      "id": "trabalhador-regras-precisao-1",
+      "nome": "Regras e precisão #1",
       "area": "regras-precisao",
-      "status": "planejando",
-      "lacuna": "OWASP Benchmark: subir cmdi (hoje 0,06) tratando exec com argumentos de ambiente e ProcessBuilder.command(...), sem olhar os casos de validação",
-      "lacuna_id": "L-001",
+      "vaga": 1,
+      "status": "codando",
+      "lacuna": "OWASP Benchmark: reduzir o FPR de pathtraver e trustbound (hoje 54-65%) com sanitizadores genéricos (normalize, getFileName, validação por lista), sem olhar os casos de validação",
+      "lacuna_id": "L-002",
       "proposta": null
     },
     {
-      "id": "trabalhador-profundidade",
-      "nome": "Profundidade",
+      "id": "trabalhador-profundidade-1",
+      "nome": "Profundidade #1",
       "area": "profundidade",
+      "vaga": 1,
+      "status": "planejando",
+      "lacuna": "Taint entre métodos do mesmo arquivo: seguir o dado em new X().metodo(...) (16 falsos positivos de cmdi no treino vêm daí), medindo no conjunto de treino",
+      "lacuna_id": "L-004",
+      "proposta": null
+    },
+    {
+      "id": "trabalhador-arquitetura-dashboard-1",
+      "nome": "Arquitetura e dashboard #1",
+      "area": "arquitetura-dashboard",
+      "vaga": 1,
+      "status": "codando",
+      "lacuna": "Dashboard e2e (Playwright): cobrir relatório da auditoria e filtros de achados, o que falta para o eixo 7 chegar a 3",
+      "lacuna_id": "L-006",
+      "proposta": null
+    },
+    {
+      "id": "trabalhador-backend-qualidade-1",
+      "nome": "Backend e qualidade #1",
+      "area": "backend-qualidade",
+      "vaga": 1,
       "status": "aguardando-vaga",
       "lacuna": null,
       "lacuna_id": null,
       "proposta": null
     },
     {
-      "id": "trabalhador-arquitetura-dashboard",
-      "nome": "Arquitetura e dashboard",
+      "id": "trabalhador-integracao-operacao-1",
+      "nome": "Integração e operação #1",
+      "area": "integracao-operacao",
+      "vaga": 1,
+      "status": "aguardando-vaga",
+      "lacuna": null,
+      "lacuna_id": null,
+      "proposta": null
+    },
+    {
+      "id": "trabalhador-regras-precisao-2",
+      "nome": "Regras e precisão #2",
+      "area": "regras-precisao",
+      "vaga": 2,
+      "status": "planejando",
+      "lacuna": "OWASP Benchmark cmdi: tirar os falsos positivos de switch sobre constante e da regra genérica de concatenação (sentinel-command-injection), sem olhar os casos de validação",
+      "lacuna_id": "L-003",
+      "proposta": null
+    },
+    {
+      "id": "trabalhador-profundidade-2",
+      "nome": "Profundidade #2",
+      "area": "profundidade",
+      "vaga": 2,
+      "status": "planejando",
+      "lacuna": "Taint em coleções: lista com remove/get(i) não deve contaminar o elemento limpo (8 falsos positivos de cmdi no treino), medindo no conjunto de treino",
+      "lacuna_id": "L-005",
+      "proposta": null
+    },
+    {
+      "id": "trabalhador-arquitetura-dashboard-2",
+      "nome": "Arquitetura e dashboard #2",
       "area": "arquitetura-dashboard",
+      "vaga": 2,
+      "status": "codando",
+      "lacuna": "Pacote de arquitetura: casos positivos e negativos que faltam nas regras de camadas (core-architecture), com remediação revisada",
+      "lacuna_id": "L-007",
+      "proposta": null
+    },
+    {
+      "id": "trabalhador-backend-qualidade-2",
+      "nome": "Backend e qualidade #2",
+      "area": "backend-qualidade",
+      "vaga": 2,
+      "status": "aguardando-vaga",
+      "lacuna": null,
+      "lacuna_id": null,
+      "proposta": null
+    },
+    {
+      "id": "trabalhador-integracao-operacao-2",
+      "nome": "Integração e operação #2",
+      "area": "integracao-operacao",
+      "vaga": 2,
       "status": "aguardando-vaga",
       "lacuna": null,
       "lacuna_id": null,
       "proposta": null
     }
   ],
-  "propostas": [],
+  "stage": [
+    {
+      "lacuna": "L-001",
+      "titulo": "OWASP Benchmark: subir cmdi (hoje 0,06) tratando exec com argumentos de ambiente e ProcessBuilder.command(...), sem olhar os casos de validação",
+      "area": "regras-precisao",
+      "agente": "trabalhador-regras-precisao",
+      "onda": 1,
+      "versao": "18edb0aecc37",
+      "entrou_em": "2026-12-04T16:12:20.151905+00:00",
+      "arquivos": [
+        "audit-rules/packs/core-security/remediation/remediation.yml",
+        "audit-rules/packs/core-security/rules/sentinel-injection.yml",
+        "audit-rules/packs/core-security/tests/sentinel-injection.java"
+      ],
+      "testes": "3/3",
+      "metricas_depois": {
+        "recall_validacao": 85.7,
+        "falso_positivo": 41.4,
+        "regras_sem_teste": [],
+        "duplicacao_pct": 0.0
+      },
+      "pendencias": [
+        "recall_validacao_antes",
+        "falso_positivo_antes"
+      ],
+      "nao_verificado": [
+        "Validação OWASP Benchmark (só números do script): cmdi ficou igual, 0,190 antes e depois (TPR 0,846, FPR 0,656); recall 85,7% e FP 41,4% agregados iguais aos da base medida localmente com Opengrep v1.30.0. O ganho só apareceu no treino (cmdi 0,453 -> 0,531, FP 35 -> 30, TPR 100% mantido). Medição local com Opengrep v1.30.0 e Semgrep 1.172.0, não na CI. Os 16 FP de treino via new Test().doSomething(...) (chamada opaca ao taint intraprocedural), 8 de lista com remove/get(i), 3 de switch constante e 2 da regra genérica sentinel-command-injection não foram tratados. Não rodei mvn test/PackToolTest (Java/Quarkus só na CI). duplicacao_pct = 0,0 com jscpd fixado do repo, mas o único .java alterado é de tests/, que o jscpd ignora. Versão do core-security/pack.yml não foi subida (fora da reivindicação; LOG.md e PLACAR.md são arquivos quentes e não foram tocados). Campo commit das métricas = base 70677b7, pois a mudança não está commitada na cópia."
+      ],
+      "conflitos": [],
+      "avisos": [],
+      "posicao": 1
+    }
+  ],
   "metricas": {
     "aprovadas": 0,
-    "aguardando_aprovacao": 0,
-    "backlog": 0,
-    "em_andamento": 1
+    "no_stage": 1,
+    "backlog": 4,
+    "em_andamento": 6
   },
   "eventos": [
     {
@@ -48,6 +153,51 @@
       "em": "2026-12-04T16:00:56.698123+00:00",
       "tipo": "planejada",
       "mensagem": "L-001 (regras-precisao) despachada para trabalhador-regras-precisao."
+    },
+    {
+      "em": "2026-12-04T16:12:20.151905+00:00",
+      "tipo": "aguardando-aprovacao",
+      "mensagem": "Proposta L-001 pronta para o João aprovar."
+    },
+    {
+      "em": "2026-12-04T16:17:41.025837+00:00",
+      "tipo": "onda-fechada",
+      "mensagem": "Onda 1 fechada: 0 aprovada(s), 1 no stage do CEO."
+    },
+    {
+      "em": "2026-12-04T16:21:48.191328+00:00",
+      "tipo": "onda-aberta",
+      "mensagem": "Onda 2 aberta (só no quadro: o Sentinel não é tocado)."
+    },
+    {
+      "em": "2026-12-04T16:21:48.191328+00:00",
+      "tipo": "planejada",
+      "mensagem": "L-002 (regras-precisao) despachada para trabalhador-regras-precisao-1."
+    },
+    {
+      "em": "2026-12-04T16:21:48.191328+00:00",
+      "tipo": "planejada",
+      "mensagem": "L-004 (profundidade) despachada para trabalhador-profundidade-1."
+    },
+    {
+      "em": "2026-12-04T16:21:48.191328+00:00",
+      "tipo": "planejada",
+      "mensagem": "L-006 (arquitetura-dashboard) despachada para trabalhador-arquitetura-dashboard-1."
+    },
+    {
+      "em": "2026-12-04T16:21:48.191328+00:00",
+      "tipo": "planejada",
+      "mensagem": "L-003 (regras-precisao) despachada para trabalhador-regras-precisao-2."
+    },
+    {
+      "em": "2026-12-04T16:21:48.191328+00:00",
+      "tipo": "planejada",
+      "mensagem": "L-005 (profundidade) despachada para trabalhador-profundidade-2."
+    },
+    {
+      "em": "2026-12-04T16:21:48.191328+00:00",
+      "tipo": "planejada",
+      "mensagem": "L-007 (arquitetura-dashboard) despachada para trabalhador-arquitetura-dashboard-2."
     }
   ]
 }
