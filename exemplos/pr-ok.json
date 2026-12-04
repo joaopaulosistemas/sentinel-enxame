@@ -1,0 +1,13 @@
+{
+  "numero": 142,
+  "agente": "trabalhador-regras-precisao",
+  "area": "regras-precisao",
+  "ci_verde": true,
+  "arquivos_alterados": ["audit-rules/packs/java-cert-sonar/rules/sqli-jpa.yml", "audit-rules/packs/java-cert-sonar/rules/tests/sqli-jpa/positivo.java"],
+  "recall_validacao_antes": 57.0,
+  "recall_validacao_depois": 58.4,
+  "falso_positivo_antes": 14.2,
+  "falso_positivo_depois": 11.9,
+  "regras_sem_teste": [],
+  "duplicacao_pct": 1.2
+}

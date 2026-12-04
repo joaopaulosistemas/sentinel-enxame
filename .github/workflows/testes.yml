@@ -1,0 +1,35 @@
+name: testes
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Testes unitários
+        run: python -m unittest discover -s tests -t . -v
+      - name: Reivindicação de exemplo é liberada
+        run: |
+          mkdir -p "$RUNNER_TEMP/r" && cp -r config "$RUNNER_TEMP/r/"
+          python -m enxame --raiz "$RUNNER_TEMP/r" reivindicar exemplos/reivindicacao-ok.json
+      - name: Reivindicação de exemplo com choque é vetada
+        run: |
+          if python -m enxame --raiz "$RUNNER_TEMP/r" reivindicar exemplos/reivindicacao-duplicada.json; then
+            echo "Deveria ter sido vetada"; exit 1
+          fi
+      - name: Portões do PR de exemplo passam
+        run: python -m enxame portoes exemplos/pr-ok.json
+      - name: Clonar o Sentinel
+        uses: actions/checkout@v4
+        with:
+          repository: joaopaulosistemas/sentinel
+          path: sentinel
+      - name: Mapa de áreas confere com o Sentinel atual
+        run: python -m enxame conferir-areas sentinel

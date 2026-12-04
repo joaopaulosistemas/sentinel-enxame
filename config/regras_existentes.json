@@ -1,0 +1,1678 @@
+{
+  "_nota": "Gerado por: python -m enxame extrair-regras <sentinel>",
+  "regras": [
+    {
+      "id": "sentinel-boas-java-recurso-sem-try-with-resources",
+      "cwe": "CWE-772",
+      "linguagem": "java",
+      "ponto_de_risco": "fileinputstream",
+      "origem": "audit-rules/packs/core-boas-praticas/rules/sentinel-boas-java.yml"
+    },
+    {
+      "id": "sentinel-boas-spring-mensagem-de-excecao-ao-cliente",
+      "cwe": "CWE-209",
+      "linguagem": "java",
+      "ponto_de_risco": "body",
+      "origem": "audit-rules/packs/core-boas-praticas/rules/sentinel-boas-java.yml"
+    },
+    {
+      "id": "sentinel-boas-ts-json-sem-validacao",
+      "cwe": "CWE-20",
+      "linguagem": "typescript",
+      "ponto_de_risco": "parse",
+      "origem": "audit-rules/packs/core-boas-praticas/rules/sentinel-boas-ts.yml"
+    },
+    {
+      "id": "sentinel-ee-catch-relanca-sem-causa",
+      "cwe": "CWE-755",
+      "linguagem": "java",
+      "ponto_de_risco": "getmessage",
+      "origem": "audit-rules/packs/core-corporativo/rules/sentinel-padroes-java.yml"
+    },
+    {
+      "id": "sentinel-ee-dinheiro-ponto-flutuante",
+      "cwe": "CWE-681",
+      "linguagem": "java",
+      "ponto_de_risco": "double",
+      "origem": "audit-rules/packs/core-corporativo/rules/sentinel-padroes-java.yml"
+    },
+    {
+      "id": "sentinel-ee-log-dado-pessoal",
+      "cwe": "CWE-532",
+      "linguagem": "java",
+      "ponto_de_risco": "$log.$m(..., $arg, ...)",
+      "origem": "audit-rules/packs/core-corporativo/rules/sentinel-padroes-java.yml"
+    },
+    {
+      "id": "sentinel-mem-setinterval-sem-clear",
+      "cwe": "CWE-401",
+      "linguagem": "typescript",
+      "ponto_de_risco": "setinterval",
+      "origem": "audit-rules/packs/core-frontend/rules/sentinel-memoria-front.yml"
+    },
+    {
+      "id": "sentinel-mem-addeventlistener-sem-remove",
+      "cwe": "CWE-401",
+      "linguagem": "typescript",
+      "ponto_de_risco": "addeventlistener",
+      "origem": "audit-rules/packs/core-frontend/rules/sentinel-memoria-front.yml"
+    },
+    {
+      "id": "sentinel-mem-subscribe-sem-desinscrever",
+      "cwe": "CWE-401",
+      "linguagem": "typescript",
+      "ponto_de_risco": "subscribe",
+      "origem": "audit-rules/packs/core-frontend/rules/sentinel-memoria-front.yml"
+    },
+    {
+      "id": "sentinel-mem-react-effect-sem-cleanup",
+      "cwe": "CWE-401",
+      "linguagem": "typescript",
+      "ponto_de_risco": "|",
+      "origem": "audit-rules/packs/core-frontend/rules/sentinel-memoria-react.yml"
+    },
+    {
+      "id": "sentinel-mem-react-effect-sem-cleanup",
+      "cwe": "CWE-401",
+      "linguagem": "javascript",
+      "ponto_de_risco": "|",
+      "origem": "audit-rules/packs/core-frontend/rules/sentinel-memoria-react.yml"
+    },
+    {
+      "id": "sentinel-mybatis-anotacao-cifrao",
+      "cwe": "CWE-89",
+      "linguagem": "java",
+      "ponto_de_risco": "|",
+      "origem": "audit-rules/packs/core-persistencia/rules/sentinel-mybatis-anotacao.yml"
+    },
+    {
+      "id": "sentinel-jpa-n-mais-um",
+      "cwe": "CWE-1073",
+      "linguagem": "java",
+      "ponto_de_risco": "$repo.$m(...)",
+      "origem": "audit-rules/packs/core-persistencia/rules/sentinel-persistencia.yml"
+    },
+    {
+      "id": "sentinel-jpa-escrita-em-loop",
+      "cwe": "CWE-1073",
+      "linguagem": "java",
+      "ponto_de_risco": "$repo.$m(...)",
+      "origem": "audit-rules/packs/core-persistencia/rules/sentinel-persistencia.yml"
+    },
+    {
+      "id": "sentinel-jpa-findall-sem-paginacao",
+      "cwe": "CWE-770",
+      "linguagem": "java",
+      "ponto_de_risco": "findall",
+      "origem": "audit-rules/packs/core-persistencia/rules/sentinel-persistencia.yml"
+    },
+    {
+      "id": "sentinel-jpa-pageable-unpaged",
+      "cwe": "CWE-770",
+      "linguagem": "java",
+      "ponto_de_risco": "unpaged",
+      "origem": "audit-rules/packs/core-persistencia/rules/sentinel-persistencia.yml"
+    },
+    {
+      "id": "sentinel-int-httpclient-sem-timeout",
+      "cwe": "CWE-400",
+      "linguagem": "java",
+      "ponto_de_risco": "newhttpclient",
+      "origem": "audit-rules/packs/core-quality/rules/sentinel-integracoes.yml"
+    },
+    {
+      "id": "sentinel-int-httprequest-sem-timeout",
+      "cwe": "CWE-400",
+      "linguagem": "java",
+      "ponto_de_risco": "newbuilder",
+      "origem": "audit-rules/packs/core-quality/rules/sentinel-integracoes.yml"
+    },
+    {
+      "id": "sentinel-int-resttemplate-sem-timeout",
+      "cwe": "CWE-400",
+      "linguagem": "java",
+      "ponto_de_risco": "resttemplate",
+      "origem": "audit-rules/packs/core-quality/rules/sentinel-integracoes.yml"
+    },
+    {
+      "id": "sentinel-int-urlconnection-sem-timeout",
+      "cwe": "CWE-400",
+      "linguagem": "java",
+      "ponto_de_risco": "openconnection",
+      "origem": "audit-rules/packs/core-quality/rules/sentinel-integracoes.yml"
+    },
+    {
+      "id": "sentinel-int-fetch-sem-timeout",
+      "cwe": "CWE-400",
+      "linguagem": "typescript",
+      "ponto_de_risco": "fetch",
+      "origem": "audit-rules/packs/core-quality/rules/sentinel-integracoes.yml"
+    },
+    {
+      "id": "sentinel-int-fetch-sem-timeout",
+      "cwe": "CWE-400",
+      "linguagem": "javascript",
+      "ponto_de_risco": "fetch",
+      "origem": "audit-rules/packs/core-quality/rules/sentinel-integracoes.yml"
+    },
+    {
+      "id": "sentinel-int-axios-sem-timeout",
+      "cwe": "CWE-400",
+      "linguagem": "typescript",
+      "ponto_de_risco": "|",
+      "origem": "audit-rules/packs/core-quality/rules/sentinel-integracoes.yml"
+    },
+    {
+      "id": "sentinel-int-axios-sem-timeout",
+      "cwe": "CWE-400",
+      "linguagem": "javascript",
+      "ponto_de_risco": "|",
+      "origem": "audit-rules/packs/core-quality/rules/sentinel-integracoes.yml"
+    },
+    {
+      "id": "sentinel-java-estado-estatico-mutavel",
+      "cwe": "CWE-1058",
+      "linguagem": "java",
+      "ponto_de_risco": "static",
+      "origem": "audit-rules/packs/core-quality/rules/sentinel-java-clean-code.yml"
+    },
+    {
+      "id": "sentinel-java-string-igualdade-literal",
+      "cwe": "CWE-597",
+      "linguagem": "java",
+      "ponto_de_risco": "$x == \"...",
+      "origem": "audit-rules/packs/core-quality/rules/sentinel-java-clean-code.yml"
+    },
+    {
+      "id": "sentinel-java-simpledateformat-estatico",
+      "cwe": "CWE-362",
+      "linguagem": "java",
+      "ponto_de_risco": "simpledateformat",
+      "origem": "audit-rules/packs/core-quality/rules/sentinel-java-clean-code.yml"
+    },
+    {
+      "id": "sentinel-mem-threadlocal-sem-remove",
+      "cwe": "CWE-401",
+      "linguagem": "java",
+      "ponto_de_risco": "threadlocal",
+      "origem": "audit-rules/packs/core-quality/rules/sentinel-memoria-java.yml"
+    },
+    {
+      "id": "sentinel-mem-cache-sem-limite",
+      "cwe": "CWE-770",
+      "linguagem": "java",
+      "ponto_de_risco": "newbuilder",
+      "origem": "audit-rules/packs/core-quality/rules/sentinel-memoria-java.yml"
+    },
+    {
+      "id": "sentinel-mem-executor-sem-shutdown",
+      "cwe": "CWE-404",
+      "linguagem": "java",
+      "ponto_de_risco": "executors",
+      "origem": "audit-rules/packs/core-quality/rules/sentinel-memoria-java.yml"
+    },
+    {
+      "id": "sentinel-mem-new-thread-solto",
+      "cwe": "CWE-770",
+      "linguagem": "java",
+      "ponto_de_risco": "thread",
+      "origem": "audit-rules/packs/core-quality/rules/sentinel-memoria-java.yml"
+    },
+    {
+      "id": "sentinel-mem-leitura-total-de-arquivo",
+      "cwe": "CWE-789",
+      "linguagem": "java",
+      "ponto_de_risco": "readallbytes",
+      "origem": "audit-rules/packs/core-quality/rules/sentinel-memoria-java.yml"
+    },
+    {
+      "id": "sentinel-obs-log-erro-sem-excecao",
+      "cwe": "CWE-778",
+      "linguagem": "java",
+      "ponto_de_risco": "|",
+      "origem": "audit-rules/packs/core-quality/rules/sentinel-observabilidade.yml"
+    },
+    {
+      "id": "sentinel-obs-excecao-relancada-sem-causa",
+      "cwe": "CWE-778",
+      "linguagem": "java",
+      "ponto_de_risco": "|",
+      "origem": "audit-rules/packs/core-quality/rules/sentinel-observabilidade.yml"
+    },
+    {
+      "id": "sentinel-obs-mdc-sem-limpeza",
+      "cwe": "CWE-532",
+      "linguagem": "java",
+      "ponto_de_risco": "put",
+      "origem": "audit-rules/packs/core-quality/rules/sentinel-observabilidade.yml"
+    },
+    {
+      "id": "sentinel-obs-catch-console-sem-erro",
+      "cwe": "CWE-778",
+      "linguagem": "javascript",
+      "ponto_de_risco": "error",
+      "origem": "audit-rules/packs/core-quality/rules/sentinel-observabilidade.yml"
+    },
+    {
+      "id": "sentinel-obs-catch-console-sem-erro",
+      "cwe": "CWE-778",
+      "linguagem": "typescript",
+      "ponto_de_risco": "error",
+      "origem": "audit-rules/packs/core-quality/rules/sentinel-observabilidade.yml"
+    },
+    {
+      "id": "sentinel-ts-igualdade-frouxa",
+      "cwe": "CWE-1025",
+      "linguagem": "typescript",
+      "ponto_de_risco": "$a == $b",
+      "origem": "audit-rules/packs/core-quality/rules/sentinel-typescript.yml"
+    },
+    {
+      "id": "sentinel-ts-igualdade-frouxa",
+      "cwe": "CWE-1025",
+      "linguagem": "javascript",
+      "ponto_de_risco": "$a == $b",
+      "origem": "audit-rules/packs/core-quality/rules/sentinel-typescript.yml"
+    },
+    {
+      "id": "sentinel-ts-token-em-localstorage",
+      "cwe": "CWE-922",
+      "linguagem": "typescript",
+      "ponto_de_risco": "setitem",
+      "origem": "audit-rules/packs/core-quality/rules/sentinel-typescript.yml"
+    },
+    {
+      "id": "sentinel-ts-token-em-localstorage",
+      "cwe": "CWE-922",
+      "linguagem": "javascript",
+      "ponto_de_risco": "setitem",
+      "origem": "audit-rules/packs/core-quality/rules/sentinel-typescript.yml"
+    },
+    {
+      "id": "sentinel-quarkus-panache-consulta-concatenada",
+      "cwe": "CWE-89",
+      "linguagem": "java",
+      "ponto_de_risco": "find",
+      "origem": "audit-rules/packs/core-quarkus/rules/sentinel-quarkus.yml"
+    },
+    {
+      "id": "sentinel-android-log-segredo",
+      "cwe": "CWE-532",
+      "linguagem": "java",
+      "ponto_de_risco": "log",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-android.yml"
+    },
+    {
+      "id": "sentinel-android-webview-url-do-intent",
+      "cwe": "CWE-939",
+      "linguagem": "java",
+      "ponto_de_risco": "loadurl",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-android.yml"
+    },
+    {
+      "id": "sentinel-android-webview-javascript",
+      "cwe": "CWE-79",
+      "linguagem": "java",
+      "ponto_de_risco": "setjavascriptenabled",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-android.yml"
+    },
+    {
+      "id": "sentinel-android-webview-acesso-arquivo",
+      "cwe": "CWE-200",
+      "linguagem": "java",
+      "ponto_de_risco": "setallowfileaccess",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-android.yml"
+    },
+    {
+      "id": "sentinel-android-webview-texto-da-tela",
+      "cwe": "CWE-79",
+      "linguagem": "java",
+      "ponto_de_risco": "loadurl",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-android.yml"
+    },
+    {
+      "id": "sentinel-android-manifest-allow-backup",
+      "cwe": "CWE-921",
+      "linguagem": "generic",
+      "ponto_de_risco": "true",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-android.yml"
+    },
+    {
+      "id": "sentinel-android-manifest-cleartext",
+      "cwe": "CWE-319",
+      "linguagem": "generic",
+      "ponto_de_risco": "true",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-android.yml"
+    },
+    {
+      "id": "sentinel-android-manifest-debuggable",
+      "cwe": "CWE-489",
+      "linguagem": "generic",
+      "ponto_de_risco": "true",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-android.yml"
+    },
+    {
+      "id": "sentinel-android-manifest-exported",
+      "cwe": "CWE-926",
+      "linguagem": "generic",
+      "ponto_de_risco": "true",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-android.yml"
+    },
+    {
+      "id": "sentinel-android-modo-mundo",
+      "cwe": "CWE-732",
+      "linguagem": "java",
+      "ponto_de_risco": "$c.$m(..., $mode, ...)",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-android.yml"
+    },
+    {
+      "id": "sentinel-android-provider-openfile-caminho",
+      "cwe": "CWE-22",
+      "linguagem": "java",
+      "ponto_de_risco": "file",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-android.yml"
+    },
+    {
+      "id": "sentinel-android-intent-caminho-arquivo",
+      "cwe": "CWE-22",
+      "linguagem": "java",
+      "ponto_de_risco": "file",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-android.yml"
+    },
+    {
+      "id": "sentinel-android-classloader-armazenamento-externo",
+      "cwe": "CWE-94",
+      "linguagem": "java",
+      "ponto_de_risco": "dexclassloader",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-android.yml"
+    },
+    {
+      "id": "sentinel-android-sqlite-concatenado",
+      "cwe": "CWE-89",
+      "linguagem": "java",
+      "ponto_de_risco": "rawquery",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-android.yml"
+    },
+    {
+      "id": "sentinel-android-sqlite-concatenado",
+      "cwe": "CWE-89",
+      "linguagem": "kotlin",
+      "ponto_de_risco": "rawquery",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-android.yml"
+    },
+    {
+      "id": "sentinel-android-segredo-literal-comparado",
+      "cwe": "CWE-798",
+      "linguagem": "java",
+      "ponto_de_risco": "equals",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-android.yml"
+    },
+    {
+      "id": "sentinel-android-prefs-senha-em-claro",
+      "cwe": "CWE-312",
+      "linguagem": "java",
+      "ponto_de_risco": "putstring",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-android.yml"
+    },
+    {
+      "id": "sentinel-crypto-hash-fraco",
+      "cwe": "CWE-328",
+      "linguagem": "java",
+      "ponto_de_risco": "getinstance",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-crypto.yml"
+    },
+    {
+      "id": "sentinel-crypto-cifra-fraca",
+      "cwe": "CWE-327",
+      "linguagem": "java",
+      "ponto_de_risco": "getinstance",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-crypto.yml"
+    },
+    {
+      "id": "sentinel-crypto-random-previsivel",
+      "cwe": "CWE-338",
+      "linguagem": "java",
+      "ponto_de_risco": "random",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-crypto.yml"
+    },
+    {
+      "id": "sentinel-desserializacao-insegura",
+      "cwe": "CWE-502",
+      "linguagem": "java",
+      "ponto_de_risco": "objectinputstream",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-crypto.yml"
+    },
+    {
+      "id": "sentinel-crypto-random-servidor",
+      "cwe": "CWE-330",
+      "linguagem": "java",
+      "ponto_de_risco": "random",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-crypto.yml"
+    },
+    {
+      "id": "sentinel-crypto-random-nextbytes",
+      "cwe": "CWE-330",
+      "linguagem": "java",
+      "ponto_de_risco": "random",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-crypto.yml"
+    },
+    {
+      "id": "sentinel-crypto-chave-fixa-no-codigo",
+      "cwe": "CWE-321",
+      "linguagem": "java",
+      "ponto_de_risco": "secretkeyspec",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-crypto.yml"
+    },
+    {
+      "id": "sentinel-crypto-iv-fixo",
+      "cwe": "CWE-329",
+      "linguagem": "java",
+      "ponto_de_risco": "ivparameterspec",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-crypto.yml"
+    },
+    {
+      "id": "sentinel-ext-recurso-publico-curinga",
+      "cwe": "CWE-1021",
+      "linguagem": "generic",
+      "ponto_de_risco": "*",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-extensao.yml"
+    },
+    {
+      "id": "sentinel-ext-permissao-ampla",
+      "cwe": "CWE-250",
+      "linguagem": "generic",
+      "ponto_de_risco": "cookies",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-extensao.yml"
+    },
+    {
+      "id": "sentinel-xxe-outros-parsers",
+      "cwe": "CWE-611",
+      "linguagem": "java",
+      "ponto_de_risco": "createxmlreader",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-hardening-java.yml"
+    },
+    {
+      "id": "sentinel-snakeyaml-construtor-padrao",
+      "cwe": "CWE-502",
+      "linguagem": "java",
+      "ponto_de_risco": "yaml",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-hardening-java.yml"
+    },
+    {
+      "id": "sentinel-script-engine-eval-dinamico",
+      "cwe": "CWE-94",
+      "linguagem": "java",
+      "ponto_de_risco": "eval",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-hardening-java.yml"
+    },
+    {
+      "id": "sentinel-arquivo-temporario-inseguro",
+      "cwe": "CWE-377",
+      "linguagem": "java",
+      "ponto_de_risco": "createtempfile",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-hardening-java.yml"
+    },
+    {
+      "id": "sentinel-session-fixation-desligada",
+      "cwe": "CWE-384",
+      "linguagem": "java",
+      "ponto_de_risco": "sessionfixation",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-hardening-java.yml"
+    },
+    {
+      "id": "sentinel-chave-assimetrica-curta",
+      "cwe": "CWE-326",
+      "linguagem": "java",
+      "ponto_de_risco": "initialize",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-hardening-java.yml"
+    },
+    {
+      "id": "sentinel-groovy-evaluate-dinamico",
+      "cwe": "CWE-94",
+      "linguagem": "java",
+      "ponto_de_risco": "evaluate",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-hardening-java.yml"
+    },
+    {
+      "id": "sentinel-jndi-lookup-dinamico",
+      "cwe": "CWE-74",
+      "linguagem": "java",
+      "ponto_de_risco": "lookup",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-hardening-java.yml"
+    },
+    {
+      "id": "sentinel-postmessage-origem-curinga",
+      "cwe": "CWE-346",
+      "linguagem": "javascript",
+      "ponto_de_risco": "postmessage",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-hardening-web.yml"
+    },
+    {
+      "id": "sentinel-postmessage-origem-curinga",
+      "cwe": "CWE-346",
+      "linguagem": "typescript",
+      "ponto_de_risco": "postmessage",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-hardening-web.yml"
+    },
+    {
+      "id": "sentinel-message-listener-sem-origem",
+      "cwe": "CWE-346",
+      "linguagem": "javascript",
+      "ponto_de_risco": "addeventlistener",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-hardening-web.yml"
+    },
+    {
+      "id": "sentinel-message-listener-sem-origem",
+      "cwe": "CWE-346",
+      "linguagem": "typescript",
+      "ponto_de_risco": "addeventlistener",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-hardening-web.yml"
+    },
+    {
+      "id": "sentinel-dom-open-redirect",
+      "cwe": "CWE-601",
+      "linguagem": "javascript",
+      "ponto_de_risco": "href",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-hardening-web.yml"
+    },
+    {
+      "id": "sentinel-dom-open-redirect",
+      "cwe": "CWE-601",
+      "linguagem": "typescript",
+      "ponto_de_risco": "href",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-hardening-web.yml"
+    },
+    {
+      "id": "sentinel-sql-injection",
+      "cwe": "CWE-89",
+      "linguagem": "java",
+      "ponto_de_risco": "$obj.$m($arg, ...)",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-injection.yml"
+    },
+    {
+      "id": "sentinel-command-injection",
+      "cwe": "CWE-78",
+      "linguagem": "java",
+      "ponto_de_risco": "getruntime",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-injection.yml"
+    },
+    {
+      "id": "sentinel-command-injection-requisicao",
+      "cwe": "CWE-78",
+      "linguagem": "java",
+      "ponto_de_risco": "exec",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-injection.yml"
+    },
+    {
+      "id": "sentinel-command-injection-variable",
+      "cwe": "CWE-78",
+      "linguagem": "java",
+      "ponto_de_risco": "getruntime",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-injection.yml"
+    },
+    {
+      "id": "sentinel-command-injection-shell",
+      "cwe": "CWE-78",
+      "linguagem": "java",
+      "ponto_de_risco": "processbuilder",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-injection.yml"
+    },
+    {
+      "id": "sentinel-ldap-injection",
+      "cwe": "CWE-90",
+      "linguagem": "java",
+      "ponto_de_risco": "search",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-injection.yml"
+    },
+    {
+      "id": "sentinel-xpath-injection",
+      "cwe": "CWE-643",
+      "linguagem": "java",
+      "ponto_de_risco": "evaluate",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-injection.yml"
+    },
+    {
+      "id": "sentinel-sql-concatenado-executado",
+      "cwe": "CWE-89",
+      "linguagem": "java",
+      "ponto_de_risco": "$s.$m($arg, ...)",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-injection.yml"
+    },
+    {
+      "id": "sentinel-xxe-parser-xml",
+      "cwe": "CWE-611",
+      "linguagem": "java",
+      "ponto_de_risco": "newinstance",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-java-extras.yml"
+    },
+    {
+      "id": "sentinel-spel-injection",
+      "cwe": "CWE-917",
+      "linguagem": "java",
+      "ponto_de_risco": "parseexpression",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-java-extras.yml"
+    },
+    {
+      "id": "sentinel-open-redirect",
+      "cwe": "CWE-601",
+      "linguagem": "java",
+      "ponto_de_risco": "sendredirect",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-java-extras.yml"
+    },
+    {
+      "id": "sentinel-forward-nao-validado",
+      "cwe": "CWE-552",
+      "linguagem": "java",
+      "ponto_de_risco": "getrequestdispatcher",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-java-extras.yml"
+    },
+    {
+      "id": "sentinel-jackson-default-typing",
+      "cwe": "CWE-502",
+      "linguagem": "java",
+      "ponto_de_risco": "enabledefaulttyping",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-java-extras.yml"
+    },
+    {
+      "id": "sentinel-open-redirect-spring",
+      "cwe": "CWE-601",
+      "linguagem": "java",
+      "ponto_de_risco": "modelandview",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-java-extras.yml"
+    },
+    {
+      "id": "sentinel-senha-comparada-com-literal",
+      "cwe": "CWE-798",
+      "linguagem": "java",
+      "ponto_de_risco": "equals",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-java-extras.yml"
+    },
+    {
+      "id": "sentinel-zip-slip",
+      "cwe": "CWE-22",
+      "linguagem": "java",
+      "ponto_de_risco": "file",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-java-extras.yml"
+    },
+    {
+      "id": "sentinel-log-dado-sensivel",
+      "cwe": "CWE-532",
+      "linguagem": "java",
+      "ponto_de_risco": "$log.$m(..., $x, ...)",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-java-extras.yml"
+    },
+    {
+      "id": "sentinel-senha-fixa-no-codigo",
+      "cwe": "CWE-798",
+      "linguagem": "java",
+      "ponto_de_risco": "string",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-java-extras.yml"
+    },
+    {
+      "id": "sentinel-jdbc-senha-fixa",
+      "cwe": "CWE-798",
+      "linguagem": "java",
+      "ponto_de_risco": "getconnection",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-java-extras.yml"
+    },
+    {
+      "id": "sentinel-spring-oauth-segredo-fixo",
+      "cwe": "CWE-798",
+      "linguagem": "java",
+      "ponto_de_risco": "withclient",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-java-extras.yml"
+    },
+    {
+      "id": "sentinel-spring-usuario-memoria-senha-fixa",
+      "cwe": "CWE-798",
+      "linguagem": "java",
+      "ponto_de_risco": "inmemoryauthentication",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-java-extras.yml"
+    },
+    {
+      "id": "sentinel-system-exit",
+      "cwe": "CWE-382",
+      "linguagem": "java",
+      "ponto_de_risco": "exit",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-java-extras.yml"
+    },
+    {
+      "id": "sentinel-cookie-sem-secure",
+      "cwe": "CWE-614",
+      "linguagem": "java",
+      "ponto_de_risco": "cookie",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-java-extras.yml"
+    },
+    {
+      "id": "sentinel-cookie-sem-httponly",
+      "cwe": "CWE-1004",
+      "linguagem": "java",
+      "ponto_de_risco": "cookie",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-java-extras.yml"
+    },
+    {
+      "id": "sentinel-cookie-secure-desligado",
+      "cwe": "CWE-614",
+      "linguagem": "java",
+      "ponto_de_risco": "setsecure",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-java-extras.yml"
+    },
+    {
+      "id": "sentinel-xstream-qualquer-tipo",
+      "cwe": "CWE-502",
+      "linguagem": "java",
+      "ponto_de_risco": "addpermission",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-java-extras.yml"
+    },
+    {
+      "id": "sentinel-ssti-modelo-variavel",
+      "cwe": "CWE-1336",
+      "linguagem": "java",
+      "ponto_de_risco": "evaluate",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-java-extras.yml"
+    },
+    {
+      "id": "sentinel-fastjson-autotype",
+      "cwe": "CWE-502",
+      "linguagem": "java",
+      "ponto_de_risco": "setautotypesupport",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-java-extras.yml"
+    },
+    {
+      "id": "sentinel-classloader-define-classe",
+      "cwe": "CWE-470",
+      "linguagem": "java",
+      "ponto_de_risco": "getdeclaredmethod",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-java-extras.yml"
+    },
+    {
+      "id": "sentinel-ssrf-url-do-parametro",
+      "cwe": "CWE-918",
+      "linguagem": "java",
+      "ponto_de_risco": "url",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-java-extras.yml"
+    },
+    {
+      "id": "sentinel-open-redirect-requisicao",
+      "cwe": "CWE-601",
+      "linguagem": "java",
+      "ponto_de_risco": "sendredirect",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-java-extras.yml"
+    },
+    {
+      "id": "sentinel-sql-literal-concatenado",
+      "cwe": "CWE-89",
+      "linguagem": "java",
+      "ponto_de_risco": "$f(<... \"$sql\" + $x ...>, ...)",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-java-extras.yml"
+    },
+    {
+      "id": "sentinel-httponly-desligado",
+      "cwe": "CWE-1004",
+      "linguagem": "java",
+      "ponto_de_risco": "setusehttponly",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-java-extras.yml"
+    },
+    {
+      "id": "sentinel-xmldecoder-entrada",
+      "cwe": "CWE-502",
+      "linguagem": "java",
+      "ponto_de_risco": "xmldecoder",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-java-extras.yml"
+    },
+    {
+      "id": "sentinel-xstream-sem-lista-de-tipos",
+      "cwe": "CWE-502",
+      "linguagem": "java",
+      "ponto_de_risco": "fromxml",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-java-extras.yml"
+    },
+    {
+      "id": "sentinel-log-segredo-js",
+      "cwe": "CWE-532",
+      "linguagem": "javascript",
+      "ponto_de_risco": "$logger.$m(..., $arg, ...)",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-logs.yml"
+    },
+    {
+      "id": "sentinel-log-segredo-js",
+      "cwe": "CWE-532",
+      "linguagem": "typescript",
+      "ponto_de_risco": "$logger.$m(..., $arg, ...)",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-logs.yml"
+    },
+    {
+      "id": "sentinel-log-injection",
+      "cwe": "CWE-117",
+      "linguagem": "java",
+      "ponto_de_risco": "info",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-logs.yml"
+    },
+    {
+      "id": "sentinel-node-sql-injection",
+      "cwe": "CWE-89",
+      "linguagem": "javascript",
+      "ponto_de_risco": "query",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-node.yml"
+    },
+    {
+      "id": "sentinel-node-sql-injection",
+      "cwe": "CWE-89",
+      "linguagem": "typescript",
+      "ponto_de_risco": "query",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-node.yml"
+    },
+    {
+      "id": "sentinel-node-prisma-raw-unsafe",
+      "cwe": "CWE-89",
+      "linguagem": "javascript",
+      "ponto_de_risco": "$prisma.$queryrawunsafe($q, ...)",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-node.yml"
+    },
+    {
+      "id": "sentinel-node-prisma-raw-unsafe",
+      "cwe": "CWE-89",
+      "linguagem": "typescript",
+      "ponto_de_risco": "$prisma.$queryrawunsafe($q, ...)",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-node.yml"
+    },
+    {
+      "id": "sentinel-node-sqlite-sql-dinamico",
+      "cwe": "CWE-89",
+      "linguagem": "javascript",
+      "ponto_de_risco": "exec",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-node.yml"
+    },
+    {
+      "id": "sentinel-node-sqlite-sql-dinamico",
+      "cwe": "CWE-89",
+      "linguagem": "typescript",
+      "ponto_de_risco": "exec",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-node.yml"
+    },
+    {
+      "id": "sentinel-node-nosql-where",
+      "cwe": "CWE-943",
+      "linguagem": "javascript",
+      "ponto_de_risco": "{..., $where: $x, ...}",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-node.yml"
+    },
+    {
+      "id": "sentinel-node-nosql-where",
+      "cwe": "CWE-943",
+      "linguagem": "typescript",
+      "ponto_de_risco": "{..., $where: $x, ...}",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-node.yml"
+    },
+    {
+      "id": "sentinel-node-eval-requisicao",
+      "cwe": "CWE-95",
+      "linguagem": "javascript",
+      "ponto_de_risco": "eval",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-node.yml"
+    },
+    {
+      "id": "sentinel-node-eval-requisicao",
+      "cwe": "CWE-95",
+      "linguagem": "typescript",
+      "ponto_de_risco": "eval",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-node.yml"
+    },
+    {
+      "id": "sentinel-node-eval-dinamico",
+      "cwe": "CWE-95",
+      "linguagem": "javascript",
+      "ponto_de_risco": "eval",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-node.yml"
+    },
+    {
+      "id": "sentinel-node-eval-dinamico",
+      "cwe": "CWE-95",
+      "linguagem": "typescript",
+      "ponto_de_risco": "eval",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-node.yml"
+    },
+    {
+      "id": "sentinel-node-function-dinamico",
+      "cwe": "CWE-95",
+      "linguagem": "javascript",
+      "ponto_de_risco": "function",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-node.yml"
+    },
+    {
+      "id": "sentinel-node-function-dinamico",
+      "cwe": "CWE-95",
+      "linguagem": "typescript",
+      "ponto_de_risco": "function",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-node.yml"
+    },
+    {
+      "id": "sentinel-node-xpath-injection",
+      "cwe": "CWE-643",
+      "linguagem": "javascript",
+      "ponto_de_risco": "$x.$m($e, ...)",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-node.yml"
+    },
+    {
+      "id": "sentinel-node-xpath-injection",
+      "cwe": "CWE-643",
+      "linguagem": "typescript",
+      "ponto_de_risco": "$x.$m($e, ...)",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-node.yml"
+    },
+    {
+      "id": "sentinel-node-ldap-injection",
+      "cwe": "CWE-90",
+      "linguagem": "javascript",
+      "ponto_de_risco": "const",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-node.yml"
+    },
+    {
+      "id": "sentinel-node-ldap-injection",
+      "cwe": "CWE-90",
+      "linguagem": "typescript",
+      "ponto_de_risco": "const",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-node.yml"
+    },
+    {
+      "id": "sentinel-node-open-redirect",
+      "cwe": "CWE-601",
+      "linguagem": "javascript",
+      "ponto_de_risco": "redirect",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-node.yml"
+    },
+    {
+      "id": "sentinel-node-open-redirect",
+      "cwe": "CWE-601",
+      "linguagem": "typescript",
+      "ponto_de_risco": "redirect",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-node.yml"
+    },
+    {
+      "id": "sentinel-node-path-traversal",
+      "cwe": "CWE-22",
+      "linguagem": "javascript",
+      "ponto_de_risco": "sendfile",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-node.yml"
+    },
+    {
+      "id": "sentinel-node-path-traversal",
+      "cwe": "CWE-22",
+      "linguagem": "typescript",
+      "ponto_de_risco": "sendfile",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-node.yml"
+    },
+    {
+      "id": "sentinel-node-ssrf",
+      "cwe": "CWE-918",
+      "linguagem": "javascript",
+      "ponto_de_risco": "fetch",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-node.yml"
+    },
+    {
+      "id": "sentinel-node-ssrf",
+      "cwe": "CWE-918",
+      "linguagem": "typescript",
+      "ponto_de_risco": "fetch",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-node.yml"
+    },
+    {
+      "id": "sentinel-node-hash-fraco",
+      "cwe": "CWE-328",
+      "linguagem": "javascript",
+      "ponto_de_risco": "createhash",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-node.yml"
+    },
+    {
+      "id": "sentinel-node-hash-fraco",
+      "cwe": "CWE-328",
+      "linguagem": "typescript",
+      "ponto_de_risco": "createhash",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-node.yml"
+    },
+    {
+      "id": "sentinel-node-cifra-ecb",
+      "cwe": "CWE-327",
+      "linguagem": "javascript",
+      "ponto_de_risco": "createcipheriv",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-node.yml"
+    },
+    {
+      "id": "sentinel-node-cifra-ecb",
+      "cwe": "CWE-327",
+      "linguagem": "typescript",
+      "ponto_de_risco": "createcipheriv",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-node.yml"
+    },
+    {
+      "id": "sentinel-node-iv-fixo",
+      "cwe": "CWE-329",
+      "linguagem": "javascript",
+      "ponto_de_risco": "createcipheriv",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-node.yml"
+    },
+    {
+      "id": "sentinel-node-iv-fixo",
+      "cwe": "CWE-329",
+      "linguagem": "typescript",
+      "ponto_de_risco": "createcipheriv",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-node.yml"
+    },
+    {
+      "id": "sentinel-node-xxe",
+      "cwe": "CWE-611",
+      "linguagem": "javascript",
+      "ponto_de_risco": "parsexml",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-node.yml"
+    },
+    {
+      "id": "sentinel-node-xxe",
+      "cwe": "CWE-611",
+      "linguagem": "typescript",
+      "ponto_de_risco": "parsexml",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-node.yml"
+    },
+    {
+      "id": "sentinel-node-command-injection",
+      "cwe": "CWE-78",
+      "linguagem": "javascript",
+      "ponto_de_risco": "exec",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-node.yml"
+    },
+    {
+      "id": "sentinel-node-command-injection",
+      "cwe": "CWE-78",
+      "linguagem": "typescript",
+      "ponto_de_risco": "exec",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-node.yml"
+    },
+    {
+      "id": "sentinel-node-exec-dinamico",
+      "cwe": "CWE-78",
+      "linguagem": "javascript",
+      "ponto_de_risco": "exec",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-node.yml"
+    },
+    {
+      "id": "sentinel-node-exec-dinamico",
+      "cwe": "CWE-78",
+      "linguagem": "typescript",
+      "ponto_de_risco": "exec",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-node.yml"
+    },
+    {
+      "id": "sentinel-node-desserializacao",
+      "cwe": "CWE-502",
+      "linguagem": "javascript",
+      "ponto_de_risco": "unserialize",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-node.yml"
+    },
+    {
+      "id": "sentinel-node-desserializacao",
+      "cwe": "CWE-502",
+      "linguagem": "typescript",
+      "ponto_de_risco": "unserialize",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-node.yml"
+    },
+    {
+      "id": "sentinel-node-cookie-sem-flags",
+      "cwe": "CWE-1004",
+      "linguagem": "javascript",
+      "ponto_de_risco": "cookie",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-node.yml"
+    },
+    {
+      "id": "sentinel-node-cookie-sem-flags",
+      "cwe": "CWE-1004",
+      "linguagem": "typescript",
+      "ponto_de_risco": "cookie",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-node.yml"
+    },
+    {
+      "id": "sentinel-node-jwt-sem-algoritmo",
+      "cwe": "CWE-347",
+      "linguagem": "javascript",
+      "ponto_de_risco": "verify",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-node.yml"
+    },
+    {
+      "id": "sentinel-node-jwt-sem-algoritmo",
+      "cwe": "CWE-347",
+      "linguagem": "typescript",
+      "ponto_de_risco": "verify",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-node.yml"
+    },
+    {
+      "id": "sentinel-node-jwt-expiracao-ignorada",
+      "cwe": "CWE-613",
+      "linguagem": "javascript",
+      "ponto_de_risco": "true",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-node.yml"
+    },
+    {
+      "id": "sentinel-node-jwt-expiracao-ignorada",
+      "cwe": "CWE-613",
+      "linguagem": "typescript",
+      "ponto_de_risco": "true",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-node.yml"
+    },
+    {
+      "id": "sentinel-node-jwt-algoritmo-none",
+      "cwe": "CWE-347",
+      "linguagem": "javascript",
+      "ponto_de_risco": "none",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-node.yml"
+    },
+    {
+      "id": "sentinel-node-jwt-algoritmo-none",
+      "cwe": "CWE-347",
+      "linguagem": "typescript",
+      "ponto_de_risco": "none",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-node.yml"
+    },
+    {
+      "id": "sentinel-node-math-random-segredo",
+      "cwe": "CWE-338",
+      "linguagem": "javascript",
+      "ponto_de_risco": "random",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-node.yml"
+    },
+    {
+      "id": "sentinel-node-math-random-segredo",
+      "cwe": "CWE-338",
+      "linguagem": "typescript",
+      "ponto_de_risco": "random",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-node.yml"
+    },
+    {
+      "id": "sentinel-node-sql-concatenado",
+      "cwe": "CWE-89",
+      "linguagem": "javascript",
+      "ponto_de_risco": "query",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-node.yml"
+    },
+    {
+      "id": "sentinel-node-sql-concatenado",
+      "cwe": "CWE-89",
+      "linguagem": "typescript",
+      "ponto_de_risco": "query",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-node.yml"
+    },
+    {
+      "id": "sentinel-node-nosql-operador",
+      "cwe": "CWE-943",
+      "linguagem": "javascript",
+      "ponto_de_risco": "find",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-node.yml"
+    },
+    {
+      "id": "sentinel-node-nosql-operador",
+      "cwe": "CWE-943",
+      "linguagem": "typescript",
+      "ponto_de_risco": "find",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-node.yml"
+    },
+    {
+      "id": "sentinel-node-prototype-pollution",
+      "cwe": "CWE-1321",
+      "linguagem": "javascript",
+      "ponto_de_risco": "|",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-node.yml"
+    },
+    {
+      "id": "sentinel-node-prototype-pollution",
+      "cwe": "CWE-1321",
+      "linguagem": "typescript",
+      "ponto_de_risco": "|",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-node.yml"
+    },
+    {
+      "id": "sentinel-node-regexp-da-requisicao",
+      "cwe": "CWE-1333",
+      "linguagem": "javascript",
+      "ponto_de_risco": "regexp",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-node.yml"
+    },
+    {
+      "id": "sentinel-node-regexp-da-requisicao",
+      "cwe": "CWE-1333",
+      "linguagem": "typescript",
+      "ponto_de_risco": "regexp",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-node.yml"
+    },
+    {
+      "id": "sentinel-node-xss-refletido",
+      "cwe": "CWE-79",
+      "linguagem": "javascript",
+      "ponto_de_risco": "send",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-node.yml"
+    },
+    {
+      "id": "sentinel-node-xss-refletido",
+      "cwe": "CWE-79",
+      "linguagem": "typescript",
+      "ponto_de_risco": "send",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-node.yml"
+    },
+    {
+      "id": "sentinel-node-mongo-corpo-inteiro",
+      "cwe": "CWE-915",
+      "linguagem": "javascript",
+      "ponto_de_risco": "collection",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-node.yml"
+    },
+    {
+      "id": "sentinel-node-mongo-corpo-inteiro",
+      "cwe": "CWE-915",
+      "linguagem": "typescript",
+      "ponto_de_risco": "collection",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-node.yml"
+    },
+    {
+      "id": "sentinel-node-mass-assignment",
+      "cwe": "CWE-915",
+      "linguagem": "javascript",
+      "ponto_de_risco": "create",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-node.yml"
+    },
+    {
+      "id": "sentinel-node-mass-assignment",
+      "cwe": "CWE-915",
+      "linguagem": "typescript",
+      "ponto_de_risco": "create",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-node.yml"
+    },
+    {
+      "id": "sentinel-node-mass-assignment-campo",
+      "cwe": "CWE-915",
+      "linguagem": "javascript",
+      "ponto_de_risco": "body",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-node.yml"
+    },
+    {
+      "id": "sentinel-node-mass-assignment-campo",
+      "cwe": "CWE-915",
+      "linguagem": "typescript",
+      "ponto_de_risco": "body",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-node.yml"
+    },
+    {
+      "id": "sentinel-node-session-secret-literal",
+      "cwe": "CWE-798",
+      "linguagem": "javascript",
+      "ponto_de_risco": "secret",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-node.yml"
+    },
+    {
+      "id": "sentinel-node-session-secret-literal",
+      "cwe": "CWE-798",
+      "linguagem": "typescript",
+      "ponto_de_risco": "secret",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-node.yml"
+    },
+    {
+      "id": "sentinel-node-math-random-retorno",
+      "cwe": "CWE-338",
+      "linguagem": "javascript",
+      "ponto_de_risco": "random",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-node.yml"
+    },
+    {
+      "id": "sentinel-node-math-random-retorno",
+      "cwe": "CWE-338",
+      "linguagem": "typescript",
+      "ponto_de_risco": "random",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-node.yml"
+    },
+    {
+      "id": "sentinel-node-tls-desligado",
+      "cwe": "CWE-295",
+      "linguagem": "javascript",
+      "ponto_de_risco": "false",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-node.yml"
+    },
+    {
+      "id": "sentinel-node-tls-desligado",
+      "cwe": "CWE-295",
+      "linguagem": "typescript",
+      "ponto_de_risco": "false",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-node.yml"
+    },
+    {
+      "id": "sentinel-node-hash-fraco-pacote",
+      "cwe": "CWE-328",
+      "linguagem": "javascript",
+      "ponto_de_risco": "$m($arg)",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-node.yml"
+    },
+    {
+      "id": "sentinel-node-hash-fraco-pacote",
+      "cwe": "CWE-328",
+      "linguagem": "typescript",
+      "ponto_de_risco": "$m($arg)",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-node.yml"
+    },
+    {
+      "id": "sentinel-node-jwt-decode-sem-verificar",
+      "cwe": "CWE-347",
+      "linguagem": "javascript",
+      "ponto_de_risco": "decode",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-node.yml"
+    },
+    {
+      "id": "sentinel-node-jwt-decode-sem-verificar",
+      "cwe": "CWE-347",
+      "linguagem": "typescript",
+      "ponto_de_risco": "decode",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-node.yml"
+    },
+    {
+      "id": "sentinel-node-cookie-httponly-desligado",
+      "cwe": "CWE-1004",
+      "linguagem": "javascript",
+      "ponto_de_risco": "false",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-node.yml"
+    },
+    {
+      "id": "sentinel-node-cookie-httponly-desligado",
+      "cwe": "CWE-1004",
+      "linguagem": "typescript",
+      "ponto_de_risco": "false",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-node.yml"
+    },
+    {
+      "id": "sentinel-node-eval-callback",
+      "cwe": "CWE-95",
+      "linguagem": "javascript",
+      "ponto_de_risco": "then",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-node.yml"
+    },
+    {
+      "id": "sentinel-node-eval-callback",
+      "cwe": "CWE-95",
+      "linguagem": "typescript",
+      "ponto_de_risco": "then",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-node.yml"
+    },
+    {
+      "id": "sentinel-node-credencial-literal-atribuida",
+      "cwe": "CWE-798",
+      "linguagem": "javascript",
+      "ponto_de_risco": "const",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-node.yml"
+    },
+    {
+      "id": "sentinel-node-credencial-literal-atribuida",
+      "cwe": "CWE-798",
+      "linguagem": "typescript",
+      "ponto_de_risco": "const",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-node.yml"
+    },
+    {
+      "id": "sentinel-node-credencial-literal-comparada",
+      "cwe": "CWE-798",
+      "linguagem": "javascript",
+      "ponto_de_risco": "$x === $s",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-node.yml"
+    },
+    {
+      "id": "sentinel-node-credencial-literal-comparada",
+      "cwe": "CWE-798",
+      "linguagem": "typescript",
+      "ponto_de_risco": "$x === $s",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-node.yml"
+    },
+    {
+      "id": "sentinel-node-ssti-template-dinamico",
+      "cwe": "CWE-1336",
+      "linguagem": "javascript",
+      "ponto_de_risco": "render",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-node.yml"
+    },
+    {
+      "id": "sentinel-node-ssti-template-dinamico",
+      "cwe": "CWE-1336",
+      "linguagem": "typescript",
+      "ponto_de_risco": "render",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-node.yml"
+    },
+    {
+      "id": "sentinel-owasp-a01-endpoint-sem-autorizacao",
+      "cwe": "CWE-284",
+      "linguagem": "java",
+      "ponto_de_risco": "|",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-owasp-a01.yml"
+    },
+    {
+      "id": "sentinel-api-ssrf",
+      "cwe": "CWE-918",
+      "linguagem": "java",
+      "ponto_de_risco": "url",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-owasp-api.yml"
+    },
+    {
+      "id": "sentinel-api-path-traversal",
+      "cwe": "CWE-22",
+      "linguagem": "java",
+      "ponto_de_risco": "file",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-owasp-api.yml"
+    },
+    {
+      "id": "sentinel-api-cors-wildcard",
+      "cwe": "CWE-942",
+      "linguagem": "java",
+      "ponto_de_risco": "header",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-owasp-api.yml"
+    },
+    {
+      "id": "sentinel-api-cors-aberto-js",
+      "cwe": "CWE-942",
+      "linguagem": "javascript",
+      "ponto_de_risco": "enablecors",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-owasp-api.yml"
+    },
+    {
+      "id": "sentinel-api-cors-aberto-js",
+      "cwe": "CWE-942",
+      "linguagem": "typescript",
+      "ponto_de_risco": "enablecors",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-owasp-api.yml"
+    },
+    {
+      "id": "sentinel-api-csrf-disabled",
+      "cwe": "CWE-352",
+      "linguagem": "java",
+      "ponto_de_risco": "csrf",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-owasp-api.yml"
+    },
+    {
+      "id": "sentinel-api-tls-validation-disabled",
+      "cwe": "CWE-295",
+      "linguagem": "java",
+      "ponto_de_risco": "|",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-owasp-api.yml"
+    },
+    {
+      "id": "sentinel-api-jwt-sem-verificacao",
+      "cwe": "CWE-347",
+      "linguagem": "java",
+      "ponto_de_risco": "parser",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-owasp-api.yml"
+    },
+    {
+      "id": "sentinel-api-jwt-chave-fixa-js",
+      "cwe": "CWE-798",
+      "linguagem": "javascript",
+      "ponto_de_risco": "sign",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-owasp-api.yml"
+    },
+    {
+      "id": "sentinel-api-jwt-chave-fixa-js",
+      "cwe": "CWE-798",
+      "linguagem": "typescript",
+      "ponto_de_risco": "sign",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-owasp-api.yml"
+    },
+    {
+      "id": "sentinel-api-jwt-segredo-padrao-js",
+      "cwe": "CWE-1188",
+      "linguagem": "javascript",
+      "ponto_de_risco": "env",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-owasp-api.yml"
+    },
+    {
+      "id": "sentinel-api-jwt-segredo-padrao-js",
+      "cwe": "CWE-1188",
+      "linguagem": "typescript",
+      "ponto_de_risco": "env",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-owasp-api.yml"
+    },
+    {
+      "id": "sentinel-api-jwt-chave-fixa",
+      "cwe": "CWE-798",
+      "linguagem": "java",
+      "ponto_de_risco": "setsigningkey",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-owasp-api.yml"
+    },
+    {
+      "id": "sentinel-taint-sql-parametro-http",
+      "cwe": "CWE-89",
+      "linguagem": "java",
+      "ponto_de_risco": "query",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-taint.yml"
+    },
+    {
+      "id": "sentinel-taint-html-parametro-url",
+      "cwe": "CWE-79",
+      "linguagem": "typescript",
+      "ponto_de_risco": "innerhtml",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-taint.yml"
+    },
+    {
+      "id": "sentinel-taint-html-parametro-url",
+      "cwe": "CWE-79",
+      "linguagem": "javascript",
+      "ponto_de_risco": "innerhtml",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-taint.yml"
+    },
+    {
+      "id": "sentinel-servlet-path-traversal",
+      "cwe": "CWE-22",
+      "linguagem": "java",
+      "ponto_de_risco": "file",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-taint.yml"
+    },
+    {
+      "id": "sentinel-resource-path-concatenado",
+      "cwe": "CWE-22",
+      "linguagem": "java",
+      "ponto_de_risco": "getresourceasstream",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-taint.yml"
+    },
+    {
+      "id": "sentinel-servlet-trust-boundary",
+      "cwe": "CWE-501",
+      "linguagem": "java",
+      "ponto_de_risco": "getsession",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-taint.yml"
+    },
+    {
+      "id": "sentinel-xss-jquery-html",
+      "cwe": "CWE-79",
+      "linguagem": "javascript",
+      "ponto_de_risco": "html",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-xss-jquery.yml"
+    },
+    {
+      "id": "sentinel-xss-jquery-html",
+      "cwe": "CWE-79",
+      "linguagem": "typescript",
+      "ponto_de_risco": "html",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-xss-jquery.yml"
+    },
+    {
+      "id": "sentinel-xss-jsp-unescaped-output",
+      "cwe": "CWE-79",
+      "linguagem": "generic",
+      "ponto_de_risco": "<%= ... %>",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-xss.yml"
+    },
+    {
+      "id": "sentinel-xss-response-write",
+      "cwe": "CWE-79",
+      "linguagem": "java",
+      "ponto_de_risco": "getwriter",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-xss.yml"
+    },
+    {
+      "id": "sentinel-xss-inner-html",
+      "cwe": "CWE-79",
+      "linguagem": "javascript",
+      "ponto_de_risco": "innerhtml",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-xss.yml"
+    },
+    {
+      "id": "sentinel-xss-inner-html",
+      "cwe": "CWE-79",
+      "linguagem": "typescript",
+      "ponto_de_risco": "innerhtml",
+      "origem": "audit-rules/packs/core-security/rules/sentinel-xss.yml"
+    },
+    {
+      "id": "sentinel-spring-requestmapping-sem-method",
+      "cwe": "CWE-352",
+      "linguagem": "java",
+      "ponto_de_risco": "|",
+      "origem": "audit-rules/packs/core-spring/rules/sentinel-spring-codigo.yml"
+    },
+    {
+      "id": "sentinel-spring-senha-sem-hash",
+      "cwe": "CWE-256",
+      "linguagem": "java",
+      "ponto_de_risco": "getinstance",
+      "origem": "audit-rules/packs/core-spring/rules/sentinel-spring-codigo.yml"
+    },
+    {
+      "id": "sentinel-spring-print-stack-trace",
+      "cwe": "CWE-209",
+      "linguagem": "java",
+      "ponto_de_risco": "printstacktrace",
+      "origem": "audit-rules/packs/core-spring/rules/sentinel-spring-codigo.yml"
+    },
+    {
+      "id": "sentinel-cert-catch-npe",
+      "cwe": "CWE-395",
+      "linguagem": "java",
+      "ponto_de_risco": "|",
+      "origem": "audit-rules/packs/java-cert-sonar/rules/sentinel-cert-sonar-java.yml"
+    },
+    {
+      "id": "sentinel-cert-throw-generico",
+      "cwe": "CWE-397",
+      "linguagem": "java",
+      "ponto_de_risco": "runtimeexception",
+      "origem": "audit-rules/packs/java-cert-sonar/rules/sentinel-cert-sonar-java.yml"
+    },
+    {
+      "id": "sentinel-cert-thread-run-direto",
+      "cwe": "CWE-572",
+      "linguagem": "java",
+      "ponto_de_risco": "run",
+      "origem": "audit-rules/packs/java-cert-sonar/rules/sentinel-cert-sonar-java.yml"
+    },
+    {
+      "id": "sentinel-cert-retorno-ignorado-arquivo",
+      "cwe": "CWE-252",
+      "linguagem": "java",
+      "ponto_de_risco": "delete",
+      "origem": "audit-rules/packs/java-cert-sonar/rules/sentinel-cert-sonar-java.yml"
+    },
+    {
+      "id": "sentinel-cert-securerandom-semente-fixa",
+      "cwe": "CWE-330",
+      "linguagem": "java",
+      "ponto_de_risco": "securerandom",
+      "origem": "audit-rules/packs/java-cert-sonar/rules/sentinel-cert-sonar-java.yml"
+    }
+  ]
+}

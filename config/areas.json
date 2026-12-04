@@ -1,0 +1,67 @@
+{
+  "_nota": "Caminhos conferidos contra joaopaulosistemas/sentinel em 2026-12-04. Uma pasta do Sentinel tem no máximo um dono.",
+  "arquivos_quentes": [
+    "docs/evolucao/LOG.md",
+    "docs/evolucao/PLACAR.md",
+    "docs/evolucao/estado.json",
+    "pom.xml",
+    "audit-api/pom.xml",
+    "audit-dashboard/package.json",
+    "audit-dashboard/package-lock.json",
+    "audit-api/src/main/resources/application.properties",
+    "audit-api/src/main/java/com/sentinel/audit/pack/Versions.java"
+  ],
+  "proibidos": [
+    "audit-rules/calibracao/"
+  ],
+  "areas": {
+    "regras-precisao": {
+      "nome": "Regras e precisão",
+      "specs": ["004"],
+      "globs": [
+        "audit-rules/packs/core-security/**",
+        "audit-rules/packs/core-spring/**",
+        "audit-rules/packs/core-quarkus/**",
+        "audit-rules/packs/core-persistencia/**",
+        "audit-rules/packs/core-quality/**",
+        "audit-rules/packs/core-boas-praticas/**",
+        "audit-rules/packs/core-frontend/**",
+        "audit-rules/packs/core-vue/**",
+        "audit-rules/packs/core-iac/**",
+        "audit-rules/packs/core-corporativo/**",
+        "audit-rules/packs/java-*/**",
+        "audit-rules/packs/ts-*/**",
+        "audit-rules/lint/**",
+        "audit-api/src/main/java/com/sentinel/audit/pack/FindingDeduplicator.java",
+        "audit-api/src/main/java/com/sentinel/audit/pack/DedupTopic.java"
+      ]
+    },
+    "profundidade": {
+      "nome": "Profundidade",
+      "specs": ["005", "006"],
+      "globs": [
+        "audit-api/joern/**",
+        "audit-rules/packs/market-tools/tools/taint.yml",
+        "audit-api/src/main/java/com/sentinel/audit/analyzer/Sast*",
+        "audit-api/src/main/java/com/sentinel/audit/analyzer/Sarif*",
+        "audit-api/src/main/java/com/sentinel/audit/analyzer/Semgrep*",
+        "audit-api/src/main/java/com/sentinel/audit/analyzer/Structural*",
+        "audit-api/src/main/java/com/sentinel/audit/analyzer/structure/**",
+        "audit-api/src/main/java/com/sentinel/audit/analyzer/evidence/**"
+      ]
+    },
+    "arquitetura-dashboard": {
+      "nome": "Arquitetura e dashboard",
+      "specs": ["007", "001"],
+      "globs": [
+        "audit-rules/packs/arq-*/**",
+        "audit-rules/packs/core-architecture/**",
+        "audit-rules/packs/profiles/**",
+        "audit-api/src/main/java/com/sentinel/audit/analyzer/Arch*",
+        "audit-api/src/main/java/com/sentinel/audit/pack/Architecture*",
+        "audit-dashboard/src/**",
+        "audit-dashboard/e2e/**"
+      ]
+    }
+  }
+}

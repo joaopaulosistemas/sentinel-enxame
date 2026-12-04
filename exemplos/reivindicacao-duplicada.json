@@ -1,0 +1,11 @@
+{
+  "id": "R-0002",
+  "agente": "trabalhador-regras-precisao",
+  "area": "regras-precisao",
+  "lacuna": "Nova regra de XSS em TypeScript",
+  "caminhos": ["audit-rules/packs/ts-clean-code/rules/xss-novo.yml", "audit-dashboard/src/regras.ts"],
+  "criada_em": "2026-12-04T12:00:00+00:00",
+  "regras": [
+    { "cwe": "CWE-79", "linguagem": "typescript", "ponto_de_risco": "innerHTML" }
+  ]
+}

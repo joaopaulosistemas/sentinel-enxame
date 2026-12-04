@@ -1,0 +1,16 @@
+{
+  "alvo": {
+    "repositorio": "joaopaulosistemas/sentinel",
+    "branch_base": "main",
+    "prefixo_onda": "evolucao/onda-",
+    "prefixo_trabalho": "enxame/"
+  },
+  "trabalhadores_ativos": 2,
+  "prazo_reivindicacao_horas": 8,
+  "cota": { "limite_por_janela": 60 },
+  "portoes": {
+    "queda_max_recall_validacao_pontos": 1.0,
+    "aumento_max_falso_positivo_pontos": 0.0,
+    "duplicacao_max_pct": 3.0
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "R-0001",
+  "agente": "trabalhador-regras-precisao",
+  "area": "regras-precisao",
+  "lacuna": "Reduzir falso positivo de SQLi em consultas JPA parametrizadas",
+  "caminhos": ["audit-rules/packs/java-cert-sonar/rules/sqli-jpa.yml", "audit-rules/packs/java-cert-sonar/rules/tests/sqli-jpa/"],
+  "criada_em": "2026-12-04T12:00:00+00:00",
+  "regras": [
+    { "cwe": "CWE-89", "linguagem": "java", "ponto_de_risco": "EntityManager.createQuery" }
+  ]
+}
