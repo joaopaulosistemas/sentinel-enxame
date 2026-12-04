@@ -1,6 +1,6 @@
 {
   "versao": 1,
-  "atualizado_em": "2026-12-04T16:28:54.182226+00:00",
+  "atualizado_em": "2026-12-04T16:33:34.983543+00:00",
   "onda": 2,
   "agentes": [
     {
@@ -198,6 +198,11 @@
       "em": "2026-12-04T16:21:48.191328+00:00",
       "tipo": "planejada",
       "mensagem": "L-007 (arquitetura-dashboard) despachada para trabalhador-arquitetura-dashboard-2."
+    },
+    {
+      "em": "2026-12-04T16:33:34.983543+00:00",
+      "tipo": "liberada",
+      "mensagem": "Reivindicação R-L001-cmdi liberada: a L-001 já está com o CEO."
     }
   ]
 }

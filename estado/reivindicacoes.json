@@ -1,21 +1,6 @@
 {
   "ativas": [
     {
-      "id": "R-L001-cmdi",
-      "agente": "trabalhador-regras-precisao",
-      "area": "regras-precisao",
-      "lacuna": "OWASP Benchmark: subir cmdi tratando exec com argumentos de ambiente e ProcessBuilder.command(...) (altera regras existentes sentinel-command-injection*; nenhuma regra nova)",
-      "caminhos": [
-        "audit-rules/packs/core-security/rules/sentinel-injection.yml",
-        "audit-rules/packs/core-security/tests/sentinel-injection.java",
-        "audit-rules/packs/core-security/remediation/remediation.yml"
-      ],
-      "criada_em": "2026-12-04T16:01:37+00:00",
-      "regras": [],
-      "lacuna_id": "L-001",
-      "renovada_em": null
-    },
-    {
       "id": "R-L006",
       "agente": "trabalhador-arquitetura-dashboard-1",
       "area": "arquitetura-dashboard",
@@ -60,6 +45,21 @@
       "criada_em": "2026-12-04T17:00:00+00:00",
       "regras": [],
       "lacuna_id": "L-007",
+      "renovada_em": null
+    },
+    {
+      "id": "R-L003",
+      "agente": "trabalhador-regras-precisao-2",
+      "area": "regras-precisao",
+      "lacuna": "OWASP Benchmark cmdi: tirar os falsos positivos de switch sobre constante e da regra genérica de concatenação (sentinel-command-injection), sem olhar os casos de validação (altera regras existentes; nenhuma regra nova)",
+      "caminhos": [
+        "audit-rules/packs/core-security/rules/sentinel-injection.yml",
+        "audit-rules/packs/core-security/tests/sentinel-injection.java",
+        "audit-rules/packs/core-security/remediation/remediation.yml"
+      ],
+      "criada_em": "2026-12-04T16:30:00+00:00",
+      "regras": [],
+      "lacuna_id": "L-003",
       "renovada_em": null
     }
   ]

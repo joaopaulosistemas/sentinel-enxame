@@ -5,6 +5,8 @@
 **Status**: Implementada no código em 2026-12-04 (ver `tasks.md`). Depende de D1 e D2 para rodar contra o Sentinel de verdade.
 **Origem**: pedido do João: um enxame de agentes que cria várias estratégias em paralelo para evoluir o Sentinel, sem choque entre elas, com uma agente Cabeça que evita conflito de merge, código duplicado e problemas graves, diminuindo a janela de evolução. Tudo fora do repositório do Sentinel.
 
+> **Atualização 2026-12-04 (modo proposta).** O João decidiu que o Sentinel é intocável. Merge, fila de merge, branch de onda e PR no Sentinel deixaram de existir: o enxame trabalha numa cópia local e entrega propostas num stage que o João aprova. As histórias 4, 5 e 6 e as respostas sobre merge abaixo ficam como histórico; os requisitos valem como estão em FR e SC.
+
 ## Linha de base: o que já existe (commit `bef8d71`)
 
 - Mapa de áreas conferido contra o Sentinel, arquivos quentes e caminho proibido (`audit-rules/calibracao/`).
@@ -47,14 +49,14 @@ A cada rodada a Cabeça escolhe, para cada área livre, a lacuna de maior priori
 
 Quando a reivindicação de uma lacuna é liberada, a lacuna passa a `em-andamento` com o agente. Reivindicação vencida devolve a lacuna ao backlog. O trabalhador pode renovar a reivindicação para dar sinal de vida.
 
-### História 4 — Verificador às cegas monta o resultado do PR (P1)
+### História 4 — Verificador às cegas monta o resultado do PR (P1) · *substituída pelo modo proposta*
 
 O Verificador lê no GitHub só o status da CI, a lista de arquivos e o artefato de métricas (`contracts/metricas-enxame.md`) do PR e da branch da onda, e monta o `pr.json`.
 
 1. **Dado** CI ainda rodando, **então** o resultado é "pendente" e a fila espera.
 2. **Dado** uma métrica ausente no artefato, **então** o portão correspondente veta (portão sem número é veto).
 
-### História 5 — Fila de merge persistente (P1)
+### História 5 — Fila de merge persistente (P1) · *substituída pelo modo proposta*
 
 A fila sobrevive entre rodadas. A Cabeça decide só sobre a cabeça da fila: merge, devolver com os vetos como comentário no PR, ou esperar. Um merge por rodada. PR devolvido só volta à fila quando o commit mudar.
 
@@ -76,22 +78,22 @@ Toda decisão da Cabeça (merge, veto, devolução, recolhimento, abertura e fec
 
 ## Requisitos funcionais
 
-- **FR-001** Quadro em `estado/quadro.json` com lacunas e ondas; transições: `backlog→planejada→em-andamento→revisao→feito`, `revisao→devolvida→revisao`, `planejada|em-andamento|devolvida→backlog` (recolhimento).
-- **FR-002** Planejamento por área livre e prioridade, limitado por `trabalhadores_ativos`.
+- **FR-001** Quadro em `estado/quadro.json` com lacunas e ondas; transições: `backlog→planejada→em-andamento→aguardando-aprovacao→feito` (o João aprova), `em-andamento|aguardando-aprovacao→devolvida` (portão ou rejeição do João), `planejada|em-andamento|devolvida→backlog` (recolhimento).
+- **FR-002** Planejamento por vaga livre e prioridade, limitado por `trabalhadores_ativos` e por `trabalhadores_por_area`; cada pasta do Sentinel tem no máximo um dono (5 áreas em `config/areas.json`).
 - **FR-003** Reivindicação com `lacuna_id` opcional; liberar move a lacuna; `renovar` atualiza o sinal de vida; `recolher` devolve lacunas.
-- **FR-004** Acesso ao GitHub só pela CLI `gh`, por um executor injetável; nenhuma escrita sem `--executar`.
-- **FR-005** Verificador lê CI, arquivos e o artefato `metricas-enxame` do PR e da onda; métrica ausente vira veto `metrica-ausente`.
-- **FR-006** Fila em `estado/fila.json`; um merge por rodada; PR devolvido guarda o commit vetado.
-- **FR-007** Ondas com branch própria, PR para a `main` e fechamento.
+- **FR-004** O Sentinel é intocável: acesso ao GitHub só de leitura (`gh` com GET); o trabalho acontece numa cópia em `trabalho/L-NNN/` com push bloqueado.
+- **FR-005** `propor` roda os testes na cópia e grava `propostas/L-NNN/` (patch, números); os portões leem só os números; métrica ausente vira pendência mostrada ao João, não veto.
+- **FR-006** Stage: as propostas que passam nos portões formam a pilha do CEO (`stage/PILHA.md`), com conflitos entre propostas e avisos de CI, autenticação e migração de banco; proposta no stage solta área, vaga e reivindicação.
+- **FR-007** A onda existe só no quadro e fecha quando todas as lacunas dela estão no stage ou feitas; aplicar uma proposta aprovada no Sentinel só a pedido do João.
 - **FR-008** `rodada` orquestra tudo e devolve um relatório JSON com a lista `despachar`.
 - **FR-009** `estado/estado.json` e `escritorio/index.html` gerados a cada rodada executada (`--executar`); o HTML escapa o estado embutido.
 - **FR-010** LOG em `estado/LOG.md`.
 
 ## Critérios de sucesso
 
-- **SC-001** Nenhum merge com arquivo de duas áreas ou arquivo quente vindo de trabalhador.
+- **SC-001** Nenhuma proposta no stage com arquivo de outra área, arquivo quente ou caminho proibido; nenhuma escrita no Sentinel.
 - **SC-002** Nenhuma regra nova com a mesma assinatura de outra.
-- **SC-003** Duas lacunas por onda, contra uma do `sentinel-ciclo` no mesmo período.
+- **SC-003** Até 6 lacunas em paralelo (2 por área), contra uma do `sentinel-ciclo` no mesmo período.
 - **SC-004** Todos os comportamentos acima cobertos por teste unitário rodando na CI deste repositório.
 
 ## Dependências fora deste repositório (decisões do João)

@@ -38,7 +38,7 @@
 - [x] T016 Atualizar agentes (`.claude/agents/`) e README para os comandos novos
 - [x] T017 Conferência cruzada spec × plano × tarefas × código (equivalente ao `/speckit-analyze`)
 - [x] T018 CI verde no GitHub (commit 395c4ff)
-- [ ] T019 (João) D1: calibração e artefato `metricas-enxame` para branches `enxame/` na CI do Sentinel
+- [x] T019 (João) D1: ~~artefato `metricas-enxame` para branches `enxame/`~~ deixou de valer: o enxame não cria branch no Sentinel; as métricas vêm da cópia local
 - [ ] T020 (João) D2: reliberar a spec 003 do Sentinel
 - [ ] T021 (João) D3: trocar o agendamento do `sentinel-ciclo` pela rodada da Cabeça
 
@@ -55,3 +55,7 @@
 - [x] T038 Escritório: sala do CEO com a pilha na mesa e o painel "Mesa do CEO · stage"
 - [x] T039 Vagas por área: `trabalhadores_por_area` (2) e `trabalhadores_ativos` (6); vaga `trabalhador-<área>-<n>`; escritório com uma coluna por área e uma fileira por vaga
 - [x] T040 Trava (`flock` em `estado/.trava`) nos comandos que regravam o estado, para trabalhadores em paralelo
+- [x] T041 Duas áreas novas: `backend-qualidade` (eixos 4 e 9) e `integracao-operacao` (eixos 3, 5 e 8), conferidas contra o Sentinel sem arquivo com dois donos
+- [x] T042 Stage sinaliza ao CEO mudanças em CI, autenticação e migração de banco (`sinalizar_no_stage`)
+- [x] T043 A rodada solta reivindicações de lacunas que já estão no stage ou feitas, inclusive as antigas
+- [x] T044 Lacunas L-008 a L-011 para os eixos 4, 5, 8 e 9

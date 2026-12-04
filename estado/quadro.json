@@ -90,7 +90,7 @@
       "area": "regras-precisao",
       "eixo": "precisao",
       "prioridade": 2,
-      "status": "planejada",
+      "status": "em-andamento",
       "onda": 2,
       "agente": "trabalhador-regras-precisao-2",
       "versao": null,
@@ -107,6 +107,12 @@
           "de": "backlog",
           "para": "planejada",
           "motivo": "onda 2"
+        },
+        {
+          "em": "2026-12-04T16:33:42.724835+00:00",
+          "de": "planejada",
+          "para": "em-andamento",
+          "motivo": "reivindicação R-L003"
         }
       ]
     },

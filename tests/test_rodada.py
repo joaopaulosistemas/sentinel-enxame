@@ -197,6 +197,16 @@ class TestRodada(unittest.TestCase):
         self.assertIn("L-001", saida.splitlines()[0]); self.assertIn("conflita com L-004", saida.splitlines()[0])
         self.assertIn("Conflita com: L-001", (self.raiz / "stage/PILHA.md").read_text())
 
+    def test_reivindicacao_antiga_de_lacuna_no_stage_e_solta(self):
+        self.rodar()
+        reivindicar(self.raiz, "R-1", "L-001", "regras-precisao", ARQ_REGRAS)
+        q = self.quadro()
+        q.mover("L-001", "aguardando-aprovacao", "t", T0.isoformat())
+        q.salvar(self.raiz / "estado/quadro.json")  # entrou no stage por um caminho que não soltou a reivindicação
+        self.rodar(1)
+        ativas = json.loads((self.raiz / "estado/reivindicacoes.json").read_text())["ativas"]
+        self.assertNotIn("L-001", [r["lacuna_id"] for r in ativas])
+
     def test_devolvida_de_onda_fechada_ainda_e_avaliada(self):
         self.test_onda_fecha_com_propostas_no_stage_e_o_enxame_segue()
         self.assertEqual(cli(self.raiz, "rejeitar", "L-001", "--motivo", "refazer")[0], 0)

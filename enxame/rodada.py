@@ -96,6 +96,13 @@ class Rodada:
                 self._evento("aguardando-aprovacao", f"Proposta {l.id} entrou no stage: espera o CEO.",
                              f"propostas/{l.id}/ (versão {dados['versao']}){sem}")
 
+    def soltar_reivindicacoes_do_stage(self) -> None:
+        """Proposta no stage ou já aprovada não segura caminho (vale também para reivindicações antigas)."""
+        fora = {l.id for l in self.quadro.lacunas if l.status in ("aguardando-aprovacao", "feito")}
+        for r in [r for r in self.reivs if r.lacuna_id in fora]:
+            self._evento("liberada", f"Reivindicação {r.id} liberada: a {r.lacuna_id} já está com o CEO.", ", ".join(r.caminhos))
+        self.reivs = [r for r in self.reivs if r.lacuna_id not in fora]
+
     def fechar_onda_se_pronta(self, onda) -> bool:
         if not self.quadro.onda_pronta_para_fechar(onda):
             return False
@@ -119,6 +126,7 @@ class Rodada:
     def rodar(self) -> dict:
         self.recolher()
         self.avaliar_propostas()
+        self.soltar_reivindicacoes_do_stage()
         onda = self.garantir_onda()
         if onda is not None:
             if self.fechar_onda_se_pronta(onda):

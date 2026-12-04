@@ -13,3 +13,4 @@
 | 2026-12-04 16:21 | 2 | L-003 (regras-precisao) despachada para trabalhador-regras-precisao-2. | — |
 | 2026-12-04 16:21 | 2 | L-005 (profundidade) despachada para trabalhador-profundidade-2. | — |
 | 2026-12-04 16:21 | 2 | L-007 (arquitetura-dashboard) despachada para trabalhador-arquitetura-dashboard-2. | — |
+| 2026-12-04 16:33 | 2 | Reivindicação R-L001-cmdi liberada: a L-001 já está com o CEO. | audit-rules/packs/core-security/rules/sentinel-injection.yml, audit-rules/packs/core-security/tests/sentinel-injection.java, audit-rules/packs/core-security/remediation/remediation.yml |
