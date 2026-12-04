@@ -37,6 +37,8 @@ class Reivindicacao:
     caminhos: list[str]
     criada_em: datetime
     regras: list[AssinaturaDeRegra] = field(default_factory=list)
+    lacuna_id: str | None = None
+    renovada_em: datetime | None = None
 
     @classmethod
     def de_dict(cls, d: dict) -> "Reivindicacao":
@@ -48,6 +50,8 @@ class Reivindicacao:
             caminhos=[normalizar(c) for c in d["caminhos"]],
             criada_em=datetime.fromisoformat(d["criada_em"]),
             regras=[AssinaturaDeRegra.de_dict(r) for r in d.get("regras", [])],
+            lacuna_id=d.get("lacuna_id"),
+            renovada_em=datetime.fromisoformat(d["renovada_em"]) if d.get("renovada_em") else None,
         )
 
     def para_dict(self) -> dict:
@@ -59,10 +63,13 @@ class Reivindicacao:
             "caminhos": self.caminhos,
             "criada_em": self.criada_em.isoformat(),
             "regras": [r.__dict__ for r in self.regras],
+            "lacuna_id": self.lacuna_id,
+            "renovada_em": self.renovada_em.isoformat() if self.renovada_em else None,
         }
 
     def expirada(self, agora: datetime, prazo_horas: float) -> bool:
-        return agora - self.criada_em > timedelta(hours=prazo_horas)
+        ultimo_sinal = self.renovada_em or self.criada_em
+        return agora - ultimo_sinal > timedelta(hours=prazo_horas)
 
 
 @dataclass(frozen=True)

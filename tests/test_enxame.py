@@ -7,7 +7,7 @@ from pathlib import Path
 from enxame import estado, extrair_regras, portoes, reivindicacoes
 from enxame.__main__ import main
 from enxame.areas import MapaDeAreas, se_sobrepoem
-from enxame.fila import FilaDeMerge
+from enxame.fila import FilaDeMerge, ItemDaFila
 from enxame.reivindicacoes import AssinaturaDeRegra, Reivindicacao
 
 RAIZ = Path(__file__).resolve().parent.parent
@@ -122,35 +122,39 @@ class TestPortoes(unittest.TestCase):
             with self.subTest(esperado):
                 self.assertEqual(codigos(portoes.avaliar(resultado, mapa(), LIMITES)), [esperado])
 
+    def test_metrica_ausente_e_veto(self):
+        vetos = portoes.avaliar(pr(recall_validacao_depois=None, duplicacao_pct=None), mapa(), LIMITES)
+        self.assertEqual(codigos(vetos), ["metrica-ausente"])
+        self.assertIn("recall_validacao_depois", vetos[0].mensagem)
+
     def test_queda_de_recall_no_limite_passa(self):
         self.assertEqual(portoes.avaliar(pr(recall_validacao_depois=59.0), mapa(), LIMITES), [])
 
 
 class TestFila(unittest.TestCase):
-    def test_merge_em_serie_na_ordem_de_chegada(self):
+    def item(self, n, area="regras-precisao"):
+        return ItemDaFila(n, f"L-00{n}", area, "trab", "a" * 40, AGORA.isoformat())
+
+    def test_serie_na_ordem_de_chegada(self):
         f = FilaDeMerge()
-        f.entrar(pr(numero=1)); f.entrar(pr(numero=2, agente="trab-2"))
+        f.entrar(self.item(1)); f.entrar(self.item(2, "profundidade"))
         self.assertEqual([p[1] for p in f.posicoes()], [1, 2])
-        self.assertEqual((f.proxima(mapa(), LIMITES).acao, f.proxima(mapa(), LIMITES).acao), ("merge", "merge"))
-        self.assertEqual(f.proxima(mapa(), LIMITES).acao, "vazia")
-
-    def test_ci_pendente_segura_a_fila_sem_pular(self):
-        f = FilaDeMerge()
-        f.entrar(pr(numero=1)); f.entrar(pr(numero=2))
-        d = f.proxima(mapa(), LIMITES, ci_pendente={1})
-        self.assertEqual((d.acao, d.pr.numero, len(f.posicoes())), ("aguardar", 1, 2))
-
-    def test_pr_vetado_sai_da_fila_e_volta_ao_dono(self):
-        f = FilaDeMerge()
-        f.entrar(pr(numero=1, ci_verde=False)); f.entrar(pr(numero=2))
-        d = f.proxima(mapa(), LIMITES)
-        self.assertEqual((d.acao, codigos(d.vetos)), ("devolver", ["ci-vermelha"]))
-        self.assertEqual(f.proxima(mapa(), LIMITES).pr.numero, 2)
+        self.assertEqual(f.cabeca().pr, 1)
+        f.sair(1)
+        self.assertEqual(f.cabeca().pr, 2)
 
     def test_nao_aceita_pr_duplicado(self):
-        f = FilaDeMerge(); f.entrar(pr(numero=1))
+        f = FilaDeMerge(); f.entrar(self.item(1))
         with self.assertRaises(ValueError):
-            f.entrar(pr(numero=1))
+            f.entrar(self.item(1))
+
+    def test_persiste_e_recarrega(self):
+        with tempfile.TemporaryDirectory() as d:
+            alvo = Path(d) / "estado/fila.json"
+            self.assertIsNone(FilaDeMerge.carregar(alvo).cabeca())
+            f = FilaDeMerge(); f.entrar(self.item(7)); f.salvar(alvo)
+            de_volta = FilaDeMerge.carregar(alvo)
+            self.assertEqual((de_volta.cabeca().pr, de_volta.cabeca().lacuna), (7, "L-007"))
 
 
 class TestEstado(unittest.TestCase):
@@ -195,7 +199,8 @@ class TestCLI(unittest.TestCase):
             arq = raiz / "pr.json"
             dados = {"numero": 7, "agente": "trab-1", "area": "regras-precisao", "ci_verde": True,
                      "arquivos_alterados": ["audit-rules/packs/java-cert-sonar/rules/a.yml"], "recall_validacao_antes": 60,
-                     "recall_validacao_depois": 60, "falso_positivo_antes": 10, "falso_positivo_depois": 10}
+                     "recall_validacao_depois": 60, "falso_positivo_antes": 10, "falso_positivo_depois": 10,
+                     "regras_sem_teste": [], "duplicacao_pct": 0.5}
             arq.write_text(json.dumps(dados), encoding="utf-8")
             self.assertEqual(main(["--raiz", d, "portoes", str(arq)]), 0)
             dados["ci_verde"] = False

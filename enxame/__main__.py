@@ -6,6 +6,15 @@
     python -m enxame portoes exemplos/pr-ok.json
     python -m enxame extrair-regras ../sentinel
     python -m enxame conferir-areas ../sentinel
+    python -m enxame quadro adicionar --titulo "..." --area regras-precisao [--eixo precisao] [--prioridade 2]
+    python -m enxame quadro mover L-001 backlog --motivo "..."
+    python -m enxame quadro listar [--status backlog]
+    python -m enxame planejar
+    python -m enxame onda status | onda abrir [--executar]
+    python -m enxame renovar R-0001
+    python -m enxame verificar 123 --sha <commit> --area regras-precisao --agente trabalhador-regras-precisao
+    python -m enxame rodada [--executar]
+    python -m enxame escritorio
 
 Código de saída 0 = liberado, 1 = vetado, 2 = erro de uso.
 """
@@ -17,9 +26,13 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
-from . import extrair_regras, portoes, reivindicacoes
+from . import escritorio, extrair_regras, portoes, reivindicacoes
 from .areas import MapaDeAreas
-from .reivindicacoes import AssinaturaDeRegra, Reivindicacao
+from .gh import ErroGh, GitHub
+from .quadro import ErroDeQuadro, Quadro
+from .reivindicacoes import AssinaturaDeRegra, Reivindicacao, Veto
+from .rodada import Rodada
+from .verificador import verificar
 
 
 def _ler(caminho: Path, padrao=None):
@@ -38,6 +51,20 @@ def _imprimir_vetos(vetos) -> None:
         print(f"VETO [{v.codigo}] {v.mensagem}")
 
 
+def _vetos_da_lacuna(nova: Reivindicacao, quadro: Quadro) -> list[Veto]:
+    if not nova.lacuna_id:
+        return []
+    try:
+        lacuna = quadro.lacuna(nova.lacuna_id)
+    except ErroDeQuadro:
+        return [Veto("lacuna-desconhecida", f"A lacuna {nova.lacuna_id} não está no quadro.")]
+    if lacuna.area != nova.area:
+        return [Veto("lacuna-de-outra-area", f"{lacuna.id} é da área '{lacuna.area}', não de '{nova.area}'.")]
+    if lacuna.status not in ("planejada", "devolvida"):
+        return [Veto("lacuna-indisponivel", f"{lacuna.id} está em '{lacuna.status}'; só se reivindica lacuna planejada ou devolvida.")]
+    return []
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="enxame")
     p.add_argument("--raiz", type=Path, default=Path.cwd(), help="pasta do projeto sentinel-enxame")
@@ -48,6 +75,18 @@ def main(argv: list[str] | None = None) -> int:
     g = sub.add_parser("portoes"); g.add_argument("arquivo", type=Path)
     c = sub.add_parser("conferir-areas"); c.add_argument("sentinel", type=Path, help="pasta do clone do Sentinel")
     x = sub.add_parser("extrair-regras"); x.add_argument("sentinel", type=Path, help="pasta do clone do Sentinel")
+    q = sub.add_parser("quadro"); qs = q.add_subparsers(dest="acao", required=True)
+    qa = qs.add_parser("adicionar"); qa.add_argument("--titulo", required=True); qa.add_argument("--area", required=True)
+    qa.add_argument("--eixo", default=""); qa.add_argument("--prioridade", type=int, default=3)
+    qm = qs.add_parser("mover"); qm.add_argument("id"); qm.add_argument("para"); qm.add_argument("--motivo", default="")
+    ql = qs.add_parser("listar"); ql.add_argument("--status")
+    sub.add_parser("planejar")
+    o = sub.add_parser("onda"); o.add_argument("acao", choices=["status", "abrir"]); o.add_argument("--executar", action="store_true")
+    rn = sub.add_parser("renovar"); rn.add_argument("id")
+    v = sub.add_parser("verificar"); v.add_argument("pr", type=int); v.add_argument("--sha", required=True)
+    v.add_argument("--area", required=True); v.add_argument("--agente", required=True)
+    rd = sub.add_parser("rodada"); rd.add_argument("--executar", action="store_true", help="escreve no GitHub e no estado")
+    sub.add_parser("escritorio")
     args = p.parse_args(argv)
 
     raiz: Path = args.raiz
@@ -81,13 +120,19 @@ def main(argv: list[str] | None = None) -> int:
     agora = datetime.now(timezone.utc)
     prazo = config["prazo_reivindicacao_horas"]
 
+    caminho_quadro = raiz / "estado/quadro.json"
+    quadro = Quadro.carregar(caminho_quadro)
+
     if args.comando == "reivindicar":
         nova = Reivindicacao.de_dict(_ler(args.arquivo))
         existentes = [AssinaturaDeRegra.de_dict(x) for x in _ler(raiz / "config/regras_existentes.json", {"regras": []})["regras"]]
-        vetos = reivindicacoes.avaliar(nova, ativas, mapa, existentes, agora, prazo)
+        vetos = reivindicacoes.avaliar(nova, ativas, mapa, existentes, agora, prazo) + _vetos_da_lacuna(nova, quadro)
         if vetos:
             _imprimir_vetos(vetos)
             return 1
+        if nova.lacuna_id and quadro.lacuna(nova.lacuna_id).status == "planejada":
+            quadro.mover(nova.lacuna_id, "em-andamento", f"reivindicação {nova.id}", agora.isoformat(), agente=nova.agente)
+            quadro.salvar(caminho_quadro)
         ativas = [a for a in ativas if a.id != nova.id] + [nova]
         _gravar(caminho_ativas, {"ativas": [a.para_dict() for a in ativas]})
         print(f"LIBERADA {nova.id}: {nova.agente} em '{nova.area}' ({len(nova.caminhos)} caminho(s)).")
@@ -103,12 +148,99 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if args.comando == "recolher":
-        velhas = reivindicacoes.expiradas(ativas, agora, prazo)
-        restantes = [a for a in ativas if a not in velhas]
-        _gravar(caminho_ativas, {"ativas": [a.para_dict() for a in restantes]})
-        for a in velhas:
-            print(f"RECOLHIDA {a.id}: {a.agente} sem sinal de vida há mais de {prazo}h.")
-        print(f"{len(velhas)} recolhida(s), {len(restantes)} ativa(s).")
+        rodada = Rodada(raiz, gh=None, executar=True, agora=agora)
+        rodada.recolher()
+        rodada.quadro.salvar(caminho_quadro)
+        _gravar(caminho_ativas, {"ativas": [a.para_dict() for a in rodada.reivs]})
+        for e in rodada.eventos:
+            print(f"RECOLHIDA {e['mensagem']}")
+        print(f"{len(rodada.eventos)} recolhida(s), {len(rodada.reivs)} ativa(s).")
+        return 0
+
+    if args.comando == "renovar":
+        alvo = next((a for a in ativas if a.id == args.id), None)
+        if alvo is None:
+            print(f"Reivindicação {args.id} não encontrada.")
+            return 2
+        alvo.renovada_em = agora
+        _gravar(caminho_ativas, {"ativas": [a.para_dict() for a in ativas]})
+        print(f"Reivindicação {args.id} renovada; vale por mais {prazo}h.")
+        return 0
+
+    if args.comando == "quadro":
+        try:
+            if args.acao == "adicionar":
+                l = quadro.adicionar(args.titulo, args.area, mapa.areas, args.eixo, args.prioridade, agora.isoformat())
+                quadro.salvar(caminho_quadro)
+                print(f"{l.id} criada no backlog de '{l.area}'.")
+            elif args.acao == "mover":
+                l = quadro.mover(args.id, args.para, args.motivo, agora.isoformat())
+                quadro.salvar(caminho_quadro)
+                print(f"{l.id} agora está em '{l.status}'.")
+            else:
+                for l in quadro.lacunas:
+                    if args.status is None or l.status == args.status:
+                        print(f"{l.id}  P{l.prioridade}  {l.status:<13} {l.area:<22} {l.titulo}")
+        except ErroDeQuadro as erro:
+            print(f"ERRO {erro}")
+            return 2
+        return 0
+
+    if args.comando == "planejar":
+        onda = quadro.onda_atual()
+        if onda is None:
+            print("Nenhuma onda aberta: a rodada abre a próxima quando houver backlog.")
+            return 0
+        print(json.dumps(quadro.planejar(config["trabalhadores_ativos"], onda, config["alvo"]["prefixo_trabalho"]),
+                         ensure_ascii=False, indent=2))
+        return 0
+
+    if args.comando == "onda":
+        onda = quadro.onda_atual()
+        if args.acao == "status":
+            if onda is None:
+                print("Nenhuma onda aberta.")
+            else:
+                lacunas = quadro.lacunas_da_onda(onda.numero)
+                feitas = sum(1 for l in lacunas if l.status == "feito")
+                print(f"Onda {onda.numero} ({onda.status}) em {onda.branch}: {feitas}/{len(lacunas)} lacuna(s) feitas.")
+            return 0
+        try:
+            nova_onda = quadro.abrir_onda(config["alvo"]["prefixo_onda"], agora.isoformat())
+        except ErroDeQuadro as erro:
+            print(f"ERRO {erro}")
+            return 2
+        if not args.executar:
+            print(f"(seco) Abriria a onda {nova_onda.numero} em {nova_onda.branch}. Use --executar para criar a branch.")
+            return 0
+        GitHub(config["alvo"]["repositorio"]).criar_branch(nova_onda.branch, config["alvo"]["branch_base"])
+        quadro.salvar(caminho_quadro)
+        print(f"Onda {nova_onda.numero} aberta em {nova_onda.branch}.")
+        return 0
+
+    if args.comando == "verificar":
+        onda = quadro.onda_atual()
+        base = onda.branch if onda else config["alvo"]["branch_base"]
+        resultado = verificar(GitHub(config["alvo"]["repositorio"]), args.pr, args.sha, args.agente, args.area, base)
+        if resultado.situacao == "pendente":
+            print(f"PR #{args.pr}: CI ainda rodando.")
+            return 0
+        print(json.dumps(resultado.resultado.para_dict(), ensure_ascii=False, indent=2))
+        return 0
+
+    if args.comando == "rodada":
+        relatorio = Rodada(raiz, GitHub(config["alvo"]["repositorio"]), args.executar, agora).rodar()
+        relatorio.pop("estado")
+        print(json.dumps(relatorio, ensure_ascii=False, indent=2))
+        return 0
+
+    if args.comando == "escritorio":
+        foto = _ler(raiz / "estado/estado.json")
+        if foto is None:
+            print("Ainda não há estado/estado.json: rode a rodada com --executar primeiro.")
+            return 2
+        escritorio.gerar(foto, raiz / "escritorio/modelo.html", raiz / "escritorio/index.html")
+        print("escritorio/index.html gerado.")
         return 0
 
     if args.comando == "portoes":

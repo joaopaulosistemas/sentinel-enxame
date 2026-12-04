@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Escritório do enxame</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&amp;family=VT323&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#1B1F3B;font-family:VT323,monospace;font-size:20px;color:#0F172A}
+.px{font-family:'Press Start 2P',monospace}
+.panel{background:#FFF7E6;border:4px solid #0F172A;box-shadow:6px 6px 0 #0F172A;padding:16px}
+.floor{background-color:#C9A27A;background-image:conic-gradient(#B98F66 25%,transparent 0 50%,#B98F66 0 75%,transparent 0);background-size:64px 64px}
+.abs{position:absolute}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.wrap{max-width:1440px;margin:0 auto;padding:24px;box-sizing:border-box;display:flex;flex-direction:column;gap:24px}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px}
+h1{margin:0;font-size:24px;line-height:1.4;color:#FFF;text-shadow:4px 4px 0 #6D28D9}
+.sub{margin:0;font-size:22px;color:#E2E8F0;max-width:720px}
+.tag{margin:0;font-size:10px;color:#FDE68A}
+.carimbo{font-size:20px;color:#FDE68A}
+</style>
+<div class="wrap">
+<header>
+  <div style="display:flex;flex-direction:column;gap:10px;min-width:0">
+    <p class="px tag" id="rotulo">SENTINEL AUDIT TOOL</p>
+    <h1 class="px">Escritório do Enxame</h1>
+    <p class="sub">Cada personagem é um agente dono de uma área do código. Eles codam na mesa, levam o trabalho até a fila da Cabeça, que integra um de cada vez, e o Verificador mede tudo no laboratório.</p>
+  </div>
+  <p class="carimbo" id="carimbo"></p>
+</header>
+
+<style>
+.palco{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start}
+.planta{flex:999 1 760px;min-width:0;overflow-x:auto;border:4px solid #0F172A;box-shadow:6px 6px 0 #0F172A;background:#C9A27A}
+.agent{position:absolute;transition:left 1.2s steps(10),top 1.2s steps(10)}
+.spr,.spr g{transform-box:fill-box}
+.typing .a1{animation:up .24s steps(1) infinite}
+.typing .a2{animation:up .24s .12s steps(1) infinite}
+@keyframes up{0%{transform:translateY(0)}50%{transform:translateY(-1px)}}
+.walk .l1,.walk .a2{animation:up .3s steps(1) infinite}
+.walk .l2,.walk .a1{animation:up .3s .15s steps(1) infinite}
+.walk .spr{animation:hop .3s steps(1) infinite}
+@keyframes hop{0%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+.cheer .a1,.cheer .a2{animation:raise .3s steps(1) infinite}
+@keyframes raise{0%{transform:translateY(-5px)}50%{transform:translateY(-4px)}}
+.think .hd{animation:look 1.2s steps(1) infinite}
+@keyframes look{0%{transform:translateX(0)}50%{transform:translateX(1px)}}
+.sleep .spr{filter:brightness(.7)}
+.shake .spr{animation:jit .2s steps(1) infinite}
+@keyframes jit{0%{transform:translateX(-3px)}50%{transform:translateX(3px)}}
+.bub{position:absolute;bottom:56px;left:50%;transform:translateX(-50%);white-space:nowrap;padding:4px 6px;font:8px/1.2 'Press Start 2P',monospace;border:3px solid #0F172A;box-shadow:3px 3px 0 #0F172A}
+.b-normal{background:#FFF;color:#0F172A}.b-bad{background:#FCA5A5;color:#450A0A}.b-ok{background:#86EFAC;color:#052E16}.b-warn{background:#FDBA74;color:#431407}
+.scr{position:absolute;background:#0F172A;border:3px solid #475569;padding:2px 4px;box-sizing:border-box;z-index:2}
+.scr .ln{display:block;height:3px;background:#1E3A8A;width:50%;margin-top:3px}
+.scr.on .ln{background:#4ADE80;animation:typeln .9s steps(6) infinite alternate}
+.scr.on .ln:nth-child(2){animation-delay:.3s}.scr.on .ln:nth-child(3){animation-delay:.6s}
+@keyframes typeln{from{width:12%}to{width:92%}}
+.bar{display:block;width:9px;background:#C4B5FD;height:30%}
+.lab-on .bar{animation:grow .8s steps(4) infinite alternate}.lab-on .bar:nth-child(2){animation-delay:.2s}.lab-on .bar:nth-child(3){animation-delay:.4s}
+@keyframes grow{from{height:20%}to{height:95%}}
+.lab-on .lamp{animation:lampb .5s steps(1) infinite}
+@keyframes lampb{0%{background:#A78BFA}50%{background:#F0ABFC}}
+.mesa{position:absolute;background:#7C4A21;border-top:6px solid #A0632E;box-sizing:border-box;z-index:2}
+.cracha{position:absolute;width:152px;min-height:44px;text-align:left;font:inherit;color:#0F172A;cursor:pointer;background:#FFF7E6;border:3px solid #0F172A;border-radius:0;padding:4px 8px;box-sizing:border-box;z-index:2}
+.cracha[aria-pressed="true"]{border-color:#DC2626}
+.cracha:focus-visible{outline:3px solid #FDE68A;outline-offset:2px}
+</style>
+<div class="palco">
+<section class="planta" aria-label="Planta do escritório">
+<div class="floor" id="sala" style="position:relative;width:960px;height:610px;margin:0 auto">
+  <div class="abs" style="left:20px;top:20px;width:330px;height:170px;box-sizing:border-box;border:8px solid #334155;background:#93C5FD"></div>
+  <div class="abs" style="left:28px;top:28px;width:314px;height:12px;background:#60A5FA"></div>
+  <span class="px abs" style="left:36px;top:48px;font-size:9px;color:#0F172A">SALA DA CABEÇA</span>
+  <span class="abs" id="ondaSala" style="left:36px;top:62px;font-size:18px;color:#1E3A8A">integra em série</span>
+  <span class="abs" style="left:262px;top:182px;width:72px;height:8px;background:#C9A27A"></span>
+  <div class="mesa" style="left:110px;top:112px;width:150px;height:32px"></div>
+  <div class="scr" id="telaCabeca" style="left:206px;top:80px;width:44px;height:32px"><span class="ln"></span><span class="ln"></span><span class="ln"></span></div>
+
+  <div class="abs" style="left:610px;top:20px;width:330px;height:170px;box-sizing:border-box;border:8px solid #4C1D95;background:#DDD6FE"></div>
+  <div class="abs" style="left:618px;top:28px;width:314px;height:12px;background:#C4B5FD"></div>
+  <span class="px abs" style="left:626px;top:48px;font-size:9px;color:#2E1065">LAB DO VERIFICADOR</span>
+  <span class="abs" style="left:626px;top:62px;font-size:18px;color:#4C1D95">mede às cegas na CI</span>
+  <span class="abs" style="left:618px;top:182px;width:72px;height:8px;background:#C9A27A"></span>
+  <div class="mesa" style="left:700px;top:112px;width:170px;height:32px"></div>
+  <div class="abs lab" style="left:804px;top:70px;width:58px;height:42px;background:#0F172A;border:3px solid #475569;padding:3px 5px;box-sizing:border-box;display:flex;align-items:flex-end;gap:4px;z-index:2"><span class="bar"></span><span class="bar"></span><span class="bar"></span></div>
+  <div class="abs lab" style="left:880px;top:92px;width:20px;height:20px;z-index:2"><span class="lamp" style="display:block;width:20px;height:20px;background:#A78BFA;border:3px solid #2E1065;box-sizing:border-box"></span></div>
+
+  <span class="px abs" style="left:372px;top:276px;font-size:8px;color:#451A03">FILA DE MERGE</span>
+  <span class="abs" style="left:368px;top:266px;width:440px;height:4px;background:repeating-linear-gradient(90deg,#78350F 0 12px,transparent 12px 20px)"></span>
+
+  <div class="abs" style="left:880px;top:216px;width:44px;height:60px;background:#3F3F46;border:3px solid #18181B;box-sizing:border-box"></div>
+  <div class="abs" style="left:890px;top:226px;width:24px;height:12px;background:#F87171"></div>
+  <div class="abs" style="left:894px;top:252px;width:16px;height:14px;background:#FFF"></div>
+  <span class="px abs" style="left:878px;top:284px;font-size:8px;color:#451A03">CAFÉ</span>
+  <div class="abs" style="left:30px;top:216px;width:36px;height:12px;background:#15803D"></div>
+  <div class="abs" style="left:24px;top:228px;width:48px;height:18px;background:#16A34A"></div>
+  <div class="abs" style="left:36px;top:246px;width:24px;height:22px;background:#B45309;border:3px solid #78350F;box-sizing:border-box"></div>
+</div>
+</section>
+
+<style>
+.lado{flex:1 1 340px;min-width:0;display:flex;flex-direction:column;gap:20px}
+.metricas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.metricas p{margin:0}.rot{font-size:18px;color:#475569}.num{margin-top:4px!important;font-size:18px}
+.mural{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
+.mural li{display:flex;gap:10px;font-size:19px;line-height:1.1}
+.e-ok{color:#14532D}.e-bad{color:#991B1B;font-weight:600}.e-warn{color:#9A3412;font-weight:600}
+</style>
+<aside class="lado" aria-label="Painel">
+  <div class="panel metricas">
+    <div><p class="rot">Mergeados</p><p class="px num" id="mMerge">—</p></div>
+    <div><p class="rot">Na fila</p><p class="px num" id="mFila">—</p></div>
+    <div><p class="rot">Em andamento</p><p class="px num" id="mAnd">—</p></div>
+    <div><p class="rot">Backlog</p><p class="px num" id="mBack">—</p></div>
+  </div>
+  <div class="panel" style="display:flex;flex-direction:column;gap:6px" aria-live="polite">
+    <h2 class="px" id="selNome" style="margin:0;font-size:12px;line-height:1.5"></h2>
+    <p id="selArea" style="margin:0;font-size:18px;color:#475569"></p>
+    <p style="margin:0"><strong>Lacuna:</strong> <span id="selLacuna"></span></p>
+    <p style="margin:0"><strong>Status:</strong> <span id="selStatus"></span></p>
+    <p style="margin:0"><strong>PR:</strong> <span id="selPr"></span></p>
+    <p id="selNota" style="margin:0;font-size:18px;color:#475569"></p>
+  </div>
+  <div class="panel" style="display:flex;flex-direction:column;gap:10px">
+    <h2 class="px" style="margin:0;font-size:12px">Mural de eventos</h2>
+    <ul class="mural" id="mural"></ul>
+  </div>
+  <p style="margin:0;font-size:18px;color:#E2E8F0">Clique no crachá de uma mesa para ver o agente. A foto muda a cada rodada da Cabeça.</p>
+</aside>
+</div>
+</div>
+
+<script>
+const ESTADO = __ESTADO_DO_ENXAME__;
+
+const STATUS = {
+  "aguardando-vaga": { rotulo: "Aguardando vaga", bolha: "aguardando vaga", anim: "", tom: "normal" },
+  "planejando": { rotulo: "Planejando", bolha: "planejando", anim: "think", tom: "normal" },
+  "codando": { rotulo: "Codando", bolha: "codando", anim: "typing", tom: "normal", tela: true },
+  "aguardando-ci": { rotulo: "Aguardando CI", bolha: "esperando CI", anim: "", tom: "normal" },
+  "na-fila": { rotulo: "Na fila de merge", bolha: "", anim: "", tom: "normal" },
+  "mergeado": { rotulo: "Mergeado", bolha: "mergeado!", anim: "cheer", tom: "ok" },
+  "vetado": { rotulo: "Vetado: corrigindo", bolha: "vetado!", anim: "shake", tom: "bad" }
+};
+const NOTAS = {
+  "na-fila": "Esperando a vez: a Cabeça integra um merge por rodada, com CI verde e portões ok.",
+  "aguardando-ci": "Primeiro da fila: o Verificador mede quando a CI do PR terminar.",
+  "mergeado": "Entregue na onda. Só a Cabeça atualiza contadores, versão e LOG.md.",
+  "vetado": "A Cabeça devolveu o PR com os vetos; ele só volta à fila com commit novo.",
+  "aguardando-vaga": "Sem lacuna nesta onda: a Cabeça despacha quando houver backlog para a área."
+};
+const SH = ["#2563EB","#EA580C","#059669","#DB2777","#0891B2","#CA8A04","#4F46E5","#16A34A","#E11D48","#7C3AED"];
+const SK = ["#F1C7A5","#8D5524","#C68642","#E0AC69","#FFDBAC","#A0522D","#D29E7C","#5C3A21","#F5D0B5","#B07A4F"];
+const HR = ["#1F2937","#111827","#7C2D12","#000000","#A16207","#3F3F46","#57534E","#111827","#92400E","#1C1917"];
+const NS = "http://www.w3.org/2000/svg";
+
+const sala = document.getElementById("sala");
+function el(tag, props, pai) {
+  const e = document.createElement(tag);
+  Object.assign(e, props || {});
+  if (pai) pai.appendChild(e);
+  return e;
+}
+function texto(id, v) { document.getElementById(id).textContent = v == null || v === "" ? "—" : String(v); }
+
+function sprite(cor) {
+  const svg = document.createElementNS(NS, "svg");
+  svg.setAttribute("class", "spr"); svg.setAttribute("width", "36"); svg.setAttribute("height", "48");
+  svg.setAttribute("viewBox", "0 0 12 16"); svg.setAttribute("shape-rendering", "crispEdges"); svg.setAttribute("aria-hidden", "true");
+  svg.style.display = "block";
+  const r = (pai, x, y, w, h, fill, op) => {
+    const q = document.createElementNS(NS, "rect");
+    q.setAttribute("x", x); q.setAttribute("y", y); q.setAttribute("width", w); q.setAttribute("height", h); q.setAttribute("fill", fill);
+    if (op != null) q.setAttribute("opacity", op);
+    pai.appendChild(q);
+  };
+  const g = (cls) => { const n = document.createElementNS(NS, "g"); n.setAttribute("class", cls); svg.appendChild(n); return n; };
+  r(svg, 2, 2, 8, 6, cor.cabelo, cor.longo ? 1 : 0);
+  const l1 = g("l1"); r(l1, 4, 11, 2, 4, "#334155"); r(l1, 4, 15, 2, 1, "#0F172A");
+  const l2 = g("l2"); r(l2, 6, 11, 2, 4, "#334155"); r(l2, 6, 15, 2, 1, "#0F172A");
+  r(svg, 3, 6, 6, 5, cor.camisa); r(svg, 3, 10, 6, 1, "#1E293B");
+  const a1 = g("a1"); r(a1, 2, 6, 1, 4, cor.camisa); r(a1, 2, 10, 1, 1, cor.pele);
+  const a2 = g("a2"); r(a2, 9, 6, 1, 4, cor.camisa); r(a2, 9, 10, 1, 1, cor.pele);
+  const hd = g("hd"); r(hd, 3, 1, 6, 5, cor.pele); r(hd, 2, 0, 8, 2, cor.cabelo); r(hd, 2, 2, 1, 2, cor.cabelo); r(hd, 9, 2, 1, 2, cor.cabelo);
+  r(hd, 4, 3, 1, 1, "#0F172A"); r(hd, 7, 3, 1, 1, "#0F172A"); r(hd, 5, 5, 2, 1, "#9A3412", ".55");
+  return svg;
+}
+
+function pessoa(x, y, z, anim, bolha, tom, cor) {
+  const d = el("div", { className: "agent " + anim }, sala);
+  d.style.left = x + "px"; d.style.top = y + "px"; d.style.zIndex = z;
+  if (bolha) el("span", { className: "bub b-" + tom, textContent: bolha }, d);
+  d.appendChild(sprite(cor));
+}
+
+// ---------- cabeçalho e métricas ----------
+const quando = ESTADO.atualizado_em ? new Date(ESTADO.atualizado_em) : null;
+texto("rotulo", "SENTINEL AUDIT TOOL · " + (ESTADO.onda ? "ONDA-" + ESTADO.onda : "SEM ONDA ABERTA"));
+texto("carimbo", quando ? "Foto da rodada de " + quando.toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }) : "");
+texto("ondaSala", ESTADO.onda ? "integra em série → onda-" + ESTADO.onda : "sem onda aberta");
+const M = ESTADO.metricas || {};
+const totalOnda = (M.mergeados || 0) + (M.em_andamento || 0);
+texto("mMerge", (M.mergeados || 0) + "/" + totalOnda);
+texto("mFila", M.na_fila || 0);
+texto("mAnd", M.em_andamento || 0);
+texto("mBack", M.backlog || 0);
+
+// ---------- mesas e trabalhadores ----------
+const agentes = ESTADO.agentes || [];
+const tres = agentes.length <= 3;
+const posFila = {};
+(ESTADO.fila || []).forEach((f, k) => { posFila[f.pr] = k; });
+function mesa(i) { return tres ? { x: 120 + i * 270, y: 330 } : { x: 30 + (i % 5) * 186, y: 310 + Math.floor(i / 5) * 150 }; }
+
+let selecionado = 0;
+const crachas = [];
+function mostrar(i) {
+  selecionado = i;
+  crachas.forEach((c, k) => c.setAttribute("aria-pressed", String(k === i)));
+  const a = agentes[i];
+  if (!a) return;
+  const s = STATUS[a.status] || { rotulo: a.status };
+  texto("selNome", a.nome); texto("selArea", a.area);
+  texto("selLacuna", a.lacuna_id ? a.lacuna_id + " · " + a.lacuna : null);
+  texto("selStatus", s.rotulo);
+  texto("selPr", a.pr ? "#" + a.pr : null);
+  texto("selNota", NOTAS[a.status] || "Trabalha só nos arquivos da própria área, em worktree isolada.");
+}
+
+agentes.forEach((a, i) => {
+  const p = mesa(i);
+  const s = STATUS[a.status] || STATUS["aguardando-vaga"];
+  el("div", { className: "mesa" }, sala).style.cssText = `left:${p.x}px;top:${p.y + 46}px;width:140px;height:30px`;
+  const tela = el("div", { className: "scr" + (s.tela ? " on" : "") }, sala);
+  tela.style.cssText = `left:${p.x + 88}px;top:${p.y + 16}px;width:42px;height:30px`;
+  for (let k = 0; k < 3; k++) el("span", { className: "ln" }, tela);
+  const c = el("button", { type: "button", className: "cracha" }, sala);
+  c.style.left = (p.x - 6) + "px"; c.style.top = (p.y + 82) + "px";
+  el("span", { textContent: a.nome }, c).style.cssText = "display:block;font-size:19px;line-height:1";
+  el("span", { textContent: a.area }, c).style.cssText = "display:block;font-size:16px;line-height:1;color:#475569;margin-top:2px";
+  c.addEventListener("click", () => mostrar(i));
+  crachas.push(c);
+
+  const cor = { camisa: SH[i % 10], pele: SK[i % 10], cabelo: HR[i % 10], longo: i % 3 === 1 };
+  let x = p.x + 22, y = p.y + 6, z = 1, anim = s.anim, bolha = s.bolha;
+  if ((a.status === "na-fila" || a.status === "aguardando-ci") && a.pr in posFila) {
+    const k = posFila[a.pr];
+    x = 372 + k * 44; y = 206; z = 4; bolha = a.status === "aguardando-ci" ? "esperando CI" : "#" + (k + 1);
+  }
+  pessoa(x, y, z, anim, bolha, s.tom, cor);
+});
+
+// ---------- Cabeça e Verificador ----------
+const fila = ESTADO.fila || [];
+const vetando = agentes.some(a => a.status === "vetado");
+const medindo = agentes.filter(a => a.status === "aguardando-ci").length;
+const integrando = fila.length > 0;
+if (integrando) document.getElementById("telaCabeca").classList.add("on");
+if (medindo) document.querySelectorAll(".lab").forEach(n => n.classList.add("lab-on"));
+const bolhaCabeca = !ESTADO.onda ? "sem onda" : vetando ? "vetando choque!" : integrando ? "integrando fila" : "coordenando";
+pessoa(165, 72, 1, integrando ? "typing" : "think", bolhaCabeca, vetando ? "bad" : "normal",
+       { camisa: "#0F172A", pele: "#C68642", cabelo: "#1C1917", longo: false });
+pessoa(755, 72, 1, medindo ? "typing" : "", medindo ? "medindo " + medindo + (medindo > 1 ? " branches" : " branch") : "ocioso", "normal",
+       { camisa: "#6D28D9", pele: "#F1C7A5", cabelo: "#7C2D12", longo: true });
+
+// ---------- mural ----------
+const TOM_EVENTO = { "mergeado": "ok", "onda-fechada": "ok", "onda-aberta": "ok", "vetado": "bad", "alerta": "bad", "erro": "bad",
+                     "recolhida": "warn", "aguardando-ci": "warn", "onda-fechando": "ok" };
+const mural = document.getElementById("mural");
+const recentes = (ESTADO.eventos || []).slice(-7).reverse();
+if (!recentes.length) el("li", { textContent: "Nada ainda: a primeira rodada da Cabeça escreve aqui." }, mural);
+recentes.forEach(e => {
+  const li = el("li", {}, mural);
+  const h = e.em ? new Date(e.em).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }) : "";
+  el("span", { textContent: h }, li).style.cssText = "flex:none;color:#64748B";
+  const m = el("span", { textContent: e.mensagem || "" }, li);
+  if (TOM_EVENTO[e.tipo]) m.className = "e-" + TOM_EVENTO[e.tipo];
+});
+
+mostrar(0);
+</script>
+</body>
+</html>

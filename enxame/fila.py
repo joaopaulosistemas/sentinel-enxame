@@ -1,42 +1,53 @@
-"""Fila de merge em série: um merge por vez, na ordem de chegada."""
+"""Fila de merge em série, persistida em estado/fila.json: um merge por vez, na ordem de chegada."""
 from __future__ import annotations
 
-from dataclasses import dataclass, field
-
-from .areas import MapaDeAreas
-from .portoes import ResultadoDoPR, avaliar
-from .reivindicacoes import Veto
+import json
+from dataclasses import asdict, dataclass
+from pathlib import Path
 
 
 @dataclass
-class Decisao:
-    acao: str  # "merge", "devolver", "aguardar" ou "vazia"
-    pr: ResultadoDoPR | None = None
-    vetos: list[Veto] = field(default_factory=list)
+class ItemDaFila:
+    pr: int
+    lacuna: str
+    area: str
+    agente: str
+    sha: str
+    entrou_em: str
 
 
 class FilaDeMerge:
-    def __init__(self) -> None:
-        self._itens: list[ResultadoDoPR] = []
+    def __init__(self, itens: list[ItemDaFila] | None = None) -> None:
+        self.itens: list[ItemDaFila] = list(itens or [])
 
-    def entrar(self, pr: ResultadoDoPR) -> int:
-        if any(p.numero == pr.numero for p in self._itens):
-            raise ValueError(f"PR #{pr.numero} já está na fila.")
-        self._itens.append(pr)
-        return len(self._itens)
+    @classmethod
+    def carregar(cls, caminho: Path) -> "FilaDeMerge":
+        caminho = Path(caminho)
+        if not caminho.exists():
+            return cls()
+        dados = json.loads(caminho.read_text(encoding="utf-8"))
+        return cls([ItemDaFila(**i) for i in dados.get("itens", [])])
+
+    def salvar(self, caminho: Path) -> None:
+        caminho = Path(caminho)
+        caminho.parent.mkdir(parents=True, exist_ok=True)
+        caminho.write_text(json.dumps({"itens": [asdict(i) for i in self.itens]}, ensure_ascii=False, indent=2) + "\n",
+                           encoding="utf-8")
+
+    def contem(self, pr: int) -> bool:
+        return any(i.pr == pr for i in self.itens)
+
+    def entrar(self, item: ItemDaFila) -> int:
+        if self.contem(item.pr):
+            raise ValueError(f"PR #{item.pr} já está na fila.")
+        self.itens.append(item)
+        return len(self.itens)
+
+    def cabeca(self) -> ItemDaFila | None:
+        return self.itens[0] if self.itens else None
+
+    def sair(self, pr: int) -> None:
+        self.itens = [i for i in self.itens if i.pr != pr]
 
     def posicoes(self) -> list[tuple[int, int, str]]:
-        return [(i + 1, p.numero, p.agente) for i, p in enumerate(self._itens)]
-
-    def proxima(self, mapa: MapaDeAreas, limites: dict, ci_pendente: set[int] | None = None) -> Decisao:
-        """Decide só sobre a cabeça da fila: nunca pula ninguém, para manter a ordem determinística."""
-        if not self._itens:
-            return Decisao("vazia")
-        primeiro = self._itens[0]
-        if ci_pendente and primeiro.numero in ci_pendente:
-            return Decisao("aguardar", primeiro)
-        vetos = avaliar(primeiro, mapa, limites)
-        self._itens.pop(0)
-        if vetos:
-            return Decisao("devolver", primeiro, vetos)
-        return Decisao("merge", primeiro)
+        return [(n + 1, i.pr, i.area) for n, i in enumerate(self.itens)]

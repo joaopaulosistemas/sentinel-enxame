@@ -14,11 +14,14 @@ sentinel-enxame (este repo)             sentinel (alvo)
 └─────────────────────────┘             └──────────────────────────┘
 ```
 
-1. A Cabeça roda a cada 4h no plano Pro do João, como tarefa agendada.
-2. Cada trabalhador reivindica caminhos antes de codar (`python -m enxame reivindicar`). Choques de área, arquivos quentes, sobreposição e regra duplicada são vetados.
-3. O trabalhador entrega um PR no Sentinel. A CI do Sentinel mede.
-4. O Verificador monta o `pr.json` só com números da CI; a Cabeça roda `python -m enxame portoes` e faz o merge em série.
-5. A Cabeça grava `estado/estado.json`, que o escritório lê.
+1. A Cabeça roda a cada 4h no plano Pro do João, como tarefa agendada: `python -m enxame rodada --executar`.
+2. As lacunas vivem no quadro (`estado/quadro.json`): backlog → planejada → em-andamento → revisão → feito (ou devolvida). Uma onda é um sprint com branch `evolucao/onda-N`.
+3. Cada trabalhador reivindica a lacuna e os caminhos antes de codar (`python -m enxame reivindicar`). Choques de área, arquivos quentes, sobreposição e regra duplicada são vetados.
+4. O trabalhador entrega um PR no Sentinel contra a onda. A CI do Sentinel mede e publica o artefato `metricas-enxame`.
+5. A rodada lê só números (CI, arquivos, métricas), roda os portões e faz um merge por vez. Quando todas as lacunas da onda estão feitas, abre o PR da onda para `main`.
+6. A rodada grava o estado, o LOG e `escritorio/index.html` (pixel art, abre direto no navegador). A Cabeça republica essa página no Claude a cada rodada, sempre no mesmo link privado do João.
+
+Especificação completa: `specs/001-enxame-de-evolucao/` (Spec Kit) e a constituição em `.specify/memory/constitution.md`.
 
 ## Estrutura
 
@@ -29,14 +32,25 @@ sentinel-enxame (este repo)             sentinel (alvo)
 | `config/regras_existentes.json` | Assinaturas (CWE + linguagem + ponto de risco) das regras do Sentinel, geradas pelo `extrair-regras` |
 | `enxame/` | Núcleo em Python, só biblioteca padrão |
 | `.claude/agents/` | Cabeça, trabalhador e verificador |
-| `estado/` | Reivindicações ativas, estado do escritório e LOG |
+| `estado/` | Quadro, fila, reivindicações ativas, estado do escritório e LOG |
 | `exemplos/` | Modelos de reivindicação e de resultado de PR |
-| `escritorio/` | Lugar do escritório em pixel art quando ele ler o `estado.json` |
+| `escritorio/` | `modelo.html` (pixel art) e o `index.html` gerado a cada rodada |
+| `specs/`, `.specify/` | Especificação, plano, modelo de dados, contrato de métricas e tarefas |
 
 ## Comandos
 
 ```bash
+python -m enxame rodada                                       # ensaio seco da rodada da Cabeça
+python -m enxame rodada --executar                            # escreve no GitHub e no estado
+python -m enxame quadro adicionar --titulo "..." --area profundidade --prioridade 2
+python -m enxame quadro listar --status backlog
+python -m enxame quadro mover L-001 backlog --motivo "..."
+python -m enxame onda status
+python -m enxame planejar                                     # o que seria despachado agora
 python -m enxame reivindicar exemplos/reivindicacao-ok.json   # 0 = liberada, 1 = vetada
+python -m enxame renovar R-0001                               # sinal de vida do trabalhador
+python -m enxame verificar 123 --sha <commit> --area profundidade --agente trabalhador-profundidade
+python -m enxame escritorio                                   # regenera o index.html a partir do estado
 python -m enxame liberar R-0001
 python -m enxame recolher                                     # devolve reivindicações vencidas
 python -m enxame portoes exemplos/pr-ok.json                  # 0 = pode entrar na fila
@@ -52,3 +66,4 @@ Não precisa instalar nada: só Python 3.10 ou mais novo, que já vem no runner 
 - `config/areas.json` foi conferido contra o Sentinel em 2026-12-04: 216 arquivos em Regras e precisão, 44 em Profundidade, 255 em Arquitetura e dashboard, nenhum com dois donos. Os demais ficam sem dono e só entram com pedido à Cabeça.
 - Rodar `extrair-regras` de novo a cada onda, porque as regras do Sentinel mudam.
 - Dar à Cabeça acesso de escrita aos dois repositórios.
+- **D1 (no Sentinel):** a CI precisa rodar a calibração também nas branches `enxame/` e `evolucao/` e publicar o artefato `metricas-enxame` (contrato em `specs/001-enxame-de-evolucao/contracts/metricas-enxame.md`). Sem isso todo PR é vetado por `metrica-ausente`, de propósito.

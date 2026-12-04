@@ -33,3 +33,9 @@ jobs:
           path: sentinel
       - name: Mapa de áreas confere com o Sentinel atual
         run: python -m enxame conferir-areas sentinel
+      - name: Ensaio seco da rodada da Cabeça
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python -m enxame onda status
+          python -m enxame rodada

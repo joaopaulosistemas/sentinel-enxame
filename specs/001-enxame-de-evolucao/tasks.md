@@ -1,0 +1,43 @@
+# Tarefas: Enxame de evolução do Sentinel
+
+**Testes**: obrigatórios (constituição, princípio II); em cada história vêm junto com a implementação.
+**Formato**: `- [x] [ID] [História] Descrição`.
+
+## Fase 1: Quadro e ondas (US1, US2, US6)
+
+- [x] T001 [US1] Testes de quadro: lacuna com área inexistente recusada, transição inválida recusada, histórico registrado (`tests/test_quadro.py`)
+- [x] T002 [US1] `enxame/quadro.py`: `Quadro`, `Lacuna`, `Onda`, transições, carregar/salvar
+- [x] T003 [US2] Testes e implementação de `planejar`: uma por área livre, por prioridade, limite de vagas, branch sugerida
+- [x] T004 [US6] Onda atual, abrir, pronta para fechar
+
+## Fase 2: Reivindicação ligada ao quadro (US3)
+
+- [x] T005 [US3] `lacuna_id` e `renovada_em` na reivindicação; prazo conta da renovação
+- [x] T006 [US3] CLI `reivindicar` move a lacuna para `em-andamento`; `renovar`; `recolher` devolve lacunas ao backlog
+
+## Fase 3: GitHub e Verificador (US4)
+
+- [x] T007 [US4] `enxame/gh.py` com executor injetável: checks, arquivos, PRs da onda, artefato de métricas, comentar, merge, criar branch, abrir PR, estado do PR
+- [x] T008 [US4] `enxame/verificador.py`: CI pendente, métricas antes/depois, métrica ausente
+- [x] T009 [US4] Portão `metrica-ausente` em `portoes.py`
+
+## Fase 4: Fila persistente (US5)
+
+- [x] T010 [US5] `fila.py`: carregar/salvar, item com lacuna e commit
+
+## Fase 5: Rodada, estado, escritório e LOG (US7, US8, US9)
+
+- [x] T011 [US9] `enxame/log.py`
+- [x] T012 [US8] `estado.py`: montar a partir do quadro e da fila (um agente por área)
+- [x] T013 [US8] `escritorio.py` + `escritorio/modelo.html` (pixel art, estado embutido e escapado)
+- [x] T014 [US7] `enxame/rodada.py`: recolher, onda, descobrir PRs, fila, fechar onda, planejar, gravar; seco por padrão
+- [x] T015 [US7] CLI: `quadro` (adicionar, mover, listar), `planejar`, `onda` (status, abrir; o fechamento é da rodada), `verificar`, `rodada`, `escritorio`, `renovar`
+
+## Fase 6: Fechamento
+
+- [x] T016 Atualizar agentes (`.claude/agents/`) e README para os comandos novos
+- [x] T017 Conferência cruzada spec × plano × tarefas × código (equivalente ao `/speckit-analyze`)
+- [ ] T018 CI verde no GitHub
+- [ ] T019 (João) D1: calibração e artefato `metricas-enxame` para branches `enxame/` na CI do Sentinel
+- [ ] T020 (João) D2: reliberar a spec 003 do Sentinel
+- [ ] T021 (João) D3: trocar o agendamento do `sentinel-ciclo` pela rodada da Cabeça
