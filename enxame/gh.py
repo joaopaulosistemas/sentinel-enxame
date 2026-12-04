@@ -1,4 +1,11 @@
-"""Acesso ao GitHub pela CLI `gh`, atrás de um executor injetável (testável sem rede)."""
+"""Acesso ao GitHub pela CLI `gh`, só pela API REST, atrás de um executor injetável (testável sem rede).
+
+Por que só REST: nas sessões do Claude (onde a Cabeça roda) a API GraphQL é bloqueada, e com ela `gh pr list`,
+`gh pr view`, `gh pr checks`, `gh pr create` e `gh pr merge`. `gh run list` usa REST e continua valendo.
+Por que anotação: o download de artefato redireciona para o armazenamento da Azure, que o proxy dessas sessões
+também barra. Por isso o job `metricas-enxame` do Sentinel publica os números numa anotação do próprio check
+(título `metricas-enxame`), lida aqui por REST. O artefato fica só como reserva.
+"""
 from __future__ import annotations
 
 import json
@@ -24,6 +31,9 @@ def executor_real(args: list[str]) -> str:
 
 ARTEFATO_METRICAS = "metricas-enxame"
 ARQUIVO_METRICAS = "metricas-enxame.json"
+JOB_METRICAS = "Métricas para o enxame"
+TITULO_ANOTACAO = "metricas-enxame"
+CONCLUSOES_RUINS = {"failure", "cancelled", "timed_out", "action_required", "startup_failure", "stale"}
 
 
 class GitHub:
@@ -32,69 +42,106 @@ class GitHub:
         self.executar = executor
         self.workflow = workflow
 
-    def _json(self, args: list[str]):
-        saida = self.executar(args).strip()
+    def _api(self, caminho: str, *extra: str):
+        saida = self.executar(["api", f"repos/{self.repo}/{caminho}", *extra]).strip()
         return json.loads(saida) if saida else None
 
     # ---------- leitura ----------
+    def _sha_do_pr(self, pr: int) -> str:
+        return (self._api(f"pulls/{pr}") or {}).get("head", {}).get("sha", "")
+
     def ci(self, pr: int) -> str:
-        """'verde', 'vermelha' ou 'pendente' a partir dos checks do PR."""
-        checks = self._json(["pr", "checks", str(pr), "-R", self.repo, "--json", "name,bucket"]) or []
-        baldes = {c.get("bucket") for c in checks}
-        if not checks or baldes & {"pending"}:
+        """'verde', 'vermelha' ou 'pendente' a partir dos check runs do commit do PR."""
+        sha = self._sha_do_pr(pr)
+        if not sha:
             return "pendente"
-        if baldes & {"fail", "cancel"}:
+        checks = (self._api(f"commits/{sha}/check-runs?per_page=100") or {}).get("check_runs", [])
+        if not checks or any(c.get("status") != "completed" for c in checks):
+            return "pendente"
+        if any(c.get("conclusion") in CONCLUSOES_RUINS for c in checks):
             return "vermelha"
         return "verde"
 
     def arquivos(self, pr: int) -> list[str]:
-        dados = self._json(["pr", "view", str(pr), "-R", self.repo, "--json", "files"]) or {}
-        return [f["path"] for f in dados.get("files", [])]
+        saida = self.executar(["api", "--paginate", f"repos/{self.repo}/pulls/{pr}/files?per_page=100", "-q", ".[].filename"])
+        return [l for l in saida.splitlines() if l.strip()]
 
     def prs_abertos(self, base: str) -> list[dict]:
         """PRs abertos contra a branch da onda: número, branch de origem e commit."""
-        dados = self._json(["pr", "list", "-R", self.repo, "--base", base, "--state", "open",
-                            "--json", "number,headRefName,headRefOid"]) or []
-        return [{"pr": d["number"], "branch": d["headRefName"], "sha": d["headRefOid"]} for d in dados]
+        dados = self._api(f"pulls?state=open&base={base}&per_page=100") or []
+        return [{"pr": d["number"], "branch": d["head"]["ref"], "sha": d["head"]["sha"]} for d in dados]
 
     def estado_pr(self, pr: int) -> str:
-        dados = self._json(["pr", "view", str(pr), "-R", self.repo, "--json", "state"]) or {}
-        return dados.get("state", "")
+        """'OPEN', 'CLOSED' ou 'MERGED', como o `gh pr view` devolvia."""
+        d = self._api(f"pulls/{pr}") or {}
+        if d.get("merged") or d.get("merged_at"):
+            return "MERGED"
+        return str(d.get("state", "")).upper()
 
     def _ultima_execucao(self, filtro: list[str]) -> int | None:
-        dados = self._json(["run", "list", "-R", self.repo, "--workflow", self.workflow, *filtro,
-                            "--limit", "1", "--json", "databaseId"]) or []
+        dados = json.loads(self.executar(["run", "list", "-R", self.repo, "--workflow", self.workflow, *filtro,
+                                          "--limit", "1", "--json", "databaseId"]).strip() or "[]")
         return dados[0]["databaseId"] if dados else None
 
-    def _baixar_metricas(self, execucao: int | None) -> dict | None:
-        if execucao is None:
-            return None
+    def _metricas_da_anotacao(self, execucao: int) -> dict | None:
+        jobs = (self._api(f"actions/runs/{execucao}/jobs?per_page=100") or {}).get("jobs", [])
+        for job in jobs:
+            if job.get("name") != JOB_METRICAS:
+                continue
+            for a in self._api(f"check-runs/{job['id']}/annotations?per_page=100") or []:
+                if a.get("title") == TITULO_ANOTACAO:
+                    try:
+                        return json.loads(a.get("message") or "")
+                    except json.JSONDecodeError:
+                        return None
+        return None
+
+    def _metricas_do_artefato(self, execucao: int) -> dict | None:
         with tempfile.TemporaryDirectory() as pasta:
             try:
                 self.executar(["run", "download", str(execucao), "-R", self.repo, "-n", ARTEFATO_METRICAS, "-D", pasta])
             except ErroGh:
                 return None
             arquivo = Path(pasta) / ARQUIVO_METRICAS
-            if not arquivo.exists():
-                return None
-            return json.loads(arquivo.read_text(encoding="utf-8"))
+            return json.loads(arquivo.read_text(encoding="utf-8")) if arquivo.exists() else None
+
+    def _metricas(self, execucao: int | None) -> dict | None:
+        if execucao is None:
+            return None
+        try:
+            achado = self._metricas_da_anotacao(execucao)
+        except ErroGh:
+            achado = None
+        return achado if achado is not None else self._metricas_do_artefato(execucao)
 
     def metricas_do_commit(self, sha: str) -> dict | None:
-        return self._baixar_metricas(self._ultima_execucao(["--commit", sha]))
+        return self._metricas(self._ultima_execucao(["--commit", sha]))
 
     def metricas_da_branch(self, branch: str) -> dict | None:
-        return self._baixar_metricas(self._ultima_execucao(["--branch", branch, "--status", "success"]))
+        return self._metricas(self._ultima_execucao(["--branch", branch, "--status", "success"]))
 
     # ---------- escrita (só com --executar) ----------
     def comentar(self, pr: int, texto: str) -> None:
-        self.executar(["pr", "comment", str(pr), "-R", self.repo, "--body", texto])
+        self.executar(["api", "-X", "POST", f"repos/{self.repo}/issues/{pr}/comments", "-f", f"body={texto}"])
+
+    def _mesclar(self, pr: int, metodo: str) -> None:
+        r = self._api(f"pulls/{pr}/merge", "-X", "PUT", "-f", f"merge_method={metodo}") or {}
+        if not r.get("merged"):
+            raise ErroGh(f"merge do PR #{pr} não aconteceu: {r.get('message', 'sem resposta')}")
 
     def merge(self, pr: int) -> None:
-        self.executar(["pr", "merge", str(pr), "-R", self.repo, "--squash", "--delete-branch"])
+        """Squash. A branch do trabalhador é apagada quando o proxy deixa; se não deixar, fica (não bloqueia a fila)."""
+        branch = (self._api(f"pulls/{pr}") or {}).get("head", {}).get("ref")
+        self._mesclar(pr, "squash")
+        if branch:
+            try:
+                self.executar(["api", "-X", "DELETE", f"repos/{self.repo}/git/refs/heads/{branch}"])
+            except ErroGh:
+                pass
 
     def merge_onda(self, pr: int) -> None:
         """A branch da onda vai para a main com merge comum, preservando os commits de cada lacuna."""
-        self.executar(["pr", "merge", str(pr), "-R", self.repo, "--merge"])
+        self._mesclar(pr, "merge")
 
     def criar_branch(self, nome: str, base: str) -> None:
         sha = self.executar(["api", f"repos/{self.repo}/git/ref/heads/{base}", "-q", ".object.sha"]).strip()
@@ -103,9 +150,8 @@ class GitHub:
         self.executar(["api", "-X", "POST", f"repos/{self.repo}/git/refs", "-f", f"ref=refs/heads/{nome}", "-f", f"sha={sha}"])
 
     def abrir_pr(self, head: str, base: str, titulo: str, corpo: str) -> int:
-        url = self.executar(["pr", "create", "-R", self.repo, "--head", head, "--base", base,
-                             "--title", titulo, "--body", corpo]).strip()
-        m = re.search(r"/pull/(\d+)", url)
-        if not m:
-            raise ErroGh(f"Resposta inesperada ao abrir PR: {url[:200]}")
-        return int(m.group(1))
+        r = self._api("pulls", "-X", "POST", "-f", f"title={titulo}", "-f", f"head={head}", "-f", f"base={base}",
+                      "-f", f"body={corpo}") or {}
+        if not isinstance(r.get("number"), int):
+            raise ErroGh(f"Resposta inesperada ao abrir PR: {str(r)[:200]}")
+        return r["number"]

@@ -227,8 +227,10 @@ class TestCLINova(unittest.TestCase):
         self.assertIsNotNone(ativa["renovada_em"])
         self.assertEqual(cli(self.raiz, "renovar", "R-9")[0], 2)
 
-    def test_escritorio_sem_estado_e_erro(self):
-        self.assertEqual(cli(self.raiz, "escritorio")[0], 2)
+    def test_escritorio_sem_estado_usa_o_quadro(self):
+        codigo, saida = cli(self.raiz, "escritorio")[:2]
+        self.assertEqual(codigo, 0)
+        self.assertIn("montado direto do quadro", saida)
 
 
 if __name__ == "__main__":

@@ -237,8 +237,11 @@ def main(argv: list[str] | None = None) -> int:
     if args.comando == "escritorio":
         foto = _ler(raiz / "estado/estado.json")
         if foto is None:
-            print("Ainda não há estado/estado.json: rode a rodada com --executar primeiro.")
-            return 2
+            # Antes da primeira rodada executada: o escritório mostra o quadro como está (sem onda, sem eventos).
+            from . import estado
+            from .fila import FilaDeMerge
+            foto = estado.montar_do_quadro(quadro, FilaDeMerge.carregar(raiz / "estado/fila.json"), mapa, [], [], agora)
+            print("Sem estado/estado.json: escritório montado direto do quadro.")
         escritorio.gerar(foto, raiz / "escritorio/modelo.html", raiz / "escritorio/index.html")
         print("escritorio/index.html gerado.")
         return 0

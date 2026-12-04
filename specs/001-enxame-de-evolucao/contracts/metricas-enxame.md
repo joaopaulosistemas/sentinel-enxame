@@ -1,6 +1,11 @@
-# Contrato: artefato `metricas-enxame`
+# Contrato: métricas `metricas-enxame`
 
-Publicado pela CI do Sentinel (workflow `CI`) em toda execução de branch `enxame/*` e `evolucao/onda-*`, com `actions/upload-artifact`, nome `metricas-enxame`, contendo um único arquivo `metricas-enxame.json`:
+Publicado pela CI do Sentinel (workflow `CI`) em toda execução de branch `enxame/*` e `evolucao/onda-*`, pelo job **Métricas para o enxame**. O JSON abaixo sai em dois lugares:
+
+1. **Anotação do check** (canal principal): `::notice title=metricas-enxame::<json compacto>`. O enxame a lê em `GET repos/{repo}/check-runs/{job_id}/annotations`, porque nas sessões do Claude o download de artefato é barrado pelo proxy.
+2. **Artefato** `metricas-enxame` com o arquivo `metricas-enxame.json`, que é só reserva.
+
+O conteúdo:
 
 ```json
 {

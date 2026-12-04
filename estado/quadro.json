@@ -1,0 +1,25 @@
+{
+  "ondas": [],
+  "lacunas": [
+    {
+      "id": "L-001",
+      "titulo": "OWASP Benchmark: subir cmdi (hoje 0,06) tratando exec com argumentos de ambiente e ProcessBuilder.command(...), sem olhar os casos de validação",
+      "area": "regras-precisao",
+      "eixo": "1",
+      "prioridade": 1,
+      "status": "backlog",
+      "onda": null,
+      "agente": null,
+      "pr": null,
+      "sha_vetado": null,
+      "historico": [
+        {
+          "em": "2026-12-04T13:16:08.918149+00:00",
+          "de": null,
+          "para": "backlog",
+          "motivo": "criada"
+        }
+      ]
+    }
+  ]
+}

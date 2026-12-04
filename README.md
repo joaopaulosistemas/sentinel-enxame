@@ -17,7 +17,7 @@ sentinel-enxame (este repo)             sentinel (alvo)
 1. A Cabeça roda a cada 4h no plano Pro do João, como tarefa agendada: `python -m enxame rodada --executar`.
 2. As lacunas vivem no quadro (`estado/quadro.json`): backlog → planejada → em-andamento → revisão → feito (ou devolvida). Uma onda é um sprint com branch `evolucao/onda-N`.
 3. Cada trabalhador reivindica a lacuna e os caminhos antes de codar (`python -m enxame reivindicar`). Choques de área, arquivos quentes, sobreposição e regra duplicada são vetados.
-4. O trabalhador entrega um PR no Sentinel contra a onda. A CI do Sentinel mede e publica o artefato `metricas-enxame`.
+4. O trabalhador entrega um PR no Sentinel contra a onda. A CI do Sentinel mede e publica os números na anotação `metricas-enxame` do check (e no artefato de mesmo nome, como reserva).
 5. A rodada lê só números (CI, arquivos, métricas), roda os portões e faz um merge por vez. Quando todas as lacunas da onda estão feitas, abre o PR da onda para `main`.
 6. A rodada grava o estado, o LOG e `escritorio/index.html` (pixel art, abre direto no navegador). A Cabeça republica essa página no Claude a cada rodada, sempre no mesmo link privado do João.
 
@@ -66,4 +66,5 @@ Não precisa instalar nada: só Python 3.10 ou mais novo, que já vem no runner 
 - `config/areas.json` foi conferido contra o Sentinel em 2026-12-04: 216 arquivos em Regras e precisão, 44 em Profundidade, 255 em Arquitetura e dashboard, nenhum com dois donos. Os demais ficam sem dono e só entram com pedido à Cabeça.
 - Rodar `extrair-regras` de novo a cada onda, porque as regras do Sentinel mudam.
 - Dar à Cabeça acesso de escrita aos dois repositórios.
-- **D1 (no Sentinel):** a CI precisa rodar a calibração também nas branches `enxame/` e `evolucao/` e publicar o artefato `metricas-enxame` (contrato em `specs/001-enxame-de-evolucao/contracts/metricas-enxame.md`). Sem isso todo PR é vetado por `metrica-ausente`, de propósito.
+- **D1 (no Sentinel), feito:** o job `metricas-enxame` da CI (Sentinel #404 e #405) roda em PR `enxame/*`, em PR contra `evolucao/*` e no push de `evolucao/**`. Ele publica os números do contrato `specs/001-enxame-de-evolucao/contracts/metricas-enxame.md`. Sem eles, todo PR é vetado por `metrica-ausente`, de propósito.
+- **Só REST:** nas sessões do Claude, a API GraphQL do GitHub e o download de artefatos são bloqueados. Por isso `enxame/gh.py` usa só `gh api` e `gh run list` e lê as métricas da anotação do check.

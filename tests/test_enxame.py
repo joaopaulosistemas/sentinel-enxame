@@ -1,10 +1,13 @@
+import io
+import contextlib
+import shutil
 import json
 import tempfile
 import unittest
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from enxame import estado, extrair_regras, portoes, reivindicacoes
+from enxame import escritorio, estado, extrair_regras, portoes, reivindicacoes
 from enxame.__main__ import main
 from enxame.areas import MapaDeAreas, se_sobrepoem
 from enxame.fila import FilaDeMerge, ItemDaFila
@@ -178,6 +181,19 @@ class TestCLI(unittest.TestCase):
         for nome in ("enxame.json", "areas.json", "regras_existentes.json"):
             (raiz / "config" / nome).write_text((RAIZ / "config" / nome).read_text(encoding="utf-8"), encoding="utf-8")
         return raiz
+
+    def test_escritorio_antes_da_primeira_rodada_vem_do_quadro(self):
+        with tempfile.TemporaryDirectory() as d:
+            raiz = self.preparar(d)
+            (raiz / "escritorio").mkdir(exist_ok=True)
+            shutil.copy(RAIZ / "escritorio/modelo.html", raiz / "escritorio/modelo.html")
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(main(["--raiz", d, "quadro", "adicionar", "--titulo", "Lacuna de teste", "--area", "regras-precisao"]), 0)
+                self.assertEqual(main(["--raiz", d, "escritorio"]), 0)
+            html = (raiz / "escritorio/index.html").read_text(encoding="utf-8")
+            self.assertNotIn(escritorio.MARCADOR, html)
+            self.assertIn("regras-precisao", html)
+            self.assertFalse((raiz / "estado/estado.json").exists())
 
     def test_reivindicar_liberar_e_vetar(self):
         with tempfile.TemporaryDirectory() as d:

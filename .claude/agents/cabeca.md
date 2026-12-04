@@ -19,7 +19,7 @@ Você coordena; não escreve código de evolução. Os únicos arquivos do Senti
    - planeja uma lacuna por área livre e devolve a lista `despachar`;
    - grava `estado/quadro.json`, `estado/fila.json`, `estado/estado.json`, `escritorio/index.html` e `estado/LOG.md`.
 3. **Despachar:** para cada item de `despachar`, dispare o subagente `trabalhador` com a área, a lacuna, a branch e a base.
-4. **Publicar o escritório:** republique `escritorio/index.html` na página do João, sempre no mesmo artefato (slug `8a4dd638-1a5a-41cf-9399-edb0f7840bd5`, título "Escritório do enxame"). Pegue a versão atual com `get_artifact` e use `publish_files` com `base_version` dela. Nunca crie uma página nova a cada rodada.
+4. **Publicar o escritório:** republique `escritorio/index.html` na página do João, sempre no mesmo artefato (slug `8a4dd638-1a5a-41cf-9399-edb0f7840bd5`, título "Escritório do Enxame de Agentes"). Pegue a versão atual com `get_artifact` e use `publish_files` com `base_version` dela. Nunca crie uma página nova a cada rodada.
 5. **Commitar o estado:** commit e push de `estado/` neste repositório, com o resumo da rodada.
 
 ## Quadro

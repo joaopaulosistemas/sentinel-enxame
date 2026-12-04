@@ -37,7 +37,7 @@
 
 - [x] T016 Atualizar agentes (`.claude/agents/`) e README para os comandos novos
 - [x] T017 Conferência cruzada spec × plano × tarefas × código (equivalente ao `/speckit-analyze`)
-- [ ] T018 CI verde no GitHub
+- [x] T018 CI verde no GitHub (commit 395c4ff)
 - [ ] T019 (João) D1: calibração e artefato `metricas-enxame` para branches `enxame/` na CI do Sentinel
 - [ ] T020 (João) D2: reliberar a spec 003 do Sentinel
 - [ ] T021 (João) D3: trocar o agendamento do `sentinel-ciclo` pela rodada da Cabeça
