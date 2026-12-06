@@ -1,6 +1,6 @@
 {
   "versao": 1,
-  "atualizado_em": "2026-12-04T16:33:34.983543+00:00",
+  "atualizado_em": "2026-12-06T12:10:55.132029+00:00",
   "onda": 2,
   "agentes": [
     {
@@ -8,7 +8,7 @@
       "nome": "Regras e precisão #1",
       "area": "regras-precisao",
       "vaga": 1,
-      "status": "codando",
+      "status": "planejando",
       "lacuna": "OWASP Benchmark: reduzir o FPR de pathtraver e trustbound (hoje 54-65%) com sanitizadores genéricos (normalize, getFileName, validação por lista), sem olhar os casos de validação",
       "lacuna_id": "L-002",
       "proposta": null
@@ -28,19 +28,19 @@
       "nome": "Arquitetura e dashboard #1",
       "area": "arquitetura-dashboard",
       "vaga": 1,
-      "status": "codando",
+      "status": "aguardando-aprovacao",
       "lacuna": "Dashboard e2e (Playwright): cobrir relatório da auditoria e filtros de achados, o que falta para o eixo 7 chegar a 3",
       "lacuna_id": "L-006",
-      "proposta": null
+      "proposta": "propostas/L-006"
     },
     {
       "id": "trabalhador-backend-qualidade-1",
       "nome": "Backend e qualidade #1",
       "area": "backend-qualidade",
       "vaga": 1,
-      "status": "aguardando-vaga",
-      "lacuna": null,
-      "lacuna_id": null,
+      "status": "planejando",
+      "lacuna": "Quality gate por código novo: separar achados novos dos legados entre duas execuções (fingerprint estável) e o gate barrar só os novos, com testes",
+      "lacuna_id": "L-008",
       "proposta": null
     },
     {
@@ -48,9 +48,9 @@
       "nome": "Integração e operação #1",
       "area": "integracao-operacao",
       "vaga": 1,
-      "status": "aguardando-vaga",
-      "lacuna": null,
-      "lacuna_id": null,
+      "status": "planejando",
+      "lacuna": "Integração: exit code do audit-cli por severidade e um workflow de exemplo que comenta o resultado no PR, com testes do CLI",
+      "lacuna_id": "L-010",
       "proposta": null
     },
     {
@@ -78,9 +78,9 @@
       "nome": "Arquitetura e dashboard #2",
       "area": "arquitetura-dashboard",
       "vaga": 2,
-      "status": "codando",
-      "lacuna": "Pacote de arquitetura: casos positivos e negativos que faltam nas regras de camadas (core-architecture), com remediação revisada",
-      "lacuna_id": "L-007",
+      "status": "aguardando-vaga",
+      "lacuna": null,
+      "lacuna_id": null,
       "proposta": null
     },
     {
@@ -135,12 +135,43 @@
       "conflitos": [],
       "avisos": [],
       "posicao": 1
+    },
+    {
+      "lacuna": "L-006",
+      "titulo": "Dashboard e2e (Playwright): cobrir relatório da auditoria e filtros de achados, o que falta para o eixo 7 chegar a 3",
+      "area": "arquitetura-dashboard",
+      "agente": "trabalhador-arquitetura-dashboard-1",
+      "onda": 2,
+      "versao": "4de8026f69d0",
+      "entrou_em": "2026-12-06T12:10:55.132029+00:00",
+      "arquivos": [
+        "audit-dashboard/e2e/filtros-iso-paginacao-resolvidos.spec.ts"
+      ],
+      "testes": "2/2",
+      "metricas_depois": {
+        "recall_validacao": null,
+        "falso_positivo": null,
+        "regras_sem_teste": null,
+        "duplicacao_pct": null
+      },
+      "pendencias": [
+        "recall_validacao_depois",
+        "falso_positivo_depois",
+        "regras_sem_teste",
+        "duplicacao_pct"
+      ],
+      "nao_verificado": [
+        "Roda do job dashboard do CI com Chromium do Playwright nao foi exercida (usado google-chrome local via E2E_CHROMIUM); vitest e eslint nao rodados (so e2e/ mudou); metricas de recall/FPR nao se aplicam; main ja trazia specs de auditoria, relatorio e filtros: a proposta so amplia a cobertura (ISO, paginacao, resolvidos, troca de sistema em auditoria); a nota do eixo 7 depende do João/CI."
+      ],
+      "conflitos": [],
+      "avisos": [],
+      "posicao": 2
     }
   ],
   "metricas": {
     "aprovadas": 0,
-    "no_stage": 1,
-    "backlog": 4,
+    "no_stage": 2,
+    "backlog": 3,
     "em_andamento": 6
   },
   "eventos": [
@@ -203,6 +234,76 @@
       "em": "2026-12-04T16:33:34.983543+00:00",
       "tipo": "liberada",
       "mensagem": "Reivindicação R-L001-cmdi liberada: a L-001 já está com o CEO."
+    },
+    {
+      "em": "2026-12-06T12:00:33.593711+00:00",
+      "tipo": "recolhida",
+      "mensagem": "Reivindicação R-L006 de trabalhador-arquitetura-dashboard-1 recolhida: sem sinal de vida há mais de 8h."
+    },
+    {
+      "em": "2026-12-06T12:00:33.593711+00:00",
+      "tipo": "recolhida",
+      "mensagem": "Reivindicação R-L002 de trabalhador-regras-precisao-1 recolhida: sem sinal de vida há mais de 8h."
+    },
+    {
+      "em": "2026-12-06T12:00:33.593711+00:00",
+      "tipo": "recolhida",
+      "mensagem": "Reivindicação R-L007 de trabalhador-arquitetura-dashboard-2 recolhida: sem sinal de vida há mais de 8h."
+    },
+    {
+      "em": "2026-12-06T12:00:33.593711+00:00",
+      "tipo": "recolhida",
+      "mensagem": "Reivindicação R-L003 de trabalhador-regras-precisao-2 recolhida: sem sinal de vida há mais de 8h."
+    },
+    {
+      "em": "2026-12-06T12:00:33.593711+00:00",
+      "tipo": "recolhida",
+      "mensagem": "L-004 voltou ao backlog: ninguém reivindicou em 8h."
+    },
+    {
+      "em": "2026-12-06T12:00:33.593711+00:00",
+      "tipo": "recolhida",
+      "mensagem": "L-005 voltou ao backlog: ninguém reivindicou em 8h."
+    },
+    {
+      "em": "2026-12-06T12:00:33.593711+00:00",
+      "tipo": "planejada",
+      "mensagem": "L-002 (regras-precisao) despachada para trabalhador-regras-precisao-1."
+    },
+    {
+      "em": "2026-12-06T12:00:33.593711+00:00",
+      "tipo": "planejada",
+      "mensagem": "L-004 (profundidade) despachada para trabalhador-profundidade-1."
+    },
+    {
+      "em": "2026-12-06T12:00:33.593711+00:00",
+      "tipo": "planejada",
+      "mensagem": "L-006 (arquitetura-dashboard) despachada para trabalhador-arquitetura-dashboard-1."
+    },
+    {
+      "em": "2026-12-06T12:00:33.593711+00:00",
+      "tipo": "planejada",
+      "mensagem": "L-008 (backend-qualidade) despachada para trabalhador-backend-qualidade-1."
+    },
+    {
+      "em": "2026-12-06T12:00:33.593711+00:00",
+      "tipo": "planejada",
+      "mensagem": "L-010 (integracao-operacao) despachada para trabalhador-integracao-operacao-1."
+    },
+    {
+      "em": "2026-12-06T12:00:33.593711+00:00",
+      "tipo": "planejada",
+      "mensagem": "L-003 (regras-precisao) despachada para trabalhador-regras-precisao-2."
+    },
+    {
+      "em": "2026-12-06T12:10:55.132029+00:00",
+      "tipo": "aguardando-aprovacao",
+      "mensagem": "Proposta L-006 entrou no stage: espera o CEO."
+    },
+    {
+      "em": "2026-12-06T12:10:55.132029+00:00",
+      "tipo": "planejada",
+      "mensagem": "L-005 (profundidade) despachada para trabalhador-profundidade-2."
     }
   ]
 }

@@ -1,0 +1,136 @@
+diff --git a/audit-dashboard/e2e/filtros-iso-paginacao-resolvidos.spec.ts b/audit-dashboard/e2e/filtros-iso-paginacao-resolvidos.spec.ts
+new file mode 100644
+index 0000000..a5f48ee
+--- /dev/null
++++ b/audit-dashboard/e2e/filtros-iso-paginacao-resolvidos.spec.ts
+@@ -0,0 +1,130 @@
++import { expect, test } from '@playwright/test';
++import { mockApi, system } from './helpers';
++
++const finding = (id: number, severity: string, title: string, extra: Record<string, unknown> = {}) => ({
++  id, severity, category: 'SECURITY', title, description: title, filePath: `src/main/java/Arquivo${id}.java`, lineNumber: id,
++  codeSnippet: null, ruleId: `regra-${id}`, toolSource: 'semgrep', cveId: null, aiRecommendation: null, status: 'OPEN', ...extra,
++});
++
++const item = (f: ReturnType<typeof finding>) => ({ systemId: system.id, systemName: system.name, auditId: 100, finding: f });
++const overview = (items: Array<ReturnType<typeof item>>, total = items.length) => ({
++  total, items, bySystem: [{ systemId: system.id, systemName: system.name, auditId: 100, count: total, stack: 'JAVA' }],
++});
++
++const consultas = (calls: Awaited<ReturnType<typeof mockApi>>) => calls.filter((c) => c.method === 'GET' && c.url.startsWith('/api/v1/findings?'));
++const ultima = (calls: Awaited<ReturnType<typeof mockApi>>) => new URL(`http://x${consultas(calls).at(-1)?.url ?? ''}`).searchParams;
++
++test('o filtro de característica ISO 25010 vai para a API, vira chip e é desfeito em "Restaurar padrão"', async ({ page }) => {
++  const calls = await mockApi(page, {
++    'iso25010=maintainability': () => overview([item(finding(2, 'HIGH', 'Método longo demais'))]),
++    '/api/v1/findings?': () => overview([item(finding(1, 'CRITICAL', 'SQL montado por concatenação')), item(finding(2, 'HIGH', 'Método longo demais'))]),
++  });
++  await page.goto('/findings');
++
++  const lista = page.getByRole('region', { name: 'Lista de findings' });
++  await expect(lista.getByText('SQL montado por concatenação')).toBeVisible();
++  expect(ultima(calls).get('iso25010')).toBeNull();
++
++  await page.getByLabel('Característica ISO 25010').selectOption({ label: 'Manutenibilidade' });
++  await expect(lista.getByText('Método longo demais')).toBeVisible();
++  await expect(lista.getByText('SQL montado por concatenação')).toBeHidden();
++  await expect(page.getByLabel('Filtros ativos').getByText('ISO 25010: Manutenibilidade')).toBeVisible();
++  expect(ultima(calls).get('iso25010')).toBe('maintainability');
++
++  await page.getByRole('button', { name: 'Restaurar padrão' }).click();
++  await expect(lista.getByText('SQL montado por concatenação')).toBeVisible();
++  await expect(page.getByLabel('Característica ISO 25010')).toHaveValue('');
++  await expect(page.getByLabel('Filtros ativos').getByText(/ISO 25010/)).toBeHidden();
++  // A consulta sem filtro já estava em cache: a lista volta sem pedir de novo, então não há chamada nova a conferir.
++});
++
++test('paginação da lista de achados: próxima página, itens por página e volta à primeira ao filtrar', async ({ page }) => {
++  const todos = Array.from({ length: 25 }, (_, i) => finding(i + 1, 'HIGH', `Achado numero ${String(i + 1).padStart(2, '0')}`));
++  const calls = await mockApi(page, {
++    'category=QUALITY': () => overview([item(finding(99, 'HIGH', 'Achado de qualidade', { category: 'QUALITY' }))]),
++    'limit=20&offset=20': () => overview(todos.slice(20).map(item), 25),
++    'limit=20&offset=0': () => overview(todos.slice(0, 20).map(item), 25),
++    'limit=50': () => overview(todos.map(item), 25),
++  });
++  await page.goto('/findings');
++
++  const lista = page.getByRole('region', { name: 'Lista de findings' });
++  await expect(lista.getByText('Achado numero 01')).toBeVisible();
++  await expect(lista.getByText('Achado numero 21')).toBeHidden();
++  await expect(lista.getByText('Página 1 de 2')).toBeVisible();
++  await expect(page.getByRole('button', { name: 'Página anterior' })).toBeDisabled();
++  expect(ultima(calls).get('offset')).toBe('0');
++
++  await page.getByRole('button', { name: 'Próxima página' }).click();
++  await expect(lista.getByText('Página 2 de 2')).toBeVisible();
++  await expect(lista.getByText('Achado numero 21')).toBeVisible();
++  await expect(lista.getByText('Achado numero 01')).toBeHidden();
++  await expect(page.getByRole('button', { name: 'Próxima página' })).toBeDisabled();
++  expect(ultima(calls).get('offset')).toBe('20');
++
++  await page.getByRole('button', { name: 'Página anterior' }).click();
++  await expect(lista.getByText('Página 1 de 2')).toBeVisible();
++
++  // 50 por página cabe tudo numa página só.
++  await page.getByLabel('Itens por página').selectOption('50');
++  await expect(lista.getByText('Página 1 de 1')).toBeVisible();
++  await expect(lista.getByText('Achado numero 25')).toBeVisible();
++  expect(ultima(calls).get('limit')).toBe('50');
++  await page.getByLabel('Itens por página').selectOption('20');
++  await page.getByRole('button', { name: 'Próxima página' }).click();
++  await expect(lista.getByText('Página 2 de 2')).toBeVisible();
++
++  // Mudar um filtro volta para a primeira página (offset 0).
++  await page.getByLabel('Categoria').selectOption('QUALITY');
++  await expect(lista.getByText('Achado de qualidade')).toBeVisible();
++  await expect(lista.getByText('Página 1 de 1')).toBeVisible();
++  expect(ultima(calls).get('offset')).toBe('0');
++});
++
++test('numa auditoria, os achados resolvidos desde a anterior ficam recolhidos até o botão ser usado', async ({ page }) => {
++  const run = {
++    id: 214, systemId: 1, systemName: system.name, branch: 'main', status: 'COMPLETED', riskScore: null,
++    findingsSummary: { CRITICAL: 1, HIGH: 0, MEDIUM: 0, LOW: 0, INFO: 0 }, startedAt: '2026-11-30T10:00:00', completedAt: '2026-11-30T10:04:00',
++  };
++  await mockApi(page, {
++    '/audits/214/findings': () => [finding(1, 'CRITICAL', 'SQL montado por concatenação')],
++    '/audits/214/diff': () => ({ resolvedFindings: [finding(7, 'HIGH', 'Senha fixa corrigida', { status: 'RESOLVED' })] }),
++    '/audits/214/freshness': () => ({ stale: false }),
++    '/audits/214': () => run,
++  });
++  await page.goto('/findings?auditId=214');
++
++  const resolvidos = page.getByRole('region', { name: 'Resolvidos' });
++  const botao = resolvidos.getByRole('button', { name: 'Mostrar 1 achado resolvido desde a auditoria anterior' });
++  await expect(botao).toHaveAttribute('aria-expanded', 'false');
++  await expect(page.getByText('Senha fixa corrigida')).toBeHidden();
++
++  await botao.click();
++  await expect(resolvidos.getByRole('button', { name: 'Ocultar 1 achado resolvido desde a auditoria anterior' })).toHaveAttribute('aria-expanded', 'true');
++  await expect(resolvidos.getByText('Senha fixa corrigida')).toBeVisible();
++
++  await resolvidos.getByRole('button', { name: /^Ocultar/ }).click();
++  await expect(page.getByText('Senha fixa corrigida')).toBeHidden();
++});
++
++test('escolher um sistema dentro de uma auditoria volta à visão de todos os sistemas', async ({ page }) => {
++  const run = {
++    id: 214, systemId: 1, systemName: system.name, branch: 'main', status: 'COMPLETED', riskScore: null,
++    findingsSummary: { CRITICAL: 1, HIGH: 0, MEDIUM: 0, LOW: 0, INFO: 0 }, startedAt: '2026-11-30T10:00:00', completedAt: '2026-11-30T10:04:00',
++  };
++  await mockApi(page, {
++    '/audits/214/findings': () => [finding(1, 'CRITICAL', 'Achado só da auditoria')],
++    '/audits/214/diff': () => ({ resolvedFindings: [] }),
++    '/audits/214/freshness': () => ({ stale: false }),
++    '/audits/214': () => run,
++    '/api/v1/findings?': () => overview([item(finding(3, 'HIGH', 'Achado da última auditoria'))]),
++  });
++  await page.goto('/findings?auditId=214');
++  const lista = page.getByRole('region', { name: 'Lista de findings' });
++  await expect(lista.getByText('Achado só da auditoria')).toBeVisible();
++
++  await page.getByLabel('Sistema', { exact: true }).selectOption({ label: system.name });
++  await expect(page).not.toHaveURL(/auditId=/);
++  await expect(lista.getByText('Achado da última auditoria')).toBeVisible();
++  await expect(lista.getByText('Achado só da auditoria')).toBeHidden();
++});
