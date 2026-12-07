@@ -14,5 +14,20 @@
     "url": "https://github.com/joaopaulosistemas/sentinel/pull/427"
   },
   "em": "2026-12-06T07:18:11.771666+00:00",
-  "veredito": "aguardando"
+  "veredito": "infra",
+  "detalhe": {
+    "veredito": "infra",
+    "ganhos": [],
+    "motivos": [
+      "a CI falhou só por infraestrutura (429 + Too Many Requests): rode os jobs de novo (Re-run failed jobs); o código não foi julgado"
+    ]
+  },
+  "ci": {
+    "execucao": 47622194105,
+    "status": "completed",
+    "conclusao": "failure",
+    "infra": "429 + Too Many Requests"
+  },
+  "verificado_em": "2026-12-07T17:18:28.406666+00:00",
+  "comentado_em_head": "32593dc8e8e497f6e4600fb5547a3b09ab2b7420"
 }
