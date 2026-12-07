@@ -131,5 +131,73 @@ class TestPlanejar(unittest.TestCase):
         self.assertEqual(q.planejar(1, onda), [])
 
 
+class TestPlanejarSemConflitoDeArquivo(unittest.TestCase):
+    def _q(self):
+        q = quadro_com(("a", "profundidade", 1), ("b", "regras-precisao", 2), ("c", "arquitetura-dashboard", 3))
+        return q
+
+    def test_mesma_pasta_ou_arquivo_nao_vai_na_mesma_onda(self):
+        q = self._q()
+        q.lacuna("L-001").arquivos_previstos = ["audit-api/src/Sarif.java"]
+        q.lacuna("L-002").arquivos_previstos = ["audit-api/src/Sarif.java"]
+        q.lacuna("L-003").arquivos_previstos = ["dashboard/App.tsx"]
+        plano = q.planejar(3, q.abrir_onda())
+        self.assertEqual({p["lacuna"] for p in plano}, {"L-001", "L-003"})  # L-002 espera a L-001
+
+    def test_pasta_inteira_conflita_com_arquivo_dentro_dela(self):
+        q = self._q()
+        q.lacuna("L-001").arquivos_previstos = ["audit-rules/pacotes"]
+        q.lacuna("L-002").arquivos_previstos = ["audit-rules/pacotes/java/regra.yml"]
+        plano = q.planejar(3, q.abrir_onda())
+        self.assertNotIn("L-002", {p["lacuna"] for p in plano})
+
+    def test_prefixo_de_nome_nao_e_conflito(self):
+        q = self._q()
+        q.lacuna("L-001").arquivos_previstos = ["audit-rules/pac"]
+        q.lacuna("L-002").arquivos_previstos = ["audit-rules/pacotes/x.yml"]
+        plano = q.planejar(3, q.abrir_onda())
+        self.assertIn("L-002", {p["lacuna"] for p in plano})
+
+    def test_lacuna_no_stage_ainda_segura_os_arquivos(self):
+        q = self._q()
+        q.lacuna("L-001").arquivos_previstos = ["a.java"]
+        q.lacuna("L-002").arquivos_previstos = ["a.java"]
+        onda = q.abrir_onda()
+        q.mover("L-001", "planejada", onda=1); q.mover("L-001", "em-andamento"); q.mover("L-001", "aguardando-aprovacao")
+        self.assertNotIn("L-002", {p["lacuna"] for p in q.planejar(3, onda)})
+        q.mover("L-001", "feito")
+        self.assertIn("L-002", {p["lacuna"] for p in q.planejar(3, onda)})
+
+    def test_sem_arquivos_previstos_nada_muda(self):
+        q = self._q()
+        self.assertEqual(len(q.planejar(3, q.abrir_onda())), 3)
+
+    def test_quadro_antigo_sem_o_campo_carrega(self):
+        with tempfile.TemporaryDirectory() as d:
+            c = Path(d) / "q.json"
+            c.write_text(json.dumps({"ondas": [], "lacunas": [{"id": "L-001", "titulo": "x", "area": "profundidade"}]}))
+            self.assertEqual(Quadro.carregar(c).lacuna("L-001").arquivos_previstos, [])
+
+
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestDependencias(unittest.TestCase):
+    def test_lacuna_que_depende_de_proposta_no_stage_nao_e_planejada(self):
+        q = Quadro()
+        q.adicionar("Base", "a", ["a", "b"], prioridade=1, quando="t")
+        q.adicionar("Depende", "b", ["a", "b"], prioridade=1, quando="t")
+        q.lacuna("L-002").depende_de = ["L-001"]
+        onda = q.abrir_onda("t")
+        self.assertEqual([e["lacuna"] for e in q.planejar(4, onda)], ["L-001"])
+        q.lacuna("L-001").status = "feito"
+        self.assertEqual([e["lacuna"] for e in q.planejar(4, onda)], ["L-002"])
+
+    def test_quadro_antigo_sem_dependencias_carrega(self):
+        import json, tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as d:
+            c = Path(d) / "q.json"
+            c.write_text(json.dumps({"ondas": [], "lacunas": [{"id": "L-001", "titulo": "x", "area": "a"}]}))
+            self.assertEqual(Quadro.carregar(c).lacuna("L-001").depende_de, [])

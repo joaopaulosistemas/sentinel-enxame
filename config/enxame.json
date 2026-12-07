@@ -2,9 +2,9 @@
   "alvo": {
     "repositorio": "joaopaulosistemas/sentinel",
     "branch_base": "main",
-    "_nota": "Só leitura: o Sentinel é intocável. O enxame clona, propõe e o João aprova."
+    "_nota": "O enxame clona, propõe e o João aprova. Escrita no Sentinel só por `subir` (branch enxame/L-NNN + PR em rascunho), quando o João mandar; merge é sempre do João."
   },
-  "trabalhadores_ativos": 6,
+  "trabalhadores_ativos": 10,
   "prazo_reivindicacao_horas": 8,
   "cota": {
     "limite_por_janela": 60
@@ -12,7 +12,25 @@
   "portoes": {
     "queda_max_recall_validacao_pontos": 1.0,
     "aumento_max_falso_positivo_pontos": 0.0,
-    "duplicacao_max_pct": 3.0
+    "duplicacao_max_pct": 3.0,
+    "linhas_max_patch_codigo": 400,
+    "conferir_main_atual": true
   },
-  "trabalhadores_por_area": 2
+  "trabalhadores_por_area": 2,
+  "assinatura_commit": [
+    "Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>",
+    "Claude-Session: https://claude.ai/code/session_01HdSdDAYW7erJLzCMKV9vsR"
+  ],
+  "stage_max_para_despachar": 8,
+  "peneira": {
+    "ativa": true,
+    "merito_minimo": 40,
+    "vagas_por_rodada": 3,
+    "espera_max_horas": 48,
+    "validade_horas": 96
+  },
+  "retro": {
+    "ativa": true,
+    "amostra_minima": 5
+  }
 }

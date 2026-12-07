@@ -52,7 +52,8 @@ def executar_testes(pasta_copia: Path, comandos: list[str], rodar: Rodar = rodar
 
 
 def propor(raiz: Path, lacuna, testes: list[str], metricas_antes: dict | None, metricas_depois: dict | None,
-           nao_verificado: list[str], quando: str, git: copia.ExecutorGit = copia.git_real, rodar: Rodar = rodar_real) -> dict:
+           nao_verificado: list[str], quando: str, git: copia.ExecutorGit = copia.git_real, rodar: Rodar = rodar_real,
+           excecoes: dict | None = None, prova_vermelha: list[str] | None = None) -> dict:
     """Gera propostas/<lacuna>/ a partir da cópia local trabalho/<lacuna>/."""
     if lacuna.status not in ("em-andamento", "devolvida"):
         raise ErroDeProposta(f"{lacuna.id} está em '{lacuna.status}': só se propõe lacuna reivindicada (em-andamento ou devolvida).")
@@ -65,6 +66,10 @@ def propor(raiz: Path, lacuna, testes: list[str], metricas_antes: dict | None, m
     if not arquivos:
         raise ErroDeProposta(f"A cópia de {lacuna.id} não tem nenhuma mudança contra a base.")
     resultados = executar_testes(pasta_copia, testes, rodar)
+    # Prova vermelha: o comando tem de FALHAR na cópia (ex.: o mesmo teste com a mudança desfeita). Passar não prova nada.
+    prova = None
+    if prova_vermelha:
+        prova = all(not r["passou"] for r in executar_testes(pasta_copia, prova_vermelha, rodar))
     dados = {
         "lacuna": lacuna.id,
         "titulo": lacuna.titulo,
@@ -78,6 +83,9 @@ def propor(raiz: Path, lacuna, testes: list[str], metricas_antes: dict | None, m
         "metricas_antes": _metricas(metricas_antes),
         "metricas_depois": _metricas(metricas_depois),
         "nao_verificado": list(nao_verificado),
+        "excecoes": {k: v for k, v in (excecoes or {}).items() if str(v).strip()},
+        "prova_vermelha": prova,
+        "prova_vermelha_comandos": list(prova_vermelha or []),
         "criada_em": quando,
     }
     destino = pasta(raiz, lacuna.id)
@@ -94,8 +102,11 @@ def carregar(raiz: Path, lacuna: str) -> dict | None:
     return json.loads(arquivo.read_text(encoding="utf-8"))
 
 
-def resultado(dados: dict) -> ResultadoDaProposta:
-    """O que o Verificador às cegas enxerga: só números, a lista de arquivos e se os testes passaram."""
+def resultado(dados: dict, patch: str | None = None) -> ResultadoDaProposta:
+    """O que o Verificador às cegas enxerga: só números, a lista de arquivos e se os testes passaram.
+
+    O texto do patch só entra quando a Cabeça o passa (`patch=`): o Verificador nunca lê o patch.
+    """
     antes, depois = dados.get("metricas_antes") or {}, dados.get("metricas_depois") or {}
     testes = dados.get("testes") or []
     return ResultadoDaProposta.de_dict({
@@ -110,17 +121,31 @@ def resultado(dados: dict) -> ResultadoDaProposta:
         "falso_positivo_depois": depois.get("falso_positivo"),
         "regras_sem_teste": depois.get("regras_sem_teste"),
         "duplicacao_pct": depois.get("duplicacao_pct"),
+        "patch": patch,
+        "excecoes": dados.get("excecoes"),
+        "prova_vermelha": dados.get("prova_vermelha"),
     })
 
 
-def escrever_parecer(raiz: Path, dados: dict, vetos, pendencias: list[str], quando: str) -> Path:
+def ler_patch(raiz: Path, lacuna: str) -> str | None:
+    arquivo = pasta(raiz, lacuna) / "mudanca.patch"
+    return arquivo.read_text(encoding="utf-8") if arquivo.exists() else None
+
+
+def escrever_parecer(raiz: Path, dados: dict, vetos, pendencias: list[str], quando: str, peneira: bool = False) -> Path:
     linhas = [f"# Parecer da Cabeça: {dados['lacuna']} (versão {dados['versao']})", "", f"Em {quando}.", ""]
     if vetos:
         linhas += ["**Devolvida ao trabalhador.** Vetos:", ""] + [f"- [{v.codigo}] {v.mensagem}" for v in vetos]
+    elif peneira:
+        linhas += ["**Passou nos portões e entrou na peneira.** Só sobe ao stage se estiver entre as melhores: a nota e as "
+                   f"razões ficam em `propostas/{dados['lacuna']}/merito.md` e o ranking em `stage/PENEIRA.md`."]
     else:
         linhas += ["**Pronta para o João.** Portões ok. Para aprovar: `python -m enxame aprovar "
                    f"{dados['lacuna']}`; para rejeitar: `python -m enxame rejeitar {dados['lacuna']} --motivo \"...\"`.",
                    "", "Aprovar não muda o Sentinel: o patch só é aplicado quando o João pedir."]
+    if dados.get("excecoes"):
+        linhas += ["", "## Exceções justificadas pelo trabalhador (o João avalia)", ""]
+        linhas += [f"- `{k}`: {v}" for k, v in dados["excecoes"].items()]
     linhas += ["", "## Testes rodados na cópia", ""]
     linhas += [f"- {'passou' if t['passou'] else 'FALHOU'}: `{t['comando']}`" for t in dados.get("testes", [])]
     linhas += ["", "## Métricas sem número (não medidas nesta sessão)", ""]

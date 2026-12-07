@@ -13,13 +13,16 @@ from pathlib import Path
 TRANSICOES = {
     "backlog": {"planejada"},
     "planejada": {"em-andamento", "backlog"},
-    "em-andamento": {"aguardando-aprovacao", "devolvida", "backlog"},
+    "em-andamento": {"aguardando-aprovacao", "na-peneira", "devolvida", "backlog"},
+    "na-peneira": {"aguardando-aprovacao", "descartada", "devolvida"},  # a peneira escolhe quem vai ao CEO
     "aguardando-aprovacao": {"feito", "devolvida"},
-    "devolvida": {"aguardando-aprovacao", "backlog"},
-    "feito": set(),
+    "devolvida": {"aguardando-aprovacao", "na-peneira", "backlog"},
+    "descartada": {"backlog"},  # a ideia perdeu a peneira; o João pode trazê-la de volta
+    "feito": {"devolvida"},  # só pela CI real: `reabrir` exige subida com veredito "não vale"
 }
+SEGURAM_ARQUIVOS = {"planejada", "em-andamento", "devolvida", "na-peneira", "aguardando-aprovacao"}  # até o merge do João
 OCUPADAS = {"planejada", "em-andamento", "devolvida"}  # no stage, a área fica livre: o enxame segue
-NO_STAGE_OU_FEITA = {"aguardando-aprovacao", "feito"}
+NO_STAGE_OU_FEITA = {"aguardando-aprovacao", "feito", "na-peneira", "descartada"}  # nenhuma depende mais do trabalhador
 
 
 class ErroDeQuadro(ValueError):
@@ -43,6 +46,10 @@ class Lacuna:
     versao: str | None = None  # versão (hash do patch) da proposta que está com o João
     versao_vetada: str | None = None  # versão devolvida; só uma versão nova volta a ser avaliada
     historico: list[dict] = field(default_factory=list)
+    depende_de: list[str] = field(default_factory=list)  # propostas que precisam estar aprovadas (feito) antes
+    arquivos_previstos: list[str] = field(default_factory=list)  # arquivos/pastas que a lacuna deve tocar (a Cabeça declara)
+    disputa: str | None = None  # variantes da mesma ideia levam o mesmo nome: só a de maior mérito vai ao CEO
+    merito: float | None = None  # nota da peneira (0 a 100) da versão atual
 
 
 @dataclass
@@ -124,7 +131,7 @@ class Quadro:
         l.historico.append({"em": quando or _agora(), "de": l.status, "para": para, "motivo": motivo})
         l.status = para
         if para == "backlog":
-            l.onda, l.agente, l.versao, l.versao_vetada = None, None, None, None
+            l.onda, l.agente, l.versao, l.versao_vetada, l.merito = None, None, None, None, None
         for chave, valor in campos.items():
             setattr(l, chave, valor)
         return l
@@ -172,20 +179,32 @@ class Quadro:
         """
         ocupadas = self.vagas_ocupadas()
         livres = max(0, vagas - sum(len(v) for v in ocupadas.values()))
-        candidatas = sorted(self.por_status("backlog"), key=lambda l: (l.prioridade, l.id))
+        feitas = {l.id for l in self.lacunas if l.status == "feito"}
+        candidatas = sorted((l for l in self.por_status("backlog") if set(l.depende_de) <= feitas),
+                            key=lambda l: (l.prioridade, l.id))  # quem depende de proposta ainda no stage espera o CEO
         escolhidas: list[dict] = []
+        seguros = [a for l in self.lacunas if l.status in SEGURAM_ARQUIVOS for a in l.arquivos_previstos]
         for l in candidatas:
             if len(escolhidas) >= livres:
                 break
+            if any(_se_tocam(a, b) for a in l.arquivos_previstos for b in seguros):
+                continue  # mexe no que outra lacuna ainda segura: espera, em vez de vetar na reivindicação ou quebrar na CI
             da_area = ocupadas.setdefault(l.area, [])
             if len(da_area) >= por_area:
                 continue
             vaga = next(n for n in range(1, por_area + 1) if nome_da_vaga(l.area, n) not in da_area)
             agente = nome_da_vaga(l.area, vaga)
             da_area.append(agente)
+            seguros.extend(l.arquivos_previstos)
             escolhidas.append({"lacuna": l.id, "titulo": l.titulo, "area": l.area, "onda": onda.numero, "agente": agente,
                                "copia": f"trabalho/{l.id}", "proposta": f"propostas/{l.id}"})
         return escolhidas
+
+
+def _se_tocam(a: str, b: str) -> bool:
+    """Dois caminhos conflitam se são o mesmo ou se um é pasta do outro ('pac' não é pasta de 'pacotes/x')."""
+    a, b = a.strip("/"), b.strip("/")
+    return a == b or a.startswith(b + "/") or b.startswith(a + "/")
 
 
 def nome_da_vaga(area: str, numero: int) -> str:

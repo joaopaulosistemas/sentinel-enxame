@@ -59,3 +59,5 @@
 - [x] T042 Stage sinaliza ao CEO mudanças em CI, autenticação e migração de banco (`sinalizar_no_stage`)
 - [x] T043 A rodada solta reivindicações de lacunas que já estão no stage ou feitas, inclusive as antigas
 - [x] T044 Lacunas L-008 a L-011 para os eixos 4, 5, 8 e 9
+- [x] T045 Dependência entre lacunas (`depende_de`, `quadro adicionar --depende-de`): quem depende de proposta ainda no stage não é planejada
+- [x] T046 Trabalhador amplia a própria reivindicação (mesmo id e lacuna) em andamento; testes da API passam a ter o dono das pastas de produção

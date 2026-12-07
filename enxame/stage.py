@@ -10,11 +10,11 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from . import portoes, proposta
+from . import portoes, proposta, verificacao
 
 
 def _entrou_em(lacuna) -> str:
-    return next((h["em"] for h in reversed(lacuna.historico) if h["para"] == "aguardando-aprovacao"), "")
+    return next((h["em"] for h in reversed(lacuna.historico) if h.get("para") == "aguardando-aprovacao"), "")
 
 
 def itens(quadro, raiz: Path, mapa=None) -> list[dict]:
@@ -45,7 +45,12 @@ def itens(quadro, raiz: Path, mapa=None) -> list[dict]:
         item["conflitos"] = [o["lacuna"] for o in pilha if o is not item and meus & set(o["arquivos"])]
     for n, item in enumerate(pilha, 1):
         item["posicao"] = n
+        item["segunda_leitura"] = verificacao.situacao(raiz, item)
     return pilha
+
+
+_LEITURA = {"nao-precisa": "não precisa (nada sensível)", "pendente": "pendente: espere antes de aprovar",
+            "ok": "ok", "vetou": "vetou (volta ao trabalhador na próxima rodada)"}
 
 
 def escrever(pilha: list[dict], destino: Path, quando: str) -> None:
@@ -67,6 +72,7 @@ def escrever(pilha: list[dict], destino: Path, quando: str) -> None:
             "- Sem número: " + (", ".join(item["pendencias"]) or "nenhuma"),
             "- Conflita com: " + (", ".join(item["conflitos"]) or "nenhuma outra proposta do stage"),
             "- Atenção: " + ("; ".join(item.get("avisos", [])) or "nada sensível"),
+            "- Segunda leitura do Verificador: " + _LEITURA.get(item.get("segunda_leitura"), "não pedida"),
             f"- Detalhes: `propostas/{item['lacuna']}/parecer.md` e `mudanca.patch`",
             f"- Decidir: `python -m enxame aprovar {item['lacuna']}` ou "
             f"`python -m enxame rejeitar {item['lacuna']} --motivo \"...\"`", "",

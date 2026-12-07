@@ -1,6 +1,6 @@
 """Leitura no GitHub pela CLI `gh`, só pela API REST, atrás de um executor injetável (testável sem rede).
 
-SÓ LEITURA. O Sentinel é intocável: o enxame não cria branch, não abre PR, não comenta e não faz merge. O executor é
+SÓ LEITURA. Toda escrita no Sentinel fica em `subida.py` (PR em rascunho de enxame/*, só quando o João manda). O executor é
 embrulhado por `somente_leitura`, que recusa qualquer chamada com método diferente de GET ou com campos de corpo.
 O único uso hoje é ler as métricas da última CI verde da `main` do Sentinel (o "antes" das propostas).
 

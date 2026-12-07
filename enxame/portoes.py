@@ -5,8 +5,9 @@ parecer, porque quem decide é o João e ele precisa ver o que ficou sem número
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
+from . import patch as lerpatch
 from .areas import MapaDeAreas
 from .reivindicacoes import Veto
 
@@ -24,6 +25,9 @@ class ResultadoDaProposta:
     falso_positivo_depois: float | None
     regras_sem_teste: list[str] | None
     duplicacao_pct: float | None
+    patch: str | None = None  # texto do mudanca.patch; só a Cabeça passa (o Verificador cego não vê o patch)
+    excecoes: dict = field(default_factory=dict)  # código do veto -> justificativa escrita pelo trabalhador
+    prova_vermelha: bool | None = None  # o teste novo falhou sem a mudança (declarado no propor)
 
     @classmethod
     def de_dict(cls, d: dict) -> "ResultadoDaProposta":
@@ -39,6 +43,9 @@ class ResultadoDaProposta:
             falso_positivo_depois=_numero(d.get("falso_positivo_depois")),
             regras_sem_teste=list(d["regras_sem_teste"]) if d.get("regras_sem_teste") is not None else None,
             duplicacao_pct=_numero(d.get("duplicacao_pct")),
+            patch=d.get("patch"),
+            excecoes=dict(d.get("excecoes") or {}),
+            prova_vermelha=d.get("prova_vermelha"),
         )
 
     def para_dict(self) -> dict:
@@ -54,8 +61,12 @@ METRICAS = ("recall_validacao_antes", "recall_validacao_depois", "falso_positivo
 
 
 def pendencias(pr: ResultadoDaProposta) -> list[str]:
-    """Métricas sem número: não vetam, mas o João vê no parecer."""
-    return [nome for nome in METRICAS if getattr(pr, nome) is None]
+    """Métricas sem número e provas que faltam: não vetam, mas o João vê no parecer."""
+    faltas = [nome for nome in METRICAS if getattr(pr, nome) is None]
+    muda_codigo = any(not lerpatch.eh_teste(a) for a in pr.arquivos_alterados)
+    if muda_codigo and not pr.prova_vermelha:
+        faltas.append("prova_vermelha")  # ninguém mostrou o teste novo falhando sem a mudança
+    return faltas
 
 
 def avaliar(pr: ResultadoDaProposta, mapa: MapaDeAreas, limites: dict) -> list[Veto]:
@@ -89,4 +100,21 @@ def avaliar(pr: ResultadoDaProposta, mapa: MapaDeAreas, limites: dict) -> list[V
     if pr.duplicacao_pct is not None and pr.duplicacao_pct > limites["duplicacao_max_pct"]:
         vetos.append(Veto("codigo-duplicado", f"{pr.lacuna}: duplicação de {pr.duplicacao_pct:.1f}% (limite {limites['duplicacao_max_pct']}%)."))
 
+    if pr.patch is not None:
+        vetos += _vetos_do_patch(pr, limites)
+
+    return [v for v in vetos if not (pr.excecoes.get(v.codigo) or "").strip()]
+
+
+def _vetos_do_patch(pr: ResultadoDaProposta, limites: dict) -> list[Veto]:
+    vetos = []
+    fracos = lerpatch.testes_enfraquecidos(pr.patch)
+    if fracos:
+        vetos.append(Veto("teste-existente-alterado", f"{pr.lacuna} enfraquece testes ({'; '.join(fracos)}). "
+                          "Se for legítimo, declare a exceção com justificativa em `propor --excecao teste-existente-alterado=...`."))
+    teto = limites.get("linhas_max_patch_codigo")
+    linhas = lerpatch.linhas_de_codigo(pr.patch)
+    if teto is not None and linhas > teto:
+        vetos.append(Veto("proposta-grande", f"{pr.lacuna} mexe em {linhas} linhas de código fora de testes (limite {teto}). "
+                          "Divida a lacuna ou declare a exceção (`--excecao proposta-grande=...`) para mudança mecânica."))
     return vetos

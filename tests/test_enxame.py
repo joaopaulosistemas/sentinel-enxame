@@ -40,7 +40,8 @@ class TestAreas(unittest.TestCase):
         self.assertEqual(m.donos("audit-rules/packs/java-cert-sonar/rules/sqli.yml"), ["regras-precisao"])
         self.assertEqual(m.donos("audit-rules/packs/arq-hexagonal/"), ["arquitetura-dashboard"])
         self.assertEqual(m.donos("audit-rules/packs/market-tools/tools/taint.yml"), ["profundidade"])
-        self.assertEqual(m.donos("README.md"), [])
+        self.assertEqual(m.donos("README.md"), ["regras-precisao"])  # contadores de regras (conferir-numeros)
+        self.assertEqual(m.donos("CLAUDE.md"), [])
 
     def test_areas_do_mapa_nao_se_sobrepoem(self):
         m = mapa()
@@ -128,7 +129,7 @@ class TestPortoes(unittest.TestCase):
     def test_metrica_sem_numero_e_pendencia_para_o_joao_nao_veto(self):
         resultado = pr(recall_validacao_depois=None, duplicacao_pct=None)
         self.assertEqual(portoes.avaliar(resultado, mapa(), LIMITES), [])
-        self.assertEqual(portoes.pendencias(resultado), ["recall_validacao_depois", "duplicacao_pct"])
+        self.assertEqual(portoes.pendencias(resultado), ["recall_validacao_depois", "duplicacao_pct", "prova_vermelha"])
 
     def test_queda_de_recall_no_limite_passa(self):
         self.assertEqual(portoes.avaliar(pr(recall_validacao_depois=59.0), mapa(), LIMITES), [])
@@ -146,6 +147,25 @@ class TestEstado(unittest.TestCase):
     def test_recusa_status_invalido(self):
         with self.assertRaises(ValueError):
             estado.montar(1, [{"id": "trab-1", "status": "dormindo"}], [], {}, [])
+
+
+class TestProximaRodada(unittest.TestCase):
+    AGORA = datetime(2026, 12, 4, 18, 0, tzinfo=timezone.utc)
+
+    def test_agendada_mostra_o_horario(self):
+        p = estado.proxima_rodada({}, self.AGORA, 60)
+        self.assertEqual((p["em"], p["motivo"]), ("2026-12-04T19:00:00+00:00", "agendada"))
+
+    def test_sem_agenda_diz_o_gatilho(self):
+        self.assertIn("trabalhador entregar", estado.proxima_rodada({"em_andamento": 2, "no_stage": 5}, self.AGORA)["motivo"])
+        self.assertIn("CEO aprovar", estado.proxima_rodada({"em_andamento": 0, "no_stage": 5}, self.AGORA)["motivo"])
+        self.assertIn("lacuna nova", estado.proxima_rodada({}, self.AGORA)["motivo"])
+        self.assertIsNone(estado.proxima_rodada({"no_stage": 1}, self.AGORA)["em"])
+
+    def test_foto_e_escritorio_levam_a_proxima_rodada(self):
+        foto = estado.montar(1, [], [], {}, [], self.AGORA, estado.proxima_rodada({"no_stage": 1}, self.AGORA))
+        self.assertIn("CEO aprovar", foto["proxima_rodada"]["motivo"])
+        self.assertIn("Próxima rodada", (RAIZ / "escritorio/modelo.html").read_text(encoding="utf-8"))
 
 
 class TestCLI(unittest.TestCase):
@@ -279,6 +299,9 @@ class TestAreasNovas(unittest.TestCase):
             ".github/workflows/ci.yml": ["integracao-operacao"],
             "audit-api/src/main/java/com/sentinel/audit/analyzer/SarifReader.java": ["profundidade"],
             "scripts/medir.sh": [],
+            "audit-api/src/test/java/com/sentinel/audit/pack/ArchitecturePackCasesTest.java": ["arquitetura-dashboard"],
+            "audit-api/src/test/java/com/sentinel/audit/analyzer/SarifReaderTest.java": ["profundidade"],
+            "audit-api/src/test/java/com/sentinel/audit/pack/FindingDeduplicatorTest.java": ["regras-precisao"],
         }
         for caminho, esperado in casos.items():
             self.assertEqual(self.mapa.donos(caminho), esperado, caminho)

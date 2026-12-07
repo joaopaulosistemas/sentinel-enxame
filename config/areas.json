@@ -35,7 +35,13 @@
         "audit-rules/packs/ts-*/**",
         "audit-rules/lint/**",
         "audit-api/src/main/java/com/sentinel/audit/pack/FindingDeduplicator.java",
-        "audit-api/src/main/java/com/sentinel/audit/pack/DedupTopic.java"
+        "audit-api/src/main/java/com/sentinel/audit/pack/DedupTopic.java",
+        "audit-api/src/test/java/com/sentinel/audit/pack/FindingDeduplicator*.java",
+        "audit-api/src/test/java/com/sentinel/audit/pack/DedupTopic*.java",
+        "scripts/testar-pacote.py",
+        "scripts/test_testar_pacote*.py",
+        "README.md",
+        "docs/IMPACTO.md"
       ]
     },
     "profundidade": {
@@ -52,7 +58,13 @@
         "audit-api/src/main/java/com/sentinel/audit/analyzer/Semgrep*",
         "audit-api/src/main/java/com/sentinel/audit/analyzer/Structural*",
         "audit-api/src/main/java/com/sentinel/audit/analyzer/structure/**",
-        "audit-api/src/main/java/com/sentinel/audit/analyzer/evidence/**"
+        "audit-api/src/main/java/com/sentinel/audit/analyzer/evidence/**",
+        "audit-api/src/test/java/com/sentinel/audit/analyzer/Sast*",
+        "audit-api/src/test/java/com/sentinel/audit/analyzer/Sarif*",
+        "audit-api/src/test/java/com/sentinel/audit/analyzer/Semgrep*",
+        "audit-api/src/test/java/com/sentinel/audit/analyzer/Structural*",
+        "audit-api/src/test/java/com/sentinel/audit/analyzer/structure/**",
+        "audit-api/src/test/java/com/sentinel/audit/analyzer/evidence/**"
       ]
     },
     "arquitetura-dashboard": {
@@ -68,7 +80,11 @@
         "audit-api/src/main/java/com/sentinel/audit/analyzer/Arch*",
         "audit-api/src/main/java/com/sentinel/audit/pack/Architecture*",
         "audit-dashboard/src/**",
-        "audit-dashboard/e2e/**"
+        "audit-dashboard/e2e/**",
+        "audit-api/src/test/java/com/sentinel/audit/analyzer/Arch*",
+        "audit-api/src/test/java/com/sentinel/audit/pack/Architecture*",
+        "audit-api/src/main/java/com/sentinel/audit/analyzer/Module*",
+        "audit-api/src/test/java/com/sentinel/audit/analyzer/Module*"
       ]
     },
     "backend-qualidade": {

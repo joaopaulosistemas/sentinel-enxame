@@ -25,6 +25,7 @@ def projeto_temporario(pasta: Path, ativos: int = 2, por_area: int = 1) -> Path:
         shutil.copytree(RAIZ / sub, pasta / sub)
     config = json.loads((pasta / "config/enxame.json").read_text(encoding="utf-8"))
     config.update(trabalhadores_ativos=ativos, trabalhadores_por_area=por_area)
+    config["peneira"] = {"ativa": False}  # os testes antigos medem o caminho direto ao stage; test_peneira.py liga o funil
     (pasta / "config/enxame.json").write_text(json.dumps(config), encoding="utf-8")
     (pasta / "estado").mkdir()
     q = Quadro()
@@ -64,10 +65,12 @@ def cli(raiz, *args):
     return codigo, saida.getvalue()
 
 
-def reivindicar(raiz, id, lacuna, area, caminho):
+def reivindicar(raiz, id, lacuna, area, *caminhos, criada_em=None):
     arquivo = raiz / f"{id}.json"
     arquivo.write_text(json.dumps({"id": id, "agente": f"trabalhador-{area}", "area": area, "lacuna": "x",
-                                   "lacuna_id": lacuna, "caminhos": [caminho], "criada_em": T0.isoformat()}))
+                                   "lacuna_id": lacuna, "caminhos": list(caminhos),
+                                   # o CLI usa o relógio real: a reivindicação nasce agora, senão vence pelo prazo
+                                   "criada_em": (criada_em or datetime.now(timezone.utc)).isoformat()}))
     return cli(raiz, "reivindicar", str(arquivo))
 
 
@@ -197,6 +200,23 @@ class TestRodada(unittest.TestCase):
         self.assertIn("L-001", saida.splitlines()[0]); self.assertIn("conflita com L-004", saida.splitlines()[0])
         self.assertIn("Conflita com: L-001", (self.raiz / "stage/PILHA.md").read_text())
 
+    def test_lacuna_com_dependencia_espera_a_aprovacao(self):
+        codigo, _ = cli(self.raiz, "quadro", "adicionar", "--titulo", "Depois da L-001", "--area", "integracao-operacao",
+                        "--prioridade", "1", "--depende-de", "L-001")
+        self.assertEqual(codigo, 0)
+        self.assertEqual(self.quadro().lacuna("L-004").depende_de, ["L-001"])
+        self.assertNotIn("L-004", [d["lacuna"] for d in self.rodar()["despachar"]])
+
+    def test_trabalhador_amplia_a_propria_reivindicacao(self):
+        self.rodar()
+        self.assertEqual(reivindicar(self.raiz, "R-1", "L-001", "regras-precisao", ARQ_REGRAS)[0], 0)
+        outro = "audit-rules/packs/core-security/tests/sentinel-injection.java"
+        self.assertEqual(reivindicar(self.raiz, "R-1", "L-001", "regras-precisao", ARQ_REGRAS, outro)[0], 0)
+        ativas = json.loads((self.raiz / "estado/reivindicacoes.json").read_text())["ativas"]
+        self.assertEqual([len(r["caminhos"]) for r in ativas if r["id"] == "R-1"], [2])
+        codigo, saida = reivindicar(self.raiz, "R-9", "L-001", "regras-precisao", outro)
+        self.assertEqual(codigo, 1)  # outro id na mesma lacuna em andamento continua vetado
+
     def test_reivindicacao_antiga_de_lacuna_no_stage_e_solta(self):
         self.rodar()
         reivindicar(self.raiz, "R-1", "L-001", "regras-precisao", ARQ_REGRAS)
@@ -261,7 +281,7 @@ class TestRodada(unittest.TestCase):
 
     def test_recolhe_reivindicacao_velha_e_devolve_a_lacuna(self):
         self.rodar()
-        reivindicar(self.raiz, "R-1", "L-001", "regras-precisao", ARQ_REGRAS)
+        reivindicar(self.raiz, "R-1", "L-001", "regras-precisao", ARQ_REGRAS, criada_em=T0)
         rel = self.rodar(9)
         l = self.quadro().lacuna("L-001")
         self.assertIn("sem sinal de vida", " ".join(h["motivo"] for h in l.historico))
@@ -273,6 +293,116 @@ class TestRodada(unittest.TestCase):
         self.rodar()
         rel = self.rodar(9, executar=False)
         self.assertIn("recolhida", [e["tipo"] for e in rel["eventos"]])
+
+
+ARQ_TESTE = "audit-rules/packs/java-cert-sonar/tests/nova.java"
+
+
+class TestNovosPortoesNaRodada(unittest.TestCase):
+    def setUp(self):
+        self._pasta = tempfile.TemporaryDirectory()
+        self.raiz = projeto_temporario(Path(self._pasta.name))
+        Rodada(self.raiz, True, T0).rodar()
+        reivindicar(self.raiz, "R-1", "L-001", "regras-precisao", ARQ_REGRAS, ARQ_TESTE)
+        self.copia = copia_local(self.raiz, "L-001")
+        escrever(self.copia, ARQ_TESTE, "// ruleid: regra\ncodigo();\n")
+        git(self.copia, "add", "-A"); git(self.copia, "commit", "-q", "-m", "teste existente")
+        (self.copia / ".git/enxame-base").write_text(git(self.copia, "rev-parse", "HEAD"))
+        escrever(self.copia, ARQ_REGRAS, "rules: []\n")
+
+    def tearDown(self):
+        self._pasta.cleanup()
+
+    def rodar(self):
+        return Rodada(self.raiz, True, T0 + timedelta(hours=1)).rodar()
+
+    def test_enfraquecer_teste_existente_devolve_a_proposta(self):
+        escrever(self.copia, ARQ_TESTE, "// nada\ncodigo();\n")
+        propor(self.raiz, "L-001")
+        rel = self.rodar()
+        self.assertEqual(rel["devolvidas"], ["L-001"])
+        self.assertIn("teste-existente-alterado", (self.raiz / "propostas/L-001/parecer.md").read_text())
+
+    def test_excecao_justificada_deixa_passar_e_aparece_no_parecer(self):
+        escrever(self.copia, ARQ_TESTE, "// nada\ncodigo();\n")
+        cli(self.raiz, "propor", "L-001", "--teste", "true", "--excecao", "teste-existente-alterado=o contrato mudou de 500 para 400")
+        rel = self.rodar()
+        self.assertEqual(rel["stage"], ["L-001"])
+        self.assertIn("o contrato mudou de 500 para 400", (self.raiz / "propostas/L-001/parecer.md").read_text())
+
+    def test_excecao_sem_justificativa_e_recusada_no_propor(self):
+        codigo, saida = cli(self.raiz, "propor", "L-001", "--teste", "true", "--excecao", "proposta-grande=")
+        self.assertEqual(codigo, 2)
+        self.assertIn("justificativa", saida)
+
+    def test_prova_vermelha_so_vale_se_o_comando_falha(self):
+        cli(self.raiz, "propor", "L-001", "--teste", "true", "--prova-vermelha", "true")
+        self.assertFalse(proposta.carregar(self.raiz, "L-001")["prova_vermelha"])
+        cli(self.raiz, "propor", "L-001", "--teste", "true", "--prova-vermelha", "false")
+        self.assertTrue(proposta.carregar(self.raiz, "L-001")["prova_vermelha"])
+
+
+class TestMainAtualEFilaNaRodada(unittest.TestCase):
+    def setUp(self):
+        self._pasta = tempfile.TemporaryDirectory()
+        self.raiz = projeto_temporario(Path(self._pasta.name))
+        Rodada(self.raiz, True, T0).rodar()
+        reivindicar(self.raiz, "R-1", "L-001", "regras-precisao", ARQ_REGRAS)
+        # "sentinel" de mentira: origem com a main; a cópia do trabalhador clona dela
+        self.origem = self.raiz / "origem"
+        self.origem.mkdir()
+        git(self.origem, "init", "-q", "-b", "main")
+        escrever(self.origem, ARQ_REGRAS, "".join(f"r{i}: 1\n" for i in range(12)))
+        git(self.origem, "add", "-A"); git(self.origem, "commit", "-q", "-m", "base")
+        self.copia = self.raiz / "trabalho" / "L-001"
+        self.copia.parent.mkdir(exist_ok=True)
+        subprocess.run(["git", "clone", "-q", f"file://{self.origem}", str(self.copia)], check=True)
+        (self.copia / ".git/enxame-base").write_text(git(self.copia, "rev-parse", "HEAD"))
+        escrever(self.copia, ARQ_REGRAS, "".join(f"r{i}: 1\n" if i != 4 else "r4: 2\n" for i in range(12)))
+
+    def tearDown(self):
+        self._pasta.cleanup()
+
+    def test_proposta_que_aplica_na_main_entra_no_stage(self):
+        propor(self.raiz, "L-001")
+        rel = Rodada(self.raiz, True, T0 + timedelta(hours=1)).rodar()
+        self.assertEqual(rel["stage"], ["L-001"])
+
+    def test_main_que_andou_devolve_a_proposta(self):
+        propor(self.raiz, "L-001")
+        escrever(self.origem, ARQ_REGRAS, "".join(f"r{i}: 1\n" if i != 4 else "r4: 3\n" for i in range(12)))
+        git(self.origem, "commit", "-qam", "o joão mexeu")
+        rel = Rodada(self.raiz, True, T0 + timedelta(hours=1)).rodar()
+        self.assertEqual(rel["devolvidas"], ["L-001"])
+        self.assertIn("nao-aplica-na-main", (self.raiz / "propostas/L-001/parecer.md").read_text())
+
+    def test_comando_conferir_main_so_le_e_avisa_quando_nao_aplica(self):
+        propor(self.raiz, "L-001")
+        Rodada(self.raiz, True, T0 + timedelta(hours=1)).rodar()
+        codigo, saida = cli(self.raiz, "conferir-main")
+        self.assertEqual(codigo, 0, saida)
+        self.assertIn("L-001: OK", saida)
+        escrever(self.origem, ARQ_REGRAS, "".join(f"r{i}: 1\n" if i != 4 else "r4: 3\n" for i in range(12)))
+        git(self.origem, "commit", "-qam", "o joão mexeu")
+        codigo, saida = cli(self.raiz, "conferir-main", "L-001")
+        self.assertEqual(codigo, 1)
+        self.assertIn("NÃO APLICA", saida)
+        self.assertEqual(git(self.copia, "worktree", "list").strip().count("\n"), 0)
+
+    def test_fila_cheia_nao_despacha_lacuna_nova(self):
+        config = json.loads((self.raiz / "config/enxame.json").read_text())
+        config["stage_max_para_despachar"] = 1
+        (self.raiz / "config/enxame.json").write_text(json.dumps(config))
+        propor(self.raiz, "L-001")
+        rel = Rodada(self.raiz, True, T0 + timedelta(hours=1)).rodar()
+        self.assertEqual(rel["stage"], ["L-001"])
+        self.assertEqual(rel["despachar"], [])
+        self.assertTrue(any(e["tipo"] == "fila-cheia" for e in rel["eventos"]))
+
+    def test_com_a_fila_abaixo_do_limite_despacha_normal(self):
+        propor(self.raiz, "L-001")
+        rel = Rodada(self.raiz, True, T0 + timedelta(hours=1)).rodar()
+        self.assertTrue(rel["despachar"])
 
 
 class TestAvisosDoStage(unittest.TestCase):
@@ -409,3 +539,123 @@ class TestCLINova(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestSegundaLeitura(unittest.TestCase):
+    """Proposta sensível no stage espera a segunda leitura às cegas do Verificador."""
+
+    def setUp(self):
+        self._pasta = tempfile.TemporaryDirectory()
+        self.raiz = projeto_temporario(Path(self._pasta.name), ativos=6)
+        q = Quadro.carregar(self.raiz / "estado/quadro.json")
+        q.adicionar("Workflow de PR", "integracao-operacao", ["integracao-operacao"], prioridade=1, quando=T0.isoformat())
+        q.salvar(self.raiz / "estado/quadro.json")
+        Rodada(self.raiz, True, T0).rodar()
+        reivindicar(self.raiz, "R-4", "L-004", "integracao-operacao", ".github/workflows/pr.yml")
+        escrever(copia_local(self.raiz, "L-004"), ".github/workflows/pr.yml", "on: pull_request\n")
+        propor(self.raiz, "L-004")
+        self.rel = Rodada(self.raiz, True, T0 + timedelta(hours=1)).rodar()
+
+    def tearDown(self):
+        self._pasta.cleanup()
+
+    def foto(self):
+        return json.loads((self.raiz / "estado/estado.json").read_text())
+
+    def test_proposta_sensivel_fica_pendente_e_aparece_no_lab(self):
+        self.assertEqual(self.rel["verificar"], ["L-004"])
+        self.assertEqual(self.foto()["stage"][0]["segunda_leitura"], "pendente")
+        self.assertEqual(self.foto()["verificador"]["pendentes"], ["L-004"])
+        self.assertIn("Segunda leitura do Verificador: pendente", (self.raiz / "stage/PILHA.md").read_text())
+
+    def test_somente_leitura_nao_registra(self):
+        codigo, saida = cli(self.raiz, "verificar", "L-004")
+        self.assertEqual(codigo, 0)
+        self.assertIn("atenção: muda a CI", saida)
+        self.assertFalse((self.raiz / "propostas/L-004/verificacao.json").exists())
+
+    def test_parecer_ok_libera(self):
+        self.assertEqual(cli(self.raiz, "verificar", "L-004", "--parecer", "ok")[0], 0)
+        rel = Rodada(self.raiz, True, T0 + timedelta(hours=2)).rodar()
+        self.assertEqual(rel["verificar"], [])
+        self.assertEqual(self.foto()["verificador"]["ok"], ["L-004"])
+        self.assertEqual(Quadro.carregar(self.raiz / "estado/quadro.json").lacuna("L-004").status, "aguardando-aprovacao")
+
+    def test_veto_sem_motivo_e_recusado(self):
+        self.assertEqual(cli(self.raiz, "verificar", "L-004", "--parecer", "vetou")[0], 2)
+
+    def test_veto_devolve_ao_trabalhador(self):
+        self.assertEqual(cli(self.raiz, "verificar", "L-004", "--parecer", "vetou", "--motivo", "CI sem teste")[0], 1)
+        rel = Rodada(self.raiz, True, T0 + timedelta(hours=2)).rodar()
+        self.assertIn("L-004", rel["devolvidas"])
+        self.assertNotIn("L-004", rel["stage"])
+        self.assertIn("Segunda leitura vetou L-004", " ".join(e["mensagem"] for e in rel["eventos"]))
+
+    def test_versao_nova_pede_leitura_nova(self):
+        cli(self.raiz, "verificar", "L-004", "--parecer", "ok")
+        reg = json.loads((self.raiz / "propostas/L-004/verificacao.json").read_text())
+        reg["versao"] = "outra"
+        (self.raiz / "propostas/L-004/verificacao.json").write_text(json.dumps(reg))
+        self.assertEqual(Rodada(self.raiz, False, T0 + timedelta(hours=2)).rodar()["verificar"], ["L-004"])
+
+
+class TestChecagensDoVerificador(unittest.TestCase):
+    def test_codigo_sem_teste_e_metrica_sem_numero(self):
+        from enxame import verificacao
+        dados = {"lacuna": "L-1", "agente": "a", "area": "x", "versao": "v", "arquivos": ["src/main/java/A.java"],
+                 "testes": [{"comando": "true", "passou": True}], "metricas_depois": {}, "nao_verificado": ["Maven"]}
+        obs = " | ".join(verificacao.checagens(dados))
+        self.assertIn("nenhum arquivo de teste", obs)
+        self.assertIn("métricas sem número", obs)
+        self.assertIn("1 ponto(s) não verificado(s)", obs)
+        dados["arquivos"].append("src/test/java/ATest.java")
+        self.assertNotIn("nenhum arquivo de teste", " ".join(verificacao.checagens(dados)))
+
+
+class TestReavaliar(unittest.TestCase):
+    """Veto por estado transitório da proposta (teste que falhou no meio da reexecução) não trava a versão para sempre."""
+
+    def setUp(self):
+        self._pasta = tempfile.TemporaryDirectory()
+        self.raiz = projeto_temporario(Path(self._pasta.name), ativos=6)
+        q = Quadro.carregar(self.raiz / "estado/quadro.json")
+        q.adicionar("Regra", "regras-precisao", ["regras-precisao"], prioridade=1, quando=T0.isoformat())
+        q.salvar(self.raiz / "estado/quadro.json")
+        Rodada(self.raiz, True, T0).rodar()
+        reivindicar(self.raiz, "R-1", "L-001", "regras-precisao", "audit-rules/packs/core-security/rules/x.yml")
+        escrever(copia_local(self.raiz, "L-001"), "audit-rules/packs/core-security/rules/x.yml", "a: 1\n")
+        propor(self.raiz, "L-001", "false")  # teste falhou no meio da reexecução
+        Rodada(self.raiz, True, T0 + timedelta(hours=1)).rodar()
+
+    def tearDown(self):
+        self._pasta.cleanup()
+
+    def status(self):
+        return Quadro.carregar(self.raiz / "estado/quadro.json").lacuna("L-001").status
+
+    def test_versao_vetada_nao_volta_sozinha_mesmo_com_testes_agora_verdes(self):
+        self.assertEqual(self.status(), "devolvida")
+        propor(self.raiz, "L-001", "true")  # mesma mudança, testes passam agora
+        Rodada(self.raiz, True, T0 + timedelta(hours=2)).rodar()
+        self.assertEqual(self.status(), "devolvida")
+
+    def test_reavaliar_solta_a_versao_quando_os_portoes_passam(self):
+        propor(self.raiz, "L-001", "true")
+        codigo, saida = cli(self.raiz, "reavaliar", "L-001")
+        self.assertEqual(codigo, 0, saida)
+        Rodada(self.raiz, True, T0 + timedelta(hours=2)).rodar()
+        self.assertEqual(self.status(), "aguardando-aprovacao")
+
+    def test_reavaliar_recusa_enquanto_ha_veto(self):
+        codigo, saida = cli(self.raiz, "reavaliar", "L-001")
+        self.assertEqual(codigo, 2)
+        self.assertIn("ainda tem veto", saida)
+        self.assertEqual(self.status(), "devolvida")
+
+    def test_reavaliar_so_vale_para_devolvida(self):
+        codigo, saida = cli(self.raiz, "reavaliar", "L-001")
+        propor(self.raiz, "L-001", "true"); cli(self.raiz, "reavaliar", "L-001")
+        Rodada(self.raiz, True, T0 + timedelta(hours=2)).rodar()
+        codigo, saida = cli(self.raiz, "reavaliar", "L-001")
+        self.assertEqual(codigo, 2)
+        self.assertIn("só se reavalia devolvida", saida)

@@ -1,6 +1,6 @@
 # sentinel-enxame
 
-Coordenação do enxame de agentes que evolui o [Sentinel](https://github.com/joaopaulosistemas/sentinel). **O Sentinel é intocável:** o enxame só lê o Sentinel, testa as mudanças numa cópia local e entrega propostas aqui. O João aprova ou rejeita cada uma; aplicar uma proposta aprovada no Sentinel só quando ele pedir.
+Coordenação do enxame de agentes que evolui o [Sentinel](https://github.com/joaopaulosistemas/sentinel). **A main do Sentinel é só do João:** o enxame testa as mudanças numa cópia local e entrega propostas aqui. O João aprova ou rejeita cada uma. Quando ele manda subir uma proposta aprovada, o enxame abre um PR em rascunho (`enxame/L-NNN`), a CI real do Sentinel roda e o enxame comenta se a subida vale a pena. O merge é sempre do João.
 
 ## Como funciona
 
@@ -17,7 +17,8 @@ sentinel-enxame (este repo)                       sentinel (só leitura)
 ```
 
 1. A Cabeça roda `python -m enxame rodada --executar` (manual por enquanto; agendada a cada 4h no D3).
-2. As lacunas vivem no quadro (`estado/quadro.json`): backlog → planejada → em-andamento → aguardando-aprovacao (stage) → feito (ou devolvida). A onda é um sprint que existe só no quadro.
+2. As lacunas vivem no quadro (`estado/quadro.json`): backlog → planejada → em-andamento → na-peneira → aguardando-aprovacao (stage) → feito (ou devolvida; a que perde a peneira vai para descartada).
+   A **peneira** testa várias ideias e deixa chegar ao João só as melhores: cada proposta que passa nos portões recebe uma nota de mérito (0 a 100, com as razões em `propostas/L-NNN/merito.md`); variantes da mesma ideia levam o mesmo nome de disputa (`quadro adicionar --disputa D-1`, `quadro disputar D-1 L-010 L-011`) e só a de maior nota segue; as demais sobem por nota mínima e vagas por rodada (`config/enxame.json`, bloco `peneira`). O ranking fica em `stage/PENEIRA.md`; `python -m enxame peneira` mostra quem subiria agora. Descartar não apaga a proposta: `quadro mover L-NNN backlog` reabre a ideia. A onda é um sprint que existe só no quadro.
 3. Cada trabalhador reivindica a lacuna e os caminhos antes de codar (`reivindicar`). Choques de área, arquivos quentes, sobreposição e regra duplicada são vetados.
 4. `preparar L-NNN` clona o Sentinel em `trabalho/L-NNN/` com três travas contra escrita: URL de push inválida, hook `pre-push` que recusa tudo e clone raso. O trabalhador coda e testa ali.
 5. `propor L-NNN --teste "..."` roda os testes na cópia e grava `propostas/L-NNN/` (`mudanca.patch`, `proposta.json`).
@@ -45,12 +46,25 @@ Especificação completa: `specs/001-enxame-de-evolucao/` (Spec Kit) e a constit
 | `escritorio/` | `modelo.html` (pixel art) e o `index.html` gerado a cada rodada |
 | `specs/`, `.specify/` | Especificação, plano, modelo de dados, contrato de métricas e tarefas |
 
+## Subida ao Sentinel (só quando o João mandar)
+
+```bash
+python -m enxame subir L-004              # seco: mostra a cadeia (a proposta e as dependências aprovadas)
+python -m enxame subir L-004 --executar   # branch enxame/L-004 a partir da main + PR em rascunho
+python -m enxame veredito L-004 --comentar  # depois da CI: vale / neutro / não vale, comentado no PR
+```
+
+- Só sobe proposta aprovada (`feito`); as dependências aprovadas entram como commits anteriores, e as que a main já tem são puladas.
+- O `gh` da subida passa por uma trava (`subida.escrita_da_subida`): lê, abre PR **em rascunho** de `enxame/*` para a `main` e comenta. Merge, fechar PR, review, refs e qualquer PATCH/PUT/DELETE são recusados.
+- Veredito: **vale** (CI verde, nada piorou além dos portões, ganho medido), **neutro** (CI verde, nada piorou, sem ganho nos números), **não vale** (CI vermelha ou alguma métrica piorou). O "antes" é a última CI verde da main; sem ela, o que o trabalhador mediu.
+
 ## Comandos
 
 ```bash
 python -m enxame rodada                                       # ensaio seco da rodada da Cabeça
 python -m enxame rodada --executar                            # grava o estado (nunca escreve no Sentinel)
 python -m enxame quadro adicionar --titulo "..." --area profundidade --prioridade 2
+python -m enxame quadro adicionar --titulo "..." --area profundidade --depende-de L-004   # só é planejada depois que o CEO aprovar a L-004
 python -m enxame quadro listar --status backlog
 python -m enxame onda status
 python -m enxame planejar                                     # o que seria despachado agora
@@ -76,3 +90,8 @@ Não precisa instalar nada: só Python 3.10 ou mais novo, que já vem no runner 
 - Rodar `extrair-regras` de novo a cada onda, porque as regras do Sentinel mudam.
 - **Medição local:** recall e falso positivo exigem o OWASP Benchmark com o Semgrep rodando na cópia. Enquanto não der para medir na sessão, essas métricas saem como pendência no parecer, e o "antes" vem da última CI verde da `main` (anotação `metricas-enxame`, lida por REST).
 - **Só leitura no GitHub:** `enxame/gh.py` recusa qualquer chamada que não seja leitura, antes de ela chegar ao `gh`.
+
+## Auto-aperfeiçoamento
+
+Quando uma onda fecha, a rodada roda a **retrospectiva**: mede o ciclo (`python -m enxame retro` mostra sem gravar), grava `melhorias/RETRO.md` e propõe melhorias em `estado/melhorias.json` (`python -m enxame melhorias`). Nada se aplica sozinho: o João roda `python -m enxame melhoria aprovar M-NNN` (ou `rejeitar M-NNN --motivo "..."`). Configuração só muda nas chaves da lista segura (`enxame/retro.py`); lição aprovada vai para `docs/licoes-aprendidas.md`, que a Cabeça e os trabalhadores leem antes de agir. Duas ondas depois, a retro mede o efeito de cada melhoria e propõe reverter a que piorou.
+

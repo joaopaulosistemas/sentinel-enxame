@@ -2,8 +2,10 @@
 from __future__ import annotations
 
 import json
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
+
+from . import verificacao
 
 STATUS_VALIDOS = {"aguardando-vaga", "planejando", "codando", "aguardando-aprovacao", "aprovada", "vetado"}
 _STATUS_DA_LACUNA = {"planejada": "planejando", "em-andamento": "codando", "aguardando-aprovacao": "aguardando-aprovacao",
@@ -12,7 +14,7 @@ MAX_EVENTOS = 50
 
 
 def montar(onda, agentes: list[dict], stage: list[dict], metricas: dict, eventos: list[dict],
-           agora: datetime | None = None) -> dict:
+           agora: datetime | None = None, proxima: dict | None = None) -> dict:
     for a in agentes:
         if a["status"] not in STATUS_VALIDOS:
             raise ValueError(f"Status inválido para {a['id']}: {a['status']}")
@@ -24,7 +26,24 @@ def montar(onda, agentes: list[dict], stage: list[dict], metricas: dict, eventos
         "stage": stage,
         "metricas": metricas,
         "eventos": eventos[-MAX_EVENTOS:],
+        "proxima_rodada": proxima or {"em": None, "motivo": "sem agendamento"},
+        "verificador": verificacao.resumo(stage),
     }
+
+
+def proxima_rodada(metricas: dict, agora: datetime, intervalo_minutos: int | None = None) -> dict:
+    """Quando a Cabeça roda de novo: no horário agendado, se houver, ou no próximo gatilho do enxame."""
+    if intervalo_minutos:
+        return {"em": (agora + timedelta(minutes=intervalo_minutos)).isoformat(), "motivo": "agendada"}
+    if metricas.get("em_andamento"):
+        motivo = "quando um trabalhador entregar a proposta"
+    elif metricas.get("no_stage"):
+        motivo = "quando o CEO aprovar ou rejeitar uma proposta do stage"
+    elif metricas.get("backlog"):
+        motivo = "quando a Cabeça for acionada para planejar o backlog"
+    else:
+        motivo = "quando entrar lacuna nova no quadro"
+    return {"em": None, "motivo": motivo}
 
 
 def eventos_anteriores(caminho: Path) -> list[dict]:
@@ -38,7 +57,7 @@ def eventos_anteriores(caminho: Path) -> list[dict]:
 
 
 def montar_do_quadro(quadro, mapa, eventos_novos: list[dict], anteriores: list[dict], agora: datetime | None = None,
-                     stage: list[dict] | None = None, por_area: int = 1) -> dict:
+                     stage: list[dict] | None = None, por_area: int = 1, intervalo_minutos: int | None = None) -> dict:
     """Uma mesa por vaga (`por_area` por área); o status vem da lacuna mais recente daquela vaga.
 
     As mesas saem vaga por vaga (todas as vagas 1, depois as 2...), para o escritório pôr cada área numa coluna.
@@ -69,10 +88,14 @@ def montar_do_quadro(quadro, mapa, eventos_novos: list[dict], anteriores: list[d
         "aprovadas": sum(1 for l in quadro.lacunas if onda and l.onda == onda.numero and l.status == "feito"),
         "no_stage": len(stage),
         "backlog": len(quadro.por_status("backlog")),
+        "na_peneira": len(quadro.por_status("na-peneira")),
+        "descartadas": len(quadro.por_status("descartada")),
         "em_andamento": sum(1 for l in quadro.lacunas if l.status in ("planejada", "em-andamento", "devolvida")),
     }
     eventos = [{"em": e["em"], "tipo": e["tipo"], "mensagem": e["mensagem"]} for e in eventos_novos]
-    return montar(onda.numero if onda else None, agentes, stage, metricas, anteriores + eventos, agora)
+    agora = agora or datetime.now(timezone.utc)
+    return montar(onda.numero if onda else None, agentes, stage, metricas, anteriores + eventos, agora,
+                  proxima_rodada(metricas, agora, intervalo_minutos))
 
 
 def gravar(foto: dict, caminho: Path) -> None:

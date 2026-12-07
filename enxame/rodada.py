@@ -12,10 +12,10 @@ import json
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from . import escritorio, estado, log, portoes, proposta, reivindicacoes, stage
+from . import aplicacao, copia, escritorio, estado, log, peneira, portoes, proposta, reivindicacoes, retro, stage, verificacao
 from .areas import MapaDeAreas
 from .quadro import Quadro
-from .reivindicacoes import Reivindicacao
+from .reivindicacoes import Reivindicacao, Veto
 
 
 class Rodada:
@@ -32,6 +32,9 @@ class Rodada:
         self.eventos: list[dict] = []
         self.despachar: list[dict] = []
         self.pareceres: list[tuple[dict, list, list[str]]] = []
+        self.cfg_peneira = peneira.configurar(self.config.get("peneira"))
+        self.meritos: dict[str, peneira.Merito] = {}
+        self.decisao_peneira = peneira.Decisao()
 
     @property
     def quando(self) -> str:
@@ -76,9 +79,11 @@ class Rodada:
                 continue
             if l.status == "devolvida" and dados["versao"] == l.versao:
                 continue
-            resultado = proposta.resultado(dados)
+            resultado = proposta.resultado(dados, proposta.ler_patch(self.raiz, l.id))
             vetos = portoes.avaliar(resultado, self.mapa, self.config["portoes"])
-            pendentes = portoes.pendencias(resultado)
+            veto_main, nota_main = self.conferir_main_atual(l)
+            vetos += veto_main
+            pendentes = portoes.pendencias(resultado) + nota_main
             self.pareceres.append((dados, vetos, pendentes))
             if vetos:
                 if l.status == "em-andamento":
@@ -87,18 +92,78 @@ class Rodada:
                 self._evento("vetado", f"Proposta {l.id} (versão {dados['versao']}) devolvida a {l.agente}.",
                              ", ".join(v.codigo for v in vetos))
             else:
+                sem = f"; sem número: {', '.join(pendentes)}" if pendentes else ""
+                # A proposta está congelada (peneira ou stage): a reivindicação acaba e os caminhos ficam livres para o
+                # próximo. Se o CEO rejeitar, o trabalhador reivindica de novo (lacuna devolvida aceita reivindicação).
+                self.reivs = [r for r in self.reivs if r.lacuna_id != l.id]
+                if self.cfg_peneira["ativa"]:
+                    self.quadro.mover(l.id, "na-peneira", f"proposta {dados['versao']} passou nos portões",
+                                      self.quando, versao=dados["versao"], merito=None)
+                    self._evento("na-peneira", f"Proposta {l.id} passou nos portões e entrou na peneira.",
+                                 f"propostas/{l.id}/ (versão {dados['versao']}){sem}")
+                    continue
                 self.quadro.mover(l.id, "aguardando-aprovacao", f"proposta {dados['versao']} passou nos portões",
                                   self.quando, versao=dados["versao"])
-                # A proposta está congelada no stage: a reivindicação acaba e os caminhos ficam livres para o próximo.
-                # Se o CEO rejeitar, o trabalhador reivindica de novo (lacuna devolvida aceita reivindicação).
-                self.reivs = [r for r in self.reivs if r.lacuna_id != l.id]
-                sem = f"; sem número: {', '.join(pendentes)}" if pendentes else ""
                 self._evento("aguardando-aprovacao", f"Proposta {l.id} entrou no stage: espera o CEO.",
                              f"propostas/{l.id}/ (versão {dados['versao']}){sem}")
 
+    def pontuar_peneira(self) -> dict[str, "peneira.Merito"]:
+        """Nota de mérito de cada proposta que espera na peneira (só dados objetivos; o Verificador cego não participa)."""
+        meritos = {}
+        for l in self.quadro.por_status("na-peneira"):
+            dados = proposta.carregar(self.raiz, l.id)
+            if dados is None:
+                continue
+            m = peneira.pontuar(l, dados, proposta.ler_patch(self.raiz, l.id), self.mapa, self.cfg_peneira["pesos"])
+            l.merito = m.nota
+            meritos[l.id] = m
+        return meritos
+
+    def peneirar(self) -> None:
+        """Só as melhores da peneira sobem ao stage do CEO; variantes da mesma ideia disputam entre si."""
+        if not self.cfg_peneira["ativa"]:
+            return
+        self.meritos = self.pontuar_peneira()
+        limite = self.config.get("stage_max_para_despachar")
+        vagas = None if limite is None else max(0, limite - len(self.quadro.por_status("aguardando-aprovacao")))
+        self.decisao_peneira = peneira.decidir(self.quadro, self.meritos, self.cfg_peneira, self.agora, vagas)
+        for id_lacuna in self.decisao_peneira.sobe:
+            l = self.quadro.lacuna(id_lacuna)
+            nota = self.meritos[id_lacuna].nota
+            self.quadro.mover(id_lacuna, "aguardando-aprovacao", f"melhor da peneira (nota {nota:g})", self.quando)
+            self._evento("aguardando-aprovacao", f"Proposta {id_lacuna} passou na peneira (nota {nota:g}) e entrou no stage: espera o CEO.",
+                         f"propostas/{id_lacuna}/ (versão {l.versao})")
+        for id_lacuna, motivo in self.decisao_peneira.descarta:
+            self.quadro.mover(id_lacuna, "descartada", motivo, self.quando)
+            self.reivs = [r for r in self.reivs if r.lacuna_id != id_lacuna]
+            self._evento("descartada", f"Proposta {id_lacuna} não passou na peneira.", motivo)
+
+    def conferir_main_atual(self, l) -> tuple[list, list[str]]:
+        """Veta a proposta que não aplica na main de hoje (com as dependências antes). Sem rede ou sem cópia, só avisa."""
+        if not self.config["portoes"].get("conferir_main_atual"):
+            return [], []
+        patch = proposta.pasta(self.raiz, l.id) / "mudanca.patch"
+        anteriores = [proposta.pasta(self.raiz, d) / "mudanca.patch" for d in aplicacao.cadeia(self.quadro, l.id)]
+        ok, mensagem = aplicacao.conferir(copia.pasta_da_copia(self.raiz, l.id), [a for a in anteriores if a.exists()], patch,
+                                          self.config["alvo"].get("branch_base", "main"))
+        if ok is None:
+            return [], [f"aplica_na_main (não conferida: {mensagem.rstrip('.')})"]
+        return ([], []) if ok else ([Veto("nao-aplica-na-main", f"{l.id}: {mensagem}")], [])
+
+    def aplicar_segunda_leitura(self) -> None:
+        """Segunda leitura do Verificador que vetou a versão do stage devolve a lacuna ao trabalhador."""
+        for l in self.quadro.por_status("aguardando-aprovacao"):
+            reg = verificacao.ler(self.raiz, l.id)
+            if reg and reg.get("parecer") == "vetou" and reg.get("versao") == l.versao:
+                self.quadro.mover(l.id, "devolvida", "segunda leitura do Verificador: " + (reg.get("motivo") or ", ".join(reg["vetos"])),
+                                  self.quando)
+                l.versao_vetada = l.versao
+                self._evento("vetado", f"Segunda leitura vetou {l.id} (versão {l.versao}): volta a {l.agente}.",
+                             reg.get("motivo") or ", ".join(reg["vetos"]))
+
     def soltar_reivindicacoes_do_stage(self) -> None:
         """Proposta no stage ou já aprovada não segura caminho (vale também para reivindicações antigas)."""
-        fora = {l.id for l in self.quadro.lacunas if l.status in ("aguardando-aprovacao", "feito")}
+        fora = {l.id for l in self.quadro.lacunas if l.status in ("aguardando-aprovacao", "feito", "na-peneira", "descartada")}
         for r in [r for r in self.reivs if r.lacuna_id in fora]:
             self._evento("liberada", f"Reivindicação {r.id} liberada: a {r.lacuna_id} já está com o CEO.", ", ".join(r.caminhos))
         self.reivs = [r for r in self.reivs if r.lacuna_id not in fora]
@@ -114,7 +179,22 @@ class Rodada:
                      ", ".join(no_stage + aprovadas))
         return True
 
+    def retrospectiva(self, numero_da_onda: int) -> None:
+        """Auto-aperfeiçoamento: mede o ciclo, confere o efeito do que já foi aplicado e propõe melhorias. Nada se aplica
+        sem o `melhoria aprovar` do João."""
+        if not (self.config.get("retro") or {}).get("ativa", True):
+            return
+        resultado = retro.retrospectiva(self.raiz, self.quadro, self.config, numero_da_onda, self.quando, gravar=self.executar)
+        if resultado["novas"]:
+            self._evento("retro", f"Retrospectiva da onda {numero_da_onda}: {len(resultado['novas'])} melhoria(s) nova(s) esperam o João.",
+                         ", ".join(f"{i.id} {i.titulo}" for i in resultado["novas"]))
+
     def planejar(self, onda) -> None:
+        limite = self.config.get("stage_max_para_despachar")
+        esperando = len(self.quadro.por_status("aguardando-aprovacao"))
+        if limite is not None and esperando >= limite:
+            self._evento("fila-cheia", f"Nenhuma lacuna nova despachada: {esperando} proposta(s) esperam o João (limite {limite}).")
+            return
         por_area = self.config.get("trabalhadores_por_area", 1)
         for escolha in self.quadro.planejar(self.config["trabalhadores_ativos"], onda, por_area):
             agente = escolha["agente"]
@@ -126,28 +206,36 @@ class Rodada:
     def rodar(self) -> dict:
         self.recolher()
         self.avaliar_propostas()
+        self.peneirar()
+        self.aplicar_segunda_leitura()
         self.soltar_reivindicacoes_do_stage()
         onda = self.garantir_onda()
         if onda is not None:
+            fechada = onda.numero
             if self.fechar_onda_se_pronta(onda):
+                self.retrospectiva(fechada)  # onda fechada: o enxame mede o próprio trabalho e propõe melhorias ao João
                 onda = self.garantir_onda()  # backlog sobrando abre a próxima na mesma rodada
             if onda is not None and onda.status == "aberta":
                 self.planejar(onda)
         self.pilha = stage.itens(self.quadro, self.raiz, self.mapa)
         foto = estado.montar_do_quadro(self.quadro, self.mapa, self.eventos,
                                        estado.eventos_anteriores(self.raiz / "estado/estado.json"), self.agora, self.pilha,
-                                       self.config.get("trabalhadores_por_area", 1))
+                                       self.config.get("trabalhadores_por_area", 1),
+                                       self.config.get("intervalo_rodada_minutos"))
         if self.executar:
             self.gravar(foto)
         atual = self.quadro.onda_atual()
         return {"executado": self.executar, "onda": atual.numero if atual else None, "despachar": self.despachar,
                 "stage": [i["lacuna"] for i in self.pilha],
                 "devolvidas": [l.id for l in self.quadro.por_status("devolvida")],
+                "verificar": [i["lacuna"] for i in self.pilha if i["segunda_leitura"] == "pendente"],
                 "eventos": self.eventos, "estado": foto}
 
     def gravar(self, foto: dict) -> None:
         for dados, vetos, pendentes in self.pareceres:
-            proposta.escrever_parecer(self.raiz, dados, vetos, pendentes, self.quando)
+            proposta.escrever_parecer(self.raiz, dados, vetos, pendentes, self.quando, self.cfg_peneira["ativa"])
+        if self.cfg_peneira["ativa"]:
+            peneira.escrever(self.quadro, self.meritos, self.decisao_peneira, self.cfg_peneira, self.raiz, self.quando)
         self.quadro.salvar(self.raiz / "estado/quadro.json")
         (self.raiz / "estado/reivindicacoes.json").write_text(
             json.dumps({"ativas": [r.para_dict() for r in self.reivs]}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

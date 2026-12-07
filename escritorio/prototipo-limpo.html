@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PROTÓTIPO · Escritório mais limpo</title>
+<!-- PROTÓTIPO DESCARTÁVEL: três variações do escritório (?variant=A|B|C) com os dados reais da rodada.
+     Pergunta: qual layout deixa a tela limpa sem perder o que importa? O vencedor vira o escritorio/modelo.html. -->
+<style>
+:root{--fundo:#F7F5F0;--tinta:#1F2937;--suave:#6B7280;--linha:#E5E1D8;--cartao:#FFFFFF;--azul:#2563EB;--roxo:#7C3AED;--ambar:#B45309;--verde:#15803D;--vermelho:#B91C1C}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fundo);color:var(--tinta);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+h1,h2,h3,p{margin:0}
+.wrap{max-width:1200px;margin:0 auto;padding:28px 24px 96px}
+.topo{display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap;margin-bottom:24px}
+.topo h1{font-size:22px;font-weight:650;letter-spacing:-.01em}
+.meta{color:var(--suave);font-size:14px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:2px 10px;border-radius:999px;background:#EEF2FF;color:#3730A3;font-size:13px;font-weight:600}
+.chip.ambar{background:#FEF3C7;color:#92400E}.chip.verde{background:#DCFCE7;color:#166534}.chip.cinza{background:#F1F0EC;color:#57534E}
+.cartao{background:var(--cartao);border:1px solid var(--linha);border-radius:12px;padding:16px}
+.rot{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--suave);font-weight:600}
+.num{font-size:28px;font-weight:700;line-height:1.1}
+.mono{font-family:ui-monospace,Menlo,monospace;font-size:13px}
+.spr{display:block;image-rendering:pixelated}
+button{font:inherit}
+/* seletor do protótipo */
+.troca{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);display:flex;align-items:center;gap:8px;padding:6px;background:#111827;color:#FFF;border-radius:999px;box-shadow:0 8px 24px rgba(0,0,0,.25);z-index:99}
+.troca button{border:0;background:#374151;color:#FFF;width:34px;height:34px;border-radius:50%;cursor:pointer;font-size:16px}
+.troca span{padding:0 10px;font-size:14px;white-space:nowrap}
+.troca small{color:#FCD34D;font-weight:700;margin-right:6px}
+</style>
+</head>
+<body>
+<div class="wrap" id="raiz"></div>
+<div class="troca" role="group" aria-label="Seletor de protótipo">
+  <button type="button" id="ant" aria-label="Protótipo anterior">←</button>
+  <span id="nomeVar"></span>
+  <button type="button" id="prox" aria-label="Próximo protótipo">→</button>
+</div>
+<script>
+const ESTADO = __ESTADO_DO_ENXAME__;
+const NS = "http://www.w3.org/2000/svg";
+const raiz = document.getElementById("raiz");
+const el = (tag, attrs, pai, texto) => {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) k === "style" ? (e.style.cssText = v) : e.setAttribute(k, v);
+  if (texto != null) e.textContent = texto;
+  if (pai) pai.appendChild(e);
+  return e;
+};
+
+// ---------- dados ----------
+const AG = ESTADO.agentes || [], ST = ESTADO.stage || [], M = ESTADO.metricas || {};
+const VER = ESTADO.verificador || { pendentes: [], ok: [], vetadas: [] };
+const AREAS = {
+  "regras-precisao": ["Regras e precisão", "Regras novas e menos falso positivo"],
+  "profundidade": ["Profundidade", "Fluxo de dados entre arquivos"],
+  "arquitetura-dashboard": ["Arquitetura e dashboard", "Regras de arquitetura e telas"],
+  "backend-qualidade": ["Backend e qualidade", "Serviços, banco e gate da API"],
+  "integracao-operacao": ["Integração e operação", "CLI, CI, deploy e autenticação"],
+};
+const CORES = ["#2563EB","#EA580C","#059669","#DB2777","#0891B2","#CA8A04","#4F46E5","#16A34A","#E11D48","#7C3AED"];
+const ATIVO = new Set(["planejando", "codando"]);
+const ROTULO = { "aguardando-vaga": "livre", planejando: "planejando", codando: "codando", vetado: "devolvida",
+                 "aguardando-aprovacao": "no stage", aprovada: "aprovada" };
+const proxima = (() => { const p = ESTADO.proxima_rodada || {};
+  return p.em ? new Date(p.em).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }) : (p.motivo || "sem agendamento"); })();
+const foto = ESTADO.atualizado_em ? new Date(ESTADO.atualizado_em).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }) : "";
+const areasUnicas = [...new Set(AG.map(a => a.area))];
+const porArea = k => AG.filter(a => a.area === k);
+const leitura = s => ({ pendente: ["ambar", "2ª leitura pendente"], ok: ["verde", "2ª leitura ok"], vetou: ["ambar", "2ª leitura vetou"] })[s];
+
+// ---------- robô (mesmo desenho do escritório, menor) ----------
+function mix(hex, alvo, f) {
+  const a = parseInt(hex.slice(1), 16), b = parseInt(alvo.slice(1), 16);
+  return "#" + [16, 8, 0].map(s => Math.round(((a >> s) & 255) * (1 - f) + ((b >> s) & 255) * f).toString(16).padStart(2, "0")).join("");
+}
+function robo(luz, modelo, tam) {
+  const svg = document.createElementNS(NS, "svg");
+  svg.setAttribute("class", "spr"); svg.setAttribute("width", tam * .75); svg.setAttribute("height", tam);
+  svg.setAttribute("viewBox", "0 0 12 16"); svg.setAttribute("shape-rendering", "crispEdges"); svg.setAttribute("aria-hidden", "true");
+  const r = (x, y, w, h, f) => { const q = document.createElementNS(NS, "rect");
+    [["x", x], ["y", y], ["width", w], ["height", h], ["fill", f]].forEach(([k, v]) => q.setAttribute(k, v)); svg.appendChild(q); };
+  const corpo = mix(luz, "#FFFFFF", .62), dobra = mix(luz, "#FFFFFF", .3), j = "#64748B", e = "#1E293B", b = "#FFF", rosa = "#FDA4AF";
+  r(4, 12, 1, 2, j); r(3, 14, 3, 2, dobra); r(7, 12, 1, 2, j); r(6, 14, 3, 2, dobra);
+  r(4, 7, 4, 1, corpo); r(3, 8, 6, 3, corpo); r(4, 11, 4, 1, dobra); r(5, 8, 2, 2, luz); r(5, 8, 1, 1, b);
+  r(2, 8, 1, 2, j); r(1, 10, 2, 1, dobra); r(9, 8, 1, 2, j); r(9, 10, 2, 1, dobra);
+  const olho = x => { r(x, 3, 2, 2, e); r(x, 3, 1, 1, b); };
+  if (modelo === 0) { r(5, 0, 2, 1, luz); r(6, 1, 1, 1, j); r(3, 2, 6, 1, corpo); r(2, 3, 8, 3, corpo); r(3, 6, 6, 1, dobra); olho(3); olho(7); r(2, 5, 1, 1, rosa); r(9, 5, 1, 1, rosa); r(5, 5, 2, 1, e); }
+  else if (modelo === 1) { r(2, 0, 1, 1, luz); r(9, 0, 1, 1, luz); r(1, 1, 10, 6, corpo); r(2, 2, 8, 4, e); r(3, 2, 1, 2, luz); r(8, 2, 1, 2, luz); r(5, 5, 2, 1, luz); r(4, 4, 1, 1, luz); r(7, 4, 1, 1, luz); }
+  else if (modelo === 2) { const v = "#E0F2FE"; r(4, 1, 4, 1, v); r(3, 2, 6, 1, v); r(2, 3, 8, 3, v); r(4, 3, 4, 2, b); r(5, 3, 2, 2, luz); r(6, 4, 1, 1, e); r(2, 6, 8, 1, dobra); r(6, 0, 1, 1, luz); }
+  else { r(5, 0, 2, 1, luz); r(2, 1, 8, 6, corpo); r(1, 3, 1, 2, luz); r(10, 3, 1, 2, luz); olho(3); olho(7); r(3, 5, 1, 1, rosa); r(8, 5, 1, 1, rosa); r(5, 5, 2, 1, j); r(2, 6, 8, 1, dobra); }
+  return svg;
+}
+const roboDe = (i, tam) => robo(CORES[i % 10], i % 4, tam);
+function pessoaJoao(tam) {
+  const svg = document.createElementNS(NS, "svg");
+  svg.setAttribute("class", "spr"); svg.setAttribute("width", tam * .75); svg.setAttribute("height", tam);
+  svg.setAttribute("viewBox", "0 0 12 16"); svg.setAttribute("shape-rendering", "crispEdges"); svg.setAttribute("aria-hidden", "true");
+  const r = (x, y, w, h, f) => { const q = document.createElementNS(NS, "rect");
+    [["x", x], ["y", y], ["width", w], ["height", h], ["fill", f]].forEach(([k, v]) => q.setAttribute(k, v)); svg.appendChild(q); };
+  r(4, 11, 2, 4, "#334155"); r(6, 11, 2, 4, "#334155"); r(3, 6, 6, 5, "#B45309"); r(2, 6, 1, 4, "#B45309"); r(9, 6, 1, 4, "#B45309");
+  r(3, 1, 6, 5, "#C68642"); r(2, 0, 8, 2, "#1C1917"); r(4, 3, 1, 1, "#0F172A"); r(7, 3, 1, 1, "#0F172A");
+  return svg;
+}
+
+// ---------- A · Planta enxuta ----------
+function varianteA() {
+  const css = el("style", {}, raiz, `
+  .a-grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px}
+  .a-salas{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:12px}
+  .a-sala{display:flex;gap:12px;align-items:center;border-radius:12px;padding:14px;border:1px solid var(--linha)}
+  .a-sala h3{font-size:15px}.a-sala p{font-size:13px;color:var(--suave)}
+  .a-mesas{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+  .a-mesa{background:#FFF;border:1px solid var(--linha);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px;cursor:pointer;text-align:left}
+  .a-mesa[aria-pressed=true]{outline:2px solid var(--azul)}
+  .a-robos{display:flex;gap:10px;align-items:flex-end;height:44px}
+  .a-mesa h3{font-size:14px;line-height:1.2}.a-mesa p{font-size:12px;color:var(--suave)}
+  .a-pilha{display:flex;flex-direction:column;gap:0;max-height:560px;overflow:auto}
+  .a-pilha li{list-style:none;padding:10px 0;border-top:1px solid var(--linha);display:flex;justify-content:space-between;gap:8px;font-size:14px}
+  .a-pilha li:first-child{border-top:0}`);
+  const topo = el("div", { class: "topo" }, raiz);
+  el("h1", {}, topo, "Escritório de Agentes");
+  el("p", { class: "meta" }, topo, `Onda ${ESTADO.onda ?? "—"} · foto ${foto} · próxima: ${proxima}`);
+  const g = el("div", { class: "a-grid" }, raiz);
+  const esq = el("div", {}, g);
+  const salas = el("div", { class: "a-salas" }, esq);
+  [["Team leader", `${AG.filter(a => ATIVO.has(a.status)).length} robôs trabalhando`, "#EFF6FF", () => robo("#2563EB", 1, 44)],
+   ["Arquiteto João", `${ST.length} propostas para decidir`, "#FFFBEB", () => pessoaJoao(44)],
+   ["Verificador", VER.pendentes.length ? `na fila: ${VER.pendentes.join(", ")}` : `${VER.ok.length} conferida(s) ok`, "#F5F3FF", () => robo("#7C3AED", 2, 44)]]
+    .forEach(([n, s, fundo, f]) => { const d = el("div", { class: "a-sala", style: `background:${fundo}` }, salas); d.appendChild(f());
+      const t = el("div", {}, d); el("h3", {}, t, n); el("p", {}, t, s); });
+  const mesas = el("div", { class: "a-mesas" }, esq);
+  areasUnicas.forEach(k => {
+    const b = el("button", { class: "a-mesa", type: "button", title: AREAS[k]?.[1] || "" }, mesas);
+    const rb = el("div", { class: "a-robos" }, b);
+    porArea(k).forEach(a => { const i = AG.indexOf(a); const s = roboDe(i, ATIVO.has(a.status) ? 44 : 36);
+      if (!ATIVO.has(a.status)) s.style.opacity = .45; rb.appendChild(s); });
+    el("h3", {}, b, AREAS[k]?.[0] || k);
+    const ativos = porArea(k).filter(a => ATIVO.has(a.status)).length;
+    el("p", {}, b, ativos ? `${ativos} trabalhando` : "vagas livres");
+  });
+  const dir = el("div", { class: "cartao" }, g);
+  el("p", { class: "rot", style: "margin-bottom:8px" }, dir, `Para você decidir · ${ST.length}`);
+  const ul = el("ul", { class: "a-pilha", style: "margin:0;padding:0" }, dir);
+  ST.forEach(f => { const li = el("li", {}, ul); const t = el("span", {}, li);
+    el("strong", {}, t, f.lacuna + " "); el("span", { style: "color:var(--suave)" }, t, AREAS[f.area]?.[0] || f.area);
+    const tags = el("span", { style: "display:flex;gap:4px;flex-shrink:0" }, li);
+    if ((f.conflitos || []).length) el("span", { class: "chip ambar", title: "conflita com " + f.conflitos.join(", ") }, tags, "conflito");
+    const l = leitura(f.segunda_leitura); if (l) el("span", { class: "chip " + l[0] }, tags, l[1]); });
+}
+
+// ---------- B · Painel de fluxo (kanban) ----------
+function varianteB() {
+  el("style", {}, raiz, `
+  .b-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+  .b-cols{display:grid;grid-template-columns:1fr 1fr 2fr 1fr;gap:14px;align-items:start}
+  .b-col{background:#EFEDE7;border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px;min-height:200px}
+  .b-col h2{font-size:13px;font-weight:650;display:flex;justify-content:space-between;padding:2px 4px}
+  .b-card{background:#FFF;border-radius:10px;padding:10px;border:1px solid var(--linha);display:flex;gap:10px;align-items:center;font-size:14px}
+  .b-card p{font-size:12px;color:var(--suave)}
+  .b-stage{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .b-vazio{color:var(--suave);font-size:13px;padding:8px}`);
+  const topo = el("div", { class: "topo" }, raiz);
+  el("h1", {}, topo, "Evolução do Sentinel");
+  el("p", { class: "meta" }, topo, `Onda ${ESTADO.onda ?? "—"} · próxima rodada: ${proxima}`);
+  const k = el("div", { class: "b-kpis" }, raiz);
+  [["Para você decidir", ST.length, "ambar"], ["Trabalhando", M.em_andamento || 0, ""], ["No backlog", M.backlog || 0, ""], ["Aprovadas", M.aprovadas || 0, "verde"]]
+    .forEach(([r, n]) => { const c = el("div", { class: "cartao" }, k); el("p", { class: "rot" }, c, r); el("p", { class: "num" }, c, n); });
+  const cols = el("div", { class: "b-cols" }, raiz);
+  const coluna = (titulo, n) => { const c = el("section", { class: "b-col" }, cols); const h = el("h2", {}, c); el("span", {}, h, titulo); el("span", { style: "color:var(--suave)" }, h, n); return c; };
+  const c1 = coluna("Backlog", M.backlog || 0);
+  el("p", { class: "b-vazio" }, c1, (M.backlog || 0) + " lacunas esperando a aprovação das dependências");
+  const ativos = AG.filter(a => ATIVO.has(a.status) || a.status === "vetado");
+  const c2 = coluna("Robôs trabalhando", ativos.length);
+  if (!ativos.length) el("p", { class: "b-vazio" }, c2, "Ninguém codando agora.");
+  ativos.forEach(a => { const d = el("div", { class: "b-card" }, c2); d.appendChild(roboDe(AG.indexOf(a), 32));
+    const t = el("div", {}, d); el("strong", {}, t, a.lacuna_id || ""); el("p", {}, t, AREAS[a.area]?.[0]); });
+  const c3 = coluna("Esperando você (stage)", ST.length);
+  const sg = el("div", { class: "b-stage" }, c3);
+  ST.forEach(f => { const d = el("div", { class: "b-card", style: "flex-direction:column;align-items:flex-start;gap:4px" }, sg);
+    el("strong", {}, d, f.lacuna); el("p", {}, d, AREAS[f.area]?.[0] || f.area);
+    const tags = el("div", { style: "display:flex;gap:4px;flex-wrap:wrap" }, d);
+    if ((f.conflitos || []).length) el("span", { class: "chip ambar" }, tags, "conflita");
+    const l = leitura(f.segunda_leitura); if (l) el("span", { class: "chip " + l[0] }, tags, l[1]); });
+  const c4 = coluna("Aprovadas", M.aprovadas || 0);
+  if (!M.aprovadas) el("p", { class: "b-vazio" }, c4, "Nada aprovado nesta onda ainda.");
+}
+
+// ---------- C · Linha de produção ----------
+function varianteC() {
+  el("style", {}, raiz, `
+  .c-linha{display:grid;grid-template-columns:1fr auto 2.2fr auto 1fr auto 1fr;align-items:center;gap:10px;margin-bottom:28px}
+  .c-etapa{background:#FFF;border:1px solid var(--linha);border-radius:14px;padding:16px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;min-height:170px;justify-content:center}
+  .c-etapa h3{font-size:14px}.c-etapa p{font-size:12px;color:var(--suave)}
+  .c-seta{color:#A8A29E;font-size:22px}
+  .c-robos{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;width:100%}
+  .c-robos div{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;color:var(--suave)}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th{text-align:left;font-size:12px;color:var(--suave);font-weight:600;text-transform:uppercase;letter-spacing:.05em;padding:8px;border-bottom:1px solid var(--linha)}
+  td{padding:10px 8px;border-bottom:1px solid var(--linha);vertical-align:top}
+  tr:last-child td{border-bottom:0}`);
+  const topo = el("div", { class: "topo" }, raiz);
+  el("h1", {}, topo, "Linha de evolução do Sentinel");
+  el("p", { class: "meta" }, topo, `Onda ${ESTADO.onda ?? "—"} · foto ${foto} · próxima: ${proxima}`);
+  const linha = el("div", { class: "c-linha" }, raiz);
+  const etapa = (fig, titulo, sub) => { const d = el("div", { class: "c-etapa" }, linha); if (fig) d.appendChild(fig); el("h3", {}, d, titulo); el("p", {}, d, sub); return d; };
+  const seta = () => el("div", { class: "c-seta", "aria-hidden": "true" }, linha, "→");
+  etapa(robo("#2563EB", 1, 48), "Team leader", `planeja a onda · ${M.backlog || 0} no backlog`); seta();
+  const meio = etapa(null, "Robôs das áreas", `${AG.filter(a => ATIVO.has(a.status)).length} trabalhando · cada um só na sua área`);
+  const grid = el("div", { class: "c-robos" }, meio); meio.prepend(grid);
+  areasUnicas.forEach(k => { const d = el("div", { title: AREAS[k]?.[1] || "" }, grid); const rr = el("span", { style: "display:flex;gap:2px" }, d);
+    porArea(k).forEach(a => { const s = roboDe(AG.indexOf(a), 30); if (!ATIVO.has(a.status)) s.style.opacity = .45; rr.appendChild(s); });
+    el("span", {}, d, (AREAS[k]?.[0] || k).split(" ")[0]); });
+  seta();
+  etapa(robo("#7C3AED", 2, 48), "Verificador", VER.pendentes.length ? `na fila: ${VER.pendentes.join(", ")}` : `2ª leitura: ${VER.ok.length} ok`); seta();
+  etapa(pessoaJoao(48), "Você, arquiteto", `${ST.length} propostas para decidir`);
+  const cart = el("div", { class: "cartao" }, raiz);
+  el("p", { class: "rot", style: "margin-bottom:6px" }, cart, "Stage · da mais antiga para a mais nova");
+  const tb = el("table", {}, cart); const hr = el("tr", {}, el("thead", {}, tb));
+  ["#", "Proposta", "Área", "Testes", "Atenção", "Decidir"].forEach(h => el("th", {}, hr, h));
+  const body = el("tbody", {}, tb);
+  ST.forEach(f => { const tr = el("tr", {}, body);
+    el("td", { style: "color:var(--suave)" }, tr, f.posicao);
+    const t = el("td", {}, tr); el("strong", {}, t, f.lacuna + " "); el("div", { style: "color:var(--suave);font-size:13px" }, t, f.titulo || "");
+    el("td", {}, tr, AREAS[f.area]?.[0] || f.area); el("td", {}, tr, f.testes || "—");
+    const at = el("td", {}, tr); const box = el("div", { style: "display:flex;gap:4px;flex-wrap:wrap" }, at);
+    if ((f.conflitos || []).length) el("span", { class: "chip ambar", title: f.conflitos.join(", ") }, box, "conflita com " + f.conflitos.length);
+    const l = leitura(f.segunda_leitura); if (l) el("span", { class: "chip " + l[0] }, box, l[1]);
+    if (!box.children.length) el("span", { style: "color:var(--suave)" }, box, "—");
+    el("td", { class: "mono" }, tr, "aprovar " + f.lacuna); });
+}
+
+// ---------- seletor ----------
+const VARIANTES = [["A", "Planta enxuta", varianteA], ["B", "Painel de fluxo", varianteB], ["C", "Linha de produção", varianteC]];
+function atual() { const v = new URLSearchParams(location.search).get("variant"); return Math.max(0, VARIANTES.findIndex(x => x[0] === v)); }
+let idx = atual();
+function mostrar(i) {
+  idx = (i + VARIANTES.length) % VARIANTES.length;
+  raiz.replaceChildren();
+  VARIANTES[idx][2]();
+  const nome = document.getElementById("nomeVar"); nome.replaceChildren();
+  el("small", {}, nome, VARIANTES[idx][0]); nome.append(VARIANTES[idx][1] + ` (${idx + 1}/${VARIANTES.length})`);
+  window.scrollTo(0, 0);  // a página publicada não aceita trocar a URL: o seletor guarda a variação em memória
+}
+document.getElementById("ant").addEventListener("click", () => mostrar(idx - 1));
+document.getElementById("prox").addEventListener("click", () => mostrar(idx + 1));
+document.addEventListener("keydown", e => {
+  if (e.target.closest("input,textarea,[contenteditable]")) return;
+  if (e.key === "ArrowLeft") mostrar(idx - 1); if (e.key === "ArrowRight") mostrar(idx + 1);
+});
+mostrar(idx);
+</script>
+</body>
+</html>
