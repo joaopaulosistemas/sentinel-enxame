@@ -35,8 +35,11 @@ h1{margin:0;font-size:16px;line-height:1.4;color:#FFF;text-shadow:4px 4px 0 #6D2
 
 <style>
 .palco{display:flex;flex-direction:column;gap:24px;align-items:stretch}
-.planta{flex:none;width:100%;min-width:0;overflow:hidden;box-sizing:border-box;border:4px solid #0F172A;box-shadow:6px 6px 0 #0F172A;background:#C9A27A}
-.agent{position:absolute;transform:scale(1.35);transform-origin:50% 100%;transition:left 1.2s steps(10),top 1.2s steps(10)}
+.planta{flex:none;width:100%;min-width:0;overflow:hidden;box-sizing:border-box;border:4px solid #0F172A;box-shadow:6px 6px 0 #0F172A;background-color:#C9A27A;background-image:conic-gradient(#B98F66 25%,transparent 0 50%,#B98F66 0 75%,transparent 0)}
+.floor{--sp:4px}
+.agent{position:absolute;width:36px;height:48px;transition:left 1.2s steps(10),top 1.2s steps(10)}
+.agent::before{content:"";position:absolute;left:calc(18px - var(--sp)*5);width:calc(var(--sp)*10);bottom:calc(var(--sp)*-1);height:calc(var(--sp)*1.5);background:rgba(15,23,42,.28);z-index:-1}
+.spr{overflow:visible;margin:calc(48px - var(--sp)*16) 0 0 calc(18px - var(--sp)*6);filter:drop-shadow(calc(var(--sp)*.5) 0 0 #0F172A) drop-shadow(calc(var(--sp)*-.5) 0 0 #0F172A) drop-shadow(0 calc(var(--sp)*.5) 0 #0F172A) drop-shadow(0 calc(var(--sp)*-.5) 0 #0F172A)}
 .spr,.spr g{transform-box:fill-box}
 .typing .a1{animation:up .24s steps(1) infinite}
 .typing .a2{animation:up .24s .12s steps(1) infinite}
@@ -52,7 +55,7 @@ h1{margin:0;font-size:16px;line-height:1.4;color:#FFF;text-shadow:4px 4px 0 #6D2
 .sleep .spr{filter:brightness(.7)}
 .shake .spr{animation:jit .2s steps(1) infinite}
 @keyframes jit{0%{transform:translateX(-3px)}50%{transform:translateX(3px)}}
-.bub{position:absolute;bottom:56px;left:50%;transform:translateX(-50%);white-space:nowrap;padding:4px 6px;font:8px/1.2 'Press Start 2P',monospace;border:3px solid #0F172A;box-shadow:3px 3px 0 #0F172A}
+.bub{position:absolute;bottom:calc(var(--sp)*16 + 4px);left:50%;transform:translateX(-50%);white-space:nowrap;padding:4px 6px;font:8px/1.2 'Press Start 2P',monospace;border:3px solid #0F172A;box-shadow:3px 3px 0 #0F172A}
 .b-normal{background:#FFF;color:#0F172A}.b-bad{background:#FCA5A5;color:#450A0A}.b-ok{background:#86EFAC;color:#052E16}.b-warn{background:#FDBA74;color:#431407}
 .scr{position:absolute;background:#0F172A;border:3px solid #475569;padding:2px 4px;box-sizing:border-box;z-index:2}
 .scr .ln{display:block;height:3px;background:#1E3A8A;width:50%;margin-top:3px}
@@ -77,30 +80,30 @@ h1{margin:0;font-size:16px;line-height:1.4;color:#FFF;text-shadow:4px 4px 0 #6D2
 <section class="planta" aria-label="Planta do escritório">
 <div class="floor" id="sala" style="position:relative;width:1420px;height:720px;margin:0 auto">
   <!-- Cada sala: placa no alto (nome, função e o que faz agora) e a mesa embaixo, sem nada por cima da placa. -->
-  <div class="abs" style="left:20px;top:20px;width:330px;height:280px;box-sizing:border-box;border:8px solid #334155;background:#93C5FD"></div>
-  <div class="abs" style="left:28px;top:28px;width:314px;height:12px;background:#60A5FA"></div>
-  <div class="placa" style="left:36px;top:46px;width:298px">
-    <span class="px placa-nome" style="color:#0F172A">SALA DO AGENTE TEAM LEADER</span>
+  <div class="abs" style="left:370px;top:20px;width:330px;height:280px;box-sizing:border-box;border:8px solid #334155;background:#93C5FD"></div>
+  <div class="abs" style="left:378px;top:28px;width:314px;height:12px;background:#60A5FA"></div>
+  <div class="placa" style="left:386px;top:46px;width:298px">
+    <span class="px placa-nome" style="color:#0F172A">2 · EXECUÇÃO · TEAM LEADER</span>
     <span class="placa-funcao" style="color:#1E3A8A">Planeja as ondas, divide as lacunas por área e confere os portões de cada proposta.</span>
     <span class="placa-agora" id="agoraCabeca"></span>
   </div>
-  <div class="mesa" style="left:60px;top:244px;width:160px;height:32px"></div>
-  <div class="scr" id="telaCabeca" style="left:166px;top:212px;width:44px;height:32px"><span class="ln"></span><span class="ln"></span><span class="ln"></span></div>
+  <div class="mesa" style="left:410px;top:244px;width:160px;height:32px"></div>
+  <div class="scr" id="telaCabeca" style="left:516px;top:212px;width:44px;height:32px"><span class="ln"></span><span class="ln"></span><span class="ln"></span></div>
 
-  <div class="abs" style="left:370px;top:20px;width:330px;height:280px;box-sizing:border-box;border:8px solid #92400E;background:#FEF3C7"></div>
-  <div class="abs" style="left:378px;top:28px;width:314px;height:12px;background:#FCD34D"></div>
-  <div class="placa" style="left:386px;top:46px;width:298px">
-    <span class="px placa-nome" style="color:#78350F">SALA DO ARQUITETO JOÃO</span>
+  <div class="abs" style="left:1070px;top:20px;width:330px;height:280px;box-sizing:border-box;border:8px solid #92400E;background:#FEF3C7"></div>
+  <div class="abs" style="left:1078px;top:28px;width:314px;height:12px;background:#FCD34D"></div>
+  <div class="placa" style="left:1086px;top:46px;width:298px">
+    <span class="px placa-nome" style="color:#78350F">4 · APROVAÇÃO · ARQUITETO JOÃO</span>
     <span class="placa-funcao" style="color:#92400E">Aprova ou rejeita cada proposta do stage. Nada chega ao Sentinel sem a decisão dele.</span>
     <span class="placa-agora" id="agoraCeo"></span>
   </div>
-  <div class="mesa" style="left:410px;top:244px;width:180px;height:32px;background:#451A03;border-top-color:#92400E"></div>
-  <div class="abs" id="pilhaCeo" style="left:540px;top:244px;width:40px;height:0;z-index:3"></div>
+  <div class="mesa" style="left:1110px;top:244px;width:180px;height:32px;background:#451A03;border-top-color:#92400E"></div>
+  <div class="abs" id="pilhaCeo" style="left:1240px;top:244px;width:40px;height:0;z-index:3"></div>
 
   <div class="abs" style="left:720px;top:20px;width:330px;height:280px;box-sizing:border-box;border:8px solid #4C1D95;background:#DDD6FE"></div>
   <div class="abs" style="left:728px;top:28px;width:314px;height:12px;background:#C4B5FD"></div>
   <div class="placa" style="left:736px;top:46px;width:298px">
-    <span class="px placa-nome" style="color:#2E1065">LAB DO VERIFICADOR</span>
+    <span class="px placa-nome" style="color:#2E1065">3 · TESTE · LAB DO VERIFICADOR</span>
     <span class="placa-funcao" style="color:#4C1D95">Segunda leitura às cegas das propostas que mexem em CI, autenticação ou banco: só números, sem ver o patch.</span>
     <span class="placa-agora" id="agoraVerificador"></span>
   </div>
@@ -108,13 +111,16 @@ h1{margin:0;font-size:16px;line-height:1.4;color:#FFF;text-shadow:4px 4px 0 #6D2
   <div class="abs lab" style="left:866px;top:202px;width:58px;height:42px;background:#0F172A;border:3px solid #475569;padding:3px 5px;box-sizing:border-box;display:flex;align-items:flex-end;gap:4px;z-index:2"><span class="bar"></span><span class="bar"></span><span class="bar"></span></div>
   <div class="abs lab" style="left:946px;top:224px;width:20px;height:20px;z-index:2"><span class="lamp" style="display:block;width:20px;height:20px;background:#A78BFA;border:3px solid #2E1065;box-sizing:border-box"></span></div>
 
-  <span class="abs" style="left:370px;top:378px;width:900px;height:4px;background:repeating-linear-gradient(90deg,#78350F 0 12px,transparent 12px 20px)"></span>
-  <span class="px abs" style="left:370px;top:388px;font-size:8px;color:#451A03">STAGE · FILA DO ARQUITETO: quem entregou espera aqui a decisão</span>
+  <span class="abs" style="left:1070px;top:378px;width:330px;height:4px;background:repeating-linear-gradient(90deg,#78350F 0 12px,transparent 12px 20px)"></span>
+  <span class="px abs" style="left:352px;top:140px;font-size:16px;color:#FDE68A;z-index:5;text-shadow:2px 2px 0 #0F172A">▶</span>
+  <span class="px abs" style="left:702px;top:140px;font-size:16px;color:#FDE68A;z-index:5;text-shadow:2px 2px 0 #0F172A">▶</span>
+  <span class="px abs" style="left:1052px;top:140px;font-size:16px;color:#FDE68A;z-index:5;text-shadow:2px 2px 0 #0F172A">▶</span>
+  <span class="px abs" style="left:1070px;top:388px;font-size:8px;color:#451A03">STAGE · FILA DO ARQUITETO</span>
 
-  <div class="abs" style="left:1340px;top:314px;width:44px;height:60px;background:#3F3F46;border:3px solid #18181B;box-sizing:border-box"></div>
-  <div class="abs" style="left:1350px;top:324px;width:24px;height:12px;background:#F87171"></div>
-  <div class="abs" style="left:1354px;top:350px;width:16px;height:14px;background:#FFF"></div>
-  <span class="px abs" style="left:1340px;top:380px;font-size:8px;color:#451A03">CAFÉ</span>
+  <div class="abs" style="left:340px;top:314px;width:44px;height:60px;background:#3F3F46;border:3px solid #18181B;box-sizing:border-box"></div>
+  <div class="abs" style="left:350px;top:324px;width:24px;height:12px;background:#F87171"></div>
+  <div class="abs" style="left:354px;top:350px;width:16px;height:14px;background:#FFF"></div>
+  <span class="px abs" style="left:340px;top:380px;font-size:8px;color:#451A03">CAFÉ</span>
   <div class="abs" style="left:30px;top:320px;width:36px;height:12px;background:#15803D"></div>
   <div class="abs" style="left:24px;top:332px;width:48px;height:18px;background:#16A34A"></div>
   <div class="abs" style="left:36px;top:350px;width:24px;height:22px;background:#B45309;border:3px solid #78350F;box-sizing:border-box"></div>
@@ -209,7 +215,7 @@ function texto(id, v) { document.getElementById(id).textContent = v == null || v
 
 function sprite(cor) {
   const svg = document.createElementNS(NS, "svg");
-  svg.setAttribute("class", "spr"); svg.setAttribute("width", "36"); svg.setAttribute("height", "48");
+  svg.setAttribute("class", "spr"); svg.style.width = "calc(var(--sp) * 12)"; svg.style.height = "calc(var(--sp) * 16)";
   svg.setAttribute("viewBox", "0 0 12 16"); svg.setAttribute("shape-rendering", "crispEdges"); svg.setAttribute("aria-hidden", "true");
   svg.style.display = "block";
   const r = (pai, x, y, w, h, fill, op) => {
@@ -239,7 +245,7 @@ function misturar(hex, alvo, f) {
 const MODELOS_ROBO = ["bolinha", "tv", "domo", "orelhas"];
 function robo(cor) {
   const svg = document.createElementNS(NS, "svg");
-  svg.setAttribute("class", "spr"); svg.setAttribute("width", "36"); svg.setAttribute("height", "48");
+  svg.setAttribute("class", "spr"); svg.style.width = "calc(var(--sp) * 12)"; svg.style.height = "calc(var(--sp) * 16)";
   svg.setAttribute("viewBox", "0 0 12 16"); svg.setAttribute("shape-rendering", "crispEdges"); svg.setAttribute("aria-hidden", "true");
   svg.style.display = "block";
   const r = (pai, x, y, w, h, fill) => {
@@ -376,7 +382,7 @@ agentes.forEach((a, i) => {
   let x = p.x + 40, y = p.y + 6, z = 1, anim = s.anim, bolha = s.bolha;
   if (a.status === "aguardando-aprovacao" && a.lacuna_id in posFila) {
     const k = posFila[a.lacuna_id];
-    x = 400 + (k % 12) * 56; y = 326; z = 4; bolha = k === 0 ? "esperando o arquiteto" : null;
+    x = 1085 + (k % 6) * 50; y = 326; z = 4; bolha = k === 0 ? "esperando o arquiteto" : null;
   }
   pessoa(x, y, z, anim, bolha, s.tom, cor);
 });
@@ -393,7 +399,7 @@ const emAndamento = agentes.filter(a => ["planejando", "codando"].includes(a.sta
 texto("agoraCabeca", "Agora: " + (!ESTADO.onda ? "sem onda aberta"
   : vetando ? "devolveu proposta ao trabalhador"
   : "onda " + ESTADO.onda + " · " + emAndamento + (emAndamento === 1 ? " trabalhador" : " trabalhadores") + " trabalhando"));
-pessoa(110, 196, 1, integrando ? "typing" : "think", null, "normal",
+pessoa(460, 196, 1, integrando ? "typing" : "think", null, "normal",
        { camisa: "#2563EB", pele: "#C68642", cabelo: "#1C1917", longo: false, robo: true, modelo: "tv" });
 texto("agoraVerificador", "Agora: " + (medindo
   ? "na fila: " + VER.pendentes.join(", ")
@@ -405,12 +411,12 @@ pessoa(810, 196, 1, medindo ? "typing" : "", null, "normal",
 
 // ---------- Sala do Caçador (fica abaixo das mesas; a sala cresce para caber) ----------
 const CAC = ESTADO.cacador || { lacunas: [], abertas: [] };
-const yC = 0, dx = 1050;
+const yC = 0, dx = 0;
 function caixaC(css, cls) { const d = el("div", { className: cls || "abs" }, sala); d.style.cssText = css; return d; }
 caixaC(`left:${20 + dx}px;top:${yC + 20}px;width:330px;height:280px;box-sizing:border-box;border:8px solid #065F46;background:#D1FAE5`);
 caixaC(`left:${28 + dx}px;top:${yC + 28}px;width:314px;height:12px;background:#6EE7B7`);
 const placaC = caixaC(`left:${36 + dx}px;top:${yC + 46}px;width:298px`, "placa");
-el("span", { className: "px placa-nome", textContent: "SALA DO CAÇADOR" }, placaC).style.color = "#064E3B";
+el("span", { className: "px placa-nome", textContent: "1 · CAÇA · SALA DO CAÇADOR" }, placaC).style.color = "#064E3B";
 el("span", { className: "placa-funcao", textContent: "Lê o Sentinel só em leitura e traz à Cabeça achados com arquivo:linha. Não escreve nada." }, placaC).style.color = "#065F46";
 el("span", { className: "placa-agora", textContent: "Agora: " + (CAC.lacunas.length
   ? "pesquisou " + CAC.lacunas.length + (CAC.lacunas.length === 1 ? " lacuna" : " lacunas") + (CAC.abertas.length ? " · " + CAC.abertas.length + (CAC.abertas.length === 1 ? " aberta" : " abertas") : " · todas já decididas")
@@ -427,7 +433,7 @@ fila.slice(0, 12).forEach((f, k) => {
   folha.style.top = (-6 - k * 4) + "px"; folha.style.left = (k % 2 ? 2 : 0) + "px";
 });
 texto("agoraCeo", "Agora: " + (fila.length ? fila.length + (fila.length === 1 ? " proposta esperando" : " propostas esperando") + " decisão" : "stage vazio"));
-pessoa(420, 196, 1, fila.length ? "think" : "", null, "normal",
+pessoa(1120, 196, 1, fila.length ? "think" : "", null, "normal",
        { camisa: "#B45309", pele: "#C68642", cabelo: "#1C1917", longo: false });
 const listaPilha = document.getElementById("pilha");
 if (!fila.length) el("li", { textContent: "Stage vazio: nada esperando sua aprovação." }, listaPilha);
@@ -506,7 +512,13 @@ function ajustar() {
   const k = Math.min(1, larguraLivre / LARG, alturaLivre / alt);
   sala.style.transformOrigin = "0 0";
   sala.style.transform = "scale(" + k + ")";
-  sala.style.margin = "0 0 0 " + Math.max(0, (larguraLivre - LARG * k) / 2) + "px";
+  const dpr = window.devicePixelRatio || 1;                       // cada pixel do robô vira um número inteiro de pixels da tela
+  const pixelTela = Math.max(1, Math.round(4 * k * dpr)) / dpr;
+  sala.style.setProperty("--sp", (pixelTela / k) + "px");
+  const recuo = Math.max(0, (larguraLivre - LARG * k) / 2);
+  sala.style.margin = "0 0 0 " + recuo + "px";
+  planta.style.backgroundSize = 64 * k + "px " + 64 * k + "px";   // o xadrez continua além da cena, na mesma grade
+  planta.style.backgroundPosition = recuo + "px 0";
   planta.style.height = Math.ceil(alt * k) + 8 + "px";
 }
 ajustar();
