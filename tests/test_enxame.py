@@ -341,3 +341,19 @@ class TestConferirAreas(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class SalaDoCacadorTest(unittest.TestCase):
+    def test_foto_leva_as_lacunas_da_pesquisa_do_cacador(self):
+        from enxame.quadro import Quadro
+        q = Quadro()
+        a = q.adicionar("Defeito X. Fonte: caçador backend-qualidade, 07/12", "backend-qualidade", ["backend-qualidade", "profundidade"], "9", 2)
+        b = q.adicionar("Defeito Y. Fonte: caçador profundidade, 07/12", "profundidade", ["backend-qualidade", "profundidade"], "9", 2)
+        q.adicionar("Lacuna sem pesquisa", "profundidade", ["profundidade"], "9", 2)
+        b.status = "feito"
+        r = estado.resumo_cacador(q)
+        self.assertEqual(r["lacunas"], [a.id, b.id])
+        self.assertEqual(r["abertas"], [a.id])
+
+    def test_modelo_do_escritorio_tem_a_sala_do_cacador(self):
+        self.assertIn("SALA DO CAÇADOR", (RAIZ / "escritorio/modelo.html").read_text(encoding="utf-8"))

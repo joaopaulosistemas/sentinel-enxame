@@ -1,6 +1,5 @@
 # Peneira: ideias testadas pelo enxame
 
-Atualizado em 2026-12-07T17:29:07.865243+00:00. Só as melhores sobem ao stage: nota mínima 40, até 3 por rodada. Variantes com o mesmo nome de disputa competem entre si.
+Atualizado em 2026-12-07T17:37:44.265313+00:00. Só as melhores sobem ao stage: nota mínima 40, até 3 por rodada. Variantes com o mesmo nome de disputa competem entre si.
 
-1. **L-041** · nota 52 · N+1 em RuleQualityService.compute: o laço por sistema (service/RuleQualityService.java:76-84) chama suppressionRepository.findBySystemId a cada volta, e o repositório só tem a versão por um sistema (FindingSuppressionRepository.java:14-15), enquanto os findings já vêm em lote. Criar findBySystemIds. Pronto quando um teste com repositório contador e 50 sistemas exigir 1 consulta de supressões (hoje 50) e compute() devolver resultado idêntico ao atual. Item do PLACAR eixo 9 (o N+1 do AuditScheduler foi refutado: já usa findLastStartedBySystem em lote, AuditScheduler.java:104). Fonte: caçador backend-qualidade, 07/12 (backend-qualidade) → sobe ao stage agora
-2. **L-042** · nota 52 · Snippet e descrição sem limite estouram a coluna de 2000 (Finding.java:48,57): SemgrepMapper.toFinding grava description=message (:41) e codeSnippet=extra.lines (:46) sem cortar, e SarifAnalyzer grava snippet.text sem cortar (:400-402); o setter não trunca (Finding.java:162,186). Linha minificada ou mensagem longa pode derrubar o persist do lote. Pronto quando testes em SemgrepAnalyzerTest e SarifAnalyzerTest com lines/snippet.text de 5000 caracteres exigirem getCodeSnippet().length() <= 2000 terminando em reticências (hoje 5000). Fonte: caçador profundidade, 07/12 (profundidade) → sobe ao stage agora
+Nenhuma proposta esperando na peneira.
