@@ -1,11 +1,11 @@
 {
   "versao": 1,
-  "atualizado_em": "2026-12-07T17:37:44.265313+00:00",
+  "atualizado_em": "2026-12-07T17:54:19.116584+00:00",
   "onda": 5,
   "agentes": [
     {
       "id": "trabalhador-regras-precisao-1",
-      "nome": "Regras e precisão #1",
+      "nome": "Regras e precisão",
       "area": "regras-precisao",
       "vaga": 1,
       "status": "planejando",
@@ -15,7 +15,7 @@
     },
     {
       "id": "trabalhador-profundidade-1",
-      "nome": "Profundidade #1",
+      "nome": "Profundidade",
       "area": "profundidade",
       "vaga": 1,
       "status": "aguardando-aprovacao",
@@ -25,7 +25,7 @@
     },
     {
       "id": "trabalhador-arquitetura-dashboard-1",
-      "nome": "Arquitetura e dashboard #1",
+      "nome": "Arquitetura e dashboard",
       "area": "arquitetura-dashboard",
       "vaga": 1,
       "status": "aguardando-aprovacao",
@@ -35,7 +35,7 @@
     },
     {
       "id": "trabalhador-backend-qualidade-1",
-      "nome": "Backend e qualidade #1",
+      "nome": "Backend e qualidade",
       "area": "backend-qualidade",
       "vaga": 1,
       "status": "aguardando-aprovacao",
@@ -45,59 +45,9 @@
     },
     {
       "id": "trabalhador-integracao-operacao-1",
-      "nome": "Integração e operação #1",
+      "nome": "Integração e operação",
       "area": "integracao-operacao",
       "vaga": 1,
-      "status": "aguardando-vaga",
-      "lacuna": null,
-      "lacuna_id": null,
-      "proposta": null
-    },
-    {
-      "id": "trabalhador-regras-precisao-2",
-      "nome": "Regras e precisão #2",
-      "area": "regras-precisao",
-      "vaga": 2,
-      "status": "aguardando-aprovacao",
-      "lacuna": "Falso positivo e variante perdida em sentinel-compose-docker-sock: o regex /var/run/docker\\.sock roda em qualquer *.yml/*.yaml e casa comentários e DOCKER_HOST: unix:///var/run/docker.sock de .gitlab-ci.yml (só .github/** é excluído), mas não casa o mount /run/docker.sock (audit-rules/packs/core-iac/rules/sentinel-compose-k8s.yml:21,28); os testes só têm 1 positivo (tests/sentinel-compose-k8s.yml:9) e 1 negativo sem socket (negativos.yml:7). Pronto quando scripts/testar-pacote.py audit-rules/packs/core-iac falhar antes e passar depois com ruleid: '- /run/docker.sock:/var/run/docker.sock' e dois ok: (linha comentada com # e DOCKER_HOST em .gitlab-ci). Fonte: caçador regras-precisao, 07/12",
-      "lacuna_id": "L-044",
-      "proposta": "propostas/L-044"
-    },
-    {
-      "id": "trabalhador-profundidade-2",
-      "nome": "Profundidade #2",
-      "area": "profundidade",
-      "vaga": 2,
-      "status": "aguardando-vaga",
-      "lacuna": null,
-      "lacuna_id": null,
-      "proposta": null
-    },
-    {
-      "id": "trabalhador-arquitetura-dashboard-2",
-      "nome": "Arquitetura e dashboard #2",
-      "area": "arquitetura-dashboard",
-      "vaga": 2,
-      "status": "aguardando-vaga",
-      "lacuna": null,
-      "lacuna_id": null,
-      "proposta": null
-    },
-    {
-      "id": "trabalhador-backend-qualidade-2",
-      "nome": "Backend e qualidade #2",
-      "area": "backend-qualidade",
-      "vaga": 2,
-      "status": "aguardando-aprovacao",
-      "lacuna": "N+1 em RuleQualityService.compute: o laço por sistema (service/RuleQualityService.java:76-84) chama suppressionRepository.findBySystemId a cada volta, e o repositório só tem a versão por um sistema (FindingSuppressionRepository.java:14-15), enquanto os findings já vêm em lote. Criar findBySystemIds. Pronto quando um teste com repositório contador e 50 sistemas exigir 1 consulta de supressões (hoje 50) e compute() devolver resultado idêntico ao atual. Item do PLACAR eixo 9 (o N+1 do AuditScheduler foi refutado: já usa findLastStartedBySystem em lote, AuditScheduler.java:104). Fonte: caçador backend-qualidade, 07/12",
-      "lacuna_id": "L-041",
-      "proposta": "propostas/L-041"
-    },
-    {
-      "id": "trabalhador-integracao-operacao-2",
-      "nome": "Integração e operação #2",
-      "area": "integracao-operacao",
-      "vaga": 2,
       "status": "aguardando-vaga",
       "lacuna": null,
       "lacuna_id": null,
@@ -562,6 +512,7 @@
     "sem_numero": 5,
     "pendentes": [],
     "ok": [],
+    "incertas": [],
     "vetadas": []
   },
   "cacador": {
@@ -581,5 +532,27 @@
       "L-044",
       "L-045"
     ]
+  },
+  "peneira": {
+    "esperando": [],
+    "descartadas": [],
+    "total_descartadas": 0
+  },
+  "melhorias": {
+    "propostas": [
+      {
+        "id": "M-001",
+        "tipo": "licao",
+        "titulo": "A CI do PR reprova o que passou nos portões",
+        "evidencia": "3 aprovadas voltaram porque a CI do PR reprovou."
+      },
+      {
+        "id": "M-002",
+        "tipo": "licao",
+        "titulo": "Métricas que quase nunca são medidas",
+        "evidencia": "Sem número na maioria das 43 propostas: duplicacao_pct (36 de 43), recall_validacao_depois (35 de 43), falso_positivo_depois (35 de 43), recall_validacao_antes (33 de 43), falso_positivo_antes (33 de 43)."
+      }
+    ],
+    "aplicadas": []
   }
 }
