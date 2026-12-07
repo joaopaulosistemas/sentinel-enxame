@@ -4,7 +4,7 @@
     "branch_base": "main",
     "_nota": "O enxame clona, propõe e o João aprova. Escrita no Sentinel só por `subir` (branch enxame/L-NNN + PR em rascunho), quando o João mandar; merge é sempre do João."
   },
-  "trabalhadores_ativos": 10,
+  "trabalhadores_ativos": 4,
   "prazo_reivindicacao_horas": 8,
   "cota": {
     "limite_por_janela": 60
@@ -16,7 +16,7 @@
     "linhas_max_patch_codigo": 400,
     "conferir_main_atual": true
   },
-  "trabalhadores_por_area": 2,
+  "trabalhadores_por_area": 1,
   "assinatura_commit": [
     "Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>",
     "Claude-Session: https://claude.ai/code/session_01HdSdDAYW7erJLzCMKV9vsR"
@@ -32,5 +32,6 @@
   "retro": {
     "ativa": true,
     "amostra_minima": 5
-  }
+  },
+  "max_devolucoes_por_lacuna": 2
 }

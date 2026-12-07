@@ -57,7 +57,8 @@ def eventos_anteriores(caminho: Path) -> list[dict]:
 
 
 def montar_do_quadro(quadro, mapa, eventos_novos: list[dict], anteriores: list[dict], agora: datetime | None = None,
-                     stage: list[dict] | None = None, por_area: int = 1, intervalo_minutos: int | None = None) -> dict:
+                     stage: list[dict] | None = None, por_area: int = 1, intervalo_minutos: int | None = None,
+                     extras: dict | None = None) -> dict:
     """Uma mesa por vaga (`por_area` por área); o status vem da lacuna mais recente daquela vaga.
 
     As mesas saem vaga por vaga (todas as vagas 1, depois as 2...), para o escritório pôr cada área numa coluna.
@@ -94,8 +95,10 @@ def montar_do_quadro(quadro, mapa, eventos_novos: list[dict], anteriores: list[d
     }
     eventos = [{"em": e["em"], "tipo": e["tipo"], "mensagem": e["mensagem"]} for e in eventos_novos]
     agora = agora or datetime.now(timezone.utc)
-    return montar(onda.numero if onda else None, agentes, stage, metricas, anteriores + eventos, agora,
+    foto = montar(onda.numero if onda else None, agentes, stage, metricas, anteriores + eventos, agora,
                   proxima_rodada(metricas, agora, intervalo_minutos))
+    foto.update(extras or {})  # peneira e melhorias (retro.resumo_para_o_escritorio)
+    return foto
 
 
 def gravar(foto: dict, caminho: Path) -> None:

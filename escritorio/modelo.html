@@ -147,6 +147,14 @@ h1{margin:0;font-size:24px;line-height:1.4;color:#FFF;text-shadow:4px 4px 0 #6D2
     <h2 class="px" style="margin:0;font-size:12px;line-height:1.5">Mesa do arquiteto · stage</h2>
     <ol class="pilha" id="pilha"></ol>
   </div>
+  <div class="panel" style="display:flex;flex-direction:column;gap:10px">
+    <h2 class="px" style="margin:0;font-size:12px;line-height:1.5">Peneira · ideias em teste</h2>
+    <ol class="pilha" id="peneira"></ol>
+  </div>
+  <div class="panel" style="display:flex;flex-direction:column;gap:10px">
+    <h2 class="px" style="margin:0;font-size:12px;line-height:1.5">Melhorias do enxame</h2>
+    <ol class="pilha" id="melhorias"></ol>
+  </div>
   <div class="panel" style="display:flex;flex-direction:column;gap:6px" aria-live="polite">
     <h2 class="px" id="selNome" style="margin:0;font-size:12px;line-height:1.5"></h2>
     <p id="selArea" style="margin:0;font-size:18px;color:#475569"></p>
@@ -413,6 +421,7 @@ fila.forEach(f => {
   if (det.length) el("div", { textContent: det.join(" · ") }, li).style.color = "#475569";
   if ((f.conflitos || []).length) el("div", { className: "e-warn", textContent: "conflita com " + f.conflitos.join(", ") }, li);
   const LEITURA = { pendente: ["e-warn", "segunda leitura pendente: espere antes de aprovar"], ok: ["e-ok", "segunda leitura do Verificador: ok"],
+                    incerto: ["e-warn", "segunda leitura incerta: o Verificador não conseguiu conferir tudo"],
                     vetou: ["e-bad", "segunda leitura vetou: volta ao trabalhador"] };
   if (LEITURA[f.segunda_leitura]) el("div", { className: LEITURA[f.segunda_leitura][0], textContent: LEITURA[f.segunda_leitura][1] }, li);
   (f.avisos || []).forEach(a => el("div", { className: "e-warn", textContent: "atenção: " + a }, li));
@@ -420,9 +429,38 @@ fila.forEach(f => {
   el("code", { textContent: "python -m enxame aprovar " + f.lacuna }, cmd);
 });
 
+// ---------- peneira e melhorias ----------
+const PEN = ESTADO.peneira || { esperando: [], descartadas: [], total_descartadas: 0 };
+const listaPen = document.getElementById("peneira");
+if (!PEN.esperando.length && !PEN.total_descartadas) el("li", { textContent: "Nenhuma ideia esperando: só as melhores sobem ao stage." }, listaPen);
+PEN.esperando.forEach(p => {
+  const li = el("li", {}, listaPen);
+  el("strong", { textContent: p.lacuna + " · nota " + (p.nota == null ? "—" : p.nota) + (p.disputa ? " · disputa " + p.disputa : "") }, li);
+  el("div", { textContent: p.titulo || "" }, li);
+});
+if (PEN.total_descartadas) {
+  const li = el("li", {}, listaPen);
+  el("div", { textContent: PEN.total_descartadas + (PEN.total_descartadas === 1 ? " ideia descartada" : " ideias descartadas") }, li).style.color = "#475569";
+  PEN.descartadas.slice(-3).forEach(d => el("div", { className: "e-warn", textContent: d.lacuna + ": " + d.motivo }, li));
+}
+const MEL = ESTADO.melhorias || { propostas: [], aplicadas: [] };
+const listaMel = document.getElementById("melhorias");
+if (!MEL.propostas.length && !MEL.aplicadas.length) el("li", { textContent: "Nenhuma melhoria ainda: a retrospectiva roda quando uma onda fecha." }, listaMel);
+MEL.propostas.forEach(m => {
+  const li = el("li", {}, listaMel);
+  el("strong", { textContent: m.id + " · " + m.titulo }, li);
+  el("div", { textContent: m.evidencia || "" }, li).style.color = "#475569";
+  el("code", { textContent: "python -m enxame melhoria aprovar " + m.id }, el("div", {}, li));
+});
+MEL.aplicadas.forEach(m => {
+  const li = el("li", {}, listaMel);
+  el("strong", { textContent: m.id + " aplicada · " + m.titulo }, li);
+  el("div", { className: /piorou/.test(m.efeito) ? "e-bad" : /melhorou/.test(m.efeito) ? "e-ok" : "", textContent: "efeito: " + m.efeito }, li);
+});
+
 // ---------- mural ----------
 const TOM_EVENTO = { "aprovada": "ok", "onda-fechada": "ok", "onda-aberta": "ok", "vetado": "bad", "alerta": "bad", "erro": "bad",
-                     "recolhida": "warn", "aguardando-aprovacao": "warn" };
+                     "recolhida": "warn", "aguardando-aprovacao": "warn", "na-peneira": "warn", "descartada": "warn", "retro": "ok" };
 const mural = document.getElementById("mural");
 const recentes = (ESTADO.eventos || []).slice(-7).reverse();
 if (!recentes.length) el("li", { textContent: "Nada ainda: a primeira rodada do team leader escreve aqui." }, mural);

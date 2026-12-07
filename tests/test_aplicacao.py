@@ -138,3 +138,30 @@ class TestCadeia(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestJuntoComOStage(Base):
+    """Cada proposta passa sozinha e a combinação falha: só a conferência junto com o stage pega."""
+
+    def test_conflito_com_proposta_do_stage_veta_a_nova(self):
+        no_stage = self.patch("stage.patch", com(3, "A"))
+        nova = self.patch("nova.patch", com(3, "B"))
+        self.assertTrue(aplicacao.conferir(self.copia, [], nova)[0])  # sozinha, aplica
+        ok, msg = aplicacao.conferir(self.copia, [], nova, junto=[no_stage])
+        self.assertFalse(ok)
+        self.assertIn("não junto com as propostas que já esperam o João", msg)
+
+    def test_linhas_diferentes_aplicam_juntas(self):
+        no_stage = self.patch("stage.patch", com(3, "A"))
+        nova = self.patch("nova.patch", com(9, "B"))
+        ok, msg = aplicacao.conferir(self.copia, [], nova, junto=[no_stage])
+        self.assertTrue(ok, msg)
+        self.assertIn("junto com", msg)
+
+    def test_proposta_do_stage_velha_nao_condena_a_nova(self):
+        velha = self.patch("velha.patch", com(3, "A"))
+        (self.origem / "a.txt").write_text(com(3, "OUTRO"), encoding="utf-8")
+        git(self.origem, "commit", "-qam", "main andou")
+        nova = self.patch("nova.patch", com(9, "B"))
+        ok, msg = aplicacao.conferir(self.copia, [], nova, junto=[velha])
+        self.assertTrue(ok, msg)

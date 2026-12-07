@@ -95,7 +95,8 @@ def _registrar_decisao(raiz: Path, quadro: Quadro, mapa: MapaDeAreas, agora: dat
     pilha = stage.itens(quadro, raiz, mapa)
     foto = estado.montar_do_quadro(quadro, mapa, [evento], estado.eventos_anteriores(raiz / "estado/estado.json"), agora, pilha,
                                    _ler(raiz / "config/enxame.json", {}).get("trabalhadores_por_area", 1),
-                                   _ler(raiz / "config/enxame.json", {}).get("intervalo_rodada_minutos"))
+                                   _ler(raiz / "config/enxame.json", {}).get("intervalo_rodada_minutos"),
+                                   retro.resumo_para_o_escritorio(quadro, raiz))
     estado.gravar(foto, raiz / "estado/estado.json")
     stage.escrever(pilha, raiz / "stage/PILHA.md", agora.isoformat())
     if (raiz / "escritorio/modelo.html").exists():
@@ -134,6 +135,8 @@ def main(argv: list[str] | None = None) -> int:
     v = sub.add_parser("verificar", help="segunda leitura às cegas de uma proposta do stage")
     v.add_argument("lacuna"); v.add_argument("--parecer", choices=verificacao.PARECERES)
     v.add_argument("--motivo", default="")
+    v.add_argument("--reexecutar", action="store_true",
+                   help="roda de novo os testes da proposta na cópia e veta se o relato do trabalhador não bate")
     c = sub.add_parser("conferir-areas"); c.add_argument("sentinel", type=Path, help="pasta do clone do Sentinel")
     x = sub.add_parser("extrair-regras"); x.add_argument("sentinel", type=Path, help="pasta do clone do Sentinel")
     q = sub.add_parser("quadro"); qs = q.add_subparsers(dest="acao", required=True)
@@ -373,10 +376,14 @@ def _executar(args) -> int:
             except ErroDeQuadro as erro:
                 print(f"ERRO {erro}")
                 return 2
-            anteriores = [proposta.pasta(raiz, d) / "mudanca.patch" for d in aplicacao.cadeia(quadro, id_lacuna)]
+            cadeia = aplicacao.cadeia(quadro, id_lacuna)
+            anteriores = [proposta.pasta(raiz, d) / "mudanca.patch" for d in cadeia]
+            no_stage = [proposta.pasta(raiz, o.id) / "mudanca.patch" for o in quadro.por_status("aguardando-aprovacao")
+                        if o.id != id_lacuna and o.id not in cadeia]
             ok, mensagem = aplicacao.conferir(copia.pasta_da_copia(raiz, id_lacuna), [a for a in anteriores if a.exists()],
                                               proposta.pasta(raiz, id_lacuna) / "mudanca.patch",
-                                              config["alvo"].get("branch_base", "main"))
+                                              config["alvo"].get("branch_base", "main"),
+                                              junto=[a for a in no_stage if a.exists()])
             print(f"{id_lacuna}: {'OK' if ok else ('NÃO APLICA' if ok is False else 'não conferida')}: {mensagem}")
             pior = max(pior, 1 if ok is False else 0)
         return pior
@@ -515,6 +522,7 @@ def _executar(args) -> int:
             foto = estado.montar_do_quadro(quadro, mapa, [], [], agora, stage.itens(quadro, raiz, mapa),
                                            config.get("trabalhadores_por_area", 1), config.get("intervalo_rodada_minutos"))
             print("Sem estado/estado.json: escritório montado direto do quadro.")
+        foto.update(retro.resumo_para_o_escritorio(quadro, raiz))  # peneira e melhorias sempre frescas
         escritorio.gerar(foto, raiz / "escritorio/modelo.html", raiz / "escritorio/index.html")
         print("escritorio/index.html gerado.")
         return 0
@@ -595,10 +603,17 @@ def _executar(args) -> int:
         print("Métricas depois: " + json.dumps(dados.get("metricas_depois") or {}, ensure_ascii=False))
         for o in verificacao.checagens(dados):
             print(f"! {o}")
+        if args.reexecutar:
+            novos, notas = verificacao.reexecutar(raiz, dados)
+            vetos += novos
+            for n in notas:
+                print(f"! {n}")
+            if not novos and not notas:
+                print("Reexecutei os testes na cópia: o relato do trabalhador bate.")
         for v in vetos:
             print(f"VETO [{v.codigo}] {v.mensagem}")
         if args.parecer is None:
-            print("Só leitura. Para registrar: --parecer ok, ou --parecer vetou --motivo \"...\".")
+            print("Só leitura. Para registrar: --parecer ok, --parecer vetou --motivo \"...\" ou --parecer incerto --motivo \"...\".")
             return 0
         try:
             reg = verificacao.registrar(raiz, dados, args.parecer, args.motivo, vetos, agora.isoformat())

@@ -91,6 +91,17 @@ Não precisa instalar nada: só Python 3.10 ou mais novo, que já vem no runner 
 - **Medição local:** recall e falso positivo exigem o OWASP Benchmark com o Semgrep rodando na cópia. Enquanto não der para medir na sessão, essas métricas saem como pendência no parecer, e o "antes" vem da última CI verde da `main` (anotação `metricas-enxame`, lida por REST).
 - **Só leitura no GitHub:** `enxame/gh.py` recusa qualquer chamada que não seja leitura, antes de ela chegar ao `gh`.
 
+## Verificação por execução e restrições (relatório de dez/2026)
+
+Baseado em `reports/Engenharia de agentes de IA melhores práticas.md`. Mudanças aplicadas:
+
+- `python -m enxame verificar L-NNN --reexecutar` roda de novo os testes da proposta na cópia e veta (`relato-nao-reproduz`) se o relato do trabalhador não bate. Parecer novo `--parecer incerto --motivo "..."`: a proposta fica no stage com aviso ao João.
+- Veto `caminho-sensivel-no-patch` (`.claude/`, `.mcp.json`, `.vscode/`, `.cursor/`, hooks e manifestos): o clone é código não confiável. Exceção só com `propor --excecao caminho-sensivel-no-patch="por quê"`.
+- A proposta nova tem de aplicar na `main` **junto** com as que já esperam no stage (`conferir-main` também).
+- `estado/STOP` faz a rodada não mexer em nada. `max_devolucoes_por_lacuna` (2) escala ao João na segunda devolução.
+- A retrospectiva mede a taxa de aprovação do João e marca "evidência fraca" abaixo de 30 casos.
+- Papéis em `.claude/agents/` com `tools`/`disallowedTools`/`maxTurns` no frontmatter; `trabalhadores_ativos` caiu para 4 (1 por área).
+
 ## Auto-aperfeiçoamento
 
 Quando uma onda fecha, a rodada roda a **retrospectiva**: mede o ciclo (`python -m enxame retro` mostra sem gravar), grava `melhorias/RETRO.md` e propõe melhorias em `estado/melhorias.json` (`python -m enxame melhorias`). Nada se aplica sozinho: o João roda `python -m enxame melhoria aprovar M-NNN` (ou `rejeitar M-NNN --motivo "..."`). Configuração só muda nas chaves da lista segura (`enxame/retro.py`); lição aprovada vai para `docs/licoes-aprendidas.md`, que a Cabeça e os trabalhadores leem antes de agir. Duas ondas depois, a retro mede o efeito de cada melhoria e propõe reverter a que piorou.

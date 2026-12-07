@@ -91,6 +91,14 @@ class Rodada:
                 l.versao, l.versao_vetada = dados["versao"], dados["versao"]
                 self._evento("vetado", f"Proposta {l.id} (versão {dados['versao']}) devolvida a {l.agente}.",
                              ", ".join(v.codigo for v in vetos))
+                l.devolucoes += 1
+                devolucoes = l.devolucoes
+                limite = self.config.get("max_devolucoes_por_lacuna")
+                if limite and devolucoes >= limite:
+                    self._evento("vetado", f"ESCALADA ao João: {l.id} já voltou {devolucoes} vez(es) ao trabalhador. Mais uma "
+                                 "rodada com o mesmo caminho não adianta: refine a lacuna ou mande-a ao backlog "
+                                 f"(`python -m enxame quadro mover {l.id} backlog --motivo \"...\"`).",
+                                 ", ".join(v.codigo for v in vetos))
             else:
                 sem = f"; sem número: {', '.join(pendentes)}" if pendentes else ""
                 # A proposta está congelada (peneira ou stage): a reivindicação acaba e os caminhos ficam livres para o
@@ -144,8 +152,12 @@ class Rodada:
             return [], []
         patch = proposta.pasta(self.raiz, l.id) / "mudanca.patch"
         anteriores = [proposta.pasta(self.raiz, d) / "mudanca.patch" for d in aplicacao.cadeia(self.quadro, l.id)]
+        cadeia = set(aplicacao.cadeia(self.quadro, l.id))
+        no_stage = [proposta.pasta(self.raiz, o.id) / "mudanca.patch" for o in self.quadro.por_status("aguardando-aprovacao")
+                    if o.id != l.id and o.id not in cadeia]
         ok, mensagem = aplicacao.conferir(copia.pasta_da_copia(self.raiz, l.id), [a for a in anteriores if a.exists()], patch,
-                                          self.config["alvo"].get("branch_base", "main"))
+                                          self.config["alvo"].get("branch_base", "main"),
+                                          junto=[a for a in no_stage if a.exists()])
         if ok is None:
             return [], [f"aplica_na_main (não conferida: {mensagem.rstrip('.')})"]
         return ([], []) if ok else ([Veto("nao-aplica-na-main", f"{l.id}: {mensagem}")], [])
@@ -203,7 +215,21 @@ class Rodada:
             self._evento("planejada", f"{escolha['lacuna']} ({escolha['area']}) despachada para {agente}.")
 
     # ---------- execução ----------
+    def parada_pedida(self) -> bool:
+        """Botão de parada: a existência de `estado/STOP` faz a rodada não mexer em nada (nem quadro, nem reivindicações)."""
+        return (self.raiz / "estado/STOP").exists()
+
+    def rodar_parada(self) -> dict:
+        self._evento("parada", "Rodada não executada: existe estado/STOP. Apague o arquivo para o enxame voltar a trabalhar.")
+        if self.executar:
+            for e in self.eventos:
+                log.registrar(self.raiz / "estado/LOG.md", e["em"], e["onda"], e["mensagem"], e["evidencia"])
+        return {"executado": self.executar, "parada": True, "onda": None, "despachar": [], "stage": [], "devolvidas": [],
+                "verificar": [], "eventos": self.eventos, "estado": {}}
+
     def rodar(self) -> dict:
+        if self.parada_pedida():
+            return self.rodar_parada()
         self.recolher()
         self.avaliar_propostas()
         self.peneirar()
@@ -221,7 +247,8 @@ class Rodada:
         foto = estado.montar_do_quadro(self.quadro, self.mapa, self.eventos,
                                        estado.eventos_anteriores(self.raiz / "estado/estado.json"), self.agora, self.pilha,
                                        self.config.get("trabalhadores_por_area", 1),
-                                       self.config.get("intervalo_rodada_minutos"))
+                                       self.config.get("intervalo_rodada_minutos"),
+                                       retro.resumo_para_o_escritorio(self.quadro, self.raiz))
         if self.executar:
             self.gravar(foto)
         atual = self.quadro.onda_atual()

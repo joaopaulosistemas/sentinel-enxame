@@ -50,6 +50,7 @@ class Lacuna:
     arquivos_previstos: list[str] = field(default_factory=list)  # arquivos/pastas que a lacuna deve tocar (a Cabeça declara)
     disputa: str | None = None  # variantes da mesma ideia levam o mesmo nome: só a de maior mérito vai ao CEO
     merito: float | None = None  # nota da peneira (0 a 100) da versão atual
+    devolucoes: int = 0  # versões devolvidas pelos portões (uma lacuna já devolvida não gera nova entrada no histórico)
 
 
 @dataclass

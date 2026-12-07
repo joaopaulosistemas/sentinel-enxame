@@ -56,6 +56,13 @@ def _numero(valor) -> float | None:
     return None if valor is None else float(valor)
 
 
+# Caminhos em que um patch pode plantar execução (configuração de agente, hooks, manifestos): o clone é código não
+# confiável (relatório de dez/2026, item 4). Patch que toca um deles só passa com exceção escrita e o João avalia.
+# Workflows de CI ficam de fora de propósito: já pedem a segunda leitura do Verificador (`mapa.sinais`).
+CAMINHOS_SENSIVEIS = (".claude/", ".mcp.json", ".vscode/", ".cursor/", ".husky/", ".githooks/", ".gitmodules", ".npmrc")
+ARQUIVOS_SENSIVEIS = ("package.json", "package-lock.json", "pnpm-lock.yaml", "yarn.lock", "pom.xml", "build.gradle",
+                      "requirements.txt")
+
 METRICAS = ("recall_validacao_antes", "recall_validacao_depois", "falso_positivo_antes",
             "falso_positivo_depois", "regras_sem_teste", "duplicacao_pct")
 
@@ -67,6 +74,18 @@ def pendencias(pr: ResultadoDaProposta) -> list[str]:
     if muda_codigo and not pr.prova_vermelha:
         faltas.append("prova_vermelha")  # ninguém mostrou o teste novo falhando sem a mudança
     return faltas
+
+
+def caminhos_sensiveis(arquivos: list[str], limites: dict | None = None) -> list[str]:
+    """Arquivos do patch em caminho sensível. `limites['caminhos_sensiveis']` (lista) substitui o padrão."""
+    pastas = tuple((limites or {}).get("caminhos_sensiveis") or CAMINHOS_SENSIVEIS)
+    achados = []
+    for a in arquivos:
+        c = "/" + a.replace("\\", "/")
+        if any(("/" + p.lstrip("/")) in c if p.endswith("/") else c.endswith("/" + p.lstrip("/")) for p in pastas) \
+                or c.rsplit("/", 1)[-1] in ARQUIVOS_SENSIVEIS:
+            achados.append(a)
+    return achados
 
 
 def avaliar(pr: ResultadoDaProposta, mapa: MapaDeAreas, limites: dict) -> list[Veto]:
@@ -93,6 +112,11 @@ def avaliar(pr: ResultadoDaProposta, mapa: MapaDeAreas, limites: dict) -> list[V
         aumento = pr.falso_positivo_depois - pr.falso_positivo_antes
         if aumento > limites["aumento_max_falso_positivo_pontos"]:
             vetos.append(Veto("falso-positivo-subiu", f"{pr.lacuna}: falso positivo subiu {aumento:.1f} pontos."))
+
+    sensiveis = caminhos_sensiveis(pr.arquivos_alterados, limites)
+    if sensiveis:
+        vetos.append(Veto("caminho-sensivel-no-patch", f"{pr.lacuna} toca caminho sensível ({', '.join(sensiveis)}): configuração "
+                          "de agente, hook ou manifesto. Se for legítimo, declare `--excecao caminho-sensivel-no-patch=...`."))
 
     if pr.regras_sem_teste:
         vetos.append(Veto("regra-sem-teste", f"{pr.lacuna}: regras sem caso positivo e negativo: {', '.join(pr.regras_sem_teste)}."))

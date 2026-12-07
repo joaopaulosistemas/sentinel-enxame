@@ -44,6 +44,7 @@ LIMIARES = {
     "metrica_ausente_pct": 70.0,
     "piora_pct": 20.0,              # piora relativa que faz a retro propor reverter
     "ondas_para_medir_efeito": 2,
+    "evidencia_forte": 30,          # abaixo disto a melhoria sai rotulada "evidência fraca" (relatório de dez/2026)
 }
 _CODIGO = re.compile(r"^[a-z]+(?:-[a-z]+)*$")
 # métrica -> True se menor é melhor
@@ -97,7 +98,7 @@ def medir(quadro, raiz: Path) -> dict:
     """Números do trabalho até aqui, só do que já está registrado. `None` = sem amostra."""
     raiz = Path(raiz)
     ciclos, latencias, vetos, causas = [], [], Counter(), Counter()
-    comecaram = com_retrabalho = 0
+    comecaram = com_retrabalho = aprovadas_joao = 0
     for l in quadro.lacunas:
         h = [e for e in l.historico if "para" in e]  # há anotações soltas ({'em','nota'}) no histórico
         if any(e["para"] in ("planejada", "em-andamento") for e in h):
@@ -109,6 +110,8 @@ def medir(quadro, raiz: Path) -> dict:
         if ini and fim:
             ciclos.append(_horas(ini, fim))
         for n, e in enumerate(h):
+            if e["de"] == "aguardando-aprovacao" and e["para"] == "feito":
+                aprovadas_joao += 1
             if e["de"] == "aguardando-aprovacao" and e["para"] in ("feito", "devolvida"):
                 entrada = next((x["em"] for x in reversed(h[:n]) if x["para"] == "aguardando-aprovacao"), None)
                 if entrada:
@@ -142,7 +145,13 @@ def medir(quadro, raiz: Path) -> dict:
             vereditos[v] += 1
     medidos = sum(vereditos[k] for k in ("vale", "neutro", "nao-vale"))
     pct = lambda n, d: round(100 * n / d, 1) if d else None
+    rejeitadas_joao = causas["rejeicao-do-joao"]
+    decididas_joao = aprovadas_joao + rejeitadas_joao
     return {
+        # O portão "testes passaram" faz o papel do corretor automático e o João o do mantenedor: a METR mediu cerca de 24
+        # pontos entre os dois. Aqui o enxame mede a própria distância: passou nos portões x o João aprovou.
+        "aprovadas_joao": aprovadas_joao, "rejeitadas_joao": rejeitadas_joao,
+        "aprovacao_joao_pct": pct(aprovadas_joao, decididas_joao), "amostra_decisoes_joao": decididas_joao,
         "lacunas": len(quadro.lacunas),
         "comecaram": comecaram,
         "ciclo_h": _media(ciclos), "amostra_ciclo": len(ciclos),
@@ -238,6 +247,10 @@ def diagnosticar(m: dict, config: dict, limiares: dict | None = None) -> list[Me
                   f"Estas métricas ficam sem número na maioria das propostas: {', '.join(sorted(faltando))}. "
                   "Ou o trabalhador passa a medi-las (`--metricas-antes/--metricas-depois`), ou a Cabeça deixa de contar com "
                   "elas como critério e a CI do PR (job `metricas-enxame`) vira a medida de verdade.")
+    fraca = lim["evidencia_forte"]
+    if m["comecaram"] < fraca:  # poucos casos: a retro propõe, o João decide, mas precisa saber que o dado é fraco
+        for i in out:
+            i.evidencia += f" Evidência fraca: {m['comecaram']} lacuna(s) medida(s), abaixo de {fraca}."
     return out
 
 
@@ -368,6 +381,9 @@ def escrever(m: dict, melhorias: Melhorias, novas: list[Melhoria], destino: Path
               f"- Retrabalho: {pc(m['retrabalho_pct'])} das lacunas começadas voltaram; causas: "
               f"{m['causas_de_devolucao'] or 'nenhuma'}",
               f"- Vetos por código: {m['vetos_por_codigo'] or 'nenhum'}",
+              f"- O João aprovou {ver(m['aprovacao_joao_pct'])}{'' if m['aprovacao_joao_pct'] is None else '%'} das propostas que decidiu "
+              f"({m['aprovadas_joao']} aprovada(s), {m['rejeitadas_joao']} rejeitada(s)): a distância entre passar nos portões "
+              "e ser aceita (a METR mediu cerca de 24 pontos entre corretor automático e mantenedor)",
               f"- Reivindicações recolhidas: {m['recolhidas']} de {m['despachadas']} despachos",
               f"- Vereditos da CI: {m['vereditos'] or 'nenhum'} (neutro {pc(m['neutro_pct'])}, não vale {pc(m['nao_vale_pct'])})",
               f"- Métricas sem número nas propostas ({m['entregas']} entregas): {m['metricas_ausentes'] or 'nenhuma'}", ""]
@@ -400,3 +416,22 @@ def retrospectiva(raiz: Path, quadro, config: dict, onda: int | None, quando: st
         melhorias.salvar(raiz / "estado/melhorias.json")
         escrever(m, melhorias, novas, raiz / "melhorias/RETRO.md", onda, quando)
     return {"metricas": m, "novas": novas, "melhorias": melhorias}
+
+
+def resumo_para_o_escritorio(quadro, raiz: Path) -> dict:
+    """O que o escritório mostra da peneira e das melhorias (só leitura, sem dados sensíveis)."""
+    espera = sorted(quadro.por_status("na-peneira"), key=lambda l: (-(l.merito or 0), l.id))
+    descartadas = quadro.por_status("descartada")
+    itens = Melhorias.carregar(Path(raiz) / "estado/melhorias.json").itens
+    motivo = lambda l: next((h.get("motivo", "") for h in reversed(l.historico) if h.get("para") == "descartada"), "")
+    return {
+        "peneira": {
+            "esperando": [{"lacuna": l.id, "titulo": l.titulo, "area": l.area, "nota": l.merito, "disputa": l.disputa} for l in espera],
+            "descartadas": [{"lacuna": l.id, "titulo": l.titulo, "motivo": motivo(l)} for l in descartadas][-5:],
+            "total_descartadas": len(descartadas),
+        },
+        "melhorias": {
+            "propostas": [{"id": i.id, "tipo": i.tipo, "titulo": i.titulo, "evidencia": i.evidencia} for i in itens if i.status == "proposta"],
+            "aplicadas": [{"id": i.id, "titulo": i.titulo, "efeito": i.efeito or "ainda sem medição"} for i in itens if i.status == "aplicada"][-5:],
+        },
+    }

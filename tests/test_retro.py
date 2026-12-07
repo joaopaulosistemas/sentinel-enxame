@@ -321,3 +321,41 @@ class TestConfigDoRepositorio(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestEscritorioComPeneiraEMelhorias(unittest.TestCase):
+    def setUp(self):
+        self._p = tempfile.TemporaryDirectory()
+        self.raiz = projeto_temporario(Path(self._p.name))
+
+    def tearDown(self):
+        self._p.cleanup()
+
+    def test_resumo_lista_peneira_descartadas_e_melhorias(self):
+        q = Quadro.carregar(self.raiz / "estado/quadro.json")
+        for lid, destino in (("L-001", "na-peneira"), ("L-002", "descartada")):
+            q.mover(lid, "planejada", "", em(0), onda=1); q.mover(lid, "em-andamento", "", em(1)); q.mover(lid, "na-peneira", "", em(2))
+        q.lacuna("L-001").merito = 72.5
+        q.mover("L-002", "descartada", "perdeu a disputa D-1 para L-001", em(3))
+        ms = retro.Melhorias([retro.Melhoria("M-001", "licao", "k", "Lição X", "ev"),
+                              retro.Melhoria("M-002", "config", "k2", "Config Y", "ev", status="aplicada", efeito="melhorou: x 5 → 2")])
+        ms.salvar(self.raiz / "estado/melhorias.json")
+        r = retro.resumo_para_o_escritorio(q, self.raiz)
+        self.assertEqual([(p["lacuna"], p["nota"]) for p in r["peneira"]["esperando"]], [("L-001", 72.5)])
+        self.assertEqual(r["peneira"]["total_descartadas"], 1)
+        self.assertIn("perdeu a disputa", r["peneira"]["descartadas"][0]["motivo"])
+        self.assertEqual([m["id"] for m in r["melhorias"]["propostas"]], ["M-001"])
+        self.assertEqual(r["melhorias"]["aplicadas"][0]["efeito"], "melhorou: x 5 → 2")
+
+    def test_rodada_e_comando_escritorio_embutem_os_paineis(self):
+        Rodada(self.raiz, True, T0).rodar()
+        foto = json.loads((self.raiz / "estado/estado.json").read_text())
+        self.assertEqual(set(foto["peneira"]), {"esperando", "descartadas", "total_descartadas"})
+        self.assertEqual(set(foto["melhorias"]), {"propostas", "aplicadas"})
+        retro.Melhorias([retro.Melhoria("M-001", "licao", "k", "Lição nova", "ev")]).salvar(self.raiz / "estado/melhorias.json")
+        with redirect_stdout(io.StringIO()):
+            main(["--raiz", str(self.raiz), "escritorio"])
+        html = (self.raiz / "escritorio/index.html").read_text()
+        self.assertIn("Lição nova", html)  # o comando atualiza as melhorias sem esperar outra rodada
+        self.assertIn('id="peneira"', html)
+        self.assertIn('id="melhorias"', html)

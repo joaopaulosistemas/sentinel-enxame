@@ -50,7 +50,7 @@ def itens(quadro, raiz: Path, mapa=None) -> list[dict]:
 
 
 _LEITURA = {"nao-precisa": "não precisa (nada sensível)", "pendente": "pendente: espere antes de aprovar",
-            "ok": "ok", "vetou": "vetou (volta ao trabalhador na próxima rodada)"}
+            "ok": "ok", "incerto": "incerta: o Verificador não conseguiu conferir tudo (veja verificacao.json)", "vetou": "vetou (volta ao trabalhador na próxima rodada)"}
 
 
 def escrever(pilha: list[dict], destino: Path, quando: str) -> None:
