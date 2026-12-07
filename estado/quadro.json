@@ -8,9 +8,21 @@
     },
     {
       "numero": 2,
-      "status": "aberta",
+      "status": "fechada",
       "aberta_em": "2026-12-04T16:21:48.191328+00:00",
-      "fechada_em": null
+      "fechada_em": "2026-12-04T17:09:56.860631+00:00"
+    },
+    {
+      "numero": 3,
+      "status": "fechada",
+      "aberta_em": "2026-12-04T17:09:56.860631+00:00",
+      "fechada_em": "2026-12-06T22:44:14.634414+00:00"
+    },
+    {
+      "numero": 4,
+      "status": "fechada",
+      "aberta_em": "2026-12-06T22:44:14.634414+00:00",
+      "fechada_em": "2026-12-06T22:52:16.337817+00:00"
     }
   ],
   "lacunas": [
@@ -20,7 +32,7 @@
       "area": "regras-precisao",
       "eixo": "1",
       "prioridade": 1,
-      "status": "aguardando-aprovacao",
+      "status": "feito",
       "onda": 1,
       "agente": "trabalhador-regras-precisao",
       "versao": "18edb0aecc37",
@@ -49,8 +61,16 @@
           "de": "em-andamento",
           "para": "aguardando-aprovacao",
           "motivo": "proposta 18edb0aecc37 passou nos portões"
+        },
+        {
+          "em": "2026-12-05T03:47:26.135972+00:00",
+          "de": "aguardando-aprovacao",
+          "para": "feito",
+          "motivo": "João aprovou todas as 18 do stage (05/12)"
         }
-      ]
+      ],
+      "depende_de": [],
+      "arquivos_previstos": []
     },
     {
       "id": "L-002",
@@ -58,10 +78,10 @@
       "area": "regras-precisao",
       "eixo": "precisao",
       "prioridade": 1,
-      "status": "em-andamento",
+      "status": "feito",
       "onda": 2,
       "agente": "trabalhador-regras-precisao-1",
-      "versao": null,
+      "versao": "82e9ac7021bd",
       "versao_vetada": null,
       "historico": [
         {
@@ -81,8 +101,22 @@
           "de": "planejada",
           "para": "em-andamento",
           "motivo": "reivindicação R-L002"
+        },
+        {
+          "em": "2026-12-04T17:04:06.795897+00:00",
+          "de": "em-andamento",
+          "para": "aguardando-aprovacao",
+          "motivo": "proposta 82e9ac7021bd passou nos portões"
+        },
+        {
+          "em": "2026-12-05T03:47:29.644629+00:00",
+          "de": "aguardando-aprovacao",
+          "para": "feito",
+          "motivo": "João aprovou todas as 18 do stage (05/12)"
         }
-      ]
+      ],
+      "depende_de": [],
+      "arquivos_previstos": []
     },
     {
       "id": "L-003",
@@ -90,10 +124,10 @@
       "area": "regras-precisao",
       "eixo": "precisao",
       "prioridade": 2,
-      "status": "em-andamento",
+      "status": "feito",
       "onda": 2,
       "agente": "trabalhador-regras-precisao-2",
-      "versao": null,
+      "versao": "5c087ecf82a1",
       "versao_vetada": null,
       "historico": [
         {
@@ -113,8 +147,22 @@
           "de": "planejada",
           "para": "em-andamento",
           "motivo": "reivindicação R-L003"
+        },
+        {
+          "em": "2026-12-04T17:04:06.795897+00:00",
+          "de": "em-andamento",
+          "para": "aguardando-aprovacao",
+          "motivo": "proposta 5c087ecf82a1 passou nos portões"
+        },
+        {
+          "em": "2026-12-05T03:47:29.740677+00:00",
+          "de": "aguardando-aprovacao",
+          "para": "feito",
+          "motivo": "João aprovou todas as 18 do stage (05/12)"
         }
-      ]
+      ],
+      "depende_de": [],
+      "arquivos_previstos": []
     },
     {
       "id": "L-004",
@@ -122,10 +170,10 @@
       "area": "profundidade",
       "eixo": "cobertura",
       "prioridade": 1,
-      "status": "planejada",
+      "status": "feito",
       "onda": 2,
       "agente": "trabalhador-profundidade-1",
-      "versao": null,
+      "versao": "6c7a957932ea",
       "versao_vetada": null,
       "historico": [
         {
@@ -139,19 +187,51 @@
           "de": "backlog",
           "para": "planejada",
           "motivo": "onda 2"
+        },
+        {
+          "em": "2026-12-04T16:40:44.243507+00:00",
+          "de": "planejada",
+          "para": "em-andamento",
+          "motivo": "reivindicação R-L004"
+        },
+        {
+          "em": "2026-12-04T16:44:31.732656+00:00",
+          "de": "em-andamento",
+          "para": "aguardando-aprovacao",
+          "motivo": "proposta 730a7491ba32 passou nos portões"
+        },
+        {
+          "em": "2026-12-04T16:45:24.770213+00:00",
+          "de": "aguardando-aprovacao",
+          "para": "devolvida",
+          "motivo": "Cabeça: versão nova com os JUnit de SastEngine e SemgrepAnalyzer, agora dentro da área profundidade"
+        },
+        {
+          "em": "2026-12-04T16:46:14.306141+00:00",
+          "de": "devolvida",
+          "para": "aguardando-aprovacao",
+          "motivo": "proposta 6c7a957932ea passou nos portões"
+        },
+        {
+          "em": "2026-12-05T03:47:29.817104+00:00",
+          "de": "aguardando-aprovacao",
+          "para": "feito",
+          "motivo": "João aprovou todas as 18 do stage (05/12)"
         }
-      ]
+      ],
+      "depende_de": [],
+      "arquivos_previstos": []
     },
     {
       "id": "L-005",
-      "titulo": "Taint em coleções: lista com remove/get(i) não deve contaminar o elemento limpo (8 falsos positivos de cmdi no treino), medindo no conjunto de treino",
-      "area": "profundidade",
+      "titulo": "cmdi em listas: elemento constante lido depois de remove(0) não deve sair contaminado (8 falsos positivos no treino); generalizar por posição de add/remove, sem ajuste sob medida ao Benchmark. Mexe em sentinel-injection.yml: fazer depois da decisão sobre L-001 e L-003",
+      "area": "regras-precisao",
       "eixo": "precisao",
-      "prioridade": 2,
-      "status": "planejada",
-      "onda": 2,
-      "agente": "trabalhador-profundidade-2",
-      "versao": null,
+      "prioridade": 3,
+      "status": "feito",
+      "onda": 3,
+      "agente": "trabalhador-regras-precisao-1",
+      "versao": "66410e8fd9e1",
       "versao_vetada": null,
       "historico": [
         {
@@ -165,8 +245,71 @@
           "de": "backlog",
           "para": "planejada",
           "motivo": "onda 2"
+        },
+        {
+          "em": "2026-12-04T16:38:46.683568+00:00",
+          "de": "planejada",
+          "para": "backlog",
+          "motivo": "trabalhador devolveu: a causa é o propagador $L.add($X) da regra sentinel-command-injection-requisicao (core-security), da área regras-precisao"
+        },
+        {
+          "em": "2026-12-04T16:38:46.683568+00:00",
+          "nota": "área trocada de profundidade para regras-precisao; protótipo medido em /tmp/l005/proto (cmdi treino 0,453 → 0,578)"
+        },
+        {
+          "em": "2026-12-05T04:10:18.145621+00:00",
+          "de": "backlog",
+          "para": "planejada",
+          "motivo": "onda 3"
+        },
+        {
+          "em": "2026-12-06T06:52:25.545631+00:00",
+          "de": "planejada",
+          "para": "backlog",
+          "motivo": "planejada sem reivindicação no prazo"
+        },
+        {
+          "em": "2026-12-06T06:52:25.545631+00:00",
+          "de": "backlog",
+          "para": "planejada",
+          "motivo": "onda 3"
+        },
+        {
+          "em": "2026-12-06T07:47:59.954648+00:00",
+          "de": "planejada",
+          "para": "backlog",
+          "motivo": "libera a vaga da área para a L-025; volta depois da L-024"
+        },
+        {
+          "em": "2026-12-06T08:05:22.225187+00:00",
+          "de": "backlog",
+          "para": "planejada",
+          "motivo": "onda 3"
+        },
+        {
+          "em": "2026-12-06T08:05:44.373451+00:00",
+          "de": "planejada",
+          "para": "em-andamento",
+          "motivo": "reivindicação R-L005"
+        },
+        {
+          "em": "2026-12-06T08:19:15.270431+00:00",
+          "de": "em-andamento",
+          "para": "aguardando-aprovacao",
+          "motivo": "proposta 66410e8fd9e1 passou nos portões"
+        },
+        {
+          "em": "2026-12-06T12:21:31.099561+00:00",
+          "de": "aguardando-aprovacao",
+          "para": "feito",
+          "motivo": "aprovada pelo João"
         }
-      ]
+      ],
+      "depende_de": [
+        "L-001",
+        "L-024"
+      ],
+      "arquivos_previstos": []
     },
     {
       "id": "L-006",
@@ -174,11 +317,11 @@
       "area": "arquitetura-dashboard",
       "eixo": "dashboard",
       "prioridade": 1,
-      "status": "em-andamento",
+      "status": "feito",
       "onda": 2,
       "agente": "trabalhador-arquitetura-dashboard-1",
-      "versao": null,
-      "versao_vetada": null,
+      "versao": "ca6a146029d4",
+      "versao_vetada": "2d0f91f91cfc",
       "historico": [
         {
           "em": "2026-12-04T16:21:43.008229+00:00",
@@ -197,8 +340,40 @@
           "de": "planejada",
           "para": "em-andamento",
           "motivo": "reivindicação R-L006"
+        },
+        {
+          "em": "2026-12-04T16:40:55.626616+00:00",
+          "de": "em-andamento",
+          "para": "aguardando-aprovacao",
+          "motivo": "proposta 2d0f91f91cfc passou nos portões"
+        },
+        {
+          "em": "2026-12-05T03:47:29.921234+00:00",
+          "de": "aguardando-aprovacao",
+          "para": "feito",
+          "motivo": "João aprovou todas as 18 do stage (05/12)"
+        },
+        {
+          "em": "2026-12-05T04:10:07.456405+00:00",
+          "de": "feito",
+          "para": "devolvida",
+          "motivo": "CI do PR: Playwright: o teste do PDF do relatório espera page.waitForLoadState na aba nova e estoura 30s (linha ~100, /api/v1/audits/214/report.pdf); PDF não dispara load. Conferir a URL da aba sem esperar carregamento (ex.: waitForEvent('popup') + checar a URL, ou interceptar a requisição)."
+        },
+        {
+          "em": "2026-12-05T04:15:14.838483+00:00",
+          "de": "devolvida",
+          "para": "aguardando-aprovacao",
+          "motivo": "proposta ca6a146029d4 passou nos portões"
+        },
+        {
+          "em": "2026-12-05T04:18:47.024998+00:00",
+          "de": "aguardando-aprovacao",
+          "para": "feito",
+          "motivo": "aprovada pelo João"
         }
-      ]
+      ],
+      "depende_de": [],
+      "arquivos_previstos": []
     },
     {
       "id": "L-007",
@@ -206,10 +381,10 @@
       "area": "arquitetura-dashboard",
       "eixo": "arquitetura",
       "prioridade": 2,
-      "status": "em-andamento",
+      "status": "feito",
       "onda": 2,
       "agente": "trabalhador-arquitetura-dashboard-2",
-      "versao": null,
+      "versao": "552e1d3667f6",
       "versao_vetada": null,
       "historico": [
         {
@@ -229,8 +404,22 @@
           "de": "planejada",
           "para": "em-andamento",
           "motivo": "reivindicação R-L007"
+        },
+        {
+          "em": "2026-12-04T16:41:58.425110+00:00",
+          "de": "em-andamento",
+          "para": "aguardando-aprovacao",
+          "motivo": "proposta 552e1d3667f6 passou nos portões"
+        },
+        {
+          "em": "2026-12-05T03:47:30.035498+00:00",
+          "de": "aguardando-aprovacao",
+          "para": "feito",
+          "motivo": "João aprovou todas as 18 do stage (05/12)"
         }
-      ]
+      ],
+      "depende_de": [],
+      "arquivos_previstos": []
     },
     {
       "id": "L-008",
@@ -238,10 +427,10 @@
       "area": "backend-qualidade",
       "eixo": "4",
       "prioridade": 1,
-      "status": "backlog",
-      "onda": null,
-      "agente": null,
-      "versao": null,
+      "status": "feito",
+      "onda": 2,
+      "agente": "trabalhador-backend-qualidade-1",
+      "versao": "59efc8a40e6b",
       "versao_vetada": null,
       "historico": [
         {
@@ -249,8 +438,34 @@
           "de": null,
           "para": "backlog",
           "motivo": "criada"
+        },
+        {
+          "em": "2026-12-04T16:38:47.012409+00:00",
+          "de": "backlog",
+          "para": "planejada",
+          "motivo": "onda 2"
+        },
+        {
+          "em": "2026-12-04T16:40:00.797444+00:00",
+          "de": "planejada",
+          "para": "em-andamento",
+          "motivo": "reivindicação R-L008"
+        },
+        {
+          "em": "2026-12-04T16:44:31.732656+00:00",
+          "de": "em-andamento",
+          "para": "aguardando-aprovacao",
+          "motivo": "proposta 59efc8a40e6b passou nos portões"
+        },
+        {
+          "em": "2026-12-05T03:47:30.126665+00:00",
+          "de": "aguardando-aprovacao",
+          "para": "feito",
+          "motivo": "João aprovou todas as 18 do stage (05/12)"
         }
-      ]
+      ],
+      "depende_de": [],
+      "arquivos_previstos": []
     },
     {
       "id": "L-009",
@@ -258,19 +473,63 @@
       "area": "backend-qualidade",
       "eixo": "9",
       "prioridade": 2,
-      "status": "backlog",
-      "onda": null,
-      "agente": null,
-      "versao": null,
-      "versao_vetada": null,
+      "status": "feito",
+      "onda": 2,
+      "agente": "trabalhador-backend-qualidade-2",
+      "versao": "611dbd9ef49c",
+      "versao_vetada": "a9232437f85d",
       "historico": [
         {
           "em": "2026-12-04T16:28:49.075735+00:00",
           "de": null,
           "para": "backlog",
           "motivo": "criada"
+        },
+        {
+          "em": "2026-12-04T16:41:58.425110+00:00",
+          "de": "backlog",
+          "para": "planejada",
+          "motivo": "onda 2"
+        },
+        {
+          "em": "2026-12-04T16:43:32.843262+00:00",
+          "de": "planejada",
+          "para": "em-andamento",
+          "motivo": "reivindicação R-L009"
+        },
+        {
+          "em": "2026-12-04T16:52:30.229888+00:00",
+          "de": "em-andamento",
+          "para": "aguardando-aprovacao",
+          "motivo": "proposta a9232437f85d passou nos portões"
+        },
+        {
+          "em": "2026-12-05T03:47:30.226677+00:00",
+          "de": "aguardando-aprovacao",
+          "para": "feito",
+          "motivo": "João aprovou todas as 18 do stage (05/12)"
+        },
+        {
+          "em": "2026-12-05T04:10:07.182619+00:00",
+          "de": "feito",
+          "para": "devolvida",
+          "motivo": "CI do PR: Quarkus: as classes Fake* dos testes novos herdam dos serviços reais e viram beans CDI (10 dependências ambíguas, ex.: LocalRuleMaterializerTest$FakeReview, AuditPolicyResolverTest$FakeRegistry); o grupo integration nem roda. Marcar os fakes com @jakarta.enterprise.inject.Vetoed (ou não herdar do bean)."
+        },
+        {
+          "em": "2026-12-05T04:12:08.677483+00:00",
+          "de": "devolvida",
+          "para": "aguardando-aprovacao",
+          "motivo": "proposta 611dbd9ef49c passou nos portões"
+        },
+        {
+          "em": "2026-12-05T04:18:46.950301+00:00",
+          "de": "aguardando-aprovacao",
+          "para": "feito",
+          "motivo": "aprovada pelo João"
         }
-      ]
+      ],
+      "depende_de": [],
+      "arquivos_previstos": []
     },
     {
       "id": "L-010",
@@ -278,10 +537,10 @@
       "area": "integracao-operacao",
       "eixo": "5",
       "prioridade": 1,
-      "status": "backlog",
-      "onda": null,
-      "agente": null,
-      "versao": null,
+      "status": "feito",
+      "onda": 2,
+      "agente": "trabalhador-integracao-operacao-1",
+      "versao": "2fd9d0efc966",
       "versao_vetada": null,
       "historico": [
         {
@@ -289,8 +548,34 @@
           "de": null,
           "para": "backlog",
           "motivo": "criada"
+        },
+        {
+          "em": "2026-12-04T16:40:55.626616+00:00",
+          "de": "backlog",
+          "para": "planejada",
+          "motivo": "onda 2"
+        },
+        {
+          "em": "2026-12-04T16:42:03.857811+00:00",
+          "de": "planejada",
+          "para": "em-andamento",
+          "motivo": "reivindicação R-L010"
+        },
+        {
+          "em": "2026-12-04T16:46:48.166819+00:00",
+          "de": "em-andamento",
+          "para": "aguardando-aprovacao",
+          "motivo": "proposta 2fd9d0efc966 passou nos portões"
+        },
+        {
+          "em": "2026-12-05T03:47:30.331855+00:00",
+          "de": "aguardando-aprovacao",
+          "para": "feito",
+          "motivo": "João aprovou todas as 18 do stage (05/12)"
         }
-      ]
+      ],
+      "depende_de": [],
+      "arquivos_previstos": []
     },
     {
       "id": "L-011",
@@ -298,10 +583,10 @@
       "area": "integracao-operacao",
       "eixo": "8",
       "prioridade": 2,
-      "status": "backlog",
-      "onda": null,
-      "agente": null,
-      "versao": null,
+      "status": "feito",
+      "onda": 2,
+      "agente": "trabalhador-integracao-operacao-1",
+      "versao": "5f3992b8a48b",
       "versao_vetada": null,
       "historico": [
         {
@@ -309,8 +594,1446 @@
           "de": null,
           "para": "backlog",
           "motivo": "criada"
+        },
+        {
+          "em": "2026-12-04T16:46:48.166819+00:00",
+          "de": "backlog",
+          "para": "planejada",
+          "motivo": "onda 2"
+        },
+        {
+          "em": "2026-12-04T16:48:18.918274+00:00",
+          "de": "planejada",
+          "para": "em-andamento",
+          "motivo": "reivindicação R-L011"
+        },
+        {
+          "em": "2026-12-04T16:53:25.193208+00:00",
+          "de": "em-andamento",
+          "para": "aguardando-aprovacao",
+          "motivo": "proposta 5f3992b8a48b passou nos portões"
+        },
+        {
+          "em": "2026-12-05T03:47:30.439557+00:00",
+          "de": "aguardando-aprovacao",
+          "para": "feito",
+          "motivo": "João aprovou todas as 18 do stage (05/12)"
         }
+      ],
+      "depende_de": [],
+      "arquivos_previstos": []
+    },
+    {
+      "id": "L-012",
+      "titulo": "JUnit que roda os casos de audit-rules/packs/core-architecture/tests na CI (hoje só um harness local os executa); depende da L-007",
+      "area": "arquitetura-dashboard",
+      "eixo": "9",
+      "prioridade": 1,
+      "status": "feito",
+      "onda": 2,
+      "agente": "trabalhador-arquitetura-dashboard-1",
+      "versao": "7d805bc25f3b",
+      "versao_vetada": null,
+      "historico": [
+        {
+          "em": "2026-12-04T16:42:39.155947+00:00",
+          "de": null,
+          "para": "backlog",
+          "motivo": "criada"
+        },
+        {
+          "em": "2026-12-04T16:44:31.732656+00:00",
+          "de": "backlog",
+          "para": "planejada",
+          "motivo": "onda 2"
+        },
+        {
+          "em": "2026-12-04T16:45:18.026103+00:00",
+          "de": "planejada",
+          "para": "em-andamento",
+          "motivo": "reivindicação R-L012"
+        },
+        {
+          "em": "2026-12-04T16:50:21.389194+00:00",
+          "de": "em-andamento",
+          "para": "aguardando-aprovacao",
+          "motivo": "proposta 7d805bc25f3b passou nos portões"
+        },
+        {
+          "em": "2026-12-05T03:47:30.563235+00:00",
+          "de": "aguardando-aprovacao",
+          "para": "feito",
+          "motivo": "João aprovou todas as 18 do stage (05/12)"
+        }
+      ],
+      "depende_de": [
+        "L-007"
+      ],
+      "arquivos_previstos": []
+    },
+    {
+      "id": "L-013",
+      "titulo": "ArchitecturePolicyAnalyzer: import curinga (import app.repository.*;) escapa da checagem de camadas; corrigir com caso positivo e negativo em JUnit",
+      "area": "arquitetura-dashboard",
+      "eixo": "1",
+      "prioridade": 2,
+      "status": "feito",
+      "onda": 2,
+      "agente": "trabalhador-arquitetura-dashboard-1",
+      "versao": "d191472f9cdc",
+      "versao_vetada": "ea19d78dd41f",
+      "historico": [
+        {
+          "em": "2026-12-04T16:42:39.221124+00:00",
+          "de": null,
+          "para": "backlog",
+          "motivo": "criada"
+        },
+        {
+          "em": "2026-12-04T16:50:21.389194+00:00",
+          "de": "backlog",
+          "para": "planejada",
+          "motivo": "onda 2"
+        },
+        {
+          "em": "2026-12-04T16:50:55.159152+00:00",
+          "de": "planejada",
+          "para": "em-andamento",
+          "motivo": "reivindicação R-L013"
+        },
+        {
+          "em": "2026-12-04T16:55:58.609608+00:00",
+          "de": "em-andamento",
+          "para": "aguardando-aprovacao",
+          "motivo": "proposta ea19d78dd41f passou nos portões"
+        },
+        {
+          "em": "2026-12-05T03:47:30.668235+00:00",
+          "de": "aguardando-aprovacao",
+          "para": "feito",
+          "motivo": "João aprovou todas as 18 do stage (05/12)"
+        },
+        {
+          "em": "2026-12-05T04:54:38.907812+00:00",
+          "de": "feito",
+          "para": "devolvida",
+          "motivo": "CI do PR: CI do PR #414: ArchitecturePolicyAnalyzerTest.importCuringaDePacoteDeOutraCamadaTambemEhJulgado falhou (linha 118): esperava 'import app.repository.*;' e veio 'import static app.repository.Consultas.*;'"
+        },
+        {
+          "em": "2026-12-05T04:56:41.763915+00:00",
+          "de": "devolvida",
+          "para": "aguardando-aprovacao",
+          "motivo": "proposta d191472f9cdc passou nos portões"
+        },
+        {
+          "em": "2026-12-05T20:07:13.958467+00:00",
+          "de": "aguardando-aprovacao",
+          "para": "feito",
+          "motivo": "aprovada pelo João"
+        }
+      ],
+      "depende_de": [],
+      "arquivos_previstos": []
+    },
+    {
+      "id": "L-014",
+      "titulo": "Remediação: chaves repetidas entre pacotes arq-* (sentinel-arch-module-cycle, sentinel-arch-module-internal) fazem um pacote sobrescrever a orientação de outro; trocar por chaves específicas",
+      "area": "arquitetura-dashboard",
+      "eixo": "6",
+      "prioridade": 3,
+      "status": "feito",
+      "onda": 2,
+      "agente": "trabalhador-arquitetura-dashboard-2",
+      "versao": "4c8a195e730d",
+      "versao_vetada": null,
+      "historico": [
+        {
+          "em": "2026-12-04T16:42:39.298686+00:00",
+          "de": null,
+          "para": "backlog",
+          "motivo": "criada"
+        },
+        {
+          "em": "2026-12-04T17:00:30.678792+00:00",
+          "de": "backlog",
+          "para": "planejada",
+          "motivo": "onda 2"
+        },
+        {
+          "em": "2026-12-04T17:02:29.427561+00:00",
+          "de": "planejada",
+          "para": "em-andamento",
+          "motivo": "reivindicação R-L014"
+        },
+        {
+          "em": "2026-12-04T17:09:56.860631+00:00",
+          "de": "em-andamento",
+          "para": "aguardando-aprovacao",
+          "motivo": "proposta 4c8a195e730d passou nos portões"
+        },
+        {
+          "em": "2026-12-05T03:47:30.771283+00:00",
+          "de": "aguardando-aprovacao",
+          "para": "feito",
+          "motivo": "João aprovou todas as 18 do stage (05/12)"
+        }
+      ],
+      "depende_de": [],
+      "arquivos_previstos": []
+    },
+    {
+      "id": "L-015",
+      "titulo": "CI: ligar --taint-intrafile nas chamadas do opengrep dos jobs benchmark e metricas-enxame (.github/workflows/ci.yml), para a CI medir o ganho da L-004; depende da L-004",
+      "area": "integracao-operacao",
+      "eixo": "5",
+      "prioridade": 1,
+      "status": "feito",
+      "onda": 2,
+      "agente": "trabalhador-integracao-operacao-2",
+      "versao": "e37ba78b5b06",
+      "versao_vetada": null,
+      "historico": [
+        {
+          "em": "2026-12-04T16:44:27.396736+00:00",
+          "de": null,
+          "para": "backlog",
+          "motivo": "criada"
+        },
+        {
+          "em": "2026-12-04T16:44:31.732656+00:00",
+          "de": "backlog",
+          "para": "planejada",
+          "motivo": "onda 2"
+        },
+        {
+          "em": "2026-12-04T16:45:14.437418+00:00",
+          "de": "planejada",
+          "para": "em-andamento",
+          "motivo": "reivindicação R-L015"
+        },
+        {
+          "em": "2026-12-04T17:01:57.926740+00:00",
+          "de": "em-andamento",
+          "para": "aguardando-aprovacao",
+          "motivo": "proposta e37ba78b5b06 passou nos portões"
+        },
+        {
+          "em": "2026-12-05T03:47:30.876192+00:00",
+          "de": "aguardando-aprovacao",
+          "para": "feito",
+          "motivo": "João aprovou todas as 18 do stage (05/12)"
+        }
+      ],
+      "depende_de": [
+        "L-004"
+      ],
+      "arquivos_previstos": []
+    },
+    {
+      "id": "L-016",
+      "titulo": "Laboratório de regras (RulePlaygroundService) usar Engine.analysisFlags() como a auditoria, para não divergir; depende da L-004",
+      "area": "backend-qualidade",
+      "eixo": "9",
+      "prioridade": 2,
+      "status": "feito",
+      "onda": 2,
+      "agente": "trabalhador-backend-qualidade-1",
+      "versao": "9e7874159d50",
+      "versao_vetada": null,
+      "historico": [
+        {
+          "em": "2026-12-04T16:44:27.592826+00:00",
+          "de": null,
+          "para": "backlog",
+          "motivo": "criada"
+        },
+        {
+          "em": "2026-12-04T16:52:30.229888+00:00",
+          "de": "backlog",
+          "para": "planejada",
+          "motivo": "onda 2"
+        },
+        {
+          "em": "2026-12-04T16:52:53.522858+00:00",
+          "de": "planejada",
+          "para": "em-andamento",
+          "motivo": "reivindicação R-L016-1"
+        },
+        {
+          "em": "2026-12-04T17:01:57.926740+00:00",
+          "de": "em-andamento",
+          "para": "aguardando-aprovacao",
+          "motivo": "proposta 9e7874159d50 passou nos portões"
+        },
+        {
+          "em": "2026-12-05T03:47:30.978475+00:00",
+          "de": "aguardando-aprovacao",
+          "para": "feito",
+          "motivo": "João aprovou todas as 18 do stage (05/12)"
+        }
+      ],
+      "depende_de": [
+        "L-004"
+      ],
+      "arquivos_previstos": []
+    },
+    {
+      "id": "L-017",
+      "titulo": "Com --taint-intrafile (L-004): tirar os 5 falsos positivos novos da regra genérica sentinel-command-injection via argList.add e recuperar a detecção de trustbound e ldapi no treino; depende da L-004",
+      "area": "regras-precisao",
+      "eixo": "2",
+      "prioridade": 2,
+      "status": "feito",
+      "onda": 3,
+      "agente": "trabalhador-regras-precisao-1",
+      "versao": "d560d0710b4e",
+      "versao_vetada": null,
+      "historico": [
+        {
+          "em": "2026-12-04T16:44:27.836207+00:00",
+          "de": null,
+          "para": "backlog",
+          "motivo": "criada"
+        },
+        {
+          "em": "2026-12-05T04:10:18.145621+00:00",
+          "de": "backlog",
+          "para": "planejada",
+          "motivo": "onda 3"
+        },
+        {
+          "em": "2026-12-06T06:52:25.545631+00:00",
+          "de": "planejada",
+          "para": "backlog",
+          "motivo": "planejada sem reivindicação no prazo"
+        },
+        {
+          "em": "2026-12-06T06:52:25.545631+00:00",
+          "de": "backlog",
+          "para": "planejada",
+          "motivo": "onda 3"
+        },
+        {
+          "em": "2026-12-06T07:00:13.540883+00:00",
+          "de": "planejada",
+          "para": "em-andamento",
+          "motivo": "reivindicação R-L017"
+        },
+        {
+          "em": "2026-12-06T07:06:11.311972+00:00",
+          "de": "em-andamento",
+          "para": "aguardando-aprovacao",
+          "motivo": "proposta d560d0710b4e passou nos portões"
+        },
+        {
+          "em": "2026-12-06T07:17:59.376406+00:00",
+          "de": "aguardando-aprovacao",
+          "para": "feito",
+          "motivo": "aprovada pelo João"
+        }
+      ],
+      "depende_de": [
+        "L-004"
+      ],
+      "arquivos_previstos": []
+    },
+    {
+      "id": "L-018",
+      "titulo": "Expor o quality gate de código novo (FindingLifecycleService.newCodeGate) numa rota em resource/ e no audit-cli; depende da L-008",
+      "area": "integracao-operacao",
+      "eixo": "4",
+      "prioridade": 2,
+      "status": "feito",
+      "onda": 2,
+      "agente": "trabalhador-integracao-operacao-1",
+      "versao": "cc86bcd0dfdd",
+      "versao_vetada": null,
+      "historico": [
+        {
+          "em": "2026-12-04T16:44:31.529092+00:00",
+          "de": null,
+          "para": "backlog",
+          "motivo": "criada"
+        },
+        {
+          "em": "2026-12-04T16:53:25.193208+00:00",
+          "de": "backlog",
+          "para": "planejada",
+          "motivo": "onda 2"
+        },
+        {
+          "em": "2026-12-04T16:54:40.300795+00:00",
+          "de": "planejada",
+          "para": "em-andamento",
+          "motivo": "reivindicação R-L018"
+        },
+        {
+          "em": "2026-12-04T17:00:30.678792+00:00",
+          "de": "em-andamento",
+          "para": "aguardando-aprovacao",
+          "motivo": "proposta cc86bcd0dfdd passou nos portões"
+        },
+        {
+          "em": "2026-12-05T03:47:31.080410+00:00",
+          "de": "aguardando-aprovacao",
+          "para": "feito",
+          "motivo": "João aprovou todas as 18 do stage (05/12)"
+        }
+      ],
+      "depende_de": [
+        "L-008",
+        "L-010"
+      ],
+      "arquivos_previstos": []
+    },
+    {
+      "id": "L-019",
+      "titulo": "CI: rodar deploy/helm/testes (unittest do chart) e kubeconform no job de Helm; depende da L-011",
+      "area": "integracao-operacao",
+      "eixo": "8",
+      "prioridade": 3,
+      "status": "feito",
+      "onda": 3,
+      "agente": "trabalhador-integracao-operacao-1",
+      "versao": "24368cc5ea61",
+      "versao_vetada": null,
+      "historico": [
+        {
+          "em": "2026-12-04T16:53:24.669191+00:00",
+          "de": null,
+          "para": "backlog",
+          "motivo": "criada"
+        },
+        {
+          "em": "2026-12-04T17:01:57.926740+00:00",
+          "de": "backlog",
+          "para": "planejada",
+          "motivo": "onda 2"
+        },
+        {
+          "em": "2026-12-04T17:02:36.052891+00:00",
+          "de": "planejada",
+          "para": "backlog",
+          "motivo": "Cabeça: depende de L-011, ainda no stage"
+        },
+        {
+          "em": "2026-12-05T04:10:18.145621+00:00",
+          "de": "backlog",
+          "para": "planejada",
+          "motivo": "onda 3"
+        },
+        {
+          "em": "2026-12-06T06:51:40.630367+00:00",
+          "de": "planejada",
+          "para": "em-andamento",
+          "motivo": "reivindicação R-L019"
+        },
+        {
+          "em": "2026-12-06T06:52:25.545631+00:00",
+          "de": "em-andamento",
+          "para": "aguardando-aprovacao",
+          "motivo": "proposta 24368cc5ea61 passou nos portões"
+        },
+        {
+          "em": "2026-12-06T07:17:59.780689+00:00",
+          "de": "aguardando-aprovacao",
+          "para": "feito",
+          "motivo": "aprovada pelo João"
+        }
+      ],
+      "depende_de": [
+        "L-011"
+      ],
+      "arquivos_previstos": []
+    },
+    {
+      "id": "L-020",
+      "titulo": "Import curinga também nas checagens de módulo (ModuleChecks) e no REPOSITORY_IMPORT do ArchitectureAnalyzer, como a L-013 fez nas camadas; depende da L-013",
+      "area": "arquitetura-dashboard",
+      "eixo": "1",
+      "prioridade": 2,
+      "status": "feito",
+      "onda": 3,
+      "agente": "trabalhador-arquitetura-dashboard-2",
+      "versao": "44f73ae2d7d2",
+      "versao_vetada": null,
+      "historico": [
+        {
+          "em": "2026-12-04T16:55:57.043112+00:00",
+          "de": null,
+          "para": "backlog",
+          "motivo": "criada"
+        },
+        {
+          "em": "2026-12-04T16:55:58.609608+00:00",
+          "de": "backlog",
+          "para": "planejada",
+          "motivo": "onda 2"
+        },
+        {
+          "em": "2026-12-04T16:56:04.608614+00:00",
+          "de": "planejada",
+          "para": "backlog",
+          "motivo": "Cabeça: depende de L-013→L-012→L-007, ainda no stage; espera a decisão do CEO"
+        },
+        {
+          "em": "2026-12-04T17:01:57.926740+00:00",
+          "de": "backlog",
+          "para": "planejada",
+          "motivo": "onda 2"
+        },
+        {
+          "em": "2026-12-04T17:02:36.052891+00:00",
+          "de": "planejada",
+          "para": "backlog",
+          "motivo": "Cabeça: depende de L-013, ainda no stage"
+        },
+        {
+          "em": "2026-12-05T04:10:18.145621+00:00",
+          "de": "backlog",
+          "para": "planejada",
+          "motivo": "onda 3"
+        },
+        {
+          "em": "2026-12-06T06:52:24.558215+00:00",
+          "de": "planejada",
+          "para": "em-andamento",
+          "motivo": "reivindicação R-L020"
+        },
+        {
+          "em": "2026-12-06T06:54:42.507903+00:00",
+          "de": "em-andamento",
+          "para": "aguardando-aprovacao",
+          "motivo": "proposta 44f73ae2d7d2 passou nos portões"
+        },
+        {
+          "em": "2026-12-06T07:17:59.844933+00:00",
+          "de": "aguardando-aprovacao",
+          "para": "feito",
+          "motivo": "aprovada pelo João"
+        }
+      ],
+      "depende_de": [
+        "L-013"
+      ],
+      "arquivos_previstos": []
+    },
+    {
+      "id": "L-021",
+      "titulo": "Ciclos de dependência (structure/DependencyCycles): import curinga descartado pela regex, como o defeito da L-013",
+      "area": "profundidade",
+      "eixo": "1",
+      "prioridade": 3,
+      "status": "feito",
+      "onda": 2,
+      "agente": "trabalhador-profundidade-1",
+      "versao": "e2bc3a1b6b97",
+      "versao_vetada": null,
+      "historico": [
+        {
+          "em": "2026-12-04T16:55:57.524781+00:00",
+          "de": null,
+          "para": "backlog",
+          "motivo": "criada"
+        },
+        {
+          "em": "2026-12-04T17:01:16.374236+00:00",
+          "de": "backlog",
+          "para": "planejada",
+          "motivo": "onda 2"
+        },
+        {
+          "em": "2026-12-04T17:01:44.472105+00:00",
+          "de": "planejada",
+          "para": "em-andamento",
+          "motivo": "reivindicação R-L021"
+        },
+        {
+          "em": "2026-12-04T17:03:08.813346+00:00",
+          "de": "em-andamento",
+          "para": "aguardando-aprovacao",
+          "motivo": "proposta e2bc3a1b6b97 passou nos portões"
+        },
+        {
+          "em": "2026-12-05T03:47:31.177057+00:00",
+          "de": "aguardando-aprovacao",
+          "para": "feito",
+          "motivo": "João aprovou todas as 18 do stage (05/12)"
+        }
+      ],
+      "depende_de": [],
+      "arquivos_previstos": []
+    },
+    {
+      "id": "L-022",
+      "titulo": "Falso positivo: import de framework (org.springframework.data.repository.*) cai na camada repository pelo glob **/repository/**; separar código do projeto de biblioteca",
+      "area": "arquitetura-dashboard",
+      "eixo": "2",
+      "prioridade": 2,
+      "status": "feito",
+      "onda": 2,
+      "agente": "trabalhador-arquitetura-dashboard-1",
+      "versao": "dc9609e323a4",
+      "versao_vetada": null,
+      "historico": [
+        {
+          "em": "2026-12-04T16:55:57.706952+00:00",
+          "de": null,
+          "para": "backlog",
+          "motivo": "criada"
+        },
+        {
+          "em": "2026-12-04T16:56:09.307200+00:00",
+          "de": "backlog",
+          "para": "planejada",
+          "motivo": "onda 2"
+        },
+        {
+          "em": "2026-12-04T16:56:44.133875+00:00",
+          "de": "planejada",
+          "para": "em-andamento",
+          "motivo": "reivindicação R-L022"
+        },
+        {
+          "em": "2026-12-04T17:01:16.374236+00:00",
+          "de": "em-andamento",
+          "para": "aguardando-aprovacao",
+          "motivo": "proposta dc9609e323a4 passou nos portões"
+        },
+        {
+          "em": "2026-12-05T03:47:31.280490+00:00",
+          "de": "aguardando-aprovacao",
+          "para": "feito",
+          "motivo": "João aprovou todas as 18 do stage (05/12)"
+        }
+      ],
+      "depende_de": [],
+      "arquivos_previstos": []
+    },
+    {
+      "id": "L-023",
+      "titulo": "Falso positivo pelos padrões packages: genéricos (arq-hexagonal *.config.*, *.domain.*, *.inbound.*; arq-angular-nx @*/utils) casando com bibliotecas; estender o filtro de raiz do projeto da L-022",
+      "area": "arquitetura-dashboard",
+      "eixo": "2",
+      "prioridade": 2,
+      "status": "feito",
+      "onda": 3,
+      "agente": "trabalhador-arquitetura-dashboard-1",
+      "versao": "3d466e3ce0f5",
+      "versao_vetada": null,
+      "historico": [
+        {
+          "em": "2026-12-04T17:02:36.172115+00:00",
+          "de": null,
+          "para": "backlog",
+          "motivo": "criada"
+        },
+        {
+          "em": "2026-12-05T04:15:14.838483+00:00",
+          "de": "backlog",
+          "para": "planejada",
+          "motivo": "onda 3"
+        },
+        {
+          "em": "2026-12-06T06:52:05.406513+00:00",
+          "de": "planejada",
+          "para": "em-andamento",
+          "motivo": "reivindicação R-L023"
+        },
+        {
+          "em": "2026-12-06T06:55:56.297402+00:00",
+          "de": "em-andamento",
+          "para": "aguardando-aprovacao",
+          "motivo": "proposta 3d466e3ce0f5 passou nos portões"
+        },
+        {
+          "em": "2026-12-06T07:17:59.909460+00:00",
+          "de": "aguardando-aprovacao",
+          "para": "feito",
+          "motivo": "aprovada pelo João"
+        }
+      ],
+      "depende_de": [
+        "L-022"
+      ],
+      "arquivos_previstos": []
+    },
+    {
+      "id": "L-024",
+      "titulo": "Refazer a L-003 sobre a main atual (4d59f95): tirar os falsos positivos de switch sobre constante e da regra genérica de concatenação (sentinel-command-injection) em sentinel-injection.yml; a versão antiga não entrou no consolidado #424 por conflito com a L-001. O PR #425 (L-017) mexe no mesmo arquivo: o patch precisa aplicar na main e também por cima da L-017",
+      "area": "regras-precisao",
+      "eixo": "2",
+      "prioridade": 1,
+      "status": "feito",
+      "onda": 3,
+      "agente": "trabalhador-regras-precisao-1",
+      "versao": "cb64d4179302",
+      "versao_vetada": null,
+      "historico": [
+        {
+          "em": "2026-12-06T07:43:24.319708+00:00",
+          "de": null,
+          "para": "backlog",
+          "motivo": "criada"
+        },
+        {
+          "em": "2026-12-06T07:43:28.680197+00:00",
+          "de": "backlog",
+          "para": "planejada",
+          "motivo": "onda 3"
+        },
+        {
+          "em": "2026-12-06T07:43:56.683920+00:00",
+          "de": "planejada",
+          "para": "em-andamento",
+          "motivo": "reivindicação R-L024"
+        },
+        {
+          "em": "2026-12-06T07:51:24.314024+00:00",
+          "de": "em-andamento",
+          "para": "devolvida",
+          "motivo": "testes-falharam"
+        },
+        {
+          "em": "2026-12-06T07:53:23.497351+00:00",
+          "de": "devolvida",
+          "para": "aguardando-aprovacao",
+          "motivo": "proposta cb64d4179302 passou nos portões"
+        },
+        {
+          "em": "2026-12-06T08:05:17.605656+00:00",
+          "de": "aguardando-aprovacao",
+          "para": "feito",
+          "motivo": "aprovada pelo João"
+        }
+      ],
+      "depende_de": [],
+      "arquivos_previstos": []
+    },
+    {
+      "id": "L-025",
+      "titulo": "Harness dos pacotes: scripts/testar-pacote.py rodar com --taint-intrafile, como a CI e o OWASP Benchmark, para os casos de regra pegarem o que a flag muda (a L-017 achou que os casos novos passavam sem a correção)",
+      "area": "regras-precisao",
+      "eixo": "9",
+      "prioridade": 2,
+      "status": "feito",
+      "onda": 3,
+      "agente": "trabalhador-regras-precisao-2",
+      "versao": "b6609d742ef2",
+      "versao_vetada": null,
+      "historico": [
+        {
+          "em": "2026-12-06T07:43:24.381262+00:00",
+          "de": null,
+          "para": "backlog",
+          "motivo": "criada"
+        },
+        {
+          "em": "2026-12-06T07:48:00.018653+00:00",
+          "de": "backlog",
+          "para": "planejada",
+          "motivo": "onda 3"
+        },
+        {
+          "em": "2026-12-06T07:48:50.100390+00:00",
+          "de": "planejada",
+          "para": "em-andamento",
+          "motivo": "reivindicação R-L025"
+        },
+        {
+          "em": "2026-12-06T08:11:46.738128+00:00",
+          "de": "em-andamento",
+          "para": "devolvida",
+          "motivo": "teste do harness ficou de fora por falta de área; área liberada, trabalhador acrescenta o teste"
+        },
+        {
+          "em": "2026-12-06T08:14:19.960474+00:00",
+          "de": "devolvida",
+          "para": "aguardando-aprovacao",
+          "motivo": "proposta b6609d742ef2 passou nos portões"
+        },
+        {
+          "em": "2026-12-06T12:21:31.280946+00:00",
+          "de": "aguardando-aprovacao",
+          "para": "feito",
+          "motivo": "aprovada pelo João"
+        }
+      ],
+      "depende_de": [],
+      "arquivos_previstos": []
+    },
+    {
+      "id": "L-026",
+      "titulo": "CI: o job de métricas do enxame rodar também na main, para o 'antes' do veredito ser medido na CI e não pelo trabalhador na cópia",
+      "area": "integracao-operacao",
+      "eixo": "4",
+      "prioridade": 2,
+      "status": "feito",
+      "onda": 3,
+      "agente": "trabalhador-integracao-operacao-1",
+      "versao": "3effd606229d",
+      "versao_vetada": null,
+      "historico": [
+        {
+          "em": "2026-12-06T07:43:24.441503+00:00",
+          "de": null,
+          "para": "backlog",
+          "motivo": "criada"
+        },
+        {
+          "em": "2026-12-06T07:43:28.680197+00:00",
+          "de": "backlog",
+          "para": "planejada",
+          "motivo": "onda 3"
+        },
+        {
+          "em": "2026-12-06T07:44:40.865551+00:00",
+          "de": "planejada",
+          "para": "em-andamento",
+          "motivo": "reivindicação R-L026"
+        },
+        {
+          "em": "2026-12-06T07:45:43.478097+00:00",
+          "de": "em-andamento",
+          "para": "aguardando-aprovacao",
+          "motivo": "proposta 3effd606229d passou nos portões"
+        },
+        {
+          "em": "2026-12-06T08:05:17.682569+00:00",
+          "de": "aguardando-aprovacao",
+          "para": "feito",
+          "motivo": "aprovada pelo João"
+        }
+      ],
+      "depende_de": [],
+      "arquivos_previstos": []
+    },
+    {
+      "id": "L-027",
+      "titulo": "Integração GitLab: o audit-cli ganha --gitlab-codequality <arquivo> (JSON Code Quality com fingerprint estável por achado: description, check_name, fingerprint, severity, location.path, lines.begin) e um exemplo audit-cli/exemplos/gitlab-ci.yml com os relatórios codequality e junit e a política por exit code. Pronto quando houver teste unitário do writer e o exemplo referenciar a flag",
+      "area": "integracao-operacao",
+      "eixo": "5",
+      "prioridade": 2,
+      "status": "feito",
+      "onda": 3,
+      "agente": "trabalhador-integracao-operacao-1",
+      "versao": "89d8ede228fd",
+      "versao_vetada": null,
+      "historico": [
+        {
+          "em": "2026-12-06T07:49:32.785401+00:00",
+          "de": null,
+          "para": "backlog",
+          "motivo": "criada"
+        },
+        {
+          "em": "2026-12-06T07:49:33.024245+00:00",
+          "de": "backlog",
+          "para": "planejada",
+          "motivo": "onda 3"
+        },
+        {
+          "em": "2026-12-06T07:50:26.358842+00:00",
+          "de": "planejada",
+          "para": "em-andamento",
+          "motivo": "reivindicação R-L027"
+        },
+        {
+          "em": "2026-12-06T07:52:21.283990+00:00",
+          "de": "em-andamento",
+          "para": "aguardando-aprovacao",
+          "motivo": "proposta 89d8ede228fd passou nos portões"
+        },
+        {
+          "em": "2026-12-06T08:05:17.757823+00:00",
+          "de": "aguardando-aprovacao",
+          "para": "feito",
+          "motivo": "aprovada pelo João"
+        }
+      ],
+      "depende_de": [],
+      "arquivos_previstos": []
+    },
+    {
+      "id": "L-028",
+      "titulo": "Operação: GET /api/v1/health/ready devolve 200 só com o banco acessível (503 com {status:DOWN,checks:{...}} caso contrário) e a versão sai de uma propriedade em vez de 1.0.0 fixo; a readinessProbe do chart Helm aponta para essa rota. Pronto quando houver teste unitário com banco indisponível (503) e o teste do chart cobrir o novo path",
+      "area": "integracao-operacao",
+      "eixo": "8",
+      "prioridade": 2,
+      "status": "feito",
+      "onda": 3,
+      "agente": "trabalhador-integracao-operacao-2",
+      "versao": "5e4b3b939bd3",
+      "versao_vetada": null,
+      "historico": [
+        {
+          "em": "2026-12-06T07:49:32.860010+00:00",
+          "de": null,
+          "para": "backlog",
+          "motivo": "criada"
+        },
+        {
+          "em": "2026-12-06T07:49:33.024245+00:00",
+          "de": "backlog",
+          "para": "planejada",
+          "motivo": "onda 3"
+        },
+        {
+          "em": "2026-12-06T07:50:15.819973+00:00",
+          "de": "planejada",
+          "para": "em-andamento",
+          "motivo": "reivindicação R-L028"
+        },
+        {
+          "em": "2026-12-06T07:51:24.314024+00:00",
+          "de": "em-andamento",
+          "para": "aguardando-aprovacao",
+          "motivo": "proposta 5e4b3b939bd3 passou nos portões"
+        },
+        {
+          "em": "2026-12-06T08:05:17.820368+00:00",
+          "de": "aguardando-aprovacao",
+          "para": "feito",
+          "motivo": "aprovada pelo João"
+        }
+      ],
+      "depende_de": [],
+      "arquivos_previstos": []
+    },
+    {
+      "id": "L-029",
+      "titulo": "Auditoria de acesso: o ApiKeyFilter registra no log uma linha estruturada (método, caminho, IP de origem, motivo ausente ou inválida; nunca a chave) a cada 401, com limite de taxa por IP. Pronto quando o teste unitário capturar o log num 401, não achar o valor da chave e não registrar rotas abertas",
+      "area": "integracao-operacao",
+      "eixo": "8",
+      "prioridade": 3,
+      "status": "feito",
+      "onda": 3,
+      "agente": "trabalhador-integracao-operacao-2",
+      "versao": "edc3916bce87",
+      "versao_vetada": null,
+      "historico": [
+        {
+          "em": "2026-12-06T07:49:32.934153+00:00",
+          "de": null,
+          "para": "backlog",
+          "motivo": "criada"
+        },
+        {
+          "em": "2026-12-06T07:51:24.314024+00:00",
+          "de": "backlog",
+          "para": "planejada",
+          "motivo": "onda 3"
+        },
+        {
+          "em": "2026-12-06T12:24:14.699754+00:00",
+          "de": "planejada",
+          "para": "em-andamento",
+          "motivo": "reivindicação R-L029"
+        },
+        {
+          "em": "2026-12-06T12:25:13.530916+00:00",
+          "de": "em-andamento",
+          "para": "aguardando-aprovacao",
+          "motivo": "proposta edc3916bce87 passou nos portões"
+        },
+        {
+          "em": "2026-12-06T22:10:02.965989+00:00",
+          "de": "aguardando-aprovacao",
+          "para": "feito",
+          "motivo": "aprovada pelo João"
+        }
+      ],
+      "depende_de": [],
+      "arquivos_previstos": []
+    },
+    {
+      "id": "L-030",
+      "titulo": "Acessibilidade: abas da tela de Achados (TabBar de FindingsParts.tsx) seguirem o padrão ARIA de tabs: aria-controls em cada aba, role=tabpanel com aria-labelledby no conteúdo (FindingsPage.tsx), tabIndex roving (só a aba ativa entra no Tab) e setas/Home/End trocando de aba. Pronto quando um teste Vitest novo (FindingsParts.test.tsx) cobrir foco, setas e atributos",
+      "area": "arquitetura-dashboard",
+      "eixo": "7",
+      "prioridade": 2,
+      "status": "feito",
+      "onda": 3,
+      "agente": "trabalhador-arquitetura-dashboard-1",
+      "versao": "948115e472a9",
+      "versao_vetada": null,
+      "historico": [
+        {
+          "em": "2026-12-06T07:49:57.374607+00:00",
+          "de": null,
+          "para": "backlog",
+          "motivo": "criada"
+        },
+        {
+          "em": "2026-12-06T07:49:57.631752+00:00",
+          "de": "backlog",
+          "para": "planejada",
+          "motivo": "onda 3"
+        },
+        {
+          "em": "2026-12-06T12:21:58.263824+00:00",
+          "de": "planejada",
+          "para": "em-andamento",
+          "motivo": "reivindicação R-L030"
+        },
+        {
+          "em": "2026-12-06T12:27:10.664565+00:00",
+          "de": "em-andamento",
+          "para": "aguardando-aprovacao",
+          "motivo": "proposta 948115e472a9 passou nos portões"
+        },
+        {
+          "em": "2026-12-06T22:10:03.019872+00:00",
+          "de": "aguardando-aprovacao",
+          "para": "feito",
+          "motivo": "aprovada pelo João"
+        }
+      ],
+      "depende_de": [],
+      "arquivos_previstos": []
+    },
+    {
+      "id": "L-031",
+      "titulo": "Regra de camadas para Quarkus em core-quarkus: sentinel-camadas-quarkus-resource-usa-repository, que avisa quando classe @Path (JAX-RS) injeta *Repository/*Dao ou EntityManager (o Spring tem sentinel-camadas-java, o Angular tem sentinel-camadas-angular, o Quarkus não tem equivalente). Pronto com caso positivo e negativo em tests/, remediação e harness do pacote verde",
+      "area": "regras-precisao",
+      "eixo": "1",
+      "prioridade": 2,
+      "status": "feito",
+      "onda": 3,
+      "agente": "trabalhador-regras-precisao-1",
+      "versao": "8e509b1ca876",
+      "versao_vetada": null,
+      "historico": [
+        {
+          "em": "2026-12-06T07:49:57.461600+00:00",
+          "de": null,
+          "para": "backlog",
+          "motivo": "criada"
+        },
+        {
+          "em": "2026-12-06T07:49:57.631752+00:00",
+          "de": "backlog",
+          "para": "planejada",
+          "motivo": "onda 3"
+        },
+        {
+          "em": "2026-12-06T12:24:29.331757+00:00",
+          "de": "planejada",
+          "para": "em-andamento",
+          "motivo": "reivindicação R-L031b"
+        },
+        {
+          "em": "2026-12-06T12:25:13.530916+00:00",
+          "de": "em-andamento",
+          "para": "aguardando-aprovacao",
+          "motivo": "proposta 8e509b1ca876 passou nos portões"
+        },
+        {
+          "em": "2026-12-06T22:10:03.071636+00:00",
+          "de": "aguardando-aprovacao",
+          "para": "feito",
+          "motivo": "aprovada pelo João"
+        }
+      ],
+      "depende_de": [],
+      "arquivos_previstos": [
+        "audit-rules/packs/core-quarkus",
+        "README.md",
+        "docs/IMPACTO.md"
       ]
+    },
+    {
+      "id": "L-032",
+      "titulo": "Teste axe (vitest-axe) nas telas, não só na casca: a11y.test.tsx renderizar FindingsFilters, SystemsTable e PaginationFooter com expectNoAxeViolations; corrigir o que achar (primeiro caso: div aria-label=Filtros ativos sem role em FindingsFilters.tsx:98, trocar por role=group)",
+      "area": "arquitetura-dashboard",
+      "eixo": "7",
+      "prioridade": 3,
+      "status": "feito",
+      "onda": 4,
+      "agente": "trabalhador-arquitetura-dashboard-1",
+      "versao": "76c1209b6c45",
+      "versao_vetada": null,
+      "historico": [
+        {
+          "em": "2026-12-06T07:49:57.535231+00:00",
+          "de": null,
+          "para": "backlog",
+          "motivo": "criada"
+        },
+        {
+          "em": "2026-12-06T12:25:13.530916+00:00",
+          "de": "backlog",
+          "para": "planejada",
+          "motivo": "onda 3"
+        },
+        {
+          "em": "2026-12-06T22:44:14.634414+00:00",
+          "de": "planejada",
+          "para": "backlog",
+          "motivo": "planejada sem reivindicação no prazo"
+        },
+        {
+          "em": "2026-12-06T22:44:14.634414+00:00",
+          "de": "backlog",
+          "para": "planejada",
+          "motivo": "onda 4"
+        },
+        {
+          "em": "2026-12-06T22:45:19.585061+00:00",
+          "de": "planejada",
+          "para": "em-andamento",
+          "motivo": "reivindicação R-L032"
+        },
+        {
+          "em": "2026-12-06T22:50:29.019115+00:00",
+          "de": "em-andamento",
+          "para": "aguardando-aprovacao",
+          "motivo": "proposta 76c1209b6c45 passou nos portões"
+        },
+        {
+          "em": "2026-12-06T23:09:29.234549+00:00",
+          "de": "aguardando-aprovacao",
+          "para": "feito",
+          "motivo": "João: Subir / Aprovada"
+        }
+      ],
+      "depende_de": [],
+      "arquivos_previstos": []
+    },
+    {
+      "id": "L-033",
+      "titulo": "PendingActionService (portão de aprovação dos pedidos do Claude) não tem teste unitário: PendingActionServiceTest em memória cobrindo approve de pedido vencido ou já decidido (falha), pedido de outro sistema (não encontrado), ownFinding só da última auditoria concluída, create com teto de pendentes e duplicado, resumo cortado em 600, undo de supressão já removida e recent marcando EXPIRED. Sem mudar produção, salvo defeito que o teste revele",
+      "area": "backend-qualidade",
+      "eixo": "9",
+      "prioridade": 2,
+      "status": "feito",
+      "onda": 3,
+      "agente": "trabalhador-backend-qualidade-1",
+      "versao": "78049eb0c64d",
+      "versao_vetada": null,
+      "historico": [
+        {
+          "em": "2026-12-06T07:50:10.564556+00:00",
+          "de": null,
+          "para": "backlog",
+          "motivo": "criada"
+        },
+        {
+          "em": "2026-12-06T07:50:11.115433+00:00",
+          "de": "backlog",
+          "para": "planejada",
+          "motivo": "onda 3"
+        },
+        {
+          "em": "2026-12-06T07:50:40.371773+00:00",
+          "de": "planejada",
+          "para": "em-andamento",
+          "motivo": "reivindicação R-L033"
+        },
+        {
+          "em": "2026-12-06T07:54:04.584756+00:00",
+          "de": "em-andamento",
+          "para": "devolvida",
+          "motivo": "testes-falharam"
+        },
+        {
+          "em": "2026-12-06T07:54:13.460791+00:00",
+          "de": "devolvida",
+          "para": "aguardando-aprovacao",
+          "motivo": "proposta 78049eb0c64d passou nos portões"
+        },
+        {
+          "em": "2026-12-06T08:05:17.885350+00:00",
+          "de": "aguardando-aprovacao",
+          "para": "feito",
+          "motivo": "aprovada pelo João"
+        }
+      ],
+      "depende_de": [],
+      "arquivos_previstos": []
+    },
+    {
+      "id": "L-034",
+      "titulo": "CreateSystemRequest aceita description e team sem limite, mas as colunas têm limite (1000 e 255): texto longo vira 500 de banco em vez de 400. Adicionar @Size(max=1000) em description e @Size(max=255) em team, com teste de Bean Validation que prove violação acima do limite e aceite o limite exato. Muda 500 para 400 na entrada inválida, sem mudar rotas nem formato dos campos",
+      "area": "backend-qualidade",
+      "eixo": "9",
+      "prioridade": 2,
+      "status": "feito",
+      "onda": 3,
+      "agente": "trabalhador-backend-qualidade-2",
+      "versao": "780a6805bfe4",
+      "versao_vetada": null,
+      "historico": [
+        {
+          "em": "2026-12-06T07:50:10.635610+00:00",
+          "de": null,
+          "para": "backlog",
+          "motivo": "criada"
+        },
+        {
+          "em": "2026-12-06T07:50:11.115433+00:00",
+          "de": "backlog",
+          "para": "planejada",
+          "motivo": "onda 3"
+        },
+        {
+          "em": "2026-12-06T07:50:45.823047+00:00",
+          "de": "planejada",
+          "para": "em-andamento",
+          "motivo": "reivindicação R-L034"
+        },
+        {
+          "em": "2026-12-06T07:52:21.283990+00:00",
+          "de": "em-andamento",
+          "para": "aguardando-aprovacao",
+          "motivo": "proposta 780a6805bfe4 passou nos portões"
+        },
+        {
+          "em": "2026-12-06T08:05:17.955224+00:00",
+          "de": "aguardando-aprovacao",
+          "para": "feito",
+          "motivo": "aprovada pelo João"
+        }
+      ],
+      "depende_de": [],
+      "arquivos_previstos": []
+    },
+    {
+      "id": "L-035",
+      "titulo": "AuditRetentionJob.purge (apaga auditorias antigas, ação destrutiva) sem teste: AuditRetentionJobTest em memória cobrindo days<=0 não apaga nada, as keep mais recentes de cada sistema ficam, só as vencidas são apagadas e sistemas diferentes são tratados separadamente",
+      "area": "backend-qualidade",
+      "eixo": "9",
+      "prioridade": 3,
+      "status": "feito",
+      "onda": 3,
+      "agente": "trabalhador-backend-qualidade-2",
+      "versao": "f79364ed00ad",
+      "versao_vetada": null,
+      "historico": [
+        {
+          "em": "2026-12-06T07:50:10.730948+00:00",
+          "de": null,
+          "para": "backlog",
+          "motivo": "criada"
+        },
+        {
+          "em": "2026-12-06T07:52:21.283990+00:00",
+          "de": "backlog",
+          "para": "planejada",
+          "motivo": "onda 3"
+        },
+        {
+          "em": "2026-12-06T07:52:39.372124+00:00",
+          "de": "planejada",
+          "para": "em-andamento",
+          "motivo": "reivindicação R-L035"
+        },
+        {
+          "em": "2026-12-06T07:54:04.584756+00:00",
+          "de": "em-andamento",
+          "para": "aguardando-aprovacao",
+          "motivo": "proposta f79364ed00ad passou nos portões"
+        },
+        {
+          "em": "2026-12-06T08:05:18.023092+00:00",
+          "de": "aguardando-aprovacao",
+          "para": "feito",
+          "motivo": "aprovada pelo João"
+        }
+      ],
+      "depende_de": [],
+      "arquivos_previstos": []
+    },
+    {
+      "id": "L-036",
+      "titulo": "SarifAnalyzer preencher cveId com o CWE-NN lido de rule.properties.tags (formas CWE-89, 'CWE-400: texto' e external/cwe/cwe-089), de taxa/relationships e de result.taxa, como o SemgrepMapper já faz; teste unitário com Joern, Semgrep-SARIF e CodeQL, e sem CWE o cveId segue nulo (alimenta confiança, remediação e ISO 25010)",
+      "area": "profundidade",
+      "eixo": "3",
+      "prioridade": 3,
+      "status": "feito",
+      "onda": 3,
+      "agente": "trabalhador-profundidade-1",
+      "versao": "758f34e102c2",
+      "versao_vetada": null,
+      "historico": [
+        {
+          "em": "2026-12-06T07:50:10.846390+00:00",
+          "de": null,
+          "para": "backlog",
+          "motivo": "criada"
+        },
+        {
+          "em": "2026-12-06T07:50:11.115433+00:00",
+          "de": "backlog",
+          "para": "planejada",
+          "motivo": "onda 3"
+        },
+        {
+          "em": "2026-12-06T07:50:39.812179+00:00",
+          "de": "planejada",
+          "para": "em-andamento",
+          "motivo": "reivindicação R-L036"
+        },
+        {
+          "em": "2026-12-06T07:53:23.497351+00:00",
+          "de": "em-andamento",
+          "para": "aguardando-aprovacao",
+          "motivo": "proposta 758f34e102c2 passou nos portões"
+        },
+        {
+          "em": "2026-12-06T08:05:18.089297+00:00",
+          "de": "aguardando-aprovacao",
+          "para": "feito",
+          "motivo": "aprovada pelo João"
+        }
+      ],
+      "depende_de": [],
+      "arquivos_previstos": []
+    },
+    {
+      "id": "L-037",
+      "titulo": "SarifAnalyzer ignorar resultados que não são falha: kind diferente de fail (pass, notApplicable, informational, open, review) e baselineState absent, e só honrar suppressions com status accepted ou ausente; teste unitário prova que cada caso deixa de virar finding. Cuidado com o teste existente securitySeverityTemPrioridadeSobreONivel (level none vira INFO)",
+      "area": "profundidade",
+      "eixo": "3",
+      "prioridade": 3,
+      "status": "feito",
+      "onda": 3,
+      "agente": "trabalhador-profundidade-2",
+      "versao": "36e07888682e",
+      "versao_vetada": null,
+      "historico": [
+        {
+          "em": "2026-12-06T07:50:10.928877+00:00",
+          "de": null,
+          "para": "backlog",
+          "motivo": "criada"
+        },
+        {
+          "em": "2026-12-06T07:50:11.115433+00:00",
+          "de": "backlog",
+          "para": "planejada",
+          "motivo": "onda 3"
+        },
+        {
+          "em": "2026-12-06T07:53:49.176484+00:00",
+          "de": "planejada",
+          "para": "em-andamento",
+          "motivo": "reivindicação R-L037"
+        },
+        {
+          "em": "2026-12-06T07:55:16.883905+00:00",
+          "de": "em-andamento",
+          "para": "aguardando-aprovacao",
+          "motivo": "proposta 36e07888682e passou nos portões"
+        },
+        {
+          "em": "2026-12-06T08:05:18.151603+00:00",
+          "de": "aguardando-aprovacao",
+          "para": "feito",
+          "motivo": "aprovada pelo João"
+        }
+      ],
+      "depende_de": [],
+      "arquivos_previstos": []
+    },
+    {
+      "id": "L-038",
+      "titulo": "SarifAnalyzer aproveitar result.codeFlows[0].threadFlows[0].locations como evidência: acrescentar à description os passos arquivo:linha com o código (no máximo 10, respeitando o limite de 2000 caracteres); teste estendendo o de joern-real.sarif prova que as linhas de cada passo aparecem. Depende da lacuna do cveId porque mexem no mesmo método",
+      "area": "profundidade",
+      "eixo": "3",
+      "prioridade": 3,
+      "status": "feito",
+      "onda": 3,
+      "agente": "trabalhador-profundidade-1",
+      "versao": "a262f2337633",
+      "versao_vetada": null,
+      "historico": [
+        {
+          "em": "2026-12-06T07:50:11.002464+00:00",
+          "de": null,
+          "para": "backlog",
+          "motivo": "criada"
+        },
+        {
+          "em": "2026-12-06T08:05:22.225187+00:00",
+          "de": "backlog",
+          "para": "planejada",
+          "motivo": "onda 3"
+        },
+        {
+          "em": "2026-12-06T08:05:40.193829+00:00",
+          "de": "planejada",
+          "para": "em-andamento",
+          "motivo": "reivindicação R-L038"
+        },
+        {
+          "em": "2026-12-06T08:08:26.703022+00:00",
+          "de": "em-andamento",
+          "para": "aguardando-aprovacao",
+          "motivo": "proposta a262f2337633 passou nos portões"
+        },
+        {
+          "em": "2026-12-06T12:21:31.369468+00:00",
+          "de": "aguardando-aprovacao",
+          "para": "feito",
+          "motivo": "aprovada pelo João"
+        }
+      ],
+      "depende_de": [
+        "L-036",
+        "L-037"
+      ],
+      "arquivos_previstos": [
+        "audit-api/src/main/java/com/sentinel/audit/analyzer/SarifAnalyzer.java"
+      ]
+    },
+    {
+      "id": "L-039",
+      "titulo": "ClaudePage.tsx: o TabBar não tem aria-controls, tabIndex roving nem teclado (setas/Home/End); aplicar o mesmo padrão ARIA de tabs da L-030, reutilizando abaTabId/abaPanelId/nextAba se couber. Pronto quando um teste Vitest cobrir foco, setas e atributos",
+      "area": "arquitetura-dashboard",
+      "eixo": "7",
+      "prioridade": 3,
+      "status": "feito",
+      "onda": 4,
+      "agente": "trabalhador-arquitetura-dashboard-2",
+      "versao": "9d2a2af178cc",
+      "versao_vetada": null,
+      "historico": [
+        {
+          "em": "2026-12-06T12:27:11.656789+00:00",
+          "de": null,
+          "para": "backlog",
+          "motivo": "criada"
+        },
+        {
+          "em": "2026-12-06T22:44:14.634414+00:00",
+          "de": "backlog",
+          "para": "planejada",
+          "motivo": "onda 4"
+        },
+        {
+          "em": "2026-12-06T22:45:07.863974+00:00",
+          "de": "planejada",
+          "para": "em-andamento",
+          "motivo": "reivindicação R-L039"
+        },
+        {
+          "em": "2026-12-06T22:52:16.337817+00:00",
+          "de": "em-andamento",
+          "para": "aguardando-aprovacao",
+          "motivo": "proposta 9d2a2af178cc passou nos portões"
+        },
+        {
+          "em": "2026-12-06T23:09:29.300702+00:00",
+          "de": "aguardando-aprovacao",
+          "para": "feito",
+          "motivo": "João: Subir / Aprovada"
+        }
+      ],
+      "depende_de": [
+        "L-030"
+      ],
+      "arquivos_previstos": []
     }
   ]
 }

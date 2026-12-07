@@ -1,0 +1,36 @@
+{
+  "lacuna": "L-018",
+  "branch": "enxame/L-018",
+  "base": "70677b7377184c1cece827b55b7feee02181936a",
+  "head": "36736ed4b5c2da1313daf2ddbeb2d5b7cf87c597",
+  "aplicadas": [
+    "L-008",
+    "L-010",
+    "L-018"
+  ],
+  "ja_na_main": [],
+  "pr": {
+    "numero": 417,
+    "url": "https://github.com/joaopaulosistemas/sentinel/pull/417"
+  },
+  "em": "2026-12-05T04:54:33.756873+00:00",
+  "veredito": "neutro",
+  "detalhe": {
+    "veredito": "neutro",
+    "motivos": [
+      "CI verde e nada piorou, mas os números não mostram ganho"
+    ],
+    "ganhos": [],
+    "sem_numero": [
+      "recall_validacao",
+      "falso_positivo"
+    ]
+  },
+  "ci": {
+    "execucao": 47481094157,
+    "status": "completed",
+    "conclusao": "success"
+  },
+  "verificado_em": "2026-12-05T05:20:37.064571+00:00",
+  "comentado_em_head": "36736ed4b5c2da1313daf2ddbeb2d5b7cf87c597"
+}

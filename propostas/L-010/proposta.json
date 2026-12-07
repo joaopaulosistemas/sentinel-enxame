@@ -1,0 +1,53 @@
+{
+  "lacuna": "L-010",
+  "titulo": "Integração: exit code do audit-cli por severidade e um workflow de exemplo que comenta o resultado no PR, com testes do CLI",
+  "area": "integracao-operacao",
+  "agente": "trabalhador-integracao-operacao-1",
+  "onda": 2,
+  "base": "70677b7377184c1cece827b55b7feee02181936a",
+  "versao": "2fd9d0efc966",
+  "arquivos": [
+    "audit-cli/exemplos/github-actions-pr.yml",
+    "audit-cli/src/main/java/com/sentinel/audit/cli/AuditCli.java",
+    "audit-cli/src/main/java/com/sentinel/audit/cli/CliParser.java",
+    "audit-cli/src/main/java/com/sentinel/audit/cli/ExitCodes.java",
+    "audit-cli/src/main/java/com/sentinel/audit/cli/MarkdownWriter.java",
+    "audit-cli/src/test/java/com/sentinel/audit/cli/AuditCliTest.java",
+    "audit-cli/src/test/java/com/sentinel/audit/cli/ExitCodesTest.java",
+    "audit-cli/src/test/java/com/sentinel/audit/cli/ReportWritersTest.java"
+  ],
+  "testes": [
+    {
+      "comando": "bash /home/claude/sentinel-enxame/trabalho/L-010-harness/rodar.sh .",
+      "passou": true,
+      "codigo_saida": 0,
+      "saida_final": "OK    AuditCliTest.comentarioDoPrTerminaComOVereditoDoGate\nOK    AuditCliTest.erroNaCriacaoRetornaDois\nOK    AuditCliTest.failBelowIsoReprovaQuandoUmaCaracteristicaFicaAbaixoDaMeta\nOK    AuditCliTest.failOnFalhaSeHouverFindingNaSeveridadeOuAcima\nOK    AuditCliTest.failOnNewSoConsideraOsNovosEIgnoraPrimeiraAuditoria\nOK    AuditCliTest.failOnScoreDropFuncionaComoCatracaDaNota\nOK    AuditCliTest.gravaSarifJunitEJson\nOK    AuditCliTest.resultadoIncompletoReprovaComCodigoQuatroSalvoAllowIncomplete\nOK    AuditCliTest.scoreAbaixoDoLimiteRetornaUm\nOK    AuditCliTest.severityExitCodesDizASeveridadeMaisGraveQueReprovou\nOK    AuditCliTest.severityExitCodesUsaOsNovosEPrevaleceSobreANota\nOK    AuditCliTest.sucessoSemLimitesRetornaZeroEEnviaAChaveNosDoisHeaders\nOK    ReportWritersTest.baseRefEPrCommentSaoLidosNaLinhaDeComando\nOK    ReportWritersTest.junitGeraXmlBemFormadoComEscape\nOK    ReportWritersTest.junitRemoveCaracteresDeControleInvalidos\nOK    ReportWritersTest.markdownDoPrMostraSoOQueContaEEscapaTextoDoRepositorio\nOK    ReportWritersTest.markdownSemProblemasEmUmaLinha\nOK    ReportWritersTest.sarifNormalizaCaminhos\nOK    ReportWritersTest.sarifTemEstruturaValidaParaCodeScanning\nOK    ReportWritersTest.shadowESuprimidosNaoDerrubamOPipeline\nOK    ReportWritersTest.vereditoDoGateNoRodapeDoComentario\nOK    ReportWritersTest.vereditoEscapaMotivosVindosDeForaELimitaALista\nOK    ExitCodesTest.cadaSeveridadeTemSeuCodigo\nOK    ExitCodesTest.codigosPorSeveridadeNaoColidemComOsDeErro\nOK    ExitCodesTest.comAOpcaoAReprovacaoPorAchadoDizASeveridadeEPrevaleceSobreOUm\nOK    ExitCodesTest.incompletoSoValeQuandoNadaReprovou\nOK    ExitCodesTest.piorSeveridadeIgnoraSombraSuprimidoEOQueFicaAbaixoDoLimite\nOK    ExitCodesTest.semAOpcaoTodaReprovacaoContinuaSendoUm\nOK    ExitCodesTest.severityExitCodesELidoNaLinhaDeComandoSemValor\nOK    ExitCodesTest.todoCodigoTemDescricao\nOK    ExitCodesTest.worseEscolheAMaisGrave\nTestes: 35, OK: 35, falhas: 0\nPicked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Djavax.net.ssl.trustStoreType=JKS -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=33209 -Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local -Djdk.http.auth.tunneling.disabledSchemes= -Djdk.http.auth.proxying.disabledSchemes=\nPicked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock\nPicked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Djavax.net.ssl.trustStoreType=JKS -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=33209 -Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local -Djdk.http.auth.tunneling.disabledSchemes= -Djdk.http.auth.proxying.disabledSchemes=\nPicked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock\nPicked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Djavax.net.ssl.trustStoreType=JKS -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=33209 -Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local -Djdk.http.auth.tunneling.disabledSchemes= -Djdk.http.auth.proxying.disabledSchemes=\nPicked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock\nPicked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Djavax.net.ssl.trustStoreType=JKS -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=33209 -Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local -Djdk.http.auth.tunneling.disabledSchemes= -Djdk.http.auth.proxying.disabledSchemes=\nPicked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock"
+    },
+    {
+      "comando": "python3 /home/claude/sentinel-enxame/trabalho/L-010-harness/checar_workflow.py .",
+      "passou": true,
+      "codigo_saida": 0,
+      "saida_final": "workflow de exemplo ok: 7 passos, política conferida para 10 códigos"
+    }
+  ],
+  "metricas_antes": {
+    "recall_validacao": null,
+    "falso_positivo": null,
+    "regras_sem_teste": null,
+    "duplicacao_pct": null
+  },
+  "metricas_depois": {
+    "recall_validacao": null,
+    "falso_positivo": null,
+    "regras_sem_teste": null,
+    "duplicacao_pct": null
+  },
+  "nao_verificado": [
+    "mvn -pl audit-cli test: Maven Central bloqueado neste ambiente (403 no proxy); os 35 testes JUnit (16 AuditCliTest, 10 ReportWritersTest, 9 ExitCodesTest) rodaram com javac + shim mínimo do Jupiter e Jackson 2.16.1 do Gradle local, não com JUnit 6.1.3/Jackson 2.23 do pom",
+    "PMD/Checkstyle/SpotBugs e o build do fat jar (maven-shade) não rodaram",
+    "Workflow de exemplo não rodou no GitHub Actions real (sem actionlint); conferidos só YAML, ausência de ${{ }} em run: e a política por código de saída em bash",
+    "Métricas de benchmark (recall/falso positivo) não se aplicam a esta lacuna: pendência, sem números",
+    "Fora da área (para a Cabeça): docs/guia/instalacao.md e docs/integracao/github-actions.yml ainda não citam --severity-exit-codes nem o novo exemplo"
+  ],
+  "criada_em": "2026-12-04T16:45:45.359391+00:00"
+}

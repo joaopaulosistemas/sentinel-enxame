@@ -1,0 +1,184 @@
+diff --git a/audit-dashboard/src/pages/Findings/FindingsPage.tsx b/audit-dashboard/src/pages/Findings/FindingsPage.tsx
+index 28d0f45..9023ba6 100644
+--- a/audit-dashboard/src/pages/Findings/FindingsPage.tsx
++++ b/audit-dashboard/src/pages/Findings/FindingsPage.tsx
+@@ -8,7 +8,7 @@ import { useSystems } from '../../hooks/useSystems';
+ import type { IAuditRunResponse, ISystemSummaryResponse } from '../../types';
+ import { findingsCrumbs } from './findingsRows';
+ import { FindingsTab } from './FindingsTab';
+-import { PageHeading, TabBar, type AbaId } from './FindingsParts';
++import { abaPanelId, abaTabId, PageHeading, TabBar, type AbaId } from './FindingsParts';
+ import { useFindingFilters } from './useFindingsPage';
+ 
+ /** Sistema da auditoria aberta: pelo id, ou pelo nome quando a resposta ainda não traz o id. */
+@@ -53,19 +53,21 @@ export function FindingsPage() {
+     <PageShell crumbs={findingsCrumbs({ auditMode, audit, auditId })}>
+       <PageHeading auditMode={auditMode} auditId={auditId} systemName={audit?.systemName} />
+       <TabBar aba={aba} onSelect={setAba} />
+-      {aba === 'revisao' && <ClaudeReviewSummary key={panelKey} system={(systems ?? []).find((s) => s.id === panelProps.initialSystemId) ?? (systems ?? [])[0]} />}
+-      {aba === 'reauditoria' && <ReauditPanel key={panelKey} {...panelProps} />}
+-      {aba === 'achados' && (
+-        <FindingsTab
+-          auditMode={auditMode}
+-          auditId={auditId}
+-          audit={audit}
+-          systems={systems}
+-          filters={filters}
+-          auditSystemId={auditSystemId}
+-          activeSystemId={activeSystemId}
+-        />
+-      )}
++      <div role="tabpanel" id={abaPanelId(aba)} aria-labelledby={abaTabId(aba)} style={{ display: 'flex', flexDirection: 'column', gap: 24, minWidth: 0 }}>
++        {aba === 'revisao' && <ClaudeReviewSummary key={panelKey} system={(systems ?? []).find((s) => s.id === panelProps.initialSystemId) ?? (systems ?? [])[0]} />}
++        {aba === 'reauditoria' && <ReauditPanel key={panelKey} {...panelProps} />}
++        {aba === 'achados' && (
++          <FindingsTab
++            auditMode={auditMode}
++            auditId={auditId}
++            audit={audit}
++            systems={systems}
++            filters={filters}
++            auditSystemId={auditSystemId}
++            activeSystemId={activeSystemId}
++          />
++        )}
++      </div>
+     </PageShell>
+   );
+ }
+diff --git a/audit-dashboard/src/pages/Findings/FindingsParts.test.tsx b/audit-dashboard/src/pages/Findings/FindingsParts.test.tsx
+new file mode 100644
+index 0000000..8b9e705
+--- /dev/null
++++ b/audit-dashboard/src/pages/Findings/FindingsParts.test.tsx
+@@ -0,0 +1,79 @@
++import { fireEvent, render, screen } from '@testing-library/react';
++import { useState } from 'react';
++import { MemoryRouter } from 'react-router-dom';
++import { describe, expect, it } from 'vitest';
++import { abaPanelId, nextAba, TabBar, type AbaId } from './FindingsParts';
++
++function Harness({ inicial = 'achados' }: { inicial?: AbaId }) {
++  const [aba, setAba] = useState<AbaId>(inicial);
++  return (
++    <MemoryRouter>
++      <TabBar aba={aba} onSelect={setAba} />
++      <div role="tabpanel" id={abaPanelId(aba)} aria-labelledby={`aba-${aba}`}>{aba}</div>
++    </MemoryRouter>
++  );
++}
++
++const tab = (nome: RegExp) => screen.getByRole('tab', { name: nome });
++
++describe('TabBar: padrão ARIA de tabs', () => {
++  it('liga cada aba ao seu painel por aria-controls', () => {
++    render(<Harness />);
++    expect(tab(/Achados/)).toHaveAttribute('aria-controls', 'painel-aba-achados');
++    expect(tab(/Revisão/)).toHaveAttribute('aria-controls', 'painel-aba-revisao');
++    expect(tab(/Reauditoria/)).toHaveAttribute('aria-controls', 'painel-aba-reauditoria');
++  });
++
++  it('o painel ativo é nomeado pela aba ativa', () => {
++    render(<Harness inicial="revisao" />);
++    const painel = screen.getByRole('tabpanel');
++    expect(painel).toHaveAttribute('id', tab(/Revisão/).getAttribute('aria-controls'));
++    expect(painel).toHaveAccessibleName('Revisão do Claude');
++  });
++
++  it('roving tabindex: só a aba ativa entra na sequência do Tab', () => {
++    render(<Harness />);
++    expect(tab(/Achados/)).toHaveAttribute('tabindex', '0');
++    expect(tab(/Revisão/)).toHaveAttribute('tabindex', '-1');
++    expect(tab(/Reauditoria/)).toHaveAttribute('tabindex', '-1');
++  });
++
++  it('seta para a direita troca de aba, move o foco e dá a volta no fim', () => {
++    render(<Harness />);
++    tab(/Achados/).focus();
++    fireEvent.keyDown(tab(/Achados/), { key: 'ArrowRight' });
++    expect(tab(/Revisão/)).toHaveAttribute('aria-selected', 'true');
++    expect(tab(/Revisão/)).toHaveFocus();
++    expect(tab(/Revisão/)).toHaveAttribute('tabindex', '0');
++    expect(tab(/Achados/)).toHaveAttribute('tabindex', '-1');
++    fireEvent.keyDown(tab(/Revisão/), { key: 'ArrowRight' });
++    fireEvent.keyDown(tab(/Reauditoria/), { key: 'ArrowRight' });
++    expect(tab(/Achados/)).toHaveFocus();
++  });
++
++  it('seta para a esquerda volta e dá a volta no começo', () => {
++    render(<Harness />);
++    tab(/Achados/).focus();
++    fireEvent.keyDown(tab(/Achados/), { key: 'ArrowLeft' });
++    expect(tab(/Reauditoria/)).toHaveAttribute('aria-selected', 'true');
++    expect(tab(/Reauditoria/)).toHaveFocus();
++  });
++
++  it('Home e End vão para a primeira e a última aba', () => {
++    render(<Harness inicial="revisao" />);
++    tab(/Revisão/).focus();
++    fireEvent.keyDown(tab(/Revisão/), { key: 'End' });
++    expect(tab(/Reauditoria/)).toHaveFocus();
++    fireEvent.keyDown(tab(/Reauditoria/), { key: 'Home' });
++    expect(tab(/Achados/)).toHaveFocus();
++    expect(tab(/Achados/)).toHaveAttribute('aria-selected', 'true');
++  });
++
++  it('outras teclas não trocam de aba', () => {
++    render(<Harness />);
++    tab(/Achados/).focus();
++    fireEvent.keyDown(tab(/Achados/), { key: 'a' });
++    expect(tab(/Achados/)).toHaveAttribute('aria-selected', 'true');
++    expect(nextAba('achados', 'Enter')).toBeNull();
++  });
++});
+diff --git a/audit-dashboard/src/pages/Findings/FindingsParts.tsx b/audit-dashboard/src/pages/Findings/FindingsParts.tsx
+index 6ca0cf6..0e41ef0 100644
+--- a/audit-dashboard/src/pages/Findings/FindingsParts.tsx
++++ b/audit-dashboard/src/pages/Findings/FindingsParts.tsx
+@@ -1,4 +1,5 @@
+ import { DataTableSkeleton, InlineNotification } from '@carbon/react';
++import type { KeyboardEvent } from 'react';
+ import { Link } from 'react-router-dom';
+ import { FindingsTable, type IFindingOrigin } from '../../components/FindingsTable';
+ import type { IFindingResponse, IFindingsOverview } from '../../types';
+@@ -19,7 +20,27 @@ const ABAS = [
+ 
+ export type AbaId = (typeof ABAS)[number]['id'];
+ 
++export const abaTabId = (id: AbaId) => `aba-${id}`;
++export const abaPanelId = (id: AbaId) => `painel-aba-${id}`;
++
++/** Destino da tecla no padrão ARIA de tabs (ativação automática); null quando a tecla não navega. */
++export function nextAba(atual: AbaId, key: string): AbaId | null {
++  const i = ABAS.findIndex((a) => a.id === atual);
++  if (key === 'ArrowRight') return ABAS[(i + 1) % ABAS.length].id;
++  if (key === 'ArrowLeft') return ABAS[(i - 1 + ABAS.length) % ABAS.length].id;
++  if (key === 'Home') return ABAS[0].id;
++  if (key === 'End') return ABAS[ABAS.length - 1].id;
++  return null;
++}
++
+ export function TabBar({ aba, onSelect }: { aba: AbaId; onSelect: (id: AbaId) => void }) {
++  const onKeyDown = (e: KeyboardEvent<HTMLButtonElement>, atual: AbaId) => {
++    const destino = nextAba(atual, e.key);
++    if (!destino) return;
++    e.preventDefault();
++    onSelect(destino);
++    document.getElementById(abaTabId(destino))?.focus();
++  };
+   return (
+     <div role="tablist" aria-label="Seções de Informações de Auditoria" style={{ display: 'flex', borderBottom: '1px solid var(--s-border-subtle)' }}>
+       {ABAS.map((a) => (
+@@ -27,8 +48,11 @@ export function TabBar({ aba, onSelect }: { aba: AbaId; onSelect: (id: AbaId) =>
+           key={a.id}
+           type="button"
+           role="tab"
+-          id={`aba-${a.id}`}
++          id={abaTabId(a.id)}
+           aria-selected={a.id === aba}
++          aria-controls={abaPanelId(a.id)}
++          tabIndex={a.id === aba ? 0 : -1}
++          onKeyDown={(e) => onKeyDown(e, a.id)}
+           onClick={() => onSelect(a.id)}
+           style={{
+             background: 'none',

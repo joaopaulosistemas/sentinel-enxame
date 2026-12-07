@@ -1,0 +1,36 @@
+{
+  "lacuna": "L-033",
+  "titulo": "PendingActionService (portão de aprovação dos pedidos do Claude) não tem teste unitário: PendingActionServiceTest em memória cobrindo approve de pedido vencido ou já decidido (falha), pedido de outro sistema (não encontrado), ownFinding só da última auditoria concluída, create com teto de pendentes e duplicado, resumo cortado em 600, undo de supressão já removida e recent marcando EXPIRED. Sem mudar produção, salvo defeito que o teste revele",
+  "area": "backend-qualidade",
+  "agente": "trabalhador-backend-qualidade-1",
+  "onda": 3,
+  "base": "c1ee9555cd0dc6dbd144a267729ac1cb99cfa677",
+  "versao": "78049eb0c64d",
+  "arquivos": [
+    "audit-api/src/test/java/com/sentinel/audit/actions/PendingActionServiceTest.java"
+  ],
+  "testes": [
+    {
+      "comando": "sh /home/claude/sentinel-enxame/trabalho/L-033-harness/rodar.sh /home/claude/sentinel-enxame/trabalho/L-033",
+      "passou": true,
+      "codigo_saida": 0,
+      "saida_final": "OK    PendingActionServiceTest.rejectMarcaRecusadoComNota\nOK    PendingActionServiceTest.reopenSoVoltaPedidoRecusadoComValidadeNovaELimpaADecisao\nOK    PendingActionServiceTest.reopenDePedidoVencidoOuAprovadoFalha\nOK    PendingActionServiceTest.reopenComOTetoDePendentesCheioFalha\nOK    PendingActionServiceTest.requestSuppressAceitaAchadoDaUltimaAuditoriaEMontaOResumoEOPayload\nOK    PendingActionServiceTest.requestSuppressNormalizaAForaDoMotivoEAJustificativa\nOK    PendingActionServiceTest.requestSuppressUsaPlaceholdersQuandoOAchadoNaoTemRegraCaminhoNemTitulo\nOK    PendingActionServiceTest.requestSuppressRecusaAchadoDeAuditoriaAntigaQueNaoEAUltima\nOK    PendingActionServiceTest.requestSuppressRecusaAchadoDeOutroSistemaMesmoQueSejaDaUltimaDele\nOK    PendingActionServiceTest.requestSuppressRecusaAchadoInexistenteNuloOuSemAuditoria\nOK    PendingActionServiceTest.requestSuppressSemNenhumaAuditoriaConcluidaRecusa\nOK    PendingActionServiceTest.requestSuppressRejeitaMotivoInvalidoAntesDeOlharOAchado\nOK    PendingActionServiceTest.requestSuppressRejeitaMotivoQueExisteMasOClaudeNaoPodePedir\nOK    PendingActionServiceTest.requestSuppressRejeitaJustificativaCurtaLongaOuNula\nOK    PendingActionServiceTest.requestSuppressAceitaJustificativaNoLimiteDeMilCaracteres\nOK    PendingActionServiceTest.requestSuppressDeSistemaInexistenteFalha\nOK    PendingActionServiceTest.requestStartAuditSemBranchUsaAAgendadaDoSistemaEDepoisMain\nOK    PendingActionServiceTest.requestStartAuditRecusaBranchPerigosa\nOK    PendingActionServiceTest.createRespeitaOTetoDePendentesPorSistema\nOK    PendingActionServiceTest.createVenceOsExpiradosAntesDeContarEPassaDoTeto\nOK    PendingActionServiceTest.decidirUmPedidoLiberaUmLugarNoTeto\nOK    PendingActionServiceTest.createRecusaPedidoIgualAUmPendenteMasAceitaDepoisDeDecidido\nOK    PendingActionServiceTest.createRecusaSuprimirDuplicadoDoMesmoAchadoMasNaoDeOutro\nOK    PendingActionServiceTest.createDefineValidadeDeUmaHora\nOK    PendingActionServiceTest.createCortaOResumoEm600CaracteresMasNaoMexeNoQueCabe\nOK    PendingActionServiceTest.createDeixaOResumoDe600CaracteresExatosIntacto\nOK    PendingActionServiceTest.undoRemoveASupressaoQueOPedidoCriou\nOK    PendingActionServiceTest.undoComASupressaoJaRemovidaNaoFalhaEApenasRegistra\nOK    PendingActionServiceTest.undoDuasVezesFalhaNaSegunda\nOK    PendingActionServiceTest.undoSoValeParaPedidoAprovadoDeSuprimirComSupressaoGuardada\nOK    PendingActionServiceTest.recentMarcaComoVencidosSoOsPendentesQuePassaramDaValidade\nOK    PendingActionServiceTest.recentDepoisDeVencidoOApproveDizQueJaFoiDecidido\nOK    PendingActionServiceTest.recentLimitaEntreUmECinquenta\nOK    PendingActionServiceTest.recentSemPedidosDevolveListaVazia\nOK    PendingActionServiceTest.purgeApagaSoOsPedidosDoSistemaRemovido\n45 passaram, 0 falharam\nPicked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Djavax.net.ssl.trustStoreType=JKS -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=37263 -Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local -Djdk.http.auth.tunneling.disabledSchemes= -Djdk.http.auth.proxying.disabledSchemes=\nPicked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock\nPicked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Djavax.net.ssl.trustStoreType=JKS -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=37263 -Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local -Djdk.http.auth.tunneling.disabledSchemes= -Djdk.http.auth.proxying.disabledSchemes=\nPicked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock"
+    }
+  ],
+  "metricas_antes": {
+    "recall_validacao": null,
+    "falso_positivo": null,
+    "regras_sem_teste": null,
+    "duplicacao_pct": null
+  },
+  "metricas_depois": {
+    "recall_validacao": null,
+    "falso_positivo": null,
+    "regras_sem_teste": null,
+    "duplicacao_pct": null
+  },
+  "nao_verificado": [
+    "Maven/JUnit 5/Quarkus reais nao rodam aqui: o teste foi compilado e executado so no harness javac (trabalho/L-033-harness) com stubs de JPA/CDI/Panache/JUnit e um stub de Jackson 3 sobre o Jackson 2.16 do Gradle local; o ObjectMapper real (JsonMappers.padrao, Jackson 3) e o runner JUnit real nao foram exercitados; deteccao de bean ambiguo pelo Quarkus (ArC) so conferida por inspecao: todo fake que herda de bean tem @Vetoed; PMD/Checkstyle/JaCoCo nao rodados"
+  ],
+  "criada_em": "2026-12-06T07:53:59.213348+00:00"
+}

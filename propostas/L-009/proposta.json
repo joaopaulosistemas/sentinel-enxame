@@ -1,0 +1,50 @@
+{
+  "lacuna": "L-009",
+  "titulo": "Qualidade interna da API: testes unitários dos serviços sem teste (service/, insights/, review/), começando pelos que calculam nota e tendência",
+  "area": "backend-qualidade",
+  "agente": "trabalhador-backend-qualidade-2",
+  "onda": 2,
+  "base": "70677b7377184c1cece827b55b7feee02181936a",
+  "versao": "611dbd9ef49c",
+  "arquivos": [
+    "audit-api/src/main/java/com/sentinel/audit/service/RunText.java",
+    "audit-api/src/test/java/com/sentinel/audit/review/LocalRuleMaterializerTest.java",
+    "audit-api/src/test/java/com/sentinel/audit/review/ReviewServiceTest.java",
+    "audit-api/src/test/java/com/sentinel/audit/service/AuditPolicyResolverTest.java",
+    "audit-api/src/test/java/com/sentinel/audit/service/AuditRunMapperTest.java",
+    "audit-api/src/test/java/com/sentinel/audit/service/RunTextTest.java"
+  ],
+  "testes": [
+    {
+      "comando": "sh /home/claude/sentinel-enxame/trabalho/L-009-harness/rodar.sh /home/claude/sentinel-enxame/trabalho/L-009",
+      "passou": true,
+      "codigo_saida": 0,
+      "saida_final": "OK    ReviewServiceTest.limiteDeSugestoesAbertasPorSistema\nOK    ReviewServiceTest.decidirSugestaoMarcaQuandoEReabrirLimpa\nOK    ReviewServiceTest.sugestaoDeOutroSistemaNaoEEncontrada\nOK    ReviewServiceTest.propostaValidaComecaNoInicioDoFunil\nOK    ReviewServiceTest.propostaComRegraInvalidaOuSemTituloERecusada\nOK    ReviewServiceTest.mesmoIdNoMesmoSistemaERecusadoEmOutroSistemaNao\nOK    ReviewServiceTest.limiteDeRegrasEmAndamento\nOK    ReviewServiceTest.funilAndaUmPassoDeCadaVez\nOK    ReviewServiceTest.amostraReprovadaGuardaAAnotacaoEFicaNaRevisao\nOK    ReviewServiceTest.observacaoMarcaOInicioEPassaARodarForaDaNota\nOK    ReviewServiceTest.promoverExigeEvidencia\nOK    ReviewServiceTest.precisaoMinimaVemDaConfiguracao\nOK    ReviewServiceTest.evidenciaAntesDaObservacaoEZero\nOK    ReviewServiceTest.evidenciaContaDesdeOInicioDaObservacaoComOIdDoSemgrep\nOK    ReviewServiceTest.falsosPositivosNuncaPassamDosAchados\nOK    ReviewServiceTest.descartarGuardaAEtapaEPromovidaNaoEDescartada\nOK    ReviewServiceTest.restaurarVoltaParaAEtapaAnteriorELimpaADecisao\nOK    ReviewServiceTest.restaurarObservacaoRecomecaAContagem\nOK    ReviewServiceTest.restaurarRespeitaOLimiteDeRegrasEmAndamento\nOK    ReviewServiceTest.soRegraPromovidaECopiada\nOK    ReviewServiceTest.copiaVaiDiretoParaObservacaoNoOutroSistema\nOK    ReviewServiceTest.copiaPrecisaDeOutroSistemaExistenteSemARegraIgual\nOK    ReviewServiceTest.vaiProPacoteCompartilhadoDepoisDeFuncionarEmOutroSistema\nOK    ReviewServiceTest.regraDeOutroSistemaNaoEEncontrada\nOK    ReviewServiceTest.remocaoDoSistemaApagaSugestoesERegrasSoDele\nOK    ReviewServiceTest.listagensSaoDoProprioSistema\nOK    LocalRuleMaterializerTest.semRegrasLocaisAPoliticaNaoMuda\nOK    LocalRuleMaterializerTest.semPoliticaSistemaOuServicoNaoFazNada\nOK    LocalRuleMaterializerTest.escreveCadaRegraNumArquivoComOIdDela\nOK    LocalRuleMaterializerTest.regraEmObservacaoEntraEmModoSombraEPromovidaPesaNaNota\nOK    LocalRuleMaterializerTest.regraQueNaoPassaNaValidacaoFicaDeFora\nOK    LocalRuleMaterializerTest.todasInvalidasNaoCriaPasta\nOK    LocalRuleMaterializerTest.falhaAoLerAsRegrasDeixaAAuditoriaSeguir\nOK    LocalRuleMaterializerTest.limpezaApagaAPastaCriada\nOK    LocalRuleMaterializerTest.limpezaSemPastaOuSemPoliticaNaoFazNada\n71 passaram, 0 falharam\nPicked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Djavax.net.ssl.trustStoreType=JKS -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=43999 -Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local -Djdk.http.auth.tunneling.disabledSchemes= -Djdk.http.auth.proxying.disabledSchemes=\nPicked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock\nPicked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Djavax.net.ssl.trustStoreType=JKS -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=43999 -Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local -Djdk.http.auth.tunneling.disabledSchemes= -Djdk.http.auth.proxying.disabledSchemes=\nPicked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock"
+    },
+    {
+      "comando": "sh /home/claude/sentinel-enxame/trabalho/L-009-harness/conferir-vetoed.sh /home/claude/sentinel-enxame/trabalho/L-009",
+      "passou": true,
+      "codigo_saida": 0,
+      "saida_final": "ok: todo fake que herda de bean tem @Vetoed"
+    }
+  ],
+  "metricas_antes": {
+    "recall_validacao": null,
+    "falso_positivo": null,
+    "regras_sem_teste": null,
+    "duplicacao_pct": null
+  },
+  "metricas_depois": {
+    "recall_validacao": null,
+    "falso_positivo": null,
+    "regras_sem_teste": null,
+    "duplicacao_pct": null
+  },
+  "nao_verificado": [
+    "Build de teste do Quarkus (ArcProcessor#validate) e Maven não rodaram localmente: o Maven Central responde 403 pelo proxy. A correção da devolução (10 fakes com @jakarta.enterprise.inject.Vetoed) foi conferida só por grep (conferir-vetoed.sh, com caso negativo) e pelo harness javac com stub de Vetoed; a ausência de 'Ambiguous dependencies' só a CI real confirma.",
+    "Fora do patch e não tocado (não é desta lacuna): audit-api/src/test/java/com/sentinel/audit/resource/FindingResourceBatchTest.java tem 'static class Fake extends FindingLifecycleService' (bean @ApplicationScoped) sem @Vetoed; se a CI ainda acusar ambiguidade em FindingLifecycleService, é esse arquivo.",
+    "Maven/JUnit 5/Quarkus reais não rodaram; os 5 testes compilam com javac contra as classes reais e stubs mínimos (JUnit, JPA, CDI, Panache, jboss-logging, Jackson 3) em trabalho/L-009-harness/, fora do patch (71 passaram, 0 falharam). SystemTuningService é sombra no harness; SnakeYAML 2.0 do Gradle local; Hibernate/Panache reais não rodaram; overloads do JUnit real não conferidos.",
+    "Métricas de benchmark (recall/FPR) não se aplicam: a lacuna só adiciona testes e corrige RunText.describe."
+  ],
+  "criada_em": "2026-12-05T04:11:46.463508+00:00"
+}

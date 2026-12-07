@@ -1,0 +1,31 @@
+{
+  "lacuna": "L-004",
+  "branch": "enxame/L-004",
+  "base": "70677b7377184c1cece827b55b7feee02181936a",
+  "head": "858e93041f56a2b3e49266ddde48c516998cb68c",
+  "aplicadas": [
+    "L-004"
+  ],
+  "ja_na_main": [],
+  "pr": {
+    "numero": 406,
+    "url": "https://github.com/joaopaulosistemas/sentinel/pull/406"
+  },
+  "em": "2026-12-05T03:50:35.485706+00:00",
+  "veredito": "neutro",
+  "detalhe": {
+    "veredito": "neutro",
+    "motivos": [
+      "CI verde e nada piorou, mas os números não mostram ganho"
+    ],
+    "ganhos": [],
+    "sem_numero": []
+  },
+  "ci": {
+    "execucao": 47475458506,
+    "status": "completed",
+    "conclusao": "success"
+  },
+  "verificado_em": "2026-12-05T04:17:39.643876+00:00",
+  "comentado_em_head": "858e93041f56a2b3e49266ddde48c516998cb68c"
+}

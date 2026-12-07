@@ -1,0 +1,18 @@
+{
+  "lacuna": "L-020",
+  "branch": "enxame/L-020",
+  "base": "4d59f9518d456d0c7d7a545cc4911d7a271653e3",
+  "head": "32593dc8e8e497f6e4600fb5547a3b09ab2b7420",
+  "aplicadas": [
+    "L-020"
+  ],
+  "ja_na_main": [
+    "L-013"
+  ],
+  "pr": {
+    "numero": 427,
+    "url": "https://github.com/joaopaulosistemas/sentinel/pull/427"
+  },
+  "em": "2026-12-06T07:18:11.771666+00:00",
+  "veredito": "aguardando"
+}

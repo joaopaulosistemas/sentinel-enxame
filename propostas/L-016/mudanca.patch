@@ -1,0 +1,131 @@
+diff --git a/audit-api/src/main/java/com/sentinel/audit/service/RulePlaygroundService.java b/audit-api/src/main/java/com/sentinel/audit/service/RulePlaygroundService.java
+index 53743a8..694d3da 100644
+--- a/audit-api/src/main/java/com/sentinel/audit/service/RulePlaygroundService.java
++++ b/audit-api/src/main/java/com/sentinel/audit/service/RulePlaygroundService.java
+@@ -152,10 +152,21 @@ public class RulePlaygroundService {
+         return parse(out, job.code(), warnings, millis(t0));
+     }
+ 
+-    private JsonNode execute(SastEngine.Engine semgrep, Path rule, Path file, Path work) throws IOException, InterruptedException {
+-        List<String> cmd = new ArrayList<>(List.of(semgrep.executable().toString(), "--config", rule.toString(), "--json", "--quiet"));
+-        cmd.addAll(semgrep.quietFlags());
++    /**
++     * Linha de comando do laboratório. Usa as mesmas opções de análise da auditoria
++     * ({@link SastEngine.Engine#analysisFlags()}, como o {@code SemgrepAnalyzer}): no Opengrep o taint segue o dado
++     * pelos métodos do mesmo arquivo, e o que o autor vê aqui é o que a auditoria vai achar.
++     */
++    static List<String> command(SastEngine.Engine engine, Path rule, Path file) {
++        List<String> cmd = new ArrayList<>(List.of(engine.executable().toString(), "--config", rule.toString(), "--json", "--quiet"));
++        cmd.addAll(engine.quietFlags());
++        cmd.addAll(engine.analysisFlags());
+         cmd.addAll(List.of("--no-git-ignore", "--timeout", "5", "--max-memory", "1000", file.toString()));
++        return cmd;
++    }
++
++    private JsonNode execute(SastEngine.Engine semgrep, Path rule, Path file, Path work) throws IOException, InterruptedException {
++        List<String> cmd = command(semgrep, rule, file);
+         Path outFile = work.resolve("out.json");
+         ProcessBuilder pb = new ProcessBuilder(cmd);
+         pb.directory(work.toFile());
+diff --git a/audit-api/src/test/java/com/sentinel/audit/service/RulePlaygroundServiceTest.java b/audit-api/src/test/java/com/sentinel/audit/service/RulePlaygroundServiceTest.java
+index 6a1ec07..0049255 100644
+--- a/audit-api/src/test/java/com/sentinel/audit/service/RulePlaygroundServiceTest.java
++++ b/audit-api/src/test/java/com/sentinel/audit/service/RulePlaygroundServiceTest.java
+@@ -1,10 +1,13 @@
+ package com.sentinel.audit.service;
+ 
++import com.sentinel.audit.analyzer.SastEngine;
+ import org.junit.jupiter.api.Test;
+ 
++import java.nio.file.Path;
+ import java.util.List;
+ 
+ import static org.junit.jupiter.api.Assertions.*;
++import static org.junit.jupiter.api.Assumptions.assumeTrue;
+ 
+ /** Usa o Semgrep real (sem rede: regras locais, métricas desligadas). */
+ class RulePlaygroundServiceTest {
+@@ -99,4 +102,83 @@ class RulePlaygroundServiceTest {
+         }
+         assertEquals(2, s.slots.availablePermits());
+     }
++
++    // ---- mesma linha de comando da auditoria (SemgrepAnalyzer): opções de análise do motor ----
++
++    private static final Path REGRA = Path.of("/tmp/pg/pack/rules/rule.yml");
++    private static final Path ARQUIVO = Path.of("/tmp/pg/src/Code.java");
++
++    @Test
++    void comandoComOpengrepLevaTaintIntrafileComoAAuditoria() {
++        SastEngine.Engine opengrep = new SastEngine.Engine(Path.of("/usr/bin/opengrep"), true);
++        List<String> cmd = RulePlaygroundService.command(opengrep, REGRA, ARQUIVO);
++
++        assertEquals("/usr/bin/opengrep", cmd.get(0));
++        assertTrue(cmd.containsAll(opengrep.analysisFlags()), cmd.toString());
++        assertTrue(cmd.contains(SastEngine.TAINT_INTRAFILE), cmd.toString());
++        assertTrue(cmd.containsAll(opengrep.quietFlags()), cmd.toString());
++        assertEquals(ARQUIVO.toString(), cmd.get(cmd.size() - 1), "o alvo continua sendo o último argumento");
++        assertTrue(cmd.indexOf(SastEngine.TAINT_INTRAFILE) < cmd.size() - 1);
++    }
++
++    @Test
++    void comandoComSemgrepNaoLevaTaintIntrafile() {
++        SastEngine.Engine semgrep = new SastEngine.Engine(Path.of("/usr/bin/semgrep"), false);
++        List<String> cmd = RulePlaygroundService.command(semgrep, REGRA, ARQUIVO);
++
++        assertFalse(cmd.contains(SastEngine.TAINT_INTRAFILE), "o Semgrep recusaria a opção: " + cmd);
++        assertTrue(cmd.containsAll(semgrep.quietFlags()), cmd.toString());
++        assertEquals(List.of("/usr/bin/semgrep", "--config", REGRA.toString(), "--json", "--quiet",
++                "--metrics=off", "--disable-version-check",
++                "--no-git-ignore", "--timeout", "5", "--max-memory", "1000", ARQUIVO.toString()), cmd);
++    }
++
++    private static final String RULE_TAINT = """
++            rules:
++              - id: lab-taint-exec
++                message: "Parâmetro da requisição chega ao exec"
++                severity: ERROR
++                languages: [java]
++                mode: taint
++                pattern-sources:
++                  - pattern: (HttpServletRequest $R).getParameter(...)
++                pattern-sinks:
++                  - pattern: Runtime.getRuntime().exec(...)
++            """;
++
++    private static final String CODE_TAINT = """
++            import javax.servlet.http.HttpServletRequest;
++
++            public class Code {
++                void seguro(HttpServletRequest request) throws Exception {
++                    String param = request.getParameter("p");
++                    String bar = new Helper().limpo(param);
++                    Runtime.getRuntime().exec(bar);
++                }
++
++                void vulneravel(HttpServletRequest request) throws Exception {
++                    String param = request.getParameter("p");
++                    String bar = new Helper().repassa(param);
++                    Runtime.getRuntime().exec(bar);
++                }
++
++                private class Helper {
++                    String limpo(String p) { String g = "constante"; return g; }
++                    String repassa(String p) { return "echo " + p; }
++                }
++            }
++            """;
++
++    @Test
++    void comOpengrepOLaboratorioSegueOTaintPelosMetodosDoArquivoComoAAuditoria() {
++        RulePlaygroundService s = service();
++        assumeTrue(SastEngine.find(s.pathEnv).map(SastEngine.Engine::opengrep).orElse(false), "exige o Opengrep");
++
++        RulePlaygroundService.Result r = s.run(RULE_TAINT, CODE_TAINT, "java");
++
++        assertTrue(r.valid(), r.errors().toString());
++        assertEquals(List.of(), r.engineErrors());
++        // positivo: repassa(param) devolve o parâmetro; negativo: limpo(param) devolve constante (sem a opção, falso positivo)
++        assertEquals(List.of(13), r.matches().stream().map(RulePlaygroundService.Match::line).toList());
++    }
+ }

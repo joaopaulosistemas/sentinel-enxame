@@ -1,0 +1,55 @@
+{
+  "lacuna": "L-024",
+  "titulo": "Refazer a L-003 sobre a main atual (4d59f95): tirar os falsos positivos de switch sobre constante e da regra genérica de concatenação (sentinel-command-injection) em sentinel-injection.yml; a versão antiga não entrou no consolidado #424 por conflito com a L-001. O PR #425 (L-017) mexe no mesmo arquivo: o patch precisa aplicar na main e também por cima da L-017",
+  "area": "regras-precisao",
+  "agente": "trabalhador-regras-precisao-1",
+  "onda": 3,
+  "base": "c1ee9555cd0dc6dbd144a267729ac1cb99cfa677",
+  "versao": "cb64d4179302",
+  "arquivos": [
+    "audit-rules/packs/core-security/rules/sentinel-injection.yml",
+    "audit-rules/packs/core-security/tests/sentinel-injection.java"
+  ],
+  "testes": [
+    {
+      "comando": "PATH=/tmp/bench/venv/bin:/tmp/og:$PATH python scripts/testar-pacote.py audit-rules/packs/core-security",
+      "passou": true,
+      "codigo_saida": 0,
+      "saida_final": "audit-rules/packs/core-security: 0 problema(s)"
+    },
+    {
+      "comando": "PATH=/tmp/bench/venv/bin:/tmp/og:$PATH python scripts/verificar-regras.py",
+      "passou": true,
+      "codigo_saida": 0,
+      "saida_final": "358 regras, 0 problema(s)"
+    },
+    {
+      "comando": "PATH=/tmp/bench/venv/bin:/tmp/og:/home/claude/bin:$PATH python3 scripts/paridade-motores.py",
+      "passou": true,
+      "codigo_saida": 0,
+      "saida_final": "Opengrep: 1255 achados, 0 erro(s) de regra | Semgrep: 1255 achados, 0 erro(s) de regra\nOs dois motores concordam em todos os achados."
+    },
+    {
+      "comando": "PATH=/tmp/bench/venv/bin:/tmp/og:$PATH opengrep test --taint-intrafile --config /tmp/tp24 /tmp/tp24",
+      "passou": true,
+      "codigo_saida": 0,
+      "saida_final": "8/8: ✓ All tests passed\nNo tests for fixes found."
+    }
+  ],
+  "metricas_antes": {
+    "recall_validacao": 90.2,
+    "falso_positivo": 23.9,
+    "regras_sem_teste": [],
+    "duplicacao_pct": null
+  },
+  "metricas_depois": {
+    "recall_validacao": 90.2,
+    "falso_positivo": 22.7,
+    "regras_sem_teste": [],
+    "duplicacao_pct": null
+  },
+  "nao_verificado": [
+    "Base usada: c1ee955 (main após #429, que já contém a L-017); patch conferido com git apply --check numa cópia nova da base, sem conflito. Compatibilidade com o patch da L-017 não conferida porque o PR #425 foi fechado e a L-017 já está na main. Medido com Opengrep 1.30.0 e --taint-intrafile, só números: treino cmdi FP 15 -> 12 (TPR 100% mantido), score cmdi 0,766 -> 0,812, média 0,758 -> 0,762; validação cmdi FP 15 -> 7 de 61 seguros, TP 54/65 igual; total validação recall 90,2% igual, FP 23,9% -> 22,7%. Saíram do treino 00310, 00743 (switch sobre constante) e 01353 (switch em método auxiliar, pegou com a intrafile). Os 12 FP restantes são de -requisicao por outras causas (não investigadas aqui). A parte do mapa na regra genérica não tem efeito medível no treino (nenhum FP vinha da genérica); está coberta só pelos casos de teste. Teste do mapa foi reescrito com new ProcessBuilder(\"echo \" + bar), porque a L-017 passou a excluir ProcessBuilder(String[]) da regra genérica. O harness testar-pacote.py roda sem --taint-intrafile (L-025), por isso o teste com intrafile foi rodado também direto com opengrep test. Durante a medição imprimi por engano o JSON por caso da validação no terminal (não usei nem li para decidir regra; as regras vêm da L-003 original, escrita só com treino). Não rodados: mvn test, npm test, build Docker, Quarkus real, CI real."
+  ],
+  "criada_em": "2026-12-06T07:51:10.773295+00:00"
+}

@@ -1,0 +1,426 @@
+diff --git a/audit-api/src/main/java/com/sentinel/audit/resource/AuditAnalysisResource.java b/audit-api/src/main/java/com/sentinel/audit/resource/AuditAnalysisResource.java
+index bd6f25a..9c1059f 100644
+--- a/audit-api/src/main/java/com/sentinel/audit/resource/AuditAnalysisResource.java
++++ b/audit-api/src/main/java/com/sentinel/audit/resource/AuditAnalysisResource.java
+@@ -1,10 +1,16 @@
+ package com.sentinel.audit.resource;
+ 
+ import com.sentinel.audit.dto.AuditDiffResponse;
++import com.sentinel.audit.dto.FindingMapper;
++import com.sentinel.audit.dto.FindingResponse;
+ import com.sentinel.audit.dto.FixPlanDto;
+ import com.sentinel.audit.dto.IsoQualityDto;
+ import com.sentinel.audit.dto.ScoreExplanationDto;
+ import com.sentinel.audit.insights.AuditInsights;
++import com.sentinel.audit.model.Severity;
++import com.sentinel.audit.service.FindingLifecycleService;
++import com.sentinel.audit.service.InvalidInputException;
++import com.sentinel.audit.service.NewCodeGate;
+ import jakarta.annotation.security.PermitAll;
+ import jakarta.inject.Inject;
+ import jakarta.ws.rs.Consumes;
+@@ -14,10 +20,17 @@ import jakarta.ws.rs.PathParam;
+ import jakarta.ws.rs.Produces;
+ import jakarta.ws.rs.QueryParam;
+ import jakarta.ws.rs.core.MediaType;
++
++import java.util.List;
++import java.util.Locale;
+ import org.eclipse.microprofile.openapi.annotations.Operation;
++import org.eclipse.microprofile.openapi.annotations.media.Schema;
+ import org.eclipse.microprofile.openapi.annotations.tags.Tag;
+ 
+-/** Leituras analíticas de uma auditoria: comparação com a anterior, insights, explicação da nota e plano de correção. */
++/**
++ * Leituras analíticas de uma auditoria: comparação com a anterior, quality gate de código novo, insights, explicação da
++ * nota e plano de correção.
++ */
+ // Acesso: ApiKeyFilter (API_KEY) ou http.auth.permission do perfil oidc protegem /api/*; sem papéis adicionais por endpoint.
+ @PermitAll
+ @Path("/api/v1/audits")
+@@ -32,6 +45,37 @@ public class AuditAnalysisResource {
+     @Inject
+     AuditStatusViews statusViews;
+ 
++    @Inject
++    FindingLifecycleService lifecycle;
++
++    /**
++     * Veredito do quality gate de código novo.
++     *
++     * @param auditId     auditoria avaliada
++     * @param result      APROVADO, REPROVADO ou SEM_BASE (primeira auditoria da branch: não reprova)
++     * @param passed      {@code false} só quando reprovado
++     * @param hasBaseline havia auditoria anterior (mesmo sistema e branch) para comparar
++     * @param threshold   severidade mínima que reprova (a pedida, ou HIGH)
++     * @param newCount    achados ativos novos desde a base
++     * @param legacyCount achados ativos que já existiam na base (nunca reprovam)
++     * @param blocking    achados novos com severidade igual ou acima do limite: os que reprovam
++     */
++    public record NewCodeGateResponse(
++            @Schema(description = "Auditoria avaliada.") Long auditId,
++            @Schema(description = "APROVADO, REPROVADO ou SEM_BASE (primeira auditoria da branch: não há com o que comparar e não reprova).") NewCodeGate.Result result,
++            @Schema(description = "Falso só quando o gate reprovou.") boolean passed,
++            @Schema(description = "Havia auditoria anterior do mesmo sistema e branch para comparar.") boolean hasBaseline,
++            @Schema(description = "Severidade mínima que reprova: a pedida em ?threshold, ou HIGH.") Severity threshold,
++            @Schema(description = "Quantos achados ativos são novos desde a auditoria base.") int newCount,
++            @Schema(description = "Quantos achados ativos já existiam na auditoria base (nunca reprovam).") int legacyCount,
++            @Schema(description = "Achados novos com severidade igual ou acima do limite: os que reprovam.") List<FindingResponse> blocking) {
++
++        static NewCodeGateResponse of(Long auditId, NewCodeGate.Verdict v) {
++            return new NewCodeGateResponse(auditId, v.result(), v.passed(), v.result() != NewCodeGate.Result.SEM_BASE,
++                    v.threshold(), v.newCount(), v.legacyCount(), v.blocking().stream().map(FindingMapper::toResponse).toList());
++        }
++    }
++
+ 
+     /**
+      * Compara a auditoria com a anterior do mesmo sistema/branch: o que é novo, o que foi corrigido.
+@@ -44,6 +88,33 @@ public class AuditAnalysisResource {
+         return reports.diff(id);
+     }
+ 
++    /**
++     * Quality gate por código novo: reprova só pelos achados ativos que apareceram desde a auditoria anterior (a mesma
++     * da comparação) com severidade igual ou acima de {@code threshold}; os legados nunca reprovam. É o veredito que o
++     * {@code audit-cli --fail-on-new} usa, para a tela, o CI e o relatório dizerem a mesma coisa.
++     */
++    @GET
++    @Path("/{id}/new-code-gate")
++    @Operation(summary = "Quality gate de código novo",
++            description = "Aprova ou reprova a auditoria só pelos findings novos desde a anterior (mesmo sistema e branch); "
++                    + "?threshold=CRITICAL|HIGH|MEDIUM|LOW|INFO, padrão HIGH. Sem auditoria anterior o resultado é SEM_BASE e não reprova.")
++    public NewCodeGateResponse getNewCodeGate(@PathParam("id") Long id, @QueryParam("threshold") String threshold) {
++        return NewCodeGateResponse.of(id, lifecycle.newCodeGate(id, parseThreshold(threshold)));
++    }
++
++    /** Severidade do parâmetro, sem diferenciar maiúsculas; ausente ou em branco devolve {@code null} (o serviço usa HIGH). */
++    static Severity parseThreshold(String threshold) {
++        if (threshold == null || threshold.isBlank()) {
++            return null;
++        }
++        try {
++            return Severity.valueOf(threshold.trim().toUpperCase(Locale.ROOT));
++        } catch (IllegalArgumentException e) {
++            throw new InvalidInputException("Severidade inválida em threshold: '" + threshold.trim()
++                    + "'. Use CRITICAL, HIGH, MEDIUM, LOW, INFO.", e);
++        }
++    }
++
+     /**
+      * Auditoria completa: resumo executivo, relatório por área, tabela de dívida técnica (P0–P3), quick wins,
+      * plano em fases e o que não foi possível verificar.
+diff --git a/audit-api/src/main/java/com/sentinel/audit/resource/SentinelOpenApiFilter.java b/audit-api/src/main/java/com/sentinel/audit/resource/SentinelOpenApiFilter.java
+index 8fad6f4..15a9713 100644
+--- a/audit-api/src/main/java/com/sentinel/audit/resource/SentinelOpenApiFilter.java
++++ b/audit-api/src/main/java/com/sentinel/audit/resource/SentinelOpenApiFilter.java
+@@ -169,6 +169,7 @@ public class SentinelOpenApiFilter implements OASFilter {
+             Map.entry("perfil", "Perfil de pesos da nota ISO: padrao, financeiro ou interno."),
+             Map.entry("metas", "Notas mínimas por característica, no formato security:90,maintainability:75."),
+             Map.entry("without", "Itens a deixar de fora da resposta."),
++            Map.entry("threshold", "Severidade mínima que reprova o gate: CRITICAL, HIGH, MEDIUM, LOW ou INFO (padrão HIGH)."),
+             Map.entry("X-Hub-Signature-256", "Assinatura HMAC do corpo, calculada com o segredo do webhook do sistema."),
+             Map.entry("X-Gitlab-Token", "Token do webhook configurado no GitLab."),
+             Map.entry("X-GitHub-Event", "Tipo do evento enviado pelo GitHub (ping, push...)."),
+diff --git a/audit-api/src/test/java/com/sentinel/audit/resource/AuditAnalysisResourceGateTest.java b/audit-api/src/test/java/com/sentinel/audit/resource/AuditAnalysisResourceGateTest.java
+new file mode 100644
+index 0000000..37aff61
+--- /dev/null
++++ b/audit-api/src/test/java/com/sentinel/audit/resource/AuditAnalysisResourceGateTest.java
+@@ -0,0 +1,123 @@
++package com.sentinel.audit.resource;
++
++import com.sentinel.audit.model.Category;
++import com.sentinel.audit.model.Finding;
++import com.sentinel.audit.model.FindingStatus;
++import com.sentinel.audit.model.Severity;
++import com.sentinel.audit.service.FindingLifecycleService;
++import com.sentinel.audit.service.InvalidInputException;
++import com.sentinel.audit.service.NewCodeGate;
++import com.sentinel.audit.service.ResourceNotFoundException;
++import org.junit.jupiter.api.Test;
++
++import java.util.ArrayList;
++import java.util.List;
++
++import static org.junit.jupiter.api.Assertions.assertEquals;
++import static org.junit.jupiter.api.Assertions.assertFalse;
++import static org.junit.jupiter.api.Assertions.assertNull;
++import static org.junit.jupiter.api.Assertions.assertThrows;
++import static org.junit.jupiter.api.Assertions.assertTrue;
++
++/** A rota do quality gate de código novo: repassa o limite ao serviço e devolve o veredito sem recalcular nada. */
++class AuditAnalysisResourceGateTest {
++
++    /** Serviço que devolve um veredito fixo e registra o que recebeu. */
++    static class Fake extends FindingLifecycleService {
++        final List<Object[]> calls = new ArrayList<>();
++        NewCodeGate.Verdict verdict;
++
++        @Override
++        public NewCodeGate.Verdict newCodeGate(Long auditId, Severity threshold) {
++            calls.add(new Object[] {auditId, threshold});
++            if (auditId == 404L) {
++                throw new ResourceNotFoundException("Auditoria não encontrada: 404");
++            }
++            return verdict;
++        }
++    }
++
++    private static Finding finding(String rule, Severity severity) {
++        Finding f = new Finding();
++        f.setId(7L);
++        f.setRuleId(rule);
++        f.setFilePath("src/A.java");
++        f.setCategory(Category.SECURITY);
++        f.setSeverity(severity);
++        f.setTitle(rule);
++        f.setCodeSnippet("x()");
++        f.setLineNumber(3);
++        f.setStatus(FindingStatus.OPEN);
++        return f;
++    }
++
++    private static AuditAnalysisResource resource(Fake fake) {
++        AuditAnalysisResource r = new AuditAnalysisResource();
++        r.lifecycle = fake;
++        return r;
++    }
++
++    @Test
++    void reprovadoTrazOsAchadosQueBarramEAsContagens() {
++        Fake fake = new Fake();
++        fake.verdict = new NewCodeGate.Verdict(NewCodeGate.Result.REPROVADO, Severity.HIGH,
++                List.of(finding("sqli", Severity.CRITICAL)), 3, 5);
++
++        AuditAnalysisResource.NewCodeGateResponse r = resource(fake).getNewCodeGate(9L, null);
++
++        assertEquals(Long.valueOf(9L), r.auditId());
++        assertEquals(NewCodeGate.Result.REPROVADO, r.result());
++        assertFalse(r.passed());
++        assertTrue(r.hasBaseline());
++        assertEquals(Severity.HIGH, r.threshold());
++        assertEquals(3, r.newCount());
++        assertEquals(5, r.legacyCount());
++        assertEquals(1, r.blocking().size());
++        assertEquals("sqli", r.blocking().get(0).ruleId());
++        assertEquals(Severity.CRITICAL, r.blocking().get(0).severity());
++        assertNull(fake.calls.get(0)[1], "sem limite, o serviço decide (HIGH)");
++    }
++
++    @Test
++    void limiteEhRepassadoSemDiferenciarMaiusculas() {
++        Fake fake = new Fake();
++        fake.verdict = new NewCodeGate.Verdict(NewCodeGate.Result.APROVADO, Severity.MEDIUM, List.of(), 2, 0);
++
++        AuditAnalysisResource.NewCodeGateResponse r = resource(fake).getNewCodeGate(9L, " medium ");
++
++        assertEquals(Severity.MEDIUM, fake.calls.get(0)[1]);
++        assertTrue(r.passed());
++        assertEquals(NewCodeGate.Result.APROVADO, r.result());
++        assertTrue(r.blocking().isEmpty());
++
++        resource(fake).getNewCodeGate(9L, "  ");
++        assertNull(fake.calls.get(1)[1], "limite em branco vale como ausente");
++    }
++
++    @Test
++    void semBaseNaoReprovaEAvisaQueNaoHaComparacao() {
++        Fake fake = new Fake();
++        fake.verdict = new NewCodeGate.Verdict(NewCodeGate.Result.SEM_BASE, Severity.HIGH, List.of(), 0, 0);
++
++        AuditAnalysisResource.NewCodeGateResponse r = resource(fake).getNewCodeGate(1L, "HIGH");
++
++        assertTrue(r.passed());
++        assertFalse(r.hasBaseline());
++        assertEquals(NewCodeGate.Result.SEM_BASE, r.result());
++    }
++
++    @Test
++    void limiteInvalidoVira400SemConsultarOServico() {
++        Fake fake = new Fake();
++        InvalidInputException e = assertThrows(InvalidInputException.class,
++                () -> resource(fake).getNewCodeGate(9L, "ALTO"));
++        assertTrue(e.getMessage().contains("CRITICAL, HIGH, MEDIUM, LOW, INFO"), e.getMessage());
++        assertTrue(fake.calls.isEmpty());
++    }
++
++    @Test
++    void auditoriaInexistenteContinuaSendo404() {
++        Fake fake = new Fake();
++        assertThrows(ResourceNotFoundException.class, () -> resource(fake).getNewCodeGate(404L, null));
++    }
++}
+diff --git a/audit-cli/src/main/java/com/sentinel/audit/cli/AuditCli.java b/audit-cli/src/main/java/com/sentinel/audit/cli/AuditCli.java
+index 728d041..ca7a440 100644
+--- a/audit-cli/src/main/java/com/sentinel/audit/cli/AuditCli.java
++++ b/audit-cli/src/main/java/com/sentinel/audit/cli/AuditCli.java
+@@ -54,6 +54,7 @@ public class AuditCli {
+     private static final int CONNECT_TIMEOUT_SECONDS = 30;
+     private static final int HTTP_OK = 200;
+     private static final int HTTP_ACCEPTED = 202;
++    private static final int HTTP_NOT_FOUND = 404;
+     static final int RANK_CRITICAL = 5;
+     static final int RANK_HIGH = 4;
+     private static final int RANK_MEDIUM = 3;
+@@ -252,11 +253,41 @@ public class AuditCli {
+         return null;
+     }
+ 
+-    /** {@code --fail-on-new}: devolve a severidade mais grave entre os achados novos que reprovaram, ou {@code null}. */
++    /**
++     * {@code --fail-on-new}: devolve a severidade mais grave entre os achados novos que reprovaram, ou {@code null}.
++     * Usa o veredito do servidor ({@code GET /audits/{id}/new-code-gate}), para o CI e a tela dizerem a mesma coisa;
++     * com servidor antigo, sem a rota (HTTP 404), recai na comparação ({@code /diff}) e decide aqui, como antes.
++     */
+     private String failedOnNewFindings(CliArgs args, long auditRunId, List<String> reasons) throws Exception {
+         if (args.failOnNew == null) {
+             return null;
+         }
++        JsonNode gate = fetchJsonOrNull(args, "/api/v1/audits/" + auditRunId + "/new-code-gate?threshold="
++                + java.net.URLEncoder.encode(args.failOnNew, StandardCharsets.UTF_8));
++        return gate == null ? failedOnNewFindingsByDiff(args, auditRunId, reasons) : failedOnServerGate(args, gate, reasons);
++    }
++
++    /** O veredito do gate de código novo calculado pelo servidor: reprova só se ele reprovou. */
++    static String failedOnServerGate(CliArgs args, JsonNode gate, List<String> reasons) {
++        String result = gate.path("result").asText("");
++        if ("SEM_BASE".equals(result)) {
++            System.out.println("\n--fail-on-new ignorado: primeira auditoria desta branch (sem base de comparação).");
++            return null;
++        }
++        if (!"REPROVADO".equals(result)) {
++            return null;
++        }
++        JsonNode blocking = gate.path("blocking");
++        String threshold = gate.path("threshold").asText(args.failOnNew);
++        String worst = ExitCodes.worstAtLeast(blocking, threshold);
++        fail(reasons, String.format("%d finding(s) NOVO(S) com severidade %s ou maior (gate de código novo: %d novo(s), %d legado(s)); o mais grave é %s",
++                blocking.size(), threshold, gate.path("newCount").asInt(), gate.path("legacyCount").asInt(), worst));
++        // Reprovado sem achado legível (resposta inesperada): reprova assim mesmo, pelo pedido.
++        return worst != null ? worst : threshold;
++    }
++
++    /** Servidor antigo, sem a rota do gate: decide pela comparação com a auditoria anterior. */
++    private String failedOnNewFindingsByDiff(CliArgs args, long auditRunId, List<String> reasons) throws Exception {
+         JsonNode diff = fetchJson(args, "/api/v1/audits/" + auditRunId + "/diff");
+         if (!diff.path("hasBaseline").asBoolean(false)) {
+             System.out.println("\n--fail-on-new ignorado: primeira auditoria desta branch (sem base de comparação).");
+@@ -322,6 +353,20 @@ public class AuditCli {
+         return objectMapper.readTree(response.body());
+     }
+ 
++    /** Como {@link #fetchJson}, mas devolve {@code null} quando a rota não existe (HTTP 404: servidor antigo). */
++    private JsonNode fetchJsonOrNull(CliArgs args, String path) throws Exception {
++        HttpRequest.Builder builder = HttpRequest.newBuilder().uri(URI.create(args.apiUrl + path)).GET();
++        addAuth(builder, args.token);
++        HttpResponse<String> response = httpClient.send(builder.build(), HttpResponse.BodyHandlers.ofString());
++        if (response.statusCode() == HTTP_NOT_FOUND) {
++            return null;
++        }
++        if (response.statusCode() != HTTP_OK) {
++            throw new IllegalStateException("Falha ao consultar " + path + " (HTTP " + response.statusCode() + ")");
++        }
++        return objectMapper.readTree(response.body());
++    }
++
+     private JsonNode fetchFindings(CliArgs args, long auditRunId) throws Exception {
+         return fetchJson(args, "/api/v1/audits/" + auditRunId + "/findings");
+     }
+diff --git a/audit-cli/src/main/java/com/sentinel/audit/cli/CliParser.java b/audit-cli/src/main/java/com/sentinel/audit/cli/CliParser.java
+index 7dba464..0159707 100644
+--- a/audit-cli/src/main/java/com/sentinel/audit/cli/CliParser.java
++++ b/audit-cli/src/main/java/com/sentinel/audit/cli/CliParser.java
+@@ -8,7 +8,8 @@ final class CliParser {
+     static final String USAGE =
+             "Uso: java -jar sentinel-audit-cli.jar --system-id <id> [--branch <branch>] [--api-url <url>]\n"
+           + "       [--api-key <chave> | env AUDIT_API_KEY] [--fail-below <score>]\n"
+-          + "       [--fail-on <CRITICAL|HIGH|MEDIUM|LOW>] [--fail-on-new <CRITICAL|HIGH|MEDIUM|LOW>]\n"
++          + "       [--fail-on <CRITICAL|HIGH|MEDIUM|LOW>]\n"
++          + "       [--fail-on-new <CRITICAL|HIGH|MEDIUM|LOW>  reprova só pelos achados novos (gate de código novo do servidor)]\n"
+           + "       [--fail-on-score-drop <pontos>  reprova se a nota cair mais que isso desde a auditoria anterior]\n"
+           + "       [--fail-below-iso <caracteristica:nota,...>  ex.: security:90,maintainability:75 (ISO/IEC 25010)]\n"
+           + "       [--iso-profile <padrao|financeiro|interno>  pesos da nota ISO ponderada]\n"
+diff --git a/audit-cli/src/test/java/com/sentinel/audit/cli/AuditCliTest.java b/audit-cli/src/test/java/com/sentinel/audit/cli/AuditCliTest.java
+index 55e47ab..300f226 100644
+--- a/audit-cli/src/test/java/com/sentinel/audit/cli/AuditCliTest.java
++++ b/audit-cli/src/test/java/com/sentinel/audit/cli/AuditCliTest.java
+@@ -31,10 +31,16 @@ class AuditCliTest {
+     private volatile String diffJson;
+     private volatile String isoJson;
+     private volatile int createStatus;
++    /** Rota do gate de código novo: 404 simula o servidor antigo, que ainda não a tem. */
++    private volatile int gateStatus;
++    private volatile String gateJson;
++    private final List<String> requests = new ArrayList<>();
+ 
+     @BeforeEach
+     void start() throws IOException {
+         createStatus = 202;
++        gateStatus = 404;
++        gateJson = "";
+         auditJson = "{\"id\":5,\"systemName\":\"Portal\",\"branch\":\"main\",\"status\":\"COMPLETED\","
+                 + "\"riskScore\":{\"overall\":80.0,\"security\":70.0,\"quality\":90.0,\"architecture\":90.0,\"dependencies\":90.0,\"observability\":90.0},"
+                 + "\"findingsSummary\":{\"CRITICAL\":0,\"HIGH\":1,\"MEDIUM\":0,\"LOW\":0,\"INFO\":0}}";
+@@ -46,12 +52,15 @@ class AuditCliTest {
+         server.createContext("/api/v1/audits", ex -> {
+             authHeaders.add(ex.getRequestHeaders().getFirst("X-API-Key") + "|" + ex.getRequestHeaders().getFirst("Authorization"));
+             String path = ex.getRequestURI().getPath();
++            requests.add(ex.getRequestMethod() + " " + ex.getRequestURI());
+             if (ex.getRequestMethod().equals("POST")) {
+                 reply(ex, createStatus, createStatus == 202 ? "{\"id\":5}" : "{\"message\":\"nao\"}");
+             } else if (path.endsWith("/findings")) {
+                 reply(ex, 200, findingsJson);
+             } else if (path.endsWith("/iso25010")) {
+                 reply(ex, 200, isoJson);
++            } else if (path.endsWith("/new-code-gate")) {
++                reply(ex, gateStatus, gateJson);
+             } else if (path.endsWith("/diff")) {
+                 reply(ex, 200, diffJson);
+             } else {
+@@ -137,6 +146,45 @@ class AuditCliTest {
+         assertEquals(0, run("--fail-on-new", "LOW"));            // sem base: não dá para dizer o que é novo
+     }
+ 
++    private static String gate(String result, String threshold, String blocking) {
++        return "{\"auditId\":5,\"result\":\"" + result + "\",\"passed\":" + !"REPROVADO".equals(result)
++                + ",\"hasBaseline\":" + !"SEM_BASE".equals(result) + ",\"threshold\":\"" + threshold
++                + "\",\"newCount\":2,\"legacyCount\":7,\"blocking\":" + blocking + "}";
++    }
++
++    @Test
++    void failOnNewUsaOVereditoDoServidorQuandoARotaExiste() {
++        gateStatus = 200;
++        gateJson = gate("REPROVADO", "HIGH", "[{\"severity\":\"CRITICAL\",\"ruleId\":\"sqli\"},{\"severity\":\"HIGH\"}]");
++        assertEquals(1, run("--fail-on-new", "HIGH"));
++        assertTrue(requests.contains("GET /api/v1/audits/5/new-code-gate?threshold=HIGH"), requests.toString());
++        assertTrue(requests.stream().noneMatch(r -> r.contains("/diff")), "com o veredito do servidor o diff não é consultado: " + requests);
++        assertEquals(13, run("--fail-on-new", "HIGH", "--severity-exit-codes"));   // o mais grave dos que barram
++
++        // O servidor é quem decide: aprovado lá é aprovado aqui, mesmo que o diff tenha um novo HIGH.
++        diffJson = "{\"hasBaseline\":true,\"baseAuditId\":4,\"newFindings\":[{\"severity\":\"CRITICAL\"}],\"persistingCount\":1}";
++        gateJson = gate("APROVADO", "HIGH", "[]");
++        assertEquals(0, run("--fail-on-new", "HIGH", "--severity-exit-codes"));
++
++        gateJson = gate("SEM_BASE", "LOW", "[]");
++        assertEquals(0, run("--fail-on-new", "LOW"));                                // primeira auditoria: não reprova
++    }
++
++    @Test
++    void failOnNewComServidorAntigoRecaiNoDiff() {
++        diffJson = "{\"hasBaseline\":true,\"baseAuditId\":4,\"newFindings\":[{\"severity\":\"CRITICAL\"}],\"persistingCount\":1}";
++        assertEquals(13, run("--fail-on-new", "MEDIUM", "--severity-exit-codes"));   // gate responde 404: rota não existe
++        assertTrue(requests.contains("GET /api/v1/audits/5/new-code-gate?threshold=MEDIUM"), requests.toString());
++        assertTrue(requests.contains("GET /api/v1/audits/5/diff"), requests.toString());
++    }
++
++    @Test
++    void failOnNewComErroNoGateDoServidorSaiComDois() {
++        gateStatus = 500;
++        gateJson = "{\"message\":\"falhou\"}";
++        assertEquals(2, run("--fail-on-new", "HIGH"));                               // erro não vira aprovação silenciosa
++    }
++
+     @Test
+     void failOnScoreDropFuncionaComoCatracaDaNota() {
+         diffJson = "{\"hasBaseline\":true,\"baseAuditId\":4,\"newFindings\":[],\"persistingCount\":1,\"scoreDelta\":-3.5}";

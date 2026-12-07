@@ -1,0 +1,52 @@
+{
+  "lacuna": "L-018",
+  "titulo": "Expor o quality gate de código novo (FindingLifecycleService.newCodeGate) numa rota em resource/ e no audit-cli; depende da L-008",
+  "area": "integracao-operacao",
+  "agente": "trabalhador-integracao-operacao-1",
+  "onda": 2,
+  "base": "5801b1a9ce505f8d8f4a130784b5de1ed0928d14",
+  "versao": "cc86bcd0dfdd",
+  "arquivos": [
+    "audit-api/src/main/java/com/sentinel/audit/resource/AuditAnalysisResource.java",
+    "audit-api/src/main/java/com/sentinel/audit/resource/SentinelOpenApiFilter.java",
+    "audit-api/src/test/java/com/sentinel/audit/resource/AuditAnalysisResourceGateTest.java",
+    "audit-cli/src/main/java/com/sentinel/audit/cli/AuditCli.java",
+    "audit-cli/src/main/java/com/sentinel/audit/cli/CliParser.java",
+    "audit-cli/src/test/java/com/sentinel/audit/cli/AuditCliTest.java"
+  ],
+  "testes": [
+    {
+      "comando": "sh /home/claude/sentinel-enxame/trabalho/L-018-harness/rodar.sh .",
+      "passou": true,
+      "codigo_saida": 0,
+      "saida_final": "OK    AuditAnalysisResourceGateTest.auditoriaInexistenteContinuaSendo404\nOK    AuditAnalysisResourceGateTest.limiteEhRepassadoSemDiferenciarMaiusculas\nOK    AuditAnalysisResourceGateTest.limiteInvalidoVira400SemConsultarOServico\nOK    AuditAnalysisResourceGateTest.reprovadoTrazOsAchadosQueBarramEAsContagens\nOK    AuditAnalysisResourceGateTest.semBaseNaoReprovaEAvisaQueNaoHaComparacao\nTestes: 5, OK: 5, falhas: 0\nPicked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Djavax.net.ssl.trustStoreType=JKS -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=33209 -Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local -Djdk.http.auth.tunneling.disabledSchemes= -Djdk.http.auth.proxying.disabledSchemes=\nPicked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock\nPicked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Djavax.net.ssl.trustStoreType=JKS -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=33209 -Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local -Djdk.http.auth.tunneling.disabledSchemes= -Djdk.http.auth.proxying.disabledSchemes=\nPicked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock"
+    },
+    {
+      "comando": "bash /home/claude/sentinel-enxame/trabalho/L-010-harness/rodar.sh .",
+      "passou": true,
+      "codigo_saida": 0,
+      "saida_final": "OK    AuditCliTest.failOnFalhaSeHouverFindingNaSeveridadeOuAcima\nOK    AuditCliTest.failOnNewComErroNoGateDoServidorSaiComDois\nOK    AuditCliTest.failOnNewComServidorAntigoRecaiNoDiff\nOK    AuditCliTest.failOnNewSoConsideraOsNovosEIgnoraPrimeiraAuditoria\nOK    AuditCliTest.failOnNewUsaOVereditoDoServidorQuandoARotaExiste\nOK    AuditCliTest.failOnScoreDropFuncionaComoCatracaDaNota\nOK    AuditCliTest.gravaSarifJunitEJson\nOK    AuditCliTest.resultadoIncompletoReprovaComCodigoQuatroSalvoAllowIncomplete\nOK    AuditCliTest.scoreAbaixoDoLimiteRetornaUm\nOK    AuditCliTest.severityExitCodesDizASeveridadeMaisGraveQueReprovou\nOK    AuditCliTest.severityExitCodesUsaOsNovosEPrevaleceSobreANota\nOK    AuditCliTest.sucessoSemLimitesRetornaZeroEEnviaAChaveNosDoisHeaders\nOK    ReportWritersTest.baseRefEPrCommentSaoLidosNaLinhaDeComando\nOK    ReportWritersTest.junitGeraXmlBemFormadoComEscape\nOK    ReportWritersTest.junitRemoveCaracteresDeControleInvalidos\nOK    ReportWritersTest.markdownDoPrMostraSoOQueContaEEscapaTextoDoRepositorio\nOK    ReportWritersTest.markdownSemProblemasEmUmaLinha\nOK    ReportWritersTest.sarifNormalizaCaminhos\nOK    ReportWritersTest.sarifTemEstruturaValidaParaCodeScanning\nOK    ReportWritersTest.shadowESuprimidosNaoDerrubamOPipeline\nOK    ReportWritersTest.vereditoDoGateNoRodapeDoComentario\nOK    ReportWritersTest.vereditoEscapaMotivosVindosDeForaELimitaALista\nOK    ExitCodesTest.cadaSeveridadeTemSeuCodigo\nOK    ExitCodesTest.codigosPorSeveridadeNaoColidemComOsDeErro\nOK    ExitCodesTest.comAOpcaoAReprovacaoPorAchadoDizASeveridadeEPrevaleceSobreOUm\nOK    ExitCodesTest.incompletoSoValeQuandoNadaReprovou\nOK    ExitCodesTest.piorSeveridadeIgnoraSombraSuprimidoEOQueFicaAbaixoDoLimite\nOK    ExitCodesTest.semAOpcaoTodaReprovacaoContinuaSendoUm\nOK    ExitCodesTest.severityExitCodesELidoNaLinhaDeComandoSemValor\nOK    ExitCodesTest.todoCodigoTemDescricao\nOK    ExitCodesTest.worseEscolheAMaisGrave\nTestes: 38, OK: 38, falhas: 0\nPicked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Djavax.net.ssl.trustStoreType=JKS -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=33209 -Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local -Djdk.http.auth.tunneling.disabledSchemes= -Djdk.http.auth.proxying.disabledSchemes=\nPicked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock\nPicked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Djavax.net.ssl.trustStoreType=JKS -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=33209 -Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local -Djdk.http.auth.tunneling.disabledSchemes= -Djdk.http.auth.proxying.disabledSchemes=\nPicked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock\nPicked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Djavax.net.ssl.trustStoreType=JKS -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=33209 -Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local -Djdk.http.auth.tunneling.disabledSchemes= -Djdk.http.auth.proxying.disabledSchemes=\nPicked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock\nPicked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Djavax.net.ssl.trustStoreType=JKS -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=33209 -Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local -Djdk.http.auth.tunneling.disabledSchemes= -Djdk.http.auth.proxying.disabledSchemes=\nPicked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock"
+    }
+  ],
+  "metricas_antes": {
+    "recall_validacao": null,
+    "falso_positivo": null,
+    "regras_sem_teste": null,
+    "duplicacao_pct": null
+  },
+  "metricas_depois": {
+    "recall_validacao": null,
+    "falso_positivo": null,
+    "regras_sem_teste": null,
+    "duplicacao_pct": null
+  },
+  "nao_verificado": [
+    "Maven/Surefire real do audit-api e do audit-cli (Maven Central bloqueado: 403 no proxy); testes rodaram com javac + shim de JUnit, Jupiter real não executado",
+    "Rota GET /api/v1/audits/{id}/new-code-gate num Quarkus real (CDI, serialização JSON, DomainExceptionMapper 400/404, ApiKeyFilter/OIDC); no harness AuditReports, AuditStatusViews, AuditInsights, repositórios e anotações JAX-RS/OpenAPI são stubs",
+    "Contrato OpenAPI (ApiContractCheckTest/SentinelOpenApiFilterTest) com a rota nova: depende do documento gerado pelo Quarkus",
+    "Métricas do enxame (recall/falso positivo): Semgrep ausente; a mudança não toca regras, então não se espera variação",
+    "PMD/Checkstyle/Spotless do build não executados",
+    "Documentação docs/referencia/auditoria-e-api.md não atualizada (fora da área integracao-operacao)"
+  ],
+  "criada_em": "2026-12-04T16:59:15.642350+00:00"
+}

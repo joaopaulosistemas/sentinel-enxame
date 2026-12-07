@@ -1,0 +1,31 @@
+{
+  "lacuna": "L-012",
+  "branch": "enxame/L-012",
+  "base": "70677b7377184c1cece827b55b7feee02181936a",
+  "head": "030d1ce414f7e8621ad8d22f243b02e2c54a8b0b",
+  "aplicadas": [
+    "L-007",
+    "L-012"
+  ],
+  "ja_na_main": [],
+  "pr": {
+    "numero": 416,
+    "url": "https://github.com/joaopaulosistemas/sentinel/pull/416"
+  },
+  "em": "2026-12-05T04:22:19.117680+00:00",
+  "veredito": "nao-vale",
+  "detalhe": {
+    "veredito": "nao-vale",
+    "motivos": [
+      "CI do PR terminou como failure"
+    ],
+    "ganhos": []
+  },
+  "ci": {
+    "execucao": 47478302667,
+    "status": "completed",
+    "conclusao": "failure"
+  },
+  "verificado_em": "2026-12-05T04:53:49.514111+00:00",
+  "comentado_em_head": "030d1ce414f7e8621ad8d22f243b02e2c54a8b0b"
+}

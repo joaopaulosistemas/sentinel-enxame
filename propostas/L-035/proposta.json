@@ -1,0 +1,36 @@
+{
+  "lacuna": "L-035",
+  "titulo": "AuditRetentionJob.purge (apaga auditorias antigas, ação destrutiva) sem teste: AuditRetentionJobTest em memória cobrindo days<=0 não apaga nada, as keep mais recentes de cada sistema ficam, só as vencidas são apagadas e sistemas diferentes são tratados separadamente",
+  "area": "backend-qualidade",
+  "agente": "trabalhador-backend-qualidade-2",
+  "onda": 3,
+  "base": "c1ee9555cd0dc6dbd144a267729ac1cb99cfa677",
+  "versao": "f79364ed00ad",
+  "arquivos": [
+    "audit-api/src/test/java/com/sentinel/audit/service/AuditRetentionJobTest.java"
+  ],
+  "testes": [
+    {
+      "comando": "sh /home/claude/sentinel-enxame/trabalho/L-035-harness/rodar.sh /home/claude/sentinel-enxame/trabalho/L-035",
+      "passou": true,
+      "codigo_saida": 0,
+      "saida_final": "OK    AuditRetentionJobTest.semDiasConfiguradosNaoApagaNadaNemConsultaOBanco\nOK    AuditRetentionJobTest.asKeepMaisRecentesDeCadaSistemaFicamMesmoVencidas\nOK    AuditRetentionJobTest.soAsVencidasSaoApagadas\nOK    AuditRetentionJobTest.auditoriaEmAndamentoNuncaEApagadaMesmoVelha\nOK    AuditRetentionJobTest.sistemasDiferentesSaoTratadosSeparadamente\nOK    AuditRetentionJobTest.cadaSistemaPreservaAsSuasProprias\nOK    AuditRetentionJobTest.keepZeroOuNegativoAindaPreservaAMaisRecente\nOK    AuditRetentionJobTest.semSistemasOuSemAuditoriasNaoApagaNada\nOK    AuditRetentionJobTest.auditoriaDeSistemaForaDaListaNaoEApagada\n9 passaram, 0 falharam\nPicked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Djavax.net.ssl.trustStoreType=JKS -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=37263 -Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local -Djdk.http.auth.tunneling.disabledSchemes= -Djdk.http.auth.proxying.disabledSchemes=\nPicked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock\nPicked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Djavax.net.ssl.trustStoreType=JKS -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=37263 -Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local -Djdk.http.auth.tunneling.disabledSchemes= -Djdk.http.auth.proxying.disabledSchemes=\nPicked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock"
+    }
+  ],
+  "metricas_antes": {
+    "recall_validacao": null,
+    "falso_positivo": null,
+    "regras_sem_teste": null,
+    "duplicacao_pct": null
+  },
+  "metricas_depois": {
+    "recall_validacao": null,
+    "falso_positivo": null,
+    "regras_sem_teste": null,
+    "duplicacao_pct": null
+  },
+  "nao_verificado": [
+    "Maven/JUnit 5/Quarkus reais não rodaram: o teste foi compilado e executado com javac, stubs mínimos de JPA/CDI/Panache/JUnit e um executor próprio (harness L-035-harness sobre os stubs da L-009). @Vetoed contra bean ambíguo só se confirma num build Quarkus real. Sem métricas de recall/falso positivo (mudança só de teste)."
+  ],
+  "criada_em": "2026-12-06T07:53:43.882519+00:00"
+}

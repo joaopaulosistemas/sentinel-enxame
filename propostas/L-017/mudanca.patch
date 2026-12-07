@@ -1,0 +1,134 @@
+diff --git a/audit-rules/packs/core-security/rules/sentinel-injection.yml b/audit-rules/packs/core-security/rules/sentinel-injection.yml
+index ddf56e9..98bccce 100644
+--- a/audit-rules/packs/core-security/rules/sentinel-injection.yml
++++ b/audit-rules/packs/core-security/rules/sentinel-injection.yml
+@@ -85,8 +85,32 @@ rules:
+           - pattern-either:
+               - pattern: Runtime.getRuntime().exec($CMD, ...)
+               - pattern: new ProcessBuilder($CMD, ...)
++          # lista ou vetor de argumentos (new ProcessBuilder(argList), exec(args)): o executável é o 1º elemento, que esta
++          # regra não enxerga, e texto concatenado dentro da lista é um argumento, não um comando de shell. Com
++          # --taint-intrafile o dado que entra na lista (argList.add("echo " + x)) chega aqui; quem trata lista é
++          # sentinel-command-injection-requisicao, e vetor com "-c" é do sentinel-command-injection-shell.
++          - pattern-not: new ProcessBuilder((List<String> $L), ...)
++          - pattern-not: new ProcessBuilder((java.util.List<String> $L), ...)
++          - pattern-not: new ProcessBuilder((String[] $A), ...)
++          - pattern-not: Runtime.getRuntime().exec((String[] $A), ...)
++          - pattern-not: new ProcessBuilder(new String[]{...})
++          - pattern-not: Runtime.getRuntime().exec(new String[]{...})
++          - pattern-not: new ProcessBuilder(Arrays.asList(...))
++          - pattern-not: new ProcessBuilder(java.util.Arrays.asList(...))
++          - pattern-not: new ProcessBuilder(List.of(...))
++          - pattern-not: new ProcessBuilder(java.util.List.of(...))
+           # só o executável (1º argumento) importa: concatenar um argumento de lista ("refs/heads/" + branch) não é shell
+           - focus-metavariable: $CMD
++      # lista ou vetor escrito no próprio local: o 1º elemento é visível e, se for texto concatenado, é o executável
++      - patterns:
++          - pattern-either:
++              - pattern: Runtime.getRuntime().exec(new String[]{$CMD, ...})
++              - pattern: new ProcessBuilder(new String[]{$CMD, ...})
++              - pattern: new ProcessBuilder(Arrays.asList($CMD, ...))
++              - pattern: new ProcessBuilder(java.util.Arrays.asList($CMD, ...))
++              - pattern: new ProcessBuilder(List.of($CMD, ...))
++              - pattern: new ProcessBuilder(java.util.List.of($CMD, ...))
++          - focus-metavariable: $CMD
+     message: >
+       Possível Command Injection (OWASP A03): comando do sistema operacional montado com valor variável.
+       Valide contra uma lista de permitidos e passe argumentos como lista, nunca como texto concatenado.
+@@ -341,7 +365,9 @@ rules:
+           - pattern: $O.$F(...)
+           - metavariable-regex:
+               metavariable: $F
+-              regex: (?i)^(escape|sanitize|encode)\w*$
++              # escape ou codificação específica de LDAP (ESAPI encodeForLDAP/encodeForDN, Encode.forLdap, LdapEncoder.filterEncode/nameEncode).
++              # "encode" sozinho não vale: Base64.encodeBase64 e URLEncoder.encode só mudam a representação e o valor segue do usuário
++              regex: (?i)^((escape|sanitize)\w*|encode\w*(ldap|filter|dn)\w*|forLdap\w*|filterEncode|nameEncode)$
+     message: >
+       Possível LDAP Injection (OWASP A03): filtro LDAP montado por concatenação.
+       Escape os valores (RFC 4515) ou use filtros parametrizados do JNDI.
+@@ -403,7 +429,8 @@ rules:
+           - pattern: $O.$F(...)
+           - metavariable-regex:
+               metavariable: $F
+-              regex: (?i)^(escape|sanitize|encode)\w*$
++              # escape ou codificação específica de XPath (ESAPI encodeForXPath, Encode.forXPath); "encode" sozinho não vale (Base64, URL)
++              regex: (?i)^((escape|sanitize)\w*|encode\w*xpath\w*|forXPath\w*)$
+     message: >
+       Possível XPath Injection (OWASP A03): expressão XPath montada por concatenação.
+       Use XPathVariableResolver (consultas parametrizadas) em vez de concatenar valores.
+diff --git a/audit-rules/packs/core-security/tests/sentinel-injection.java b/audit-rules/packs/core-security/tests/sentinel-injection.java
+index 9c561aa..7e2c61b 100644
+--- a/audit-rules/packs/core-security/tests/sentinel-injection.java
++++ b/audit-rules/packs/core-security/tests/sentinel-injection.java
+@@ -453,3 +453,71 @@ class SqlConcatenadoExecutado {
+         cipher.update("select the best from " + MAX_ID);
+     }
+ }
++
++// L-017: comportamento com --taint-intrafile (o dado segue de um método para outro do mesmo arquivo).
++class TaintIntrafileInjecao {
++    // Lista de argumentos: o executável é o 1º elemento e a regra genérica (concatenação) não o enxerga; o texto
++    // concatenado dentro da lista é um argumento, não um comando de shell. Quem trata lista é sentinel-command-injection-requisicao.
++    void comandoComListaDeArgumentos(String host) throws Exception {
++        java.util.List<String> argList = new java.util.ArrayList<String>();
++        argList.add("ping");
++        argList.add("echo " + host);
++        // ok: sentinel-command-injection
++        new ProcessBuilder(argList);
++    }
++
++    void comandoComVetorDeArgumentos(String host) throws Exception {
++        String[] args = {"ping", "echo " + host};
++        // ok: sentinel-command-injection
++        new ProcessBuilder(args);
++    }
++
++    // O texto concatenado como executável (sozinho ou como 1º elemento de uma lista/vetor escrito no local) continua apontado.
++    void comandoConcatenadoContinuaApontado(String host) throws Exception {
++        // ruleid: sentinel-command-injection
++        new ProcessBuilder("ping " + host);
++        // ruleid: sentinel-command-injection
++        new ProcessBuilder(new String[] {"ping " + host});
++        // ruleid: sentinel-command-injection
++        Runtime.getRuntime().exec(new String[] {"ping " + host, "-c"});
++        // ruleid: sentinel-command-injection
++        new ProcessBuilder(java.util.Arrays.asList("ping " + host, "-c"));
++        // ok: sentinel-command-injection
++        new ProcessBuilder(new String[] {"ping", "echo " + host});
++        // ok: sentinel-command-injection
++        new ProcessBuilder(java.util.Arrays.asList("ping", "echo " + host));
++    }
++
++    // Base64, URL e afins só mudam a representação: o valor continua vindo do usuário.
++    void ldapBase64NaoEscapa(javax.naming.directory.DirContext ctx, String usuario) throws Exception {
++        String codificado = new String(org.apache.commons.codec.binary.Base64.encodeBase64(usuario.getBytes()));
++        // ruleid: sentinel-ldap-injection
++        ctx.search("ou=pessoas", "(uid=" + codificado + ")", null);
++    }
++
++    void ldapEscapadoNaoEhApontado(javax.naming.directory.DirContext ctx, String usuario) throws Exception {
++        String seguro = org.owasp.esapi.ESAPI.encoder().encodeForLDAP(usuario);
++        // ok: sentinel-ldap-injection
++        ctx.search("ou=pessoas", "(uid=" + seguro + ")", null);
++        // ok: sentinel-ldap-injection
++        ctx.search("ou=pessoas", "(uid=" + LdapUtils.escapeFilter(usuario) + ")", null);
++    }
++
++    void xpathBase64NaoEscapa(javax.xml.xpath.XPath xpath, org.w3c.dom.Document doc, String nome) throws Exception {
++        String codificado = new String(org.apache.commons.codec.binary.Base64.encodeBase64(nome.getBytes()));
++        // ruleid: sentinel-xpath-injection
++        xpath.evaluate("//usuario[nome='" + codificado + "']", doc);
++    }
++
++    void xpathEscapadoNaoEhApontado(javax.xml.xpath.XPath xpath, org.w3c.dom.Document doc, String nome) throws Exception {
++        String seguro = org.owasp.esapi.ESAPI.encoder().encodeForXPath(nome);
++        // ok: sentinel-xpath-injection
++        xpath.evaluate("//usuario[nome='" + seguro + "']", doc);
++    }
++
++    static class LdapUtils {
++        static String escapeFilter(String valor) {
++            return valor.replace("*", "\\2a");
++        }
++    }
++}

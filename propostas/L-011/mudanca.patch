@@ -1,0 +1,483 @@
+diff --git a/deploy/helm/sentinel/Chart.yaml b/deploy/helm/sentinel/Chart.yaml
+index 7bff6ab..c430b16 100644
+--- a/deploy/helm/sentinel/Chart.yaml
++++ b/deploy/helm/sentinel/Chart.yaml
+@@ -2,5 +2,5 @@ apiVersion: v2
+ name: sentinel
+ description: Sentinel Audit Tool — API, dashboard e (opcionalmente) PostgreSQL
+ type: application
+-version: 0.1.0
++version: 0.2.0
+ appVersion: "12.132.0"
+diff --git a/deploy/helm/sentinel/templates/_helpers.tpl b/deploy/helm/sentinel/templates/_helpers.tpl
+index 7f5b15e..c2ea490 100644
+--- a/deploy/helm/sentinel/templates/_helpers.tpl
++++ b/deploy/helm/sentinel/templates/_helpers.tpl
+@@ -4,3 +4,26 @@
+ {{- define "sentinel.dbUrl" -}}
+ {{- if .Values.database.internal -}}jdbc:postgresql://{{ .Release.Name }}-postgres:5432/sentinel_audit{{- else -}}{{ required "database.url é obrigatório quando database.internal=false" .Values.database.url }}{{- end -}}
+ {{- end -}}
++{{- /*
++Referência da imagem. Recebe (dict "image" "repo:tag" "digest" "sha256:..." "campo" "api.image").
++Com digest: repo:tag@sha256:... (o conteúdo fica fixo). Sem digest: exige tag fixa, nunca :latest.
++*/ -}}
++{{- define "sentinel.image" -}}
++{{- $imagem := required (printf "%s é obrigatório" .campo) .image -}}
++{{- $digest := .digest | default "" -}}
++{{- if $digest -}}
++{{- if not (regexMatch "^sha256:[a-f0-9]{64}$" $digest) -}}
++{{- fail (printf "%sDigest inválido: use sha256:<64 hex minúsculos>, recebido %q" .campo $digest) -}}
++{{- end -}}
++{{- printf "%s@%s" $imagem $digest -}}
++{{- else -}}
++{{- $nome := regexReplaceAll "^.*/" $imagem "" -}}
++{{- if not (contains ":" $nome) -}}
++{{- fail (printf "%s sem tag (%s): use uma tag fixa ou preencha %sDigest" .campo $imagem .campo) -}}
++{{- end -}}
++{{- if hasSuffix ":latest" $imagem -}}
++{{- fail (printf "%s usa :latest (%s): use uma tag fixa ou preencha %sDigest" .campo $imagem .campo) -}}
++{{- end -}}
++{{- $imagem -}}
++{{- end -}}
++{{- end -}}
+diff --git a/deploy/helm/sentinel/templates/api.yaml b/deploy/helm/sentinel/templates/api.yaml
+index e8451d2..29ea552 100644
+--- a/deploy/helm/sentinel/templates/api.yaml
++++ b/deploy/helm/sentinel/templates/api.yaml
+@@ -10,9 +10,16 @@ spec:
+     metadata:
+       labels: { app: {{ .Release.Name }}-api }
+     spec:
++      {{- with .Values.api.podSecurityContext }}
++      securityContext: {{- toYaml . | nindent 8 }}
++      {{- end }}
+       containers:
+         - name: api
+-          image: {{ .Values.api.image | quote }}
++          image: {{ include "sentinel.image" (dict "image" .Values.api.image "digest" .Values.api.imageDigest "campo" "api.image") | quote }}
++          imagePullPolicy: {{ .Values.api.imagePullPolicy | default "IfNotPresent" }}
++          {{- with .Values.api.securityContext }}
++          securityContext: {{- toYaml . | nindent 12 }}
++          {{- end }}
+           ports:
+             - containerPort: 8080
+           env:
+@@ -34,14 +41,11 @@ spec:
+             {{- range $k, $v := .Values.api.env }}
+             - { name: {{ $k }}, value: {{ $v | quote }} }
+             {{- end }}
+-          readinessProbe:
+-            httpGet: { path: /api/v1/health, port: 8080 }
+-            initialDelaySeconds: 20
+-            periodSeconds: 10
+-          livenessProbe:
+-            httpGet: { path: /api/v1/health, port: 8080 }
+-            initialDelaySeconds: 60
+-            periodSeconds: 20
++          {{- with .Values.api.probes.startup }}
++          startupProbe: {{- toYaml . | nindent 12 }}
++          {{- end }}
++          readinessProbe: {{- toYaml (required "api.probes.readiness é obrigatório" .Values.api.probes.readiness) | nindent 12 }}
++          livenessProbe: {{- toYaml (required "api.probes.liveness é obrigatório" .Values.api.probes.liveness) | nindent 12 }}
+           resources: {{- toYaml .Values.api.resources | nindent 12 }}
+           volumeMounts:
+             - { name: clones, mountPath: /tmp/sentinel-audit-clones }
+diff --git a/deploy/helm/sentinel/templates/dashboard.yaml b/deploy/helm/sentinel/templates/dashboard.yaml
+index 3ed4678..7c1e983 100644
+--- a/deploy/helm/sentinel/templates/dashboard.yaml
++++ b/deploy/helm/sentinel/templates/dashboard.yaml
+@@ -10,19 +10,20 @@ spec:
+     metadata:
+       labels: { app: {{ .Release.Name }}-dashboard }
+     spec:
++      {{- with .Values.dashboard.podSecurityContext }}
++      securityContext: {{- toYaml . | nindent 8 }}
++      {{- end }}
+       containers:
+         - name: dashboard
+-          image: {{ .Values.dashboard.image | quote }}
++          image: {{ include "sentinel.image" (dict "image" .Values.dashboard.image "digest" .Values.dashboard.imageDigest "campo" "dashboard.image") | quote }}
++          imagePullPolicy: {{ .Values.dashboard.imagePullPolicy | default "IfNotPresent" }}
++          {{- with .Values.dashboard.securityContext }}
++          securityContext: {{- toYaml . | nindent 12 }}
++          {{- end }}
+           ports:
+             - containerPort: 8080
+-          readinessProbe:
+-            httpGet: { path: /index.html, port: 8080 }
+-            initialDelaySeconds: 3
+-            periodSeconds: 10
+-          livenessProbe:
+-            httpGet: { path: /index.html, port: 8080 }
+-            initialDelaySeconds: 10
+-            periodSeconds: 20
++          readinessProbe: {{- toYaml (required "dashboard.probes.readiness é obrigatório" .Values.dashboard.probes.readiness) | nindent 12 }}
++          livenessProbe: {{- toYaml (required "dashboard.probes.liveness é obrigatório" .Values.dashboard.probes.liveness) | nindent 12 }}
+           resources: {{- toYaml .Values.dashboard.resources | nindent 12 }}
+           env:
+             - { name: API_UPSTREAM, value: "http://{{ .Release.Name }}-api:8080" }
+diff --git a/deploy/helm/sentinel/templates/postgres.yaml b/deploy/helm/sentinel/templates/postgres.yaml
+index d6f8433..6644d79 100644
+--- a/deploy/helm/sentinel/templates/postgres.yaml
++++ b/deploy/helm/sentinel/templates/postgres.yaml
+@@ -12,9 +12,16 @@ spec:
+     metadata:
+       labels: { app: {{ .Release.Name }}-postgres }
+     spec:
++      {{- with .Values.database.podSecurityContext }}
++      securityContext: {{- toYaml . | nindent 8 }}
++      {{- end }}
+       containers:
+         - name: postgres
+-          image: docker.io/postgres:16-alpine
++          image: {{ include "sentinel.image" (dict "image" (.Values.database.image | default "docker.io/postgres:16-alpine") "digest" .Values.database.imageDigest "campo" "database.image") | quote }}
++          imagePullPolicy: {{ .Values.database.imagePullPolicy | default "IfNotPresent" }}
++          {{- with .Values.database.securityContext }}
++          securityContext: {{- toYaml . | nindent 12 }}
++          {{- end }}
+           ports:
+             - containerPort: 5432
+           env:
+@@ -24,6 +31,18 @@ spec:
+             - { name: PGDATA, value: /var/lib/postgresql/data/pgdata }
+           readinessProbe:
+             exec: { command: ["pg_isready", "-U", {{ .Values.database.user | quote }}, "-d", "sentinel_audit"] }
++            periodSeconds: 10
++            timeoutSeconds: 5
++            failureThreshold: 3
++          livenessProbe:
++            exec: { command: ["pg_isready", "-U", {{ .Values.database.user | quote }}, "-d", "sentinel_audit"] }
++            initialDelaySeconds: 30
++            periodSeconds: 20
++            timeoutSeconds: 5
++            failureThreshold: 6
++          {{- with .Values.database.resources }}
++          resources: {{- toYaml . | nindent 12 }}
++          {{- end }}
+           volumeMounts:
+             - { name: data, mountPath: /var/lib/postgresql/data }
+   volumeClaimTemplates:
+diff --git a/deploy/helm/sentinel/values.yaml b/deploy/helm/sentinel/values.yaml
+index 5df381b..ac45fa7 100644
+--- a/deploy/helm/sentinel/values.yaml
++++ b/deploy/helm/sentinel/values.yaml
+@@ -1,19 +1,74 @@
+ # Valores padrão do chart Sentinel. Sobrescreva com -f meus-valores.yaml ou --set.
++# Imagens: "repositorio:tag" com tag fixa (nunca :latest). Para fixar por digest, preencha imageDigest (sha256:<64 hex>):
++# a referência vira repositorio:tag@sha256:..., e o Kubernetes baixa exatamente aquele conteúdo (a tag fica só como rótulo).
++# Pegue o digest com: docker buildx imagetools inspect <registry>/sentinel-audit-api:<tag>  (ou crane digest).
++# O chart recusa renderizar imagem sem tag ou com :latest quando não há digest, e digest fora do formato.
++
+ api:
+   image: sentinel-audit-api:12.132.0        # tag fixa (nunca :latest); publique a imagem no seu registry com esta tag
++  imageDigest: ""                         # opcional: sha256:<64 hex>; fixa a imagem por conteúdo
++  imagePullPolicy: IfNotPresent
+   replicas: 1                             # >1 exige o agendador desligado em todas menos uma réplica (ver README)
+   resources:
+     requests: { cpu: 500m, memory: 1Gi }
+     limits: { cpu: "2", memory: 3Gi }     # sem limite de CPU, as ferramentas externas de uma auditoria podem tomar o nó todo
+   cloneVolumeSize: 5Gi
+   env: {}                                 # variáveis extras (OSV_ENABLED, TRIVY_ENABLED, CLEANCODE_*, ...)
++  probes:
++    # A API roda o Flyway e carrega os pacotes de regras no start: a startup dá até 5 min (30 x 10 s)
++    # antes de a liveness valer, sem atrasar a readiness de quem sobe rápido.
++    startup:
++      httpGet: { path: /api/v1/health, port: 8080 }
++      periodSeconds: 10
++      timeoutSeconds: 5
++      failureThreshold: 30
++    readiness:
++      httpGet: { path: /api/v1/health, port: 8080 }
++      periodSeconds: 10
++      timeoutSeconds: 5
++      failureThreshold: 3
++    liveness:
++      httpGet: { path: /api/v1/health, port: 8080 }
++      periodSeconds: 20
++      timeoutSeconds: 5
++      failureThreshold: 3
++  # A imagem roda como o usuário "audit" (nome, sem UID fixo); o Kubernetes só confere runAsNonRoot com UID numérico.
++  # Sabendo o UID da sua imagem (docker run --rm --entrypoint id <imagem> -u), acrescente runAsUser e runAsNonRoot: true.
++  podSecurityContext:
++    seccompProfile: { type: RuntimeDefault }
++  securityContext:
++    allowPrivilegeEscalation: false
++    capabilities: { drop: [ALL] }
+ 
+ dashboard:
+   image: sentinel-audit-dashboard:12.132.0   # idem; a imagem roda como usuário sem privilégios na porta 8080
++  imageDigest: ""
++  imagePullPolicy: IfNotPresent
+   replicas: 1
+   resources:
+     requests: { cpu: 50m, memory: 64Mi }
+     limits: { cpu: 250m, memory: 128Mi }
++  probes:
++    readiness:
++      httpGet: { path: /index.html, port: 8080 }
++      initialDelaySeconds: 3
++      periodSeconds: 10
++      timeoutSeconds: 3
++      failureThreshold: 3
++    liveness:
++      httpGet: { path: /index.html, port: 8080 }
++      initialDelaySeconds: 10
++      periodSeconds: 20
++      timeoutSeconds: 3
++      failureThreshold: 3
++  podSecurityContext:                       # nginx-unprivileged: UID/GID 101
++    runAsNonRoot: true
++    runAsUser: 101
++    runAsGroup: 101
++    seccompProfile: { type: RuntimeDefault }
++  securityContext:
++    allowPrivilegeEscalation: false
++    capabilities: { drop: [ALL] }
+ 
+ # Segredos. Prefira existingSecret (criado por você/External Secrets) a colocar valores aqui.
+ secrets:
+@@ -28,6 +83,21 @@ database:
+   url: ""                                 # jdbc:postgresql://host:5432/sentinel_audit (obrigatório se internal=false)
+   user: sentinel_audit
+   storage: 10Gi
++  image: docker.io/postgres:16-alpine
++  imageDigest: ""                         # opcional: sha256:<64 hex>
++  imagePullPolicy: IfNotPresent
++  resources:
++    requests: { cpu: 100m, memory: 256Mi }
++    limits: { cpu: "1", memory: 1Gi }
++  podSecurityContext:                       # postgres:*-alpine: usuário postgres = UID/GID 70; fsGroup deixa o volume gravável
++    runAsNonRoot: true
++    runAsUser: 70
++    runAsGroup: 70
++    fsGroup: 70
++    seccompProfile: { type: RuntimeDefault }
++  securityContext:
++    allowPrivilegeEscalation: false
++    capabilities: { drop: [ALL] }
+ 
+ # Pacotes de regras
+ packs:
+@@ -60,6 +130,3 @@ ingress:
+   className: ""
+   host: sentinel.exemplo.com
+   tls: { enabled: false, secretName: "" }
+-
+-securityContext:
+-  runAsNonRoot: true
+diff --git a/deploy/helm/testes/test_chart_helm.py b/deploy/helm/testes/test_chart_helm.py
+new file mode 100644
+index 0000000..df5a936
+--- /dev/null
++++ b/deploy/helm/testes/test_chart_helm.py
+@@ -0,0 +1,210 @@
++"""Testes do chart Helm do Sentinel (deploy/helm/sentinel).
++
++Rodar da raiz do repositório:  python -m unittest discover -s deploy/helm/testes
++- Os testes estáticos leem values.yaml e os templates (precisam só do PyYAML, já em scripts/requirements-ci.txt).
++- Os testes de renderização usam o helm (HELM=/caminho ou helm no PATH) e são pulados sem ele.
++- A validação de esquema usa o kubeconform (KUBECONFORM=/caminho ou no PATH); sem ele, é pulada.
++  KUBECONFORM_K8S escolhe a versão do Kubernetes (padrão 1.30.0).
++"""
++import os
++import re
++import shutil
++import subprocess
++import tempfile
++import unittest
++from pathlib import Path
++
++import yaml
++
++RAIZ = Path(__file__).resolve().parents[3]
++CHART = RAIZ / "deploy" / "helm" / "sentinel"
++DIGEST = "sha256:" + "0123456789abcdef" * 4
++BASE = ["--set", "secrets.dbPassword=ci"]
++COMPONENTES = ("api", "dashboard", "database")
++
++
++def _ferramenta(variavel, nome):
++    return os.environ.get(variavel) or shutil.which(nome)
++
++
++HELM = _ferramenta("HELM", "helm")
++KUBECONFORM = _ferramenta("KUBECONFORM", "kubeconform")
++
++
++def _values():
++    return yaml.safe_load((CHART / "values.yaml").read_text(encoding="utf-8"))
++
++
++def _template(*extra):
++    return subprocess.run([HELM, "template", "sentinel", str(CHART), *BASE, *extra],
++                          capture_output=True, text=True, cwd=RAIZ)
++
++
++def _renderizar(*extra):
++    r = _template(*extra)
++    if r.returncode != 0:
++        raise AssertionError(f"helm template falhou: {r.stderr}")
++    return r.stdout, [d for d in yaml.safe_load_all(r.stdout) if d]
++
++
++def _conteineres(docs):
++    for d in docs:
++        if d.get("kind") in ("Deployment", "StatefulSet"):
++            pod = d["spec"]["template"]["spec"]
++            for c in pod["containers"]:
++                yield d["metadata"]["name"], pod, c
++
++
++class ValoresPadraoTest(unittest.TestCase):
++    """O que vale sem renderizar: os padrões de values.yaml."""
++
++    def test_todo_componente_tem_requests_e_limits_de_cpu_e_memoria(self):
++        v = _values()
++        for comp in COMPONENTES:
++            res = v[comp].get("resources") or {}
++            for tipo in ("requests", "limits"):
++                for recurso in ("cpu", "memory"):
++                    with self.subTest(componente=comp, tipo=tipo, recurso=recurso):
++                        self.assertIn(recurso, res.get(tipo) or {})
++
++    def test_imagens_tem_tag_fixa_e_campo_de_digest_opcional(self):
++        v = _values()
++        for comp in COMPONENTES:
++            with self.subTest(componente=comp):
++                imagem = v[comp]["image"]
++                nome = imagem.rsplit("/", 1)[-1]
++                self.assertIn(":", nome, "imagem sem tag")
++                self.assertFalse(imagem.endswith(":latest"))
++                self.assertIn("imageDigest", v[comp])
++                self.assertEqual(v[comp]["imageDigest"], "", "digest padrão vazio (tag como alternativa)")
++
++    def test_formato_das_tags_continua_o_que_sincronizar_versao_espera(self):
++        texto = (CHART / "values.yaml").read_text(encoding="utf-8")
++        self.assertRegex(texto, r"image: sentinel-audit-api:[\w.\-]+")
++        self.assertRegex(texto, r"image: sentinel-audit-dashboard:[\w.\-]+")
++
++    def test_probes_da_api_e_do_painel_sao_configuraveis(self):
++        v = _values()
++        self.assertIn("startup", v["api"]["probes"])
++        for comp in ("api", "dashboard"):
++            for probe in ("readiness", "liveness"):
++                with self.subTest(componente=comp, probe=probe):
++                    p = v[comp]["probes"][probe]
++                    self.assertIn("httpGet", p)
++                    self.assertIn("timeoutSeconds", p)
++
++    def test_conteineres_sem_escalada_de_privilegio(self):
++        v = _values()
++        for comp in COMPONENTES:
++            with self.subTest(componente=comp):
++                sc = v[comp]["securityContext"]
++                self.assertIs(sc["allowPrivilegeEscalation"], False)
++                self.assertEqual(sc["capabilities"]["drop"], ["ALL"])
++                self.assertEqual(v[comp]["podSecurityContext"]["seccompProfile"]["type"], "RuntimeDefault")
++
++    def test_templates_nao_tem_imagem_literal(self):
++        for nome in ("api.yaml", "dashboard.yaml", "postgres.yaml"):
++            with self.subTest(template=nome):
++                texto = (CHART / "templates" / nome).read_text(encoding="utf-8")
++                for linha in texto.splitlines():
++                    if re.match(r"\s*image:", linha):
++                        self.assertIn('include "sentinel.image"', linha)
++
++
++@unittest.skipUnless(HELM, "helm ausente (defina HELM ou ponha no PATH)")
++class RenderizacaoTest(unittest.TestCase):
++
++    def test_todo_conteiner_tem_probes_e_limites(self):
++        _, docs = _renderizar()
++        vistos = 0
++        for dono, _, c in _conteineres(docs):
++            vistos += 1
++            with self.subTest(recurso=dono):
++                self.assertIn("readinessProbe", c)
++                self.assertIn("livenessProbe", c)
++                for recurso in ("cpu", "memory"):
++                    self.assertIn(recurso, c["resources"]["limits"])
++                    self.assertIn(recurso, c["resources"]["requests"])
++                self.assertIs(c["securityContext"]["allowPrivilegeEscalation"], False)
++        self.assertEqual(vistos, 3, "api, dashboard e postgres")
++
++    def test_api_tem_startup_probe_no_health(self):
++        _, docs = _renderizar()
++        api = next(c for dono, _, c in _conteineres(docs) if dono == "sentinel-api")
++        self.assertEqual(api["startupProbe"]["httpGet"]["path"], "/api/v1/health")
++
++    def test_painel_roda_como_nao_root(self):
++        _, docs = _renderizar()
++        pod = next(p for dono, p, _ in _conteineres(docs) if dono == "sentinel-dashboard")
++        self.assertIs(pod["securityContext"]["runAsNonRoot"], True)
++        self.assertEqual(pod["securityContext"]["runAsUser"], 101)
++
++    def test_sem_digest_usa_a_tag(self):
++        _, docs = _renderizar()
++        imagens = {dono: c["image"] for dono, _, c in _conteineres(docs)}
++        self.assertTrue(imagens["sentinel-api"].startswith("sentinel-audit-api:"))
++        self.assertNotIn("@", "".join(imagens.values()))
++
++    def test_digest_fixa_a_imagem_de_cada_componente(self):
++        _, docs = _renderizar("--set", f"api.imageDigest={DIGEST}", "--set", f"dashboard.imageDigest={DIGEST}",
++                              "--set", f"database.imageDigest={DIGEST}")
++        for dono, _, c in _conteineres(docs):
++            with self.subTest(recurso=dono):
++                self.assertTrue(c["image"].endswith("@" + DIGEST), c["image"])
++
++    def test_digest_invalido_e_recusado(self):
++        for ruim in ("sha256:abc", "md5:" + "0" * 32, "sha256:" + "A" * 64):
++            with self.subTest(digest=ruim):
++                r = _template("--set", f"api.imageDigest={ruim}")
++                self.assertNotEqual(r.returncode, 0)
++                self.assertIn("api.imageDigest", r.stderr)
++
++    def test_latest_ou_sem_tag_sem_digest_e_recusado(self):
++        for ruim in ("registro.local/sentinel-audit-api:latest", "registro.local:5000/sentinel-audit-api"):
++            with self.subTest(imagem=ruim):
++                r = _template("--set", f"api.image={ruim}")
++                self.assertNotEqual(r.returncode, 0)
++                self.assertIn("api.image", r.stderr)
++
++    def test_latest_com_digest_e_aceito(self):
++        _, docs = _renderizar("--set", "api.image=registro.local/sentinel-audit-api:latest",
++                              "--set", f"api.imageDigest={DIGEST}")
++        api = next(c for dono, _, c in _conteineres(docs) if dono == "sentinel-api")
++        self.assertEqual(api["image"], f"registro.local/sentinel-audit-api:latest@{DIGEST}")
++
++    def test_banco_externo_nao_gera_postgres(self):
++        _, docs = _renderizar("--set", "database.internal=false", "--set", "database.url=jdbc:postgresql://db:5432/x")
++        self.assertNotIn("StatefulSet", [d["kind"] for d in docs])
++
++
++@unittest.skipUnless(HELM and KUBECONFORM, "helm ou kubeconform ausente")
++class EsquemaKubernetesTest(unittest.TestCase):
++    """kubeconform -strict no lugar de um cluster real: rejeita campo desconhecido ou tipo errado."""
++
++    VARIANTES = {
++        "padrao": [],
++        "digest-e-ingress": ["--set", f"api.imageDigest={DIGEST}", "--set", f"dashboard.imageDigest={DIGEST}",
++                             "--set", f"database.imageDigest={DIGEST}", "--set", "ingress.enabled=true",
++                             "--set", "ingress.allowWithoutLogin=true"],
++        "banco-externo": ["--set", "database.internal=false", "--set", "database.url=jdbc:postgresql://db:5432/x",
++                          "--set", "networkPolicy.databaseCidrs={10.20.0.15/32}"],
++    }
++
++    def test_variantes_passam_no_kubeconform_strict(self):
++        versao = os.environ.get("KUBECONFORM_K8S", "1.30.0")
++        for nome, extra in self.VARIANTES.items():
++            with self.subTest(variante=nome):
++                saida, _ = _renderizar(*extra)
++                with tempfile.NamedTemporaryFile("w", suffix=".yaml", delete=False) as f:
++                    f.write(saida)
++                try:
++                    r = subprocess.run([KUBECONFORM, "-strict", "-summary", "-kubernetes-version", versao, f.name],
++                                       capture_output=True, text=True)
++                finally:
++                    os.unlink(f.name)
++                self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
++                self.assertIn("Invalid: 0, Errors: 0", r.stdout)
++
++
++if __name__ == "__main__":
++    unittest.main()

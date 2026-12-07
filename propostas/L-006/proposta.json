@@ -1,0 +1,65 @@
+{
+  "lacuna": "L-006",
+  "titulo": "Dashboard e2e (Playwright): cobrir relatório da auditoria e filtros de achados, o que falta para o eixo 7 chegar a 3",
+  "area": "arquitetura-dashboard",
+  "agente": "trabalhador-arquitetura-dashboard-1",
+  "onda": 2,
+  "base": "70677b7377184c1cece827b55b7feee02181936a",
+  "versao": "ca6a146029d4",
+  "arquivos": [
+    "audit-dashboard/e2e/filtros-achados.spec.ts",
+    "audit-dashboard/e2e/relatorio-auditoria.spec.ts"
+  ],
+  "testes": [
+    {
+      "comando": "cd audit-dashboard && E2E_CHROMIUM=/opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell npx playwright test e2e/relatorio-auditoria.spec.ts e2e/filtros-achados.spec.ts --reporter=line",
+      "passou": true,
+      "codigo_saida": 0,
+      "saida_final": "\nRunning 6 tests using 1 worker\n\n[1/6] e2e/filtros-achados.spec.ts:42:1 › filtros de achados de todos os sistemas: categoria, sistema, severidade, situação e restaurar padrão\n[2/6] e2e/filtros-achados.spec.ts:98:1 › agrupar por sistema separa a lista em uma seção por sistema\n[3/6] e2e/filtros-achados.spec.ts:111:1 › filtros de uma auditoria: severidade, baixa confiança e filtro sem resultado\n[4/6] e2e/relatorio-auditoria.spec.ts:41:1 › o relatório da auditoria mostra veredito, gravidades e correções, filtra por categoria e leva aos achados\n[5/6] e2e/relatorio-auditoria.spec.ts:78:1 › gera o relatório técnico da última auditoria do sistema e o guarda na lista de gerados\n[6/6] e2e/relatorio-auditoria.spec.ts:120:1 › o relatório executivo de todos os sistemas usa o consolidado com o período escolhido\n  6 passed (10.1s)"
+    },
+    {
+      "comando": "cd audit-dashboard && E2E_CHROMIUM=/opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell npx playwright test --reporter=line",
+      "passou": true,
+      "codigo_saida": 0,
+      "saida_final": "\nRunning 16 tests using 1 worker\n\n[1/16] e2e/ajustar-regra.spec.ts:16:1 › ajusta uma regra pelo catálogo, avisa sobre alteração não salva e salva\n[2/16] e2e/conteudo-perto-do-menu.spec.ts:6:3 › o conteúdo fica colado ao menu com a tela em 1100 px\n[3/16] e2e/conteudo-perto-do-menu.spec.ts:6:3 › o conteúdo fica colado ao menu com a tela em 1440 px\n[4/16] e2e/conteudo-perto-do-menu.spec.ts:6:3 › o conteúdo fica colado ao menu com a tela em 1920 px\n[5/16] e2e/conteudo-perto-do-menu.spec.ts:6:3 › o conteúdo fica colado ao menu com a tela em 2560 px\n[6/16] e2e/filtros-achados.spec.ts:42:1 › filtros de achados de todos os sistemas: categoria, sistema, severidade, situação e restaurar padrão\n[7/16] e2e/filtros-achados.spec.ts:98:1 › agrupar por sistema separa a lista em uma seção por sistema\n[8/16] e2e/filtros-achados.spec.ts:111:1 › filtros de uma auditoria: severidade, baixa confiança e filtro sem resultado\n[9/16] e2e/grafico-ultimas-auditorias.spec.ts:38:1 › o gráfico das últimas auditorias abre o resultado da auditoria clicada\n[10/16] e2e/grafico-ultimas-auditorias.spec.ts:61:1 › a auditoria que falhou abre a tela de andamento com o erro\n[11/16] e2e/grafico-ultimas-auditorias.spec.ts:69:1 › a dica da coluna aparece ao focar com o teclado\n[12/16] e2e/iniciar-auditoria.spec.ts:4:1 › da visão geral à execução: escolhe a branch, inicia e cai no acompanhamento\n[13/16] e2e/relatorio-auditoria.spec.ts:41:1 › o relatório da auditoria mostra veredito, gravidades e correções, filtra por categoria e leva aos achados\n[14/16] e2e/relatorio-auditoria.spec.ts:78:1 › gera o relatório técnico da última auditoria do sistema e o guarda na lista de gerados\n[15/16] e2e/relatorio-auditoria.spec.ts:120:1 › o relatório executivo de todos os sistemas usa o consolidado com o período escolhido\n[16/16] e2e/titulos-alinhados.spec.ts:21:1 › o título de todas as telas fica na mesma altura da Visão geral\n  16 passed (34.1s)"
+    },
+    {
+      "comando": "cd audit-dashboard && E2E_CHROMIUM=/usr/bin/google-chrome npx playwright test e2e/relatorio-auditoria.spec.ts e2e/filtros-achados.spec.ts --reporter=line",
+      "passou": true,
+      "codigo_saida": 0,
+      "saida_final": "\nRunning 6 tests using 1 worker\n\n[1/6] e2e/filtros-achados.spec.ts:42:1 › filtros de achados de todos os sistemas: categoria, sistema, severidade, situação e restaurar padrão\n[2/6] e2e/filtros-achados.spec.ts:98:1 › agrupar por sistema separa a lista em uma seção por sistema\n[3/6] e2e/filtros-achados.spec.ts:111:1 › filtros de uma auditoria: severidade, baixa confiança e filtro sem resultado\n[4/6] e2e/relatorio-auditoria.spec.ts:41:1 › o relatório da auditoria mostra veredito, gravidades e correções, filtra por categoria e leva aos achados\n[5/6] e2e/relatorio-auditoria.spec.ts:78:1 › gera o relatório técnico da última auditoria do sistema e o guarda na lista de gerados\n[6/6] e2e/relatorio-auditoria.spec.ts:120:1 › o relatório executivo de todos os sistemas usa o consolidado com o período escolhido\n  6 passed (12.4s)"
+    },
+    {
+      "comando": "cd audit-dashboard && npx tsc --noEmit --strict --target ES2022 --lib ES2022,DOM --module esnext --moduleResolution bundler --skipLibCheck --noUnusedLocals --noUnusedParameters e2e/*.ts",
+      "passou": true,
+      "codigo_saida": 0,
+      "saida_final": ""
+    },
+    {
+      "comando": "cd audit-dashboard && npx tsc --noEmit && npm run lint",
+      "passou": true,
+      "codigo_saida": 0,
+      "saida_final": "\n> audit-dashboard@12.132.0 lint\n> eslint src --max-warnings 0"
+    }
+  ],
+  "metricas_antes": {
+    "recall_validacao": null,
+    "falso_positivo": null,
+    "regras_sem_teste": null,
+    "duplicacao_pct": null
+  },
+  "metricas_depois": {
+    "recall_validacao": null,
+    "falso_positivo": null,
+    "regras_sem_teste": null,
+    "duplicacao_pct": null
+  },
+  "nao_verificado": [
+    "Navegador: o Chromium da versão que a CI instala (headless shell 1255, Playwright 1.65.1) não baixa aqui (proxy). Rodei no chrome-headless-shell 1243 de /opt/pw-browsers via E2E_CHROMIUM, que reproduz a falha da CI (page.waitForLoadState estoura com a versão anterior do spec) e passa com a nova; não verificado no runner da CI.",
+    "Servidor frio: as rodadas usaram o vite dev já aquecido (reuseExistingServer); a primeira carga a frio localmente passa de 30 s. Não verificado no runner da CI.",
+    "Lint dos e2e: eslint.config.mjs ignora e2e/ e tsconfig.json só inclui src/; specs checados com tsc avulso (comando acima).",
+    "Métricas: recall, falso positivo, regras sem teste e duplicação não se aplicam (lacuna só de teste e2e do dashboard); nenhum número informado.",
+    "Relatório real: o conteúdo do PDF/HTML da API não é verificado (API simulada por rota); o teste confere que a aba nova pede o endereço certo e a lista de gerados."
+  ],
+  "criada_em": "2026-12-05T04:13:20.291860+00:00"
+}

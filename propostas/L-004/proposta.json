@@ -1,0 +1,49 @@
+{
+  "lacuna": "L-004",
+  "titulo": "Taint entre métodos do mesmo arquivo: seguir o dado em new X().metodo(...) (16 falsos positivos de cmdi no treino vêm daí), medindo no conjunto de treino",
+  "area": "profundidade",
+  "agente": "trabalhador-profundidade-1",
+  "onda": 2,
+  "base": "70677b7377184c1cece827b55b7feee02181936a",
+  "versao": "6c7a957932ea",
+  "arquivos": [
+    "audit-api/src/main/java/com/sentinel/audit/analyzer/SastEngine.java",
+    "audit-api/src/main/java/com/sentinel/audit/analyzer/SemgrepAnalyzer.java",
+    "audit-api/src/test/java/com/sentinel/audit/analyzer/SastEngineTest.java",
+    "audit-api/src/test/java/com/sentinel/audit/analyzer/SemgrepAnalyzerTest.java"
+  ],
+  "testes": [
+    {
+      "comando": "bash /home/claude/sentinel-enxame/trabalho/L-004-testes/verificar.sh $PWD",
+      "passou": true,
+      "codigo_saida": 0,
+      "saida_final": "OK\nOpengrep --taint-intrafile: achados nas linhas [15] (esperado [15]: positivo na 15, negativo na 8 sem achado)"
+    },
+    {
+      "comando": "python3 -m unittest discover -s scripts -p 'test_*.py'",
+      "passou": true,
+      "codigo_saida": 0,
+      "saida_final": "  texto = open(caminho, encoding=\"utf-8\").read()\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n/home/claude/sentinel-enxame/trabalho/L-004/scripts/conferir-esquema.py:13: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/claude/sentinel-enxame/trabalho/L-004/audit-api/src/main/resources/db/migration/V5__datas_com_fuso.sql' mode='r' encoding='utf-8'>\n  texto = open(caminho, encoding=\"utf-8\").read()\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n/home/claude/sentinel-enxame/trabalho/L-004/scripts/conferir-esquema.py:13: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/claude/sentinel-enxame/trabalho/L-004/audit-api/src/main/resources/db/migration/V8__desfazer_decisoes.sql' mode='r' encoding='utf-8'>\n  texto = open(caminho, encoding=\"utf-8\").read()\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n....../home/claude/sentinel-enxame/trabalho/L-004/scripts/test_dedup.py:18: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/claude/sentinel-enxame/trabalho/L-004/audit-rules/packs/core-frontend/dedup.yml' mode='r' encoding='utf-8'>\n  saida += yaml.safe_load(open(f, encoding=\"utf-8\")) or []\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n/home/claude/sentinel-enxame/trabalho/L-004/scripts/test_dedup.py:18: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/claude/sentinel-enxame/trabalho/L-004/audit-rules/packs/core-iac/dedup.yml' mode='r' encoding='utf-8'>\n  saida += yaml.safe_load(open(f, encoding=\"utf-8\")) or []\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n/home/claude/sentinel-enxame/trabalho/L-004/scripts/test_dedup.py:18: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/claude/sentinel-enxame/trabalho/L-004/audit-rules/packs/core-quality/dedup.yml' mode='r' encoding='utf-8'>\n  saida += yaml.safe_load(open(f, encoding=\"utf-8\")) or []\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n/home/claude/sentinel-enxame/trabalho/L-004/scripts/test_dedup.py:18: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/claude/sentinel-enxame/trabalho/L-004/audit-rules/packs/core-security/dedup.yml' mode='r' encoding='utf-8'>\n  saida += yaml.safe_load(open(f, encoding=\"utf-8\")) or []\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n....../home/claude/sentinel-enxame/trabalho/L-004/scripts/concordancia-revisao.py:24: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpcyid98jj/rev.md' mode='r' encoding='utf-8'>\n  for linha in open(caminho, encoding=\"utf-8\"):\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n..........................................................ssssssss......../home/claude/sentinel-enxame/trabalho/L-004/scripts/test_verificar_regras.py:103: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/claude/sentinel-enxame/trabalho/L-004/audit-rules/packs/core-iac/rules/sentinel-dockerfile.yml' mode='r' encoding='utf-8'>\n  for r in (yaml.safe_load(open(f, encoding=\"utf-8\")) or {}).get(\"rules\", []):\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n/home/claude/sentinel-enxame/trabalho/L-004/scripts/test_verificar_regras.py:103: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/claude/sentinel-enxame/trabalho/L-004/audit-rules/packs/core-iac/rules/sentinel-dockerfile-user.yml' mode='r' encoding='utf-8'>\n  for r in (yaml.safe_load(open(f, encoding=\"utf-8\")) or {}).get(\"rules\", []):\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n/home/claude/sentinel-enxame/trabalho/L-004/scripts/test_verificar_regras.py:103: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/claude/sentinel-enxame/trabalho/L-004/audit-rules/packs/core-iac/rules/sentinel-dockerfile-extras.yml' mode='r' encoding='utf-8'>\n  for r in (yaml.safe_load(open(f, encoding=\"utf-8\")) or {}).get(\"rules\", []):\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n/home/claude/sentinel-enxame/trabalho/L-004/scripts/test_verificar_regras.py:103: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/claude/sentinel-enxame/trabalho/L-004/audit-rules/packs/core-iac/rules/sentinel-compose-k8s.yml' mode='r' encoding='utf-8'>\n  for r in (yaml.safe_load(open(f, encoding=\"utf-8\")) or {}).get(\"rules\", []):\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n.....................\n----------------------------------------------------------------------\nRan 115 tests in 9.972s\n\nOK (skipped=8)"
+    }
+  ],
+  "metricas_antes": {
+    "recall_validacao": 85.7,
+    "falso_positivo": 41.4,
+    "regras_sem_teste": [],
+    "duplicacao_pct": 0.0
+  },
+  "metricas_depois": {
+    "recall_validacao": 89.0,
+    "falso_positivo": 25.5,
+    "regras_sem_teste": [],
+    "duplicacao_pct": 0.0
+  },
+  "nao_verificado": [
+    "Maven/JUnit: Maven Central bloqueado pelo proxy desta sessão; os JUnit do patch (SastEngineTest: 2 casos novos; SemgrepAnalyzerTest: 2 casos de buildCommand, que passou de private para package-private) NÃO rodaram. SastEngine.java foi compilado com javac e conferido por harness; SemgrepAnalyzer.java e os testes JUnit não foram compilados (dependem de Quarkus/Jackson/JUnit).",
+    "CI do Sentinel: os jobs benchmark e metricas-enxame de .github/workflows/ci.yml chamam o opengrep direto, sem a flag; para a CI medir o mesmo que a produção é preciso acrescentar --taint-intrafile nas duas linhas do opengrep (área integracao-operacao, fora da minha). Os números de depois foram medidos localmente com Opengrep 1.30.0 + --taint-intrafile, mesmos pacotes e comando da CI.",
+    "Laboratório de regras (service/RulePlaygroundService.java, área backend-qualidade) e scripts/paridade-motores.py não usam analysisFlags(): o playground continua sem taint entre métodos e pode divergir da auditoria; a paridade Opengrep x Semgrep segue comparando sem a flag (o Semgrep CE não tem a opção).",
+    "Projetos reais (fora do Benchmark): tempo e memória com --taint-intrafile não medidos; no Benchmark (2740 arquivos) o tempo ficou igual (cerca de 7 a 8 min). Build Docker e Quarkus real não verificados. Joern não foi alterado (ele só cobre caminhos entre arquivos).",
+    "cmdi treino: pela minha contagem eram 17 FPs com new Test().doSomething (a lacuna cita 16); com a flag ficam 8, em parte pela regra genérica sentinel-command-injection, que com a flag passa a seguir argList.add, e ela cria 5 FPs novos. Corrigir isso é na regra (core-security, área regras-precisao, L-003). Saldo cmdi treino: 35 -> 31 FPs, TPR 100% mantido."
+  ],
+  "criada_em": "2026-12-04T16:45:40.481950+00:00"
+}

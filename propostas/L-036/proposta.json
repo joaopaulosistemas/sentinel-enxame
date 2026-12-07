@@ -1,0 +1,37 @@
+{
+  "lacuna": "L-036",
+  "titulo": "SarifAnalyzer preencher cveId com o CWE-NN lido de rule.properties.tags (formas CWE-89, 'CWE-400: texto' e external/cwe/cwe-089), de taxa/relationships e de result.taxa, como o SemgrepMapper já faz; teste unitário com Joern, Semgrep-SARIF e CodeQL, e sem CWE o cveId segue nulo (alimenta confiança, remediação e ISO 25010)",
+  "area": "profundidade",
+  "agente": "trabalhador-profundidade-1",
+  "onda": 3,
+  "base": "c1ee9555cd0dc6dbd144a267729ac1cb99cfa677",
+  "versao": "758f34e102c2",
+  "arquivos": [
+    "audit-api/src/main/java/com/sentinel/audit/analyzer/SarifAnalyzer.java",
+    "audit-api/src/test/java/com/sentinel/audit/analyzer/SarifAnalyzerTest.java"
+  ],
+  "testes": [
+    {
+      "comando": "sh /home/claude/sentinel-enxame/trabalho/L-036-harness/rodar.sh /home/claude/sentinel-enxame/trabalho/L-036",
+      "passou": true,
+      "codigo_saida": 0,
+      "saida_final": "Picked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Djavax.net.ssl.trustStoreType=JKS -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=37263 -Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local -Djdk.http.auth.tunneling.disabledSchemes= -Djdk.http.auth.proxying.disabledSchemes=\nPicked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock\nOK    SarifAnalyzerTest.leOSarifRealDoSemgrep\nOK    SarifAnalyzerTest.leOSarifRealDoJoernComOCaminhoEntreArquivos\nOK    SarifAnalyzerTest.severidadeVemDoMapaDoPacoteDepoisDoNivelDaRegra\nOK    SarifAnalyzerTest.securitySeverityTemPrioridadeSobreONivel\nOK    SarifAnalyzerTest.caminhosEmFormatoDeUriViramRelativosAoProjeto\nOK    SarifAnalyzerTest.ignoraSuprimidosSemIdEJsonInvalido\nOK    SarifAnalyzerTest.limitaOTotalDeResultadosPorFerramenta\nOK    SarifAnalyzerTest.modoInputLeArquivosDoProjetoEIgnoraPastasIgnoradas\nOK    SarifAnalyzerTest.semPoliticaOuSemFerramentasNaoFazNada\nOK    SarifAnalyzerTest.arquivoSarifQuebradoNaoDerrubaAsOutrasFontes\nOK    SarifAnalyzerTest.modoCommandSoRodaComAutorizacaoEExecutaSemShell\nOK    SarifAnalyzerTest.oResumoDizQuaisFerramentasRodaramEQuaisFicaramDeFora\nOK    SarifAnalyzerTest.oJoernTemFraseProprianoResumo\nOK    SarifAnalyzerTest.semOPacoteDeFerramentasOJoernAparecePorDesligado\nOK    SarifAnalyzerTest.semFerramentaDeComandoNaoHaResumo\nOK    SarifAnalyzerTest.executavelInexistenteOuQueNaoGeraArquivoEIgnorado\nOK    SarifAnalyzerTest.metacaracteresNoProjetoNaoViramComandos\nOK    SarifAnalyzerTest.modoStdoutCapturaOSarifImpressoPelaFerramenta\nOK    SarifAnalyzerTest.appliesToSoRodaQuandoOProjetoTemOTipoDeArquivo\nOK    SarifAnalyzerTest.filesViramArgumentosRelativosSemNomesQueSeriamOpcoes\nOK    SarifAnalyzerTest.globComDoisAsterisksNoMeioCasaZeroPastas\nOK    SarifAnalyzerTest.pacoteConfiavelRodaSemAllowToolsMasOutroNao\nOK    SarifAnalyzerTest.achadoDeQualidadeEmTesteDeIntegracaoOuPastaIgnoradaNaoEntra\nOK    SarifAnalyzerTest.achadoDeSegurancaEmTesteContinua\nOK    SarifAnalyzerTest.ferramentaDeLadoDesligadoNaoRodaEOResumoDizPorque\nOK    SarifAnalyzerTest.ferramentaComumRodaComQualquerLadoDesligado\nOK    SarifAnalyzerTest.joernPreencheOCveIdComOCweDaTag\nOK    SarifAnalyzerTest.semgrepSarifPreencheOCweSoOndeARegraTemTag\nOK    SarifAnalyzerTest.tagDoCodeQLComZeroAEsquerdaViraCweSemZeros\nOK    SarifAnalyzerTest.tagComTextoELetrasMinusculasTambemFunciona\nOK    SarifAnalyzerTest.relationshipsDaRegraComTaxonomiaCweDaoOCwe\nOK    SarifAnalyzerTest.taxaDoResultadoTemPrioridadeSobreATagDaRegra\nOK    SarifAnalyzerTest.semCweOCveIdContinuaNulo\nOK    SarifAnalyzerTest.entradasQueNaoSaoCweNaoViramCveId\nOK    SarifAnalyzerTest.cveIdDoSarifAlimentaConfiancaERemediacao\n35 passaram, 0 falharam, 0 pulados\nPicked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Djavax.net.ssl.trustStoreType=JKS -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=37263 -Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local -Djdk.http.auth.tunneling.disabledSchemes= -Djdk.http.auth.proxying.disabledSchemes=\nPicked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock"
+    }
+  ],
+  "metricas_antes": {
+    "recall_validacao": null,
+    "falso_positivo": null,
+    "regras_sem_teste": null,
+    "duplicacao_pct": null
+  },
+  "metricas_depois": {
+    "recall_validacao": null,
+    "falso_positivo": null,
+    "regras_sem_teste": null,
+    "duplicacao_pct": null
+  },
+  "nao_verificado": [
+    "Maven/JUnit 5/Quarkus nao rodam aqui: o SarifAnalyzerTest real (35 testes, 9 novos) rodou so no harness javac com stubs (Jackson 3 adaptado sobre Jackson 2, CDI, JPA, MicroProfile) e um Runner proprio; sem a correcao 7 dos 9 novos falham (2 negativos passam, como esperado). FindingConfidenceTest, RemediationCatalogTest e Iso25010Test nao compilam no harness (dependem de Quarkus/PackRegistry): conferidos so por leitura, nenhum deles usa SARIF e os testes existentes do SarifAnalyzer nao afirmam cveId nulo. Sem metricas de recall/FPR (Semgrep ausente); mudanca nao toca regras. Efeito em producao: achados SARIF com CWE passam a ter confianca HIGH em FindingConfidence.otherwise e link CWE em RemediationCatalog; ISO 25010 so muda para categoria DEPENDENCY."
+  ],
+  "criada_em": "2026-12-06T07:52:48.209808+00:00"
+}

@@ -1,16 +1,16 @@
 {
   "versao": 1,
-  "atualizado_em": "2026-12-04T16:33:34.983543+00:00",
-  "onda": 2,
+  "atualizado_em": "2026-12-07T14:02:03.328716+00:00",
+  "onda": null,
   "agentes": [
     {
       "id": "trabalhador-regras-precisao-1",
       "nome": "Regras e precisão #1",
       "area": "regras-precisao",
       "vaga": 1,
-      "status": "codando",
-      "lacuna": "OWASP Benchmark: reduzir o FPR de pathtraver e trustbound (hoje 54-65%) com sanitizadores genéricos (normalize, getFileName, validação por lista), sem olhar os casos de validação",
-      "lacuna_id": "L-002",
+      "status": "aguardando-vaga",
+      "lacuna": null,
+      "lacuna_id": null,
       "proposta": null
     },
     {
@@ -18,9 +18,9 @@
       "nome": "Profundidade #1",
       "area": "profundidade",
       "vaga": 1,
-      "status": "planejando",
-      "lacuna": "Taint entre métodos do mesmo arquivo: seguir o dado em new X().metodo(...) (16 falsos positivos de cmdi no treino vêm daí), medindo no conjunto de treino",
-      "lacuna_id": "L-004",
+      "status": "aguardando-vaga",
+      "lacuna": null,
+      "lacuna_id": null,
       "proposta": null
     },
     {
@@ -28,9 +28,9 @@
       "nome": "Arquitetura e dashboard #1",
       "area": "arquitetura-dashboard",
       "vaga": 1,
-      "status": "codando",
-      "lacuna": "Dashboard e2e (Playwright): cobrir relatório da auditoria e filtros de achados, o que falta para o eixo 7 chegar a 3",
-      "lacuna_id": "L-006",
+      "status": "aguardando-vaga",
+      "lacuna": null,
+      "lacuna_id": null,
       "proposta": null
     },
     {
@@ -58,9 +58,9 @@
       "nome": "Regras e precisão #2",
       "area": "regras-precisao",
       "vaga": 2,
-      "status": "planejando",
-      "lacuna": "OWASP Benchmark cmdi: tirar os falsos positivos de switch sobre constante e da regra genérica de concatenação (sentinel-command-injection), sem olhar os casos de validação",
-      "lacuna_id": "L-003",
+      "status": "aguardando-vaga",
+      "lacuna": null,
+      "lacuna_id": null,
       "proposta": null
     },
     {
@@ -68,9 +68,9 @@
       "nome": "Profundidade #2",
       "area": "profundidade",
       "vaga": 2,
-      "status": "planejando",
-      "lacuna": "Taint em coleções: lista com remove/get(i) não deve contaminar o elemento limpo (8 falsos positivos de cmdi no treino), medindo no conjunto de treino",
-      "lacuna_id": "L-005",
+      "status": "aguardando-vaga",
+      "lacuna": null,
+      "lacuna_id": null,
       "proposta": null
     },
     {
@@ -78,9 +78,9 @@
       "nome": "Arquitetura e dashboard #2",
       "area": "arquitetura-dashboard",
       "vaga": 2,
-      "status": "codando",
-      "lacuna": "Pacote de arquitetura: casos positivos e negativos que faltam nas regras de camadas (core-architecture), com remediação revisada",
-      "lacuna_id": "L-007",
+      "status": "aguardando-vaga",
+      "lacuna": null,
+      "lacuna_id": null,
       "proposta": null
     },
     {
@@ -104,105 +104,274 @@
       "proposta": null
     }
   ],
-  "stage": [
-    {
-      "lacuna": "L-001",
-      "titulo": "OWASP Benchmark: subir cmdi (hoje 0,06) tratando exec com argumentos de ambiente e ProcessBuilder.command(...), sem olhar os casos de validação",
-      "area": "regras-precisao",
-      "agente": "trabalhador-regras-precisao",
-      "onda": 1,
-      "versao": "18edb0aecc37",
-      "entrou_em": "2026-12-04T16:12:20.151905+00:00",
-      "arquivos": [
-        "audit-rules/packs/core-security/remediation/remediation.yml",
-        "audit-rules/packs/core-security/rules/sentinel-injection.yml",
-        "audit-rules/packs/core-security/tests/sentinel-injection.java"
-      ],
-      "testes": "3/3",
-      "metricas_depois": {
-        "recall_validacao": 85.7,
-        "falso_positivo": 41.4,
-        "regras_sem_teste": [],
-        "duplicacao_pct": 0.0
-      },
-      "pendencias": [
-        "recall_validacao_antes",
-        "falso_positivo_antes"
-      ],
-      "nao_verificado": [
-        "Validação OWASP Benchmark (só números do script): cmdi ficou igual, 0,190 antes e depois (TPR 0,846, FPR 0,656); recall 85,7% e FP 41,4% agregados iguais aos da base medida localmente com Opengrep v1.30.0. O ganho só apareceu no treino (cmdi 0,453 -> 0,531, FP 35 -> 30, TPR 100% mantido). Medição local com Opengrep v1.30.0 e Semgrep 1.172.0, não na CI. Os 16 FP de treino via new Test().doSomething(...) (chamada opaca ao taint intraprocedural), 8 de lista com remove/get(i), 3 de switch constante e 2 da regra genérica sentinel-command-injection não foram tratados. Não rodei mvn test/PackToolTest (Java/Quarkus só na CI). duplicacao_pct = 0,0 com jscpd fixado do repo, mas o único .java alterado é de tests/, que o jscpd ignora. Versão do core-security/pack.yml não foi subida (fora da reivindicação; LOG.md e PLACAR.md são arquivos quentes e não foram tocados). Campo commit das métricas = base 70677b7, pois a mudança não está commitada na cópia."
-      ],
-      "conflitos": [],
-      "avisos": [],
-      "posicao": 1
-    }
-  ],
+  "stage": [],
   "metricas": {
     "aprovadas": 0,
-    "no_stage": 1,
-    "backlog": 4,
-    "em_andamento": 6
+    "no_stage": 0,
+    "backlog": 0,
+    "em_andamento": 0
   },
   "eventos": [
     {
-      "em": "2026-12-04T16:00:56.698123+00:00",
-      "tipo": "onda-aberta",
-      "mensagem": "Onda 1 aberta (só no quadro: o Sentinel não é tocado)."
-    },
-    {
-      "em": "2026-12-04T16:00:56.698123+00:00",
+      "em": "2026-12-06T07:50:11.115433+00:00",
       "tipo": "planejada",
-      "mensagem": "L-001 (regras-precisao) despachada para trabalhador-regras-precisao."
+      "mensagem": "L-036 (profundidade) despachada para trabalhador-profundidade-1."
     },
     {
-      "em": "2026-12-04T16:12:20.151905+00:00",
+      "em": "2026-12-06T07:50:11.115433+00:00",
+      "tipo": "planejada",
+      "mensagem": "L-037 (profundidade) despachada para trabalhador-profundidade-2."
+    },
+    {
+      "em": "2026-12-06T07:51:24.314024+00:00",
+      "tipo": "vetado",
+      "mensagem": "Proposta L-024 (versão cb64d4179302) devolvida a trabalhador-regras-precisao-1."
+    },
+    {
+      "em": "2026-12-06T07:51:24.314024+00:00",
       "tipo": "aguardando-aprovacao",
-      "mensagem": "Proposta L-001 pronta para o João aprovar."
+      "mensagem": "Proposta L-028 entrou no stage: espera o CEO."
     },
     {
-      "em": "2026-12-04T16:17:41.025837+00:00",
+      "em": "2026-12-06T07:51:24.314024+00:00",
+      "tipo": "planejada",
+      "mensagem": "L-029 (integracao-operacao) despachada para trabalhador-integracao-operacao-2."
+    },
+    {
+      "em": "2026-12-06T07:52:21.283990+00:00",
+      "tipo": "aguardando-aprovacao",
+      "mensagem": "Proposta L-027 entrou no stage: espera o CEO."
+    },
+    {
+      "em": "2026-12-06T07:52:21.283990+00:00",
+      "tipo": "aguardando-aprovacao",
+      "mensagem": "Proposta L-034 entrou no stage: espera o CEO."
+    },
+    {
+      "em": "2026-12-06T07:52:21.283990+00:00",
+      "tipo": "planejada",
+      "mensagem": "L-035 (backend-qualidade) despachada para trabalhador-backend-qualidade-2."
+    },
+    {
+      "em": "2026-12-06T07:53:23.345555+00:00",
+      "tipo": "reavaliada",
+      "mensagem": "L-024: os portões passam hoje na versão cb64d4179302; a próxima rodada a leva ao stage."
+    },
+    {
+      "em": "2026-12-06T07:53:23.497351+00:00",
+      "tipo": "aguardando-aprovacao",
+      "mensagem": "Proposta L-024 entrou no stage: espera o CEO."
+    },
+    {
+      "em": "2026-12-06T07:53:23.497351+00:00",
+      "tipo": "aguardando-aprovacao",
+      "mensagem": "Proposta L-036 entrou no stage: espera o CEO."
+    },
+    {
+      "em": "2026-12-06T07:54:04.584756+00:00",
+      "tipo": "vetado",
+      "mensagem": "Proposta L-033 (versão 78049eb0c64d) devolvida a trabalhador-backend-qualidade-1."
+    },
+    {
+      "em": "2026-12-06T07:54:04.584756+00:00",
+      "tipo": "aguardando-aprovacao",
+      "mensagem": "Proposta L-035 entrou no stage: espera o CEO."
+    },
+    {
+      "em": "2026-12-06T07:54:09.667072+00:00",
+      "tipo": "reavaliada",
+      "mensagem": "L-033: os portões passam hoje na versão 78049eb0c64d; a próxima rodada a leva ao stage."
+    },
+    {
+      "em": "2026-12-06T07:54:13.460791+00:00",
+      "tipo": "aguardando-aprovacao",
+      "mensagem": "Proposta L-033 entrou no stage: espera o CEO."
+    },
+    {
+      "em": "2026-12-06T07:55:16.883905+00:00",
+      "tipo": "aguardando-aprovacao",
+      "mensagem": "Proposta L-037 entrou no stage: espera o CEO."
+    },
+    {
+      "em": "2026-12-06T08:05:17.605656+00:00",
+      "tipo": "aprovada",
+      "mensagem": "CEO aprovou a proposta L-024 (versão cb64d4179302). Sobe ao Sentinel só quando ele mandar."
+    },
+    {
+      "em": "2026-12-06T08:05:17.682569+00:00",
+      "tipo": "aprovada",
+      "mensagem": "CEO aprovou a proposta L-026 (versão 3effd606229d). Sobe ao Sentinel só quando ele mandar."
+    },
+    {
+      "em": "2026-12-06T08:05:17.757823+00:00",
+      "tipo": "aprovada",
+      "mensagem": "CEO aprovou a proposta L-027 (versão 89d8ede228fd). Sobe ao Sentinel só quando ele mandar."
+    },
+    {
+      "em": "2026-12-06T08:05:17.820368+00:00",
+      "tipo": "aprovada",
+      "mensagem": "CEO aprovou a proposta L-028 (versão 5e4b3b939bd3). Sobe ao Sentinel só quando ele mandar."
+    },
+    {
+      "em": "2026-12-06T08:05:17.885350+00:00",
+      "tipo": "aprovada",
+      "mensagem": "CEO aprovou a proposta L-033 (versão 78049eb0c64d). Sobe ao Sentinel só quando ele mandar."
+    },
+    {
+      "em": "2026-12-06T08:05:17.955224+00:00",
+      "tipo": "aprovada",
+      "mensagem": "CEO aprovou a proposta L-034 (versão 780a6805bfe4). Sobe ao Sentinel só quando ele mandar."
+    },
+    {
+      "em": "2026-12-06T08:05:18.023092+00:00",
+      "tipo": "aprovada",
+      "mensagem": "CEO aprovou a proposta L-035 (versão f79364ed00ad). Sobe ao Sentinel só quando ele mandar."
+    },
+    {
+      "em": "2026-12-06T08:05:18.089297+00:00",
+      "tipo": "aprovada",
+      "mensagem": "CEO aprovou a proposta L-036 (versão 758f34e102c2). Sobe ao Sentinel só quando ele mandar."
+    },
+    {
+      "em": "2026-12-06T08:05:18.151603+00:00",
+      "tipo": "aprovada",
+      "mensagem": "CEO aprovou a proposta L-037 (versão 36e07888682e). Sobe ao Sentinel só quando ele mandar."
+    },
+    {
+      "em": "2026-12-06T08:05:22.225187+00:00",
+      "tipo": "planejada",
+      "mensagem": "L-005 (regras-precisao) despachada para trabalhador-regras-precisao-1."
+    },
+    {
+      "em": "2026-12-06T08:05:22.225187+00:00",
+      "tipo": "planejada",
+      "mensagem": "L-038 (profundidade) despachada para trabalhador-profundidade-1."
+    },
+    {
+      "em": "2026-12-06T08:08:26.703022+00:00",
+      "tipo": "aguardando-aprovacao",
+      "mensagem": "Proposta L-038 entrou no stage: espera o CEO."
+    },
+    {
+      "em": "2026-12-06T08:14:19.960474+00:00",
+      "tipo": "aguardando-aprovacao",
+      "mensagem": "Proposta L-025 entrou no stage: espera o CEO."
+    },
+    {
+      "em": "2026-12-06T08:19:15.270431+00:00",
+      "tipo": "aguardando-aprovacao",
+      "mensagem": "Proposta L-005 entrou no stage: espera o CEO."
+    },
+    {
+      "em": "2026-12-06T12:21:31.099561+00:00",
+      "tipo": "aprovada",
+      "mensagem": "CEO aprovou a proposta L-005 (versão 66410e8fd9e1). Sobe ao Sentinel só quando ele mandar."
+    },
+    {
+      "em": "2026-12-06T12:21:31.280946+00:00",
+      "tipo": "aprovada",
+      "mensagem": "CEO aprovou a proposta L-025 (versão b6609d742ef2). Sobe ao Sentinel só quando ele mandar."
+    },
+    {
+      "em": "2026-12-06T12:21:31.369468+00:00",
+      "tipo": "aprovada",
+      "mensagem": "CEO aprovou a proposta L-038 (versão a262f2337633). Sobe ao Sentinel só quando ele mandar."
+    },
+    {
+      "em": "2026-12-06T12:25:13.530916+00:00",
+      "tipo": "aguardando-aprovacao",
+      "mensagem": "Proposta L-029 entrou no stage: espera o CEO."
+    },
+    {
+      "em": "2026-12-06T12:25:13.530916+00:00",
+      "tipo": "aguardando-aprovacao",
+      "mensagem": "Proposta L-031 entrou no stage: espera o CEO."
+    },
+    {
+      "em": "2026-12-06T12:25:13.530916+00:00",
+      "tipo": "planejada",
+      "mensagem": "L-032 (arquitetura-dashboard) despachada para trabalhador-arquitetura-dashboard-2."
+    },
+    {
+      "em": "2026-12-06T12:27:10.664565+00:00",
+      "tipo": "aguardando-aprovacao",
+      "mensagem": "Proposta L-030 entrou no stage: espera o CEO."
+    },
+    {
+      "em": "2026-12-06T22:10:02.965989+00:00",
+      "tipo": "aprovada",
+      "mensagem": "CEO aprovou a proposta L-029 (versão edc3916bce87). Sobe ao Sentinel só quando ele mandar."
+    },
+    {
+      "em": "2026-12-06T22:10:03.019872+00:00",
+      "tipo": "aprovada",
+      "mensagem": "CEO aprovou a proposta L-030 (versão 948115e472a9). Sobe ao Sentinel só quando ele mandar."
+    },
+    {
+      "em": "2026-12-06T22:10:03.071636+00:00",
+      "tipo": "aprovada",
+      "mensagem": "CEO aprovou a proposta L-031 (versão 8e509b1ca876). Sobe ao Sentinel só quando ele mandar."
+    },
+    {
+      "em": "2026-12-06T22:44:14.634414+00:00",
+      "tipo": "recolhida",
+      "mensagem": "L-032 voltou ao backlog: ninguém reivindicou em 8h."
+    },
+    {
+      "em": "2026-12-06T22:44:14.634414+00:00",
       "tipo": "onda-fechada",
-      "mensagem": "Onda 1 fechada: 0 aprovada(s), 1 no stage do CEO."
+      "mensagem": "Onda 3 fechada: 19 aprovada(s), 0 no stage do CEO."
     },
     {
-      "em": "2026-12-04T16:21:48.191328+00:00",
+      "em": "2026-12-06T22:44:14.634414+00:00",
       "tipo": "onda-aberta",
-      "mensagem": "Onda 2 aberta (só no quadro: o Sentinel não é tocado)."
+      "mensagem": "Onda 4 aberta (só no quadro: o Sentinel não é tocado)."
     },
     {
-      "em": "2026-12-04T16:21:48.191328+00:00",
+      "em": "2026-12-06T22:44:14.634414+00:00",
       "tipo": "planejada",
-      "mensagem": "L-002 (regras-precisao) despachada para trabalhador-regras-precisao-1."
+      "mensagem": "L-032 (arquitetura-dashboard) despachada para trabalhador-arquitetura-dashboard-1."
     },
     {
-      "em": "2026-12-04T16:21:48.191328+00:00",
+      "em": "2026-12-06T22:44:14.634414+00:00",
       "tipo": "planejada",
-      "mensagem": "L-004 (profundidade) despachada para trabalhador-profundidade-1."
+      "mensagem": "L-039 (arquitetura-dashboard) despachada para trabalhador-arquitetura-dashboard-2."
     },
     {
-      "em": "2026-12-04T16:21:48.191328+00:00",
-      "tipo": "planejada",
-      "mensagem": "L-006 (arquitetura-dashboard) despachada para trabalhador-arquitetura-dashboard-1."
+      "em": "2026-12-06T22:50:29.019115+00:00",
+      "tipo": "aguardando-aprovacao",
+      "mensagem": "Proposta L-032 entrou no stage: espera o CEO."
     },
     {
-      "em": "2026-12-04T16:21:48.191328+00:00",
-      "tipo": "planejada",
-      "mensagem": "L-003 (regras-precisao) despachada para trabalhador-regras-precisao-2."
+      "em": "2026-12-06T22:52:16.337817+00:00",
+      "tipo": "aguardando-aprovacao",
+      "mensagem": "Proposta L-039 entrou no stage: espera o CEO."
     },
     {
-      "em": "2026-12-04T16:21:48.191328+00:00",
-      "tipo": "planejada",
-      "mensagem": "L-005 (profundidade) despachada para trabalhador-profundidade-2."
+      "em": "2026-12-06T22:52:16.337817+00:00",
+      "tipo": "onda-fechada",
+      "mensagem": "Onda 4 fechada: 0 aprovada(s), 2 no stage do CEO."
     },
     {
-      "em": "2026-12-04T16:21:48.191328+00:00",
-      "tipo": "planejada",
-      "mensagem": "L-007 (arquitetura-dashboard) despachada para trabalhador-arquitetura-dashboard-2."
+      "em": "2026-12-06T23:09:29.234549+00:00",
+      "tipo": "aprovada",
+      "mensagem": "CEO aprovou a proposta L-032 (versão 76c1209b6c45). Sobe ao Sentinel só quando ele mandar."
     },
     {
-      "em": "2026-12-04T16:33:34.983543+00:00",
-      "tipo": "liberada",
-      "mensagem": "Reivindicação R-L001-cmdi liberada: a L-001 já está com o CEO."
+      "em": "2026-12-06T23:09:29.300702+00:00",
+      "tipo": "aprovada",
+      "mensagem": "CEO aprovou a proposta L-039 (versão 9d2a2af178cc). Sobe ao Sentinel só quando ele mandar."
     }
-  ]
+  ],
+  "proxima_rodada": {
+    "em": null,
+    "motivo": "quando entrar lacuna nova no quadro"
+  },
+  "verificador": {
+    "conferidas": 0,
+    "sem_numero": 0,
+    "pendentes": [],
+    "ok": [],
+    "vetadas": []
+  }
 }

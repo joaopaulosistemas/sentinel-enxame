@@ -1,0 +1,33 @@
+{
+  "lacuna": "L-005",
+  "branch": "enxame/L-005",
+  "base": "7d20daf8d7d0893a05d001b5a76306f84a4d341e",
+  "head": "040ffebe2fe6c7896fa5bbb6bd5e9fd90c77d8a8",
+  "aplicadas": [
+    "L-024",
+    "L-005"
+  ],
+  "ja_na_main": [
+    "L-001"
+  ],
+  "pr": {
+    "numero": 440,
+    "url": "https://github.com/joaopaulosistemas/sentinel/pull/440"
+  },
+  "em": "2026-12-06T22:09:01.082031+00:00",
+  "veredito": "vale",
+  "detalhe": {
+    "veredito": "vale",
+    "motivos": [],
+    "ganhos": [
+      "falso positivo caiu 22.7 → 21.6"
+    ],
+    "sem_numero": []
+  },
+  "ci": {
+    "execucao": 47708304755,
+    "status": "completed",
+    "conclusao": "success"
+  },
+  "verificado_em": "2026-12-06T22:44:14.692977+00:00"
+}

@@ -1,0 +1,61 @@
+{
+  "lacuna": "L-002",
+  "titulo": "OWASP Benchmark: reduzir o FPR de pathtraver e trustbound (hoje 54-65%) com sanitizadores genéricos (normalize, getFileName, validação por lista), sem olhar os casos de validação",
+  "area": "regras-precisao",
+  "agente": "trabalhador-regras-precisao-1",
+  "onda": 2,
+  "base": "70677b7377184c1cece827b55b7feee02181936a",
+  "versao": "82e9ac7021bd",
+  "arquivos": [
+    "audit-rules/packs/core-security/rules/sentinel-owasp-api.yml",
+    "audit-rules/packs/core-security/rules/sentinel-taint.yml",
+    "audit-rules/packs/core-security/tests/sentinel-owasp-api.java",
+    "audit-rules/packs/core-security/tests/sentinel-taint.java"
+  ],
+  "testes": [
+    {
+      "comando": "PATH=/tmp/bench/venv/bin:$PATH python3 scripts/testar-pacote.py audit-rules/packs/core-security",
+      "passou": true,
+      "codigo_saida": 0,
+      "saida_final": "audit-rules/packs/core-security: 0 problema(s)"
+    },
+    {
+      "comando": "PATH=/tmp/bench/venv/bin:$PATH python3 scripts/verificar-regras.py",
+      "passou": true,
+      "codigo_saida": 0,
+      "saida_final": "355 regras, 0 problema(s)"
+    },
+    {
+      "comando": "PATH=/tmp/bench/venv/bin:/home/claude/bin:$PATH python3 scripts/paridade-motores.py",
+      "passou": true,
+      "codigo_saida": 0,
+      "saida_final": "Opengrep: 1202 achados, 0 erro(s) de regra | Semgrep: 1202 achados, 0 erro(s) de regra\nOs dois motores concordam em todos os achados."
+    },
+    {
+      "comando": "PATH=/tmp/bench/venv/bin:$PATH python3 -m unittest discover -s scripts -p 'test_*.py'",
+      "passou": true,
+      "codigo_saida": 0,
+      "saida_final": "  todas += (yaml.safe_load(open(f, encoding=\"utf-8\")) or {}).get(\"rules\", []) or []\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n/home/claude/sentinel-enxame/trabalho/L-002/scripts/testar-pacote.py:59: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpgf0_d4sz/pacote/tests/outra.java' mode='r' encoding='utf-8'>\n  positivos, oks = anotacoes(open(origem, encoding=\"utf-8\", errors=\"ignore\").read())\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n./home/claude/sentinel-enxame/trabalho/L-002/scripts/testar-pacote.py:33: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpl42tcd7t/pacote/rules/a.yml' mode='r' encoding='utf-8'>\n  return [r[\"id\"] for r in (yaml.safe_load(open(caminho, encoding=\"utf-8\")) or {}).get(\"rules\", []) or []]\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n/home/claude/sentinel-enxame/trabalho/L-002/scripts/testar-pacote.py:52: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpl42tcd7t/pacote/rules/a.yml' mode='r' encoding='utf-8'>\n  todas += (yaml.safe_load(open(f, encoding=\"utf-8\")) or {}).get(\"rules\", []) or []\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n/home/claude/sentinel-enxame/trabalho/L-002/scripts/testar-pacote.py:59: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpl42tcd7t/pacote/tests/orfao.java' mode='r' encoding='utf-8'>\n  positivos, oks = anotacoes(open(origem, encoding=\"utf-8\", errors=\"ignore\").read())\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n./home/claude/sentinel-enxame/trabalho/L-002/scripts/testar-pacote.py:33: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpesz7se02/pacote/rules/a.yml' mode='r' encoding='utf-8'>\n  return [r[\"id\"] for r in (yaml.safe_load(open(caminho, encoding=\"utf-8\")) or {}).get(\"rules\", []) or []]\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n/home/claude/sentinel-enxame/trabalho/L-002/scripts/testar-pacote.py:52: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpesz7se02/pacote/rules/a.yml' mode='r' encoding='utf-8'>\n  todas += (yaml.safe_load(open(f, encoding=\"utf-8\")) or {}).get(\"rules\", []) or []\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n/home/claude/sentinel-enxame/trabalho/L-002/scripts/testar-pacote.py:59: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpesz7se02/pacote/tests/orfao.java' mode='r' encoding='utf-8'>\n  positivos, oks = anotacoes(open(origem, encoding=\"utf-8\", errors=\"ignore\").read())\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n........./home/claude/sentinel-enxame/trabalho/L-002/scripts/test_verificar_regras.py:103: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/claude/sentinel-enxame/trabalho/L-002/audit-rules/packs/core-iac/rules/sentinel-dockerfile.yml' mode='r' encoding='utf-8'>\n  for r in (yaml.safe_load(open(f, encoding=\"utf-8\")) or {}).get(\"rules\", []):\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n/home/claude/sentinel-enxame/trabalho/L-002/scripts/test_verificar_regras.py:103: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/claude/sentinel-enxame/trabalho/L-002/audit-rules/packs/core-iac/rules/sentinel-dockerfile-user.yml' mode='r' encoding='utf-8'>\n  for r in (yaml.safe_load(open(f, encoding=\"utf-8\")) or {}).get(\"rules\", []):\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n/home/claude/sentinel-enxame/trabalho/L-002/scripts/test_verificar_regras.py:103: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/claude/sentinel-enxame/trabalho/L-002/audit-rules/packs/core-iac/rules/sentinel-dockerfile-extras.yml' mode='r' encoding='utf-8'>\n  for r in (yaml.safe_load(open(f, encoding=\"utf-8\")) or {}).get(\"rules\", []):\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n/home/claude/sentinel-enxame/trabalho/L-002/scripts/test_verificar_regras.py:103: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/claude/sentinel-enxame/trabalho/L-002/audit-rules/packs/core-iac/rules/sentinel-compose-k8s.yml' mode='r' encoding='utf-8'>\n  for r in (yaml.safe_load(open(f, encoding=\"utf-8\")) or {}).get(\"rules\", []):\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n.....................\n----------------------------------------------------------------------\nRan 115 tests in 21.592s\n\nOK"
+    }
+  ],
+  "metricas_antes": {
+    "recall_validacao": 85.7,
+    "falso_positivo": 41.4,
+    "regras_sem_teste": [],
+    "duplicacao_pct": 0.0
+  },
+  "metricas_depois": {
+    "recall_validacao": 85.7,
+    "falso_positivo": 41.4,
+    "regras_sem_teste": [],
+    "duplicacao_pct": 0.0
+  },
+  "nao_verificado": [
+    "O FPR do conjunto de VALIDAÇÃO não mudou (pathtraver 71%, trustbound 61%; recall 85.7% e FP 41.4% iguais antes e depois). A melhora só aparece no TREINO (pathtraver FPR 68%->64%; trustbound TPR 72%->86%, FPR 24%). Os falsos positivos do Benchmark vêm de código morto (switch sobre constante, índice de lista após remove) e de fluxo através de método auxiliar da mesma classe (doSomething), que sanitizador genérico não resolve; não escrevi regra para esses idiomas para não decorar o Benchmark.",
+    "Experimento fora do patch e fora da minha área: Opengrep com --taint-intrafile (mais estas regras) levou, na validação, pathtraver FPR 71%->29% e trustbound 61%->44% sem perder TPR; mexe na CI (.github) e na chamada do motor no audit-api/CLI, não verifiquei o custo de tempo nem as outras categorias.",
+    "Benchmark medido localmente com Opengrep 1.30.0 sobre BenchmarkJava cf1a3e9 (a CI clona a ponta da main); testes de regra com Semgrep 1.172.0 do venv /tmp/bench/venv.",
+    "Campo commit das métricas de depois é o sha base 70677b7 (a cópia não tem commit). Duplicação medida com o jscpd de /tmp/bench/jscpd, não com o do lock em audit-rules/lint/jscpd; os arquivos alterados são YAML e testes (ignorados pelo jscpd).",
+    "Não rodei Maven, build Docker, audit-api/Quarkus real nem a CLI com as regras novas; nenhuma alteração em Java de produção. remediation.yml não foi tocado (reivindicado pela L-001); o texto atual já descreve as defesas que as regras passam a aceitar."
+  ],
+  "criada_em": "2026-12-04T17:02:35.156158+00:00"
+}

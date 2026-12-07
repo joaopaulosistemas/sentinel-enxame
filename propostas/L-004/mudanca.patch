@@ -1,0 +1,124 @@
+diff --git a/audit-api/src/main/java/com/sentinel/audit/analyzer/SastEngine.java b/audit-api/src/main/java/com/sentinel/audit/analyzer/SastEngine.java
+index 5095bcb..17c5200 100644
+--- a/audit-api/src/main/java/com/sentinel/audit/analyzer/SastEngine.java
++++ b/audit-api/src/main/java/com/sentinel/audit/analyzer/SastEngine.java
+@@ -17,6 +17,10 @@ import java.util.Optional;
+  * arquivos de regra com a codificação do ambiente (sem {@code LC_ALL} em UTF-8 ele falha nas regras com acento).
+  * Este ponto único concentra essas diferenças para o analisador, o laboratório de regras e os testes.
+  * <p>
++ * O Opengrep roda com {@value #TAINT_INTRAFILE}: as regras de taint seguem o dado entre métodos do mesmo arquivo
++ * ({@code new Test().doSomething(param)}, método privado, classe interna) em vez de tratar a chamada como caixa-preta
++ * que devolve sempre valor contaminado. O Semgrep (CE) não tem essa opção e roda só dentro de cada método.
++ * <p>
+  * A variável {@value #ENV_ENGINE} força um motor: {@code opengrep}, {@code semgrep} ou, vazia, o primeiro que
+  * estiver no PATH (Opengrep antes de Semgrep).
+  */
+@@ -33,6 +37,9 @@ public final class SastEngine {
+ 
+     private static final String NOME_ANTIGO = "Semgrep";
+ 
++    /** Opção do Opengrep que liga o taint interprocedural dentro de cada arquivo. */
++    public static final String TAINT_INTRAFILE = "--taint-intrafile";
++
+     /** {@code true} para o nome atual ({@value #TOOL_NAME}) e para o antigo, que bancos antigos ainda podem ter. */
+     public static boolean isSastTool(String name) {
+         return name != null && (TOOL_NAME.equalsIgnoreCase(name) || NOME_ANTIGO.equalsIgnoreCase(name));
+@@ -62,6 +69,14 @@ public final class SastEngine {
+                     ? List.of("--disable-version-check")
+                     : List.of("--metrics=off", "--disable-version-check");
+         }
++
++        /**
++         * Opções de análise: no Opengrep, o taint segue o dado pelas chamadas a métodos do mesmo arquivo
++         * ({@value SastEngine#TAINT_INTRAFILE}). O Semgrep recusaria a opção (código 2, nenhuma regra executada).
++         */
++        public List<String> analysisFlags() {
++            return opengrep ? List.of(TAINT_INTRAFILE) : List.of();
++        }
+     }
+ 
+     private SastEngine() {
+diff --git a/audit-api/src/main/java/com/sentinel/audit/analyzer/SemgrepAnalyzer.java b/audit-api/src/main/java/com/sentinel/audit/analyzer/SemgrepAnalyzer.java
+index cbc3e2d..bf75e04 100644
+--- a/audit-api/src/main/java/com/sentinel/audit/analyzer/SemgrepAnalyzer.java
++++ b/audit-api/src/main/java/com/sentinel/audit/analyzer/SemgrepAnalyzer.java
+@@ -248,8 +248,11 @@ public class SemgrepAnalyzer implements CodeAnalyzer {
+         }
+     }
+ 
+-    /** Linha de comando do motor: configs, exclusões de terceiros, formato JSON e a pasta a analisar. */
+-    private static List<String> buildCommand(SastEngine.Engine engine, Path projectPath, List<String> configs) {
++    /**
++     * Linha de comando do motor: configs, exclusões de terceiros, formato JSON, opções de análise (taint entre
++     * métodos do mesmo arquivo no Opengrep, ver {@link SastEngine.Engine#analysisFlags()}) e a pasta a analisar.
++     */
++    static List<String> buildCommand(SastEngine.Engine engine, Path projectPath, List<String> configs) {
+         List<String> command = new ArrayList<>();
+         command.add(engine.executable().toString());
+         for (String config : configs) {
+@@ -267,6 +270,7 @@ public class SemgrepAnalyzer implements CodeAnalyzer {
+         command.add("--json");
+         command.add("--quiet");
+         command.addAll(engine.quietFlags());
++        command.addAll(engine.analysisFlags());
+         command.add("--timeout");
+         command.add("60");
+         command.add(projectPath.toString());
+diff --git a/audit-api/src/test/java/com/sentinel/audit/analyzer/SastEngineTest.java b/audit-api/src/test/java/com/sentinel/audit/analyzer/SastEngineTest.java
+index f2576cb..1efa7aa 100644
+--- a/audit-api/src/test/java/com/sentinel/audit/analyzer/SastEngineTest.java
++++ b/audit-api/src/test/java/com/sentinel/audit/analyzer/SastEngineTest.java
+@@ -67,6 +67,19 @@ class SastEngineTest {
+         assertEquals(List.of("--metrics=off", "--disable-version-check"), new SastEngine.Engine(dir, false).quietFlags());
+     }
+ 
++    @Test
++    void opengrepSegueOTaintEntreMetodosDoMesmoArquivo(@TempDir Path dir) {
++        // sem --taint-intrafile o Opengrep trata new Test().doSomething(param) como caixa-preta: o valor constante
++        // que o método devolve sai contaminado e vira falso positivo de injeção
++        assertEquals(List.of("--taint-intrafile"), new SastEngine.Engine(dir, true).analysisFlags());
++    }
++
++    @Test
++    void semgrepNaoRecebeTaintIntrafile(@TempDir Path dir) {
++        // o Semgrep CE não tem essa opção (só o motor pago, com outro nome) e sairia com código 2 sem rodar regra
++        assertEquals(List.of(), new SastEngine.Engine(dir, false).analysisFlags());
++    }
++
+     @Test
+     void ambienteDoProcessoForcaUtf8ESemTelemetria() {
+         Map<String, String> env = new HashMap<>();
+diff --git a/audit-api/src/test/java/com/sentinel/audit/analyzer/SemgrepAnalyzerTest.java b/audit-api/src/test/java/com/sentinel/audit/analyzer/SemgrepAnalyzerTest.java
+index 71cd210..a0e5c74 100644
+--- a/audit-api/src/test/java/com/sentinel/audit/analyzer/SemgrepAnalyzerTest.java
++++ b/audit-api/src/test/java/com/sentinel/audit/analyzer/SemgrepAnalyzerTest.java
+@@ -7,6 +7,7 @@ import com.sentinel.audit.model.Category;
+ import com.sentinel.audit.model.Finding;
+ import com.sentinel.audit.model.Severity;
+ import org.junit.jupiter.api.Test;
++import org.junit.jupiter.api.io.TempDir;
+ 
+ import java.nio.file.Path;
+ import java.util.List;
+@@ -53,6 +54,21 @@ class SemgrepAnalyzerTest {
+         assertEquals("class Big {", god.getCodeSnippet());
+     }
+ 
++    @Test
++    void comandoDoOpengrepLigaOTaintEntreMetodosDoMesmoArquivo(@TempDir Path projeto) {
++        List<String> cmd = SemgrepAnalyzer.buildCommand(
++                new SastEngine.Engine(Path.of("/opt/opengrep"), true), projeto, List.of("/regras"));
++        assertTrue(cmd.contains("--taint-intrafile"), cmd.toString());
++        assertEquals(projeto.toString(), cmd.get(cmd.size() - 1), "a pasta analisada continua sendo o último argumento");
++    }
++
++    @Test
++    void comandoDoSemgrepNaoRecebeTaintIntrafile(@TempDir Path projeto) {
++        List<String> cmd = SemgrepAnalyzer.buildCommand(
++                new SastEngine.Engine(Path.of("/usr/bin/semgrep"), false), projeto, List.of("/regras"));
++        assertFalse(cmd.contains("--taint-intrafile"), cmd.toString());
++    }
++
+     @Test
+     void saidaInvalidaNaoLancaExcecao() {
+         assertTrue(analyzer.parseSemgrepOutput("not json at all", Path.of("/x"), new AuditRun()).isEmpty());

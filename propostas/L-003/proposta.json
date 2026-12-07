@@ -1,0 +1,55 @@
+{
+  "lacuna": "L-003",
+  "titulo": "OWASP Benchmark cmdi: tirar os falsos positivos de switch sobre constante e da regra genérica de concatenação (sentinel-command-injection), sem olhar os casos de validação",
+  "area": "regras-precisao",
+  "agente": "trabalhador-regras-precisao-2",
+  "onda": 2,
+  "base": "70677b7377184c1cece827b55b7feee02181936a",
+  "versao": "5c087ecf82a1",
+  "arquivos": [
+    "audit-rules/packs/core-security/rules/sentinel-injection.yml",
+    "audit-rules/packs/core-security/tests/sentinel-injection.java"
+  ],
+  "testes": [
+    {
+      "comando": "PATH=/tmp/bench/venv/bin:$PATH python scripts/testar-pacote.py audit-rules/packs/core-security",
+      "passou": true,
+      "codigo_saida": 0,
+      "saida_final": "audit-rules/packs/core-security: 0 problema(s)"
+    },
+    {
+      "comando": "PATH=/tmp/bench/venv/bin:$PATH python scripts/verificar-regras.py",
+      "passou": true,
+      "codigo_saida": 0,
+      "saida_final": "355 regras, 0 problema(s)"
+    },
+    {
+      "comando": "PATH=/tmp/bench/venv/bin:/home/claude/bin:$PATH LC_ALL=C.UTF-8 python3 scripts/paridade-motores.py",
+      "passou": true,
+      "codigo_saida": 0,
+      "saida_final": "Opengrep: 1196 achados, 0 erro(s) de regra | Semgrep: 1196 achados, 0 erro(s) de regra\nOs dois motores concordam em todos os achados."
+    },
+    {
+      "comando": "PATH=/tmp/bench/venv/bin:$PATH python3 -m unittest discover -s scripts -p 'test_*.py'",
+      "passou": true,
+      "codigo_saida": 0,
+      "saida_final": "  todas += (yaml.safe_load(open(f, encoding=\"utf-8\")) or {}).get(\"rules\", []) or []\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n/home/claude/sentinel-enxame/trabalho/L-003/scripts/testar-pacote.py:59: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmph24a7u1v/pacote/tests/outra.java' mode='r' encoding='utf-8'>\n  positivos, oks = anotacoes(open(origem, encoding=\"utf-8\", errors=\"ignore\").read())\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n./home/claude/sentinel-enxame/trabalho/L-003/scripts/testar-pacote.py:33: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpr_y0bfuz/pacote/rules/a.yml' mode='r' encoding='utf-8'>\n  return [r[\"id\"] for r in (yaml.safe_load(open(caminho, encoding=\"utf-8\")) or {}).get(\"rules\", []) or []]\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n/home/claude/sentinel-enxame/trabalho/L-003/scripts/testar-pacote.py:52: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpr_y0bfuz/pacote/rules/a.yml' mode='r' encoding='utf-8'>\n  todas += (yaml.safe_load(open(f, encoding=\"utf-8\")) or {}).get(\"rules\", []) or []\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n/home/claude/sentinel-enxame/trabalho/L-003/scripts/testar-pacote.py:59: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpr_y0bfuz/pacote/tests/orfao.java' mode='r' encoding='utf-8'>\n  positivos, oks = anotacoes(open(origem, encoding=\"utf-8\", errors=\"ignore\").read())\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n./home/claude/sentinel-enxame/trabalho/L-003/scripts/testar-pacote.py:33: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpm01ykudr/pacote/rules/a.yml' mode='r' encoding='utf-8'>\n  return [r[\"id\"] for r in (yaml.safe_load(open(caminho, encoding=\"utf-8\")) or {}).get(\"rules\", []) or []]\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n/home/claude/sentinel-enxame/trabalho/L-003/scripts/testar-pacote.py:52: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpm01ykudr/pacote/rules/a.yml' mode='r' encoding='utf-8'>\n  todas += (yaml.safe_load(open(f, encoding=\"utf-8\")) or {}).get(\"rules\", []) or []\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n/home/claude/sentinel-enxame/trabalho/L-003/scripts/testar-pacote.py:59: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpm01ykudr/pacote/tests/orfao.java' mode='r' encoding='utf-8'>\n  positivos, oks = anotacoes(open(origem, encoding=\"utf-8\", errors=\"ignore\").read())\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n........./home/claude/sentinel-enxame/trabalho/L-003/scripts/test_verificar_regras.py:103: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/claude/sentinel-enxame/trabalho/L-003/audit-rules/packs/core-iac/rules/sentinel-dockerfile.yml' mode='r' encoding='utf-8'>\n  for r in (yaml.safe_load(open(f, encoding=\"utf-8\")) or {}).get(\"rules\", []):\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n/home/claude/sentinel-enxame/trabalho/L-003/scripts/test_verificar_regras.py:103: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/claude/sentinel-enxame/trabalho/L-003/audit-rules/packs/core-iac/rules/sentinel-dockerfile-user.yml' mode='r' encoding='utf-8'>\n  for r in (yaml.safe_load(open(f, encoding=\"utf-8\")) or {}).get(\"rules\", []):\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n/home/claude/sentinel-enxame/trabalho/L-003/scripts/test_verificar_regras.py:103: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/claude/sentinel-enxame/trabalho/L-003/audit-rules/packs/core-iac/rules/sentinel-dockerfile-extras.yml' mode='r' encoding='utf-8'>\n  for r in (yaml.safe_load(open(f, encoding=\"utf-8\")) or {}).get(\"rules\", []):\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n/home/claude/sentinel-enxame/trabalho/L-003/scripts/test_verificar_regras.py:103: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/claude/sentinel-enxame/trabalho/L-003/audit-rules/packs/core-iac/rules/sentinel-compose-k8s.yml' mode='r' encoding='utf-8'>\n  for r in (yaml.safe_load(open(f, encoding=\"utf-8\")) or {}).get(\"rules\", []):\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n.....................\n----------------------------------------------------------------------\nRan 115 tests in 22.388s\n\nOK"
+    }
+  ],
+  "metricas_antes": {
+    "recall_validacao": null,
+    "falso_positivo": null,
+    "regras_sem_teste": [],
+    "duplicacao_pct": 0.0
+  },
+  "metricas_depois": {
+    "recall_validacao": null,
+    "falso_positivo": null,
+    "regras_sem_teste": [],
+    "duplicacao_pct": 0.0
+  },
+  "nao_verificado": [
+    "Conjunto de validação do OWASP Benchmark não medido, por decisão da Cabeça (só treino): recall_validacao e falso_positivo ficam null antes e depois. Treino com Opengrep 1.30.0: cmdi de 0,453 para 0,484 (FPR 55% -> 52%, 35 -> 33 FP, TPR 100% mantido), média de 0,606 para 0,609. Saíram BenchmarkTest00310 e 00743 (switch sobre constante). BenchmarkTest01353 segue marcado: o switch está num método auxiliar (new Test().doSomething), coisa da profundidade (L-004). BenchmarkTest00897 não é de switch: o ramo escolhido é 'C' (bar = param); é falso positivo por SeparateClassRequest, entre classes, como o 00051 (ficam para a profundidade). A regra genérica sentinel-command-injection deixou de marcar o 00732 (mapa lido pela chave constante), mas o caso segue falso positivo pela -requisicao até a L-001 entrar; o ganho combinado com a L-001 não foi medido. Conflito esperado com a L-001 nos arquivos sentinel-injection.yml e tests/sentinel-injection.java (os trechos são distintos: sanitizador no fim da lista da -requisicao, sanitizador novo na regra genérica e classes novas no fim do arquivo de teste); a ordem de aplicação não foi testada. Remediação não mudou (mensagens e conselho das regras são os mesmos). Não rodados: mvn test, npm test, build Docker, CI real do Sentinel."
+  ],
+  "criada_em": "2026-12-04T17:02:09.476120+00:00"
+}

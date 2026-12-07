@@ -1,0 +1,33 @@
+{
+  "lacuna": "L-015",
+  "branch": "enxame/L-015",
+  "base": "70677b7377184c1cece827b55b7feee02181936a",
+  "head": "ad9696740d97b5a4c40285302771364636cfe532",
+  "aplicadas": [
+    "L-004",
+    "L-015"
+  ],
+  "ja_na_main": [],
+  "pr": {
+    "numero": 412,
+    "url": "https://github.com/joaopaulosistemas/sentinel/pull/412"
+  },
+  "em": "2026-12-05T04:10:07.549600+00:00",
+  "veredito": "vale",
+  "detalhe": {
+    "veredito": "vale",
+    "motivos": [],
+    "ganhos": [
+      "recall subiu 85.7 → 89.0",
+      "falso positivo caiu 41.4 → 25.5"
+    ],
+    "sem_numero": []
+  },
+  "ci": {
+    "execucao": 47477181126,
+    "status": "completed",
+    "conclusao": "success"
+  },
+  "verificado_em": "2026-12-05T04:15:26.071265+00:00",
+  "comentado_em_head": "ad9696740d97b5a4c40285302771364636cfe532"
+}

@@ -1,0 +1,60 @@
+{
+  "lacuna": "L-013",
+  "titulo": "ArchitecturePolicyAnalyzer: import curinga (import app.repository.*;) escapa da checagem de camadas; corrigir com caso positivo e negativo em JUnit",
+  "area": "arquitetura-dashboard",
+  "agente": "trabalhador-arquitetura-dashboard-1",
+  "onda": 2,
+  "base": "bf4271c0b84a091f934fbf00faf9626f4c9cacd4",
+  "versao": "d191472f9cdc",
+  "arquivos": [
+    "audit-api/src/main/java/com/sentinel/audit/analyzer/ArchitecturePolicyAnalyzer.java",
+    "audit-api/src/test/java/com/sentinel/audit/analyzer/ArchitecturePolicyAnalyzerTest.java",
+    "audit-rules/packs/core-architecture/tests/camadas-curinga-permitidas/.gitignore",
+    "audit-rules/packs/core-architecture/tests/camadas-curinga-permitidas/README.md",
+    "audit-rules/packs/core-architecture/tests/camadas-curinga-permitidas/esperado.txt",
+    "audit-rules/packs/core-architecture/tests/camadas-curinga-permitidas/src/main/java/app/controller/ClienteController.java",
+    "audit-rules/packs/core-architecture/tests/camadas-curinga-permitidas/src/main/java/app/resource/PedidoResource.java",
+    "audit-rules/packs/core-architecture/tests/camadas-curinga-permitidas/src/main/java/app/service/PedidoService.java",
+    "audit-rules/packs/core-architecture/tests/camadas-curinga-proibidas/.gitignore",
+    "audit-rules/packs/core-architecture/tests/camadas-curinga-proibidas/README.md",
+    "audit-rules/packs/core-architecture/tests/camadas-curinga-proibidas/esperado.txt",
+    "audit-rules/packs/core-architecture/tests/camadas-curinga-proibidas/src/main/java/app/controller/ClienteController.java",
+    "audit-rules/packs/core-architecture/tests/camadas-curinga-proibidas/src/main/java/app/model/Pedido.java",
+    "audit-rules/packs/core-architecture/tests/camadas-curinga-proibidas/src/main/java/app/repository/PedidoRepository.java",
+    "audit-rules/packs/core-architecture/tests/camadas-curinga-proibidas/src/main/java/app/resource/PedidoResource.java"
+  ],
+  "testes": [
+    {
+      "comando": "cd audit-api && bash ../../L-013-harness/rodar.sh",
+      "passou": true,
+      "codigo_saida": 0,
+      "saida_final": "ok      pacoteHexagonalNaoReportaNadaQuandoADependenciaApontaParaDentro\nok      pacoteHexagonalNaoTrataModelDeAdaptadorNemDeAplicacaoComoDominio\nok      pacoteHexagonalPegaDominioQueConheceAdaptadorEFrameworkMasAceitaNucleoLimpo\nok      pacoteHexagonalTrataApplicationDomainComoAplicacaoENaoComoDominioPuro\nok      pacoteHexagonalTrataEntrypointsDentroDeApplicationComoAdaptadorDeEntrada\nok      pacoteHexagonalTrataJpaNoDominioComoMediaEPacotesModelComoDominio\nok      pacoteMonolitoModularEstaDesligadoPorPadraoEFuncionaComARaizAjustada\nok      pacoteNxAceitaFeatureUsandoUiDataAccessEUtil\nok      pacoteNxPegaUiQueBuscaDadosBibliotecaQueImportaDoAppECicloEntreEscopos\nok      politicaDeComponentes\nok      politicaDeModulosInvalidaEhRejeitadaNoCarregamento\nok      raizDePastasSemAliasEhRejeitada\nok      regexLentaNaoTravaAAuditoria\nok      semCicloNemAcessoInternoNaoReportaNada\nok      semPoliticaNaoFazNada\nok      versaoDesconhecidaNaoReprovaPorVersaoMinima\nPASSOU: 38 ok, 0 falha(s)\n== ArchitecturePackCasesTest\nok      aConferenciaReprovaCasoComEsperadoOuAnotacaoErrados\nok      casosDosPacotesDeArquitetura > core-architecture/arquivos-obrigatorios-ausentes\nok      casosDosPacotesDeArquitetura > core-architecture/arquivos-obrigatorios-presentes\nok      casosDosPacotesDeArquitetura > core-architecture/camadas-curinga-permitidas\nok      casosDosPacotesDeArquitetura > core-architecture/camadas-curinga-proibidas\nok      casosDosPacotesDeArquitetura > core-architecture/camadas-permitidas\nok      casosDosPacotesDeArquitetura > core-architecture/camadas-proibidas\nok      casosDosPacotesDeArquitetura > core-architecture/componentes-dentro-da-politica\nok      casosDosPacotesDeArquitetura > core-architecture/componentes-fora-da-politica\nok      casosDosPacotesDeArquitetura > core-architecture/endpoint-com-autorizacao\nok      casosDosPacotesDeArquitetura > core-architecture/endpoint-sem-autorizacao\nok      casosDosPacotesDeArquitetura > core-architecture/system-out-em-producao\nok      casosDosPacotesDeArquitetura > core-architecture/system-out-permitido\nok      oCoreArchitectureTemCasosPositivosENegativos\nok      todoAchadoDosCasosRecebeARemediacaoDoProprioPacote\nPASSOU: 15 ok, 0 falha(s)\nPicked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Djavax.net.ssl.trustStoreType=JKS -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=39459 -Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local -Djdk.http.auth.tunneling.disabledSchemes= -Djdk.http.auth.proxying.disabledSchemes=\nPicked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock\nPicked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Djavax.net.ssl.trustStoreType=JKS -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=39459 -Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local -Djdk.http.auth.tunneling.disabledSchemes= -Djdk.http.auth.proxying.disabledSchemes=\nPicked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock\nPicked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Djavax.net.ssl.trustStoreType=JKS -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=39459 -Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local -Djdk.http.auth.tunneling.disabledSchemes= -Djdk.http.auth.proxying.disabledSchemes=\nPicked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock"
+    },
+    {
+      "comando": "bash ../L-007-harness/rodar.sh audit-rules/packs/core-architecture",
+      "passou": true,
+      "codigo_saida": 0,
+      "saida_final": "ok      arquivos-obrigatorios-ausentes (2 achado(s) esperado(s))\nok      arquivos-obrigatorios-presentes (0 achado(s) esperado(s))\nok      camadas-curinga-permitidas (0 achado(s) esperado(s))\nok      camadas-curinga-proibidas (4 achado(s) esperado(s))\nok      camadas-permitidas (0 achado(s) esperado(s))\nok      camadas-proibidas (6 achado(s) esperado(s))\nok      componentes-dentro-da-politica (0 achado(s) esperado(s))\nok      componentes-fora-da-politica (6 achado(s) esperado(s))\nok      endpoint-com-autorizacao (0 achado(s) esperado(s))\nok      endpoint-sem-autorizacao (4 achado(s) esperado(s))\nok      system-out-em-producao (3 achado(s) esperado(s))\nok      system-out-permitido (0 achado(s) esperado(s))\nok      remediação de sentinel-arch-conv-endpoint-sem-autorizacao (com antes/depois)\nok      remediação de sentinel-arch-conv-sem-system-out (com antes/depois)\nok      remediação de sentinel-arch-layer-model-service (com antes/depois)\nok      remediação de sentinel-arch-layer-repository-resource (com antes/depois)\nok      remediação de sentinel-arch-layer-resource-repository (com antes/depois)\nok      remediação de sentinel-arch-required-file\nok      remediação de sentinel-comp-forbidden (com antes/depois)\nok      remediação de sentinel-comp-min-version (com antes/depois)\nok      remediação de sentinel-arch-layer-features-pages segue a do arq-frontend-fsd\nPASSOU: 12 caso(s) e remediações\nPicked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Djavax.net.ssl.trustStoreType=JKS -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=39459 -Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local -Djdk.http.auth.tunneling.disabledSchemes= -Djdk.http.auth.proxying.disabledSchemes=\nPicked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock\nPicked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Djavax.net.ssl.trustStoreType=JKS -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=39459 -Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local -Djdk.http.auth.tunneling.disabledSchemes= -Djdk.http.auth.proxying.disabledSchemes=\nPicked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock"
+    }
+  ],
+  "metricas_antes": {
+    "recall_validacao": null,
+    "falso_positivo": null,
+    "regras_sem_teste": null,
+    "duplicacao_pct": null
+  },
+  "metricas_depois": {
+    "recall_validacao": null,
+    "falso_positivo": null,
+    "regras_sem_teste": [],
+    "duplicacao_pct": null
+  },
+  "nao_verificado": [
+    "JUnit 5 e Maven não rodaram (Maven Central bloqueado): ArchitecturePolicyAnalyzerTest e ArchitecturePackCasesTest rodaram compilados com javac pelo harness trabalho/L-013-harness (stubs de JUnit/Quarkus/CDI/JPA, código de produção real); 'mvn -pl audit-api test' não foi executado",
+    "A falha da CI (ordem dos arquivos no ext4 do runner) foi reproduzida localmente com o teste novo achadosSaemNaOrdemDoCaminhoENaoNaDaListagemDoDisco (vermelho antes da ordenação, verde depois), não no runner do GitHub",
+    "Com mais de MAX_FILES (20.000) arquivos o corte da varredura continua dependendo da listagem do disco (a ordenação vem depois do walkFileTree); não testado",
+    "recall_validacao e falso_positivo não medidos (Semgrep ausente; a mudança não toca regra Semgrep); duplicacao_pct não medida (jscpd indisponível)",
+    "Build Quarkus/Docker real e auto-auditoria do Sentinel não executados"
+  ],
+  "criada_em": "2026-12-05T04:56:08.308547+00:00"
+}

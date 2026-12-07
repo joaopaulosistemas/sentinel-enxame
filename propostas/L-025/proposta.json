@@ -1,0 +1,49 @@
+{
+  "lacuna": "L-025",
+  "titulo": "Harness dos pacotes: scripts/testar-pacote.py rodar com --taint-intrafile, como a CI e o OWASP Benchmark, para os casos de regra pegarem o que a flag muda (a L-017 achou que os casos novos passavam sem a correção)",
+  "area": "regras-precisao",
+  "agente": "trabalhador-regras-precisao-2",
+  "onda": 3,
+  "base": "c1ee9555cd0dc6dbd144a267729ac1cb99cfa677",
+  "versao": "b6609d742ef2",
+  "arquivos": [
+    "scripts/test_testar_pacote.py",
+    "scripts/testar-pacote.py"
+  ],
+  "testes": [
+    {
+      "comando": "python -m unittest /home/claude/sentinel-enxame/trabalho/L-025/scripts/test_testar_pacote.py",
+      "passou": true,
+      "codigo_saida": 0,
+      "saida_final": "  return [r[\"id\"] for r in (yaml.safe_load(open(caminho, encoding=\"utf-8\")) or {}).get(\"rules\", []) or []]\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n/home/claude/sentinel-enxame/trabalho/L-025/scripts/testar-pacote.py:184: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpjoy1clt_/t/a.java' mode='r' encoding='utf-8'>\n  texto = open(os.path.join(t, nome), encoding=\"utf-8\", errors=\"ignore\").read()\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n./home/claude/sentinel-enxame/trabalho/L-025/scripts/testar-pacote.py:55: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpnct118c4/pacote/rules/a.yml' mode='r' encoding='utf-8'>\n  return [r[\"id\"] for r in (yaml.safe_load(open(caminho, encoding=\"utf-8\")) or {}).get(\"rules\", []) or []]\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n/home/claude/sentinel-enxame/trabalho/L-025/scripts/testar-pacote.py:74: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpnct118c4/pacote/rules/a.yml' mode='r' encoding='utf-8'>\n  todas += (yaml.safe_load(open(f, encoding=\"utf-8\")) or {}).get(\"rules\", []) or []\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n/home/claude/sentinel-enxame/trabalho/L-025/scripts/testar-pacote.py:81: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpnct118c4/pacote/tests/a.java' mode='r' encoding='utf-8'>\n  positivos, oks = anotacoes(open(origem, encoding=\"utf-8\", errors=\"ignore\").read())\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n/home/claude/sentinel-enxame/trabalho/L-025/scripts/testar-pacote.py:55: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp86con7mt/cfg/a.yml' mode='r' encoding='utf-8'>\n  return [r[\"id\"] for r in (yaml.safe_load(open(caminho, encoding=\"utf-8\")) or {}).get(\"rules\", []) or []]\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n/home/claude/sentinel-enxame/trabalho/L-025/scripts/testar-pacote.py:184: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpad5html0/t/a.java' mode='r' encoding='utf-8'>\n  texto = open(os.path.join(t, nome), encoding=\"utf-8\", errors=\"ignore\").read()\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n./home/claude/sentinel-enxame/trabalho/L-025/scripts/testar-pacote.py:55: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpmqfi1x17/pacote/rules/a.yml' mode='r' encoding='utf-8'>\n  return [r[\"id\"] for r in (yaml.safe_load(open(caminho, encoding=\"utf-8\")) or {}).get(\"rules\", []) or []]\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n/home/claude/sentinel-enxame/trabalho/L-025/scripts/testar-pacote.py:74: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpmqfi1x17/pacote/rules/a.yml' mode='r' encoding='utf-8'>\n  todas += (yaml.safe_load(open(f, encoding=\"utf-8\")) or {}).get(\"rules\", []) or []\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n/home/claude/sentinel-enxame/trabalho/L-025/scripts/testar-pacote.py:81: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpmqfi1x17/pacote/tests/a.java' mode='r' encoding='utf-8'>\n  positivos, oks = anotacoes(open(origem, encoding=\"utf-8\", errors=\"ignore\").read())\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n/home/claude/sentinel-enxame/trabalho/L-025/scripts/testar-pacote.py:55: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpp9hpalc6/cfg/a.yml' mode='r' encoding='utf-8'>\n  return [r[\"id\"] for r in (yaml.safe_load(open(caminho, encoding=\"utf-8\")) or {}).get(\"rules\", []) or []]\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n/home/claude/sentinel-enxame/trabalho/L-025/scripts/testar-pacote.py:184: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpmg_34c9y/t/a.java' mode='r' encoding='utf-8'>\n  texto = open(os.path.join(t, nome), encoding=\"utf-8\", errors=\"ignore\").read()\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n.\n----------------------------------------------------------------------\nRan 16 tests in 26.861s\n\nOK"
+    },
+    {
+      "comando": "python /home/claude/sentinel-enxame/trabalho/L-025/scripts/testar-pacote.py /home/claude/sentinel-enxame/trabalho/L-025/audit-rules/packs/core-security",
+      "passou": true,
+      "codigo_saida": 0,
+      "saida_final": "/home/claude/sentinel-enxame/trabalho/L-025/audit-rules/packs/core-security: 0 problema(s)"
+    },
+    {
+      "comando": "python /home/claude/sentinel-enxame/trabalho/L-025/scripts/testar-pacote.py /home/claude/sentinel-enxame/trabalho/L-025/audit-rules/packs/java-cert-sonar",
+      "passou": true,
+      "codigo_saida": 0,
+      "saida_final": "/home/claude/sentinel-enxame/trabalho/L-025/audit-rules/packs/java-cert-sonar: 0 problema(s)"
+    }
+  ],
+  "metricas_antes": {
+    "recall_validacao": null,
+    "falso_positivo": null,
+    "regras_sem_teste": null,
+    "duplicacao_pct": null
+  },
+  "metricas_depois": {
+    "recall_validacao": null,
+    "falso_positivo": null,
+    "regras_sem_teste": null,
+    "duplicacao_pct": null
+  },
+  "nao_verificado": [
+    "Testes do motor (--taint-intrafile) agora entram no patch em scripts/test_testar_pacote.py: 16 testes passando com Opengrep v1.30.0 (8 antigos + 8 novos, via PATH=/tmp/og). Os 13 pacotes com tests/ foram rodados à mão (só core-security e java-cert-sonar nesta rodada), não pela CI. Rodada na CI real (Semgrep 1.172.0 do pip + Opengrep 1.30.0) não feita; paridade-motores.py não rodado. Semgrep OSS não aceita --taint-intrafile (só --pro-intrafile, Pro), por isso o harness usa o Opengrep quando está no PATH e cai para semgrep --test sem a flag (com aviso) quando não está."
+  ],
+  "criada_em": "2026-12-06T08:12:28.003363+00:00"
+}

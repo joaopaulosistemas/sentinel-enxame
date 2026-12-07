@@ -1,0 +1,42 @@
+{
+  "lacuna": "L-019",
+  "titulo": "CI: rodar deploy/helm/testes (unittest do chart) e kubeconform no job de Helm; depende da L-011",
+  "area": "integracao-operacao",
+  "agente": "trabalhador-integracao-operacao-1",
+  "onda": 3,
+  "base": "4d59f9518d456d0c7d7a545cc4911d7a271653e3",
+  "versao": "24368cc5ea61",
+  "arquivos": [
+    ".github/workflows/ci.yml"
+  ],
+  "testes": [
+    {
+      "comando": "python3 -m unittest discover -s deploy/helm/testes",
+      "passou": true,
+      "codigo_saida": 0,
+      "saida_final": "ssssssssss......\n----------------------------------------------------------------------\nRan 16 tests in 0.031s\n\nOK (skipped=10)"
+    },
+    {
+      "comando": "python3 -c \"import yaml;yaml.safe_load(open('.github/workflows/ci.yml'))\"",
+      "passou": true,
+      "codigo_saida": 0,
+      "saida_final": ""
+    }
+  ],
+  "metricas_antes": {
+    "recall_validacao": null,
+    "falso_positivo": null,
+    "regras_sem_teste": null,
+    "duplicacao_pct": null
+  },
+  "metricas_depois": {
+    "recall_validacao": null,
+    "falso_positivo": null,
+    "regras_sem_teste": null,
+    "duplicacao_pct": null
+  },
+  "nao_verificado": [
+    "Job imagens no GitHub Actions real não rodou. helm indisponível aqui (get.helm.sh bloqueado pelo proxy): 10 dos 16 testes do chart (renderização e kubeconform) foram pulados localmente; só os 6 estáticos rodaram. kubeconform v0.8.0 baixado e SHA-256 conferido contra o CHECKSUMS oficial, mas não executado sobre o chart. kubeconform -strict busca esquemas no GitHub em tempo de execução (precisa de rede na CI). A guarda contra testes pulados (grep de skipped) foi só lida, não exercitada na CI. Se o chart já falhar no -strict, o job vai ficar vermelho na primeira rodada."
+  ],
+  "criada_em": "2026-12-06T06:52:07.731347+00:00"
+}

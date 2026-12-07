@@ -1,0 +1,148 @@
+diff --git a/README.md b/README.md
+index 898e5ad..a164829 100644
+--- a/README.md
++++ b/README.md
+@@ -31,7 +31,7 @@ Escopo de tecnologias: Java, Spring Boot, Quarkus, Angular, React, Vue, TypeScri
+ 
+ ## Pacotes de regras
+ 
+-20 pacotes declarativos em `audit-rules/packs` (358 regras próprias), 12 ferramentas de mercado via SARIF (mais o Joern, opcional) e 13 perfis. Pacotes novos entram sem compilar nada. Veja [pacotes e perfis](docs/referencia/pacotes-de-regras.md). O pacote [`ts-clean-code-labs42`](docs/padrao-typescript/clean-code-labs42.md) traz 21 regras do guia clean-code-typescript (opt-in).
++20 pacotes declarativos em `audit-rules/packs` (359 regras próprias), 12 ferramentas de mercado via SARIF (mais o Joern, opcional) e 13 perfis. Pacotes novos entram sem compilar nada. Veja [pacotes e perfis](docs/referencia/pacotes-de-regras.md). O pacote [`ts-clean-code-labs42`](docs/padrao-typescript/clean-code-labs42.md) traz 21 regras do guia clean-code-typescript (opt-in).
+ 
+ ## Começando
+ 
+diff --git a/audit-rules/packs/core-quarkus/pack.yml b/audit-rules/packs/core-quarkus/pack.yml
+index 03a01bd..1b010a6 100644
+--- a/audit-rules/packs/core-quarkus/pack.yml
++++ b/audit-rules/packs/core-quarkus/pack.yml
+@@ -1,7 +1,7 @@
+ id: core-quarkus
+ name: "Quarkus (núcleo)"
+-version: 1.0.1
+-description: "Armadilhas de Quarkus: injeção por reflexão (@Inject privado), leitura direta do ambiente, chamadas que travam o event loop (Mutiny), HQL/Panache concatenado, segredo em application.properties e reflexão que quebra a imagem nativa."
++version: 1.1.0
++description: "Armadilhas de Quarkus: injeção por reflexão (@Inject privado), leitura direta do ambiente, chamadas que travam o event loop (Mutiny), HQL/Panache concatenado, segredo em application.properties e reflexão que quebra a imagem nativa, e camadas (Resource JAX-RS usando Repository/EntityManager)."
+ author: Sentinel
+ languages: [java]
+ enabled-by-default: false
+diff --git a/audit-rules/packs/core-quarkus/remediation/remediation.yml b/audit-rules/packs/core-quarkus/remediation/remediation.yml
+index 72bfa59..778cd58 100644
+--- a/audit-rules/packs/core-quarkus/remediation/remediation.yml
++++ b/audit-rules/packs/core-quarkus/remediation/remediation.yml
+@@ -67,3 +67,29 @@
+     public class Conta { }
+   refs:
+     - "https://quarkus.io/guides/writing-native-applications-tips"
++
++- key: "sentinel-camadas-quarkus-resource-usa-repository"
++  summary: "Injete um Service no Resource e leve o acesso a dados e a transação para ele."
++  before: |-
++    @Path("/contas")
++    class ContaResource {
++        @Inject
++        ContaRepository repo;
++    }
++  after: |-
++    @Path("/contas")
++    class ContaResource {
++        @Inject
++        ContaService service;
++    }
++
++    @ApplicationScoped
++    class ContaService {
++        @Inject
++        ContaRepository repo;
++
++        @Transactional
++        public Conta buscar(Long id) { return repo.findById(id); }
++    }
++  refs:
++    - "https://quarkus.io/guides/cdi-reference"
+diff --git a/audit-rules/packs/core-quarkus/rules/sentinel-camadas-quarkus.yml b/audit-rules/packs/core-quarkus/rules/sentinel-camadas-quarkus.yml
+new file mode 100644
+index 0000000..d0ae368
+--- /dev/null
++++ b/audit-rules/packs/core-quarkus/rules/sentinel-camadas-quarkus.yml
+@@ -0,0 +1,19 @@
++# Camadas (Resource -> Service -> Repository) no Quarkus. Casos de teste: tests/sentinel-camadas-quarkus.java
++rules:
++  - id: sentinel-camadas-quarkus-resource-usa-repository
++    patterns:
++      - pattern: |
++          @Path(...)
++          class $C { ... $R $F; ... }
++      - metavariable-regex:
++          metavariable: $R
++          regex: '^\w*(Repository|Repositorio|Dao|DAO|EntityManager)$'
++    message: >
++      Resource JAX-RS (@Path) usando Repository, Dao ou EntityManager diretamente: regra de negócio e transação ficam
++      sem dono. Injete um Service (@ApplicationScoped, com @Transactional) e deixe o Resource só traduzir HTTP.
++    severity: WARNING
++    languages: [java]
++    paths:
++      exclude: ["**/src/test/**", "**/target/**"]
++    metadata:
++      category: architecture
+diff --git a/audit-rules/packs/core-quarkus/tests/sentinel-camadas-quarkus.java b/audit-rules/packs/core-quarkus/tests/sentinel-camadas-quarkus.java
+new file mode 100644
+index 0000000..8f61114
+--- /dev/null
++++ b/audit-rules/packs/core-quarkus/tests/sentinel-camadas-quarkus.java
+@@ -0,0 +1,43 @@
++package demo;
++
++import jakarta.inject.Inject;
++import jakarta.persistence.EntityManager;
++import jakarta.ws.rs.GET;
++import jakarta.ws.rs.Path;
++
++// ruleid: sentinel-camadas-quarkus-resource-usa-repository
++@Path("/contas")
++class ContaResource {
++    @Inject
++    ContaRepository repo;
++}
++
++// ruleid: sentinel-camadas-quarkus-resource-usa-repository
++@Path("/clientes")
++class ClienteResource {
++    private final ClienteDao dao;
++
++    ClienteResource(ClienteDao dao) {
++        this.dao = dao;
++    }
++}
++
++// ruleid: sentinel-camadas-quarkus-resource-usa-repository
++@Path("/saldos")
++class SaldoResource {
++    @Inject
++    EntityManager em;
++}
++
++// ok: sentinel-camadas-quarkus-resource-usa-repository
++@Path("/extratos")
++class ExtratoResource {
++    @Inject
++    ExtratoService service;
++}
++
++// ok: sentinel-camadas-quarkus-resource-usa-repository
++class ContaService {
++    @Inject
++    ContaRepository repo;
++}
+diff --git a/docs/IMPACTO.md b/docs/IMPACTO.md
+index feb4a07..e334080 100644
+--- a/docs/IMPACTO.md
++++ b/docs/IMPACTO.md
+@@ -23,7 +23,7 @@ O Sentinel entrega isso: clona o repositório (ou lê uma pasta local), roda os
+ | Capacidade | Como é hoje |
+ |---|---|
+ | **Análise** | Segurança (SAST com Opengrep, segredos, dependências com Trivy/OSV, IaC), qualidade (clean code, PMD, ESLint, Stylelint), arquitetura (camadas, ciclos, God Object), SQL (SQLFluff, Squawk), Docker e Kubernetes (Hadolint, Checkov, kube-linter), duplicação (jscpd) e higiene do projeto (README, testes, CI, lockfile) |
+-| **Regras** | 20 pacotes declarativos em `audit-rules/packs` (358 regras próprias), 12 ferramentas de mercado via SARIF (mais o Joern, opcional) e 13 perfis (padrão, Quarkus + React, padrão Google, padrão TypeScript, legado etc.) |
++| **Regras** | 20 pacotes declarativos em `audit-rules/packs` (359 regras próprias), 12 ferramentas de mercado via SARIF (mais o Joern, opcional) e 13 perfis (padrão, Quarkus + React, padrão Google, padrão TypeScript, legado etc.) |
+ | **Fluxo de dados** | Taint no mesmo arquivo pelo Opengrep; entre arquivos (Java) pelo Joern, opcional, sem compilar o projeto |
+ | **Nota** | Seis dimensões (segurança, qualidade, arquitetura, dependências, observabilidade, performance), com ajuste por tamanho do código e limite de penalidade por regra |
+ | **Acompanhamento** | Achados com identidade estável entre auditorias: novos, resolvidos e persistentes; tendência da nota; supressão com motivo, justificativa e validade |

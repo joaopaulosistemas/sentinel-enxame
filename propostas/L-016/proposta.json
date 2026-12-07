@@ -1,0 +1,39 @@
+{
+  "lacuna": "L-016",
+  "titulo": "Laboratório de regras (RulePlaygroundService) usar Engine.analysisFlags() como a auditoria, para não divergir; depende da L-004",
+  "area": "backend-qualidade",
+  "agente": "trabalhador-backend-qualidade-1",
+  "onda": 2,
+  "base": "982a8d4f14bfbbd28772d2edce2d618c20041b8f",
+  "versao": "9e7874159d50",
+  "arquivos": [
+    "audit-api/src/main/java/com/sentinel/audit/service/RulePlaygroundService.java",
+    "audit-api/src/test/java/com/sentinel/audit/service/RulePlaygroundServiceTest.java"
+  ],
+  "testes": [
+    {
+      "comando": "sh /home/claude/sentinel-enxame/trabalho/L-016-harness/rodar.sh . /home/claude/bin",
+      "passou": true,
+      "codigo_saida": 0,
+      "saida_final": "OK    RulePlaygroundServiceTest.executaARegraDeVerdadeEMostraOQueCasou\nOK    RulePlaygroundServiceTest.codigoSemOcorrenciaNaoCasaNada\nOK    RulePlaygroundServiceTest.regraInvalidaDevolveOsErrosDoCarregadorSemRodarSemgrep\nOK    RulePlaygroundServiceTest.yamlMaliciosoNaoInstanciaClasses\nOK    RulePlaygroundServiceTest.validaEntradas\nOK    RulePlaygroundServiceTest.semSemgrepDesligadoOuOcupado\nOK    RulePlaygroundServiceTest.liberaAVagaMesmoQuandoARegraEInvalida\nOK    RulePlaygroundServiceTest.comandoComOpengrepLevaTaintIntrafileComoAAuditoria\nOK    RulePlaygroundServiceTest.comandoComSemgrepNaoLevaTaintIntrafile\nOK    RulePlaygroundServiceTest.comOpengrepOLaboratorioSegueOTaintPelosMetodosDoArquivoComoAAuditoria\n10 passaram, 0 falharam, 0 pulados\nPicked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Djavax.net.ssl.trustStoreType=JKS -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=33209 -Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local -Djdk.http.auth.tunneling.disabledSchemes= -Djdk.http.auth.proxying.disabledSchemes=\nPicked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock\nPicked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Djavax.net.ssl.trustStoreType=JKS -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=33209 -Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local -Djdk.http.auth.tunneling.disabledSchemes= -Djdk.http.auth.proxying.disabledSchemes=\nPicked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock"
+    }
+  ],
+  "metricas_antes": {
+    "recall_validacao": null,
+    "falso_positivo": null,
+    "regras_sem_teste": null,
+    "duplicacao_pct": null
+  },
+  "metricas_depois": {
+    "recall_validacao": null,
+    "falso_positivo": null,
+    "regras_sem_teste": null,
+    "duplicacao_pct": null
+  },
+  "nao_verificado": [
+    "mvn test/Quarkus real: Maven Central bloqueado; RulePlaygroundServiceTest rodou inteiro (10 testes) por harness javac com stubs de JUnit/CDI/MicroProfile e JsonNode do Jackson 3 adaptado sobre o Jackson 2 (trabalho/L-016-harness)",
+    "Semgrep real: nao instalado; com Semgrep so o teste de linha de comando (sem --taint-intrafile) foi verificado; o teste ponta a ponta do taint exige Opengrep (assumeTrue) e foi rodado com o Opengrep 1.30.0 real",
+    "Metricas (recall/FP do benchmark): benchmark-owasp.py exige Semgrep; a mudanca so afeta o laboratorio de regras, nao a auditoria nem as regras"
+  ],
+  "criada_em": "2026-12-04T17:01:12.781961+00:00"
+}

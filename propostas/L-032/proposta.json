@@ -1,0 +1,48 @@
+{
+  "lacuna": "L-032",
+  "titulo": "Teste axe (vitest-axe) nas telas, não só na casca: a11y.test.tsx renderizar FindingsFilters, SystemsTable e PaginationFooter com expectNoAxeViolations; corrigir o que achar (primeiro caso: div aria-label=Filtros ativos sem role em FindingsFilters.tsx:98, trocar por role=group)",
+  "area": "arquitetura-dashboard",
+  "agente": "trabalhador-arquitetura-dashboard-1",
+  "onda": 4,
+  "base": "fa81b5e2f8ce8e6ef9082fb5b14c4ad6da2d0b30",
+  "versao": "76c1209b6c45",
+  "arquivos": [
+    "audit-dashboard/src/pages/Findings/FindingsFilters.tsx",
+    "audit-dashboard/src/test/a11y.test.tsx"
+  ],
+  "testes": [
+    {
+      "comando": "cd /home/claude/sentinel-enxame/trabalho/L-032/audit-dashboard && npx vitest run",
+      "passou": true,
+      "codigo_saida": 0,
+      "saida_final": "\n RUN  v5.1.2 /home/claude/sentinel-enxame/trabalho/L-032/audit-dashboard\n\n\n Test Files  85 passed (85)\n      Tests  572 passed (572)\n   Start at  19:47:56\n   Duration  82.03s (environment 39%, tests 31%, import 18%, setup 10%, transform 1%)\n\nEnvironment  jsdom was created 85 times · 29.53s total, 39% of tracked time\n             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)\n             learn more: https://vitest.dev/guide/improving-performance#test-environments\n\n(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:\n  - ESM syntax in a file loaded as CommonJS (vite.config.ts:1:1). Use a `.mjs` extension or set `\"type\": \"module\"` in the closest package.json\nSet `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.\nNot implemented: HTMLCanvasElement's getContext() method: without installing the @napi-rs/canvas npm package\nNot implemented: HTMLCanvasElement's getContext() method: without installing the @napi-rs/canvas npm package\nNot implemented: HTMLCanvasElement's getContext() method: without installing the @napi-rs/canvas npm package\nNot implemented: HTMLCanvasElement's getContext() method: without installing the @napi-rs/canvas npm package\nNot implemented: HTMLCanvasElement's getContext() method: without installing the @napi-rs/canvas npm package\nNot implemented: HTMLCanvasElement's getContext() method: without installing the @napi-rs/canvas npm package"
+    },
+    {
+      "comando": "cd /home/claude/sentinel-enxame/trabalho/L-032/audit-dashboard && npx tsc --noEmit -p .",
+      "passou": true,
+      "codigo_saida": 0,
+      "saida_final": ""
+    }
+  ],
+  "metricas_antes": {
+    "recall_validacao": null,
+    "falso_positivo": null,
+    "regras_sem_teste": null,
+    "duplicacao_pct": null
+  },
+  "metricas_depois": {
+    "recall_validacao": null,
+    "falso_positivo": null,
+    "regras_sem_teste": null,
+    "duplicacao_pct": null
+  },
+  "nao_verificado": [
+    "Não rodei o Playwright/e2e nem o build de produção; axe em jsdom não mede contraste de cor."
+  ],
+  "excecoes": {},
+  "prova_vermelha": true,
+  "prova_vermelha_comandos": [
+    "/home/claude/sentinel-enxame/trabalho/L-032-prova-vermelha.sh"
+  ],
+  "criada_em": "2026-12-06T22:47:53.783886+00:00"
+}

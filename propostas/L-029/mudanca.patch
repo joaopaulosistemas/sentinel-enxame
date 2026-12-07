@@ -1,0 +1,281 @@
+diff --git a/audit-api/src/main/java/com/sentinel/audit/resource/ApiKeyFilter.java b/audit-api/src/main/java/com/sentinel/audit/resource/ApiKeyFilter.java
+index 7d7995d..07b1401 100644
+--- a/audit-api/src/main/java/com/sentinel/audit/resource/ApiKeyFilter.java
++++ b/audit-api/src/main/java/com/sentinel/audit/resource/ApiKeyFilter.java
+@@ -4,13 +4,19 @@ import jakarta.annotation.Priority;
+ import jakarta.ws.rs.Priorities;
+ import jakarta.ws.rs.container.ContainerRequestContext;
+ import jakarta.ws.rs.container.ContainerRequestFilter;
++import jakarta.ws.rs.core.Context;
+ import jakarta.ws.rs.core.Response;
+ import jakarta.ws.rs.ext.Provider;
++import io.vertx.core.http.HttpServerRequest;
+ import org.eclipse.microprofile.config.inject.ConfigProperty;
++import org.jboss.logging.Logger;
+ 
+ import java.nio.charset.StandardCharsets;
+ import java.security.MessageDigest;
+ import java.util.Optional;
++import java.util.concurrent.ConcurrentHashMap;
++import java.util.function.Consumer;
++import java.util.function.LongSupplier;
+ 
+ /**
+  * Protege a API com uma chave estática quando {@code sentinel.audit.api-key} (env {@code API_KEY}) está definida.
+@@ -34,9 +40,29 @@ public class ApiKeyFilter implements ContainerRequestFilter {
+     /** O MCP se autentica pela chave de cada sistema (guardada como hash), não pela API key global. */
+     private static final String MCP_PATH = "mcp/";
+ 
++    private static final Logger LOG = Logger.getLogger(ApiKeyFilter.class);
++
++    /** Máximo de linhas de auditoria por IP em cada janela (o 401 é devolvido sempre; só o log é limitado). */
++    static final int LIMITE_LOG_POR_JANELA = 5;
++    static final long JANELA_LOG_MS = 60_000L;
++    private static final int MAX_IPS_RASTREADOS = 10_000;
++    private static final int MAX_CAMINHO_LOG = 200;
++
+     @ConfigProperty(name = "sentinel.audit.api-key")
+     Optional<String> apiKey;
+ 
++    @Context
++    HttpServerRequest request;
++
++    /** Relógio injetável para teste. */
++    LongSupplier relogio = System::currentTimeMillis;
++
++    /** Destino da linha de auditoria (o log; substituível em teste). */
++    Consumer<String> saidaAuditoria = msg -> LOG.warn(msg);
++
++    /** IP -> {início da janela, contagem}. */
++    private final ConcurrentHashMap<String, long[]> janelas = new ConcurrentHashMap<>();
++
+     @Override
+     public void filter(ContainerRequestContext ctx) {
+         if (apiKey.isEmpty() || apiKey.get().isBlank()) {
+@@ -50,6 +76,7 @@ public class ApiKeyFilter implements ContainerRequestFilter {
+         }
+         String provided = providedKey(ctx);
+         if (provided == null || !constantTimeEquals(provided, apiKey.get())) {
++            registrarNegado(ctx, provided == null ? "ausente" : "invalida");
+             ctx.abortWith(Response.status(Response.Status.UNAUTHORIZED)
+                     .header("WWW-Authenticate", "Bearer")
+                     .entity("{\"error\":\"API key ausente ou inválida\"}")
+@@ -58,6 +85,59 @@ public class ApiKeyFilter implements ContainerRequestFilter {
+         }
+     }
+ 
++    /** Auditoria de acesso: método, caminho, IP e motivo. Nunca o valor da chave; limitada por IP. */
++    private void registrarNegado(ContainerRequestContext ctx, String motivo) {
++        String ip = ipOrigem();
++        if (!dentroDoLimite(ip)) {
++            return;
++        }
++        saidaAuditoria.accept(String.format("acesso-negado metodo=%s caminho=%s ip=%s motivo=%s",
++                limpar(ctx.getMethod()), limpar(ctx.getUriInfo().getPath()), limpar(ip), motivo));
++    }
++
++    private String ipOrigem() {
++        try {
++            if (request != null && request.remoteAddress() != null && request.remoteAddress().host() != null) {
++                return request.remoteAddress().host();
++            }
++        } catch (RuntimeException e) {
++            // fora de uma requisição ativa: sem IP
++        }
++        return "desconhecido";
++    }
++
++    private boolean dentroDoLimite(String ip) {
++        long agora = relogio.getAsLong();
++        if (janelas.size() >= MAX_IPS_RASTREADOS) {
++            janelas.entrySet().removeIf(e -> agora - e.getValue()[0] > JANELA_LOG_MS);
++            if (janelas.size() >= MAX_IPS_RASTREADOS) {
++                return false; // sob ataque distribuído: melhor calar que crescer sem limite
++            }
++        }
++        boolean[] permitido = new boolean[1];
++        janelas.compute(ip, (k, v) -> {
++            if (v == null || agora - v[0] > JANELA_LOG_MS) {
++                permitido[0] = true;
++                return new long[] {agora, 1};
++            }
++            if (v[1] < LIMITE_LOG_POR_JANELA) {
++                v[1]++;
++                permitido[0] = true;
++            }
++            return v;
++        });
++        return permitido[0];
++    }
++
++    /** Evita injeção de linha de log: troca controles por espaço e trunca. */
++    private static String limpar(String valor) {
++        if (valor == null) {
++            return "-";
++        }
++        String s = valor.replaceAll("[\\p{Cntrl}\\s]+", " ").trim();
++        return s.length() > MAX_CAMINHO_LOG ? s.substring(0, MAX_CAMINHO_LOG) : s;
++    }
++
+     /** Saúde, webhooks e MCP não usam a API key global. */
+     static boolean isOpenPath(String path) {
+         if (path == null) {
+diff --git a/audit-api/src/test/java/com/sentinel/audit/resource/ApiKeyFilterAuditoriaTest.java b/audit-api/src/test/java/com/sentinel/audit/resource/ApiKeyFilterAuditoriaTest.java
+new file mode 100644
+index 0000000..9b6bdb5
+--- /dev/null
++++ b/audit-api/src/test/java/com/sentinel/audit/resource/ApiKeyFilterAuditoriaTest.java
+@@ -0,0 +1,153 @@
++package com.sentinel.audit.resource;
++
++import static org.junit.jupiter.api.Assertions.assertEquals;
++import static org.junit.jupiter.api.Assertions.assertFalse;
++import static org.junit.jupiter.api.Assertions.assertTrue;
++import static org.mockito.ArgumentMatchers.any;
++import static org.mockito.Mockito.mock;
++import static org.mockito.Mockito.never;
++import static org.mockito.Mockito.verify;
++import static org.mockito.Mockito.when;
++
++import io.vertx.core.http.HttpServerRequest;
++import io.vertx.core.net.SocketAddress;
++import jakarta.ws.rs.container.ContainerRequestContext;
++import jakarta.ws.rs.core.UriInfo;
++import java.util.ArrayList;
++import java.util.List;
++import java.util.Optional;
++import java.util.concurrent.atomic.AtomicLong;
++import org.junit.jupiter.api.BeforeEach;
++import org.junit.jupiter.api.Test;
++
++class ApiKeyFilterAuditoriaTest {
++
++    private static final String CHAVE = "chave-super-secreta-123";
++
++    private final List<String> linhas = new ArrayList<>();
++    private final AtomicLong agora = new AtomicLong(1_000_000L);
++    private ApiKeyFilter filtro;
++
++    @BeforeEach
++    void preparar() {
++        filtro = new ApiKeyFilter();
++        filtro.apiKey = Optional.of(CHAVE);
++        filtro.relogio = agora::get;
++        filtro.saidaAuditoria = linhas::add;
++        filtro.request = requisicaoDe("203.0.113.7");
++    }
++
++    private static HttpServerRequest requisicaoDe(String ip) {
++        HttpServerRequest req = mock(HttpServerRequest.class);
++        SocketAddress addr = mock(SocketAddress.class);
++        when(addr.host()).thenReturn(ip);
++        when(req.remoteAddress()).thenReturn(addr);
++        return req;
++    }
++
++    private ContainerRequestContext ctx(String metodo, String caminho, String xApiKey, String authorization) {
++        ContainerRequestContext ctx = mock(ContainerRequestContext.class);
++        UriInfo uri = mock(UriInfo.class);
++        when(uri.getPath()).thenReturn(caminho);
++        when(ctx.getUriInfo()).thenReturn(uri);
++        when(ctx.getMethod()).thenReturn(metodo);
++        when(ctx.getHeaderString("X-API-Key")).thenReturn(xApiKey);
++        when(ctx.getHeaderString("Authorization")).thenReturn(authorization);
++        return ctx;
++    }
++
++    private List<String> auditoria() {
++        return linhas.stream().filter(l -> l.contains("acesso-negado")).toList();
++    }
++
++    @Test
++    void registraLinhaEstruturadaNo401SemOValorDaChave() {
++        filtro.filter(ctx("GET", "/api/v1/audits", "chave-errada-xyz", null));
++
++        assertEquals(1, auditoria().size());
++        String linha = auditoria().get(0);
++        assertTrue(linha.contains("metodo=GET"), linha);
++        assertTrue(linha.contains("caminho=/api/v1/audits"), linha);
++        assertTrue(linha.contains("ip=203.0.113.7"), linha);
++        assertTrue(linha.contains("motivo=invalida"), linha);
++        assertFalse(linha.contains("chave-errada-xyz"), linha);
++        assertFalse(linha.contains(CHAVE), linha);
++    }
++
++    @Test
++    void motivoAusenteQuandoNaoVemChave() {
++        filtro.filter(ctx("POST", "/api/v1/audits", null, null));
++        assertTrue(auditoria().get(0).contains("motivo=ausente"), auditoria().get(0));
++    }
++
++    @Test
++    void bearerInvalidoNaoVazaOToken() {
++        filtro.filter(ctx("GET", "/api/v1/audits", null, "Bearer token-vazavel-999"));
++        assertEquals(1, auditoria().size());
++        assertFalse(linhas.stream().anyMatch(l -> l.contains("token-vazavel-999")));
++    }
++
++    @Test
++    void chaveValidaERotasAbertasNaoRegistramNada() {
++        filtro.filter(ctx("GET", "/api/v1/audits", CHAVE, null));
++        filtro.filter(ctx("GET", "/api/v1/health", null, null));
++        filtro.filter(ctx("POST", "/api/v1/webhooks/github", null, null));
++        filtro.filter(ctx("POST", "/mcp/sistema", null, null));
++        filtro.filter(ctx("OPTIONS", "/api/v1/audits", null, null));
++        assertTrue(auditoria().isEmpty(), auditoria().toString());
++    }
++
++    @Test
++    void semChaveConfiguradaNaoRegistraNada() {
++        filtro.apiKey = Optional.empty();
++        filtro.filter(ctx("GET", "/api/v1/audits", null, null));
++        assertTrue(auditoria().isEmpty());
++    }
++
++    @Test
++    void limitaATaxaPorIpEVoltaAposAJanela() {
++        for (int i = 0; i < 20; i++) {
++            filtro.filter(ctx("GET", "/api/v1/audits", null, null));
++        }
++        assertEquals(ApiKeyFilter.LIMITE_LOG_POR_JANELA, auditoria().size());
++
++        filtro.request = requisicaoDe("198.51.100.9");
++        filtro.filter(ctx("GET", "/api/v1/audits", null, null));
++        assertEquals(ApiKeyFilter.LIMITE_LOG_POR_JANELA + 1, auditoria().size(), "outro IP tem a sua cota");
++
++        agora.addAndGet(ApiKeyFilter.JANELA_LOG_MS + 1);
++        filtro.request = requisicaoDe("203.0.113.7");
++        filtro.filter(ctx("GET", "/api/v1/audits", null, null));
++        assertEquals(ApiKeyFilter.LIMITE_LOG_POR_JANELA + 2, auditoria().size(), "nova janela volta a registrar");
++    }
++
++    @Test
++    void respostaContinuaSendo401MesmoSemLog() {
++        ContainerRequestContext c = ctx("GET", "/api/v1/audits", null, null);
++        for (int i = 0; i < 20; i++) {
++            filtro.filter(c);
++        }
++        verify(c, org.mockito.Mockito.times(20)).abortWith(any());
++    }
++
++    @Test
++    void neutralizaQuebraDeLinhaNoCaminho() {
++        filtro.filter(ctx("GET", "/api/v1/x\nacesso-negado falso ip=1.1.1.1", null, null));
++        assertEquals(1, auditoria().size());
++        assertFalse(auditoria().get(0).contains("\n"));
++    }
++
++    @Test
++    void semIpDisponivelUsaDesconhecido() {
++        filtro.request = null;
++        filtro.filter(ctx("GET", "/api/v1/audits", null, null));
++        assertTrue(auditoria().get(0).contains("ip=desconhecido"), auditoria().get(0));
++    }
++
++    @Test
++    void chaveValidaNaoAborta() {
++        ContainerRequestContext c = ctx("GET", "/api/v1/audits", CHAVE, null);
++        filtro.filter(c);
++        verify(c, never()).abortWith(any());
++    }
++}

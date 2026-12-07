@@ -1,0 +1,1453 @@
+diff --git a/audit-api/src/main/java/com/sentinel/audit/service/RunText.java b/audit-api/src/main/java/com/sentinel/audit/service/RunText.java
+index 847b34d..21f06b1 100644
+--- a/audit-api/src/main/java/com/sentinel/audit/service/RunText.java
++++ b/audit-api/src/main/java/com/sentinel/audit/service/RunText.java
+@@ -2,6 +2,10 @@ package com.sentinel.audit.service;
+ 
+ import com.sentinel.audit.model.Finding;
+ 
++import java.util.Collections;
++import java.util.IdentityHashMap;
++import java.util.Set;
++
+ /** Textos que vão para o banco ou para a tela: cortados ao tamanho da coluna e sem segredo nem stack trace. */
+ final class RunText {
+ 
+@@ -22,10 +26,14 @@ final class RunText {
+     private RunText() {
+     }
+ 
+-    /** Resume a causa raiz da exceção em uma frase curta, sem stack trace nem segredos. */
++    /**
++     * Resume a causa raiz da exceção em uma frase curta, sem stack trace nem segredos. A JVM aceita causas em ciclo
++     * (A causada por B, B causada por A): para no primeiro repetido, senão a auditoria nunca seria marcada como falha.
++     */
+     static String describe(Throwable error) {
+         Throwable root = error;
+-        while (root.getCause() != null && !root.equals(root.getCause())) {
++        Set<Throwable> seen = Collections.newSetFromMap(new IdentityHashMap<>());
++        while (root.getCause() != null && seen.add(root)) {
+             root = root.getCause();
+         }
+         String message = root.getMessage() != null ? root.getMessage() : root.getClass().getSimpleName();
+diff --git a/audit-api/src/test/java/com/sentinel/audit/review/LocalRuleMaterializerTest.java b/audit-api/src/test/java/com/sentinel/audit/review/LocalRuleMaterializerTest.java
+new file mode 100644
+index 0000000..f77e5a2
+--- /dev/null
++++ b/audit-api/src/test/java/com/sentinel/audit/review/LocalRuleMaterializerTest.java
+@@ -0,0 +1,177 @@
++package com.sentinel.audit.review;
++
++import com.sentinel.audit.pack.AuditPolicy;
++import com.sentinel.audit.pack.RuleOverride;
++import jakarta.enterprise.inject.Vetoed;
++import org.junit.jupiter.api.AfterEach;
++import org.junit.jupiter.api.BeforeEach;
++import org.junit.jupiter.api.Test;
++
++import java.io.IOException;
++import java.nio.charset.StandardCharsets;
++import java.nio.file.Files;
++import java.nio.file.Path;
++import java.util.ArrayList;
++import java.util.List;
++import java.util.Map;
++
++import static org.junit.jupiter.api.Assertions.assertEquals;
++import static org.junit.jupiter.api.Assertions.assertFalse;
++import static org.junit.jupiter.api.Assertions.assertNotNull;
++import static org.junit.jupiter.api.Assertions.assertNull;
++import static org.junit.jupiter.api.Assertions.assertSame;
++import static org.junit.jupiter.api.Assertions.assertTrue;
++
++/** Regras locais em disco para o Semgrep: em observação ficam fora da nota; qualquer falha deixa a auditoria seguir. */
++class LocalRuleMaterializerTest {
++
++    /** Regras que rodam no sistema, sem banco. */
++    @Vetoed // fora do CDI: herda de um bean e, sem isto, o Quarkus acusa dependência ambígua
++    static final class FakeReview extends ReviewService {
++        List<RuleProposal> running = new ArrayList<>();
++        RuntimeException error;
++
++        @Override
++        public List<RuleProposal> runningRules(Long systemId) {
++            if (error != null) {
++                throw error;
++            }
++            return running;
++        }
++    }
++
++    private static String yaml(String slug) {
++        return """
++                rules:
++                  - id: local-%s
++                    languages: [java]
++                    message: Use o logger
++                    severity: WARNING
++                    pattern: System.out.println(...)
++                """.formatted(slug);
++    }
++
++    private static RuleProposal rule(String slug, RuleStage stage, String yaml) {
++        RuleProposal r = new RuleProposal();
++        r.setSystemId(1L);
++        r.setSlug(slug);
++        r.setStage(stage);
++        r.setSemgrepYaml(yaml);
++        return r;
++    }
++
++    private LocalRuleMaterializer materializer;
++    private FakeReview review;
++    private AuditPolicy base;
++    private final List<AuditPolicy> created = new ArrayList<>();
++
++    @BeforeEach
++    void setUp() {
++        review = new FakeReview();
++        materializer = new LocalRuleMaterializer();
++        materializer.review = review;
++        base = new AuditPolicy("default", List.of(), Map.of(), Map.of());
++    }
++
++    @AfterEach
++    void tearDown() {
++        created.forEach(materializer::cleanup);
++    }
++
++    private AuditPolicy apply() {
++        AuditPolicy out = materializer.apply(base, 1L);
++        created.add(out);
++        return out;
++    }
++
++    @Test
++    void semRegrasLocaisAPoliticaNaoMuda() {
++        assertSame(base, apply());
++        assertNull(base.localRulesDir());
++    }
++
++    @Test
++    void semPoliticaSistemaOuServicoNaoFazNada() {
++        assertNull(materializer.apply(null, 1L));
++        assertSame(base, materializer.apply(base, null));
++
++        LocalRuleMaterializer bare = new LocalRuleMaterializer();
++        assertSame(base, bare.apply(base, 1L));
++    }
++
++    @Test
++    void escreveCadaRegraNumArquivoComOIdDela() throws IOException {
++        review.running = List.of(rule("sem-print", RuleStage.PROMOTED, yaml("sem-print")),
++                rule("sem-trace", RuleStage.OBSERVING, yaml("sem-trace")));
++
++        AuditPolicy out = apply();
++
++        Path dir = out.localRulesDir();
++        assertNotNull(dir);
++        assertEquals(yaml("sem-print"), Files.readString(dir.resolve("sem-print.yml"), StandardCharsets.UTF_8));
++        assertEquals(yaml("sem-trace"), Files.readString(dir.resolve("sem-trace.yml"), StandardCharsets.UTF_8));
++        assertEquals("default", out.profileId());
++    }
++
++    @Test
++    void regraEmObservacaoEntraEmModoSombraEPromovidaPesaNaNota() {
++        review.running = List.of(rule("sem-print", RuleStage.PROMOTED, yaml("sem-print")),
++                rule("sem-trace", RuleStage.OBSERVING, yaml("sem-trace")));
++
++        AuditPolicy out = apply();
++
++        RuleOverride observing = out.overrideFor("local-sem-trace");
++        assertNotNull(observing);
++        assertEquals(Boolean.TRUE, observing.shadow(), "em observação não pesa na nota");
++        assertFalse(observing.disabled());
++        assertNull(out.overrideFor("local-sem-print"), "promovida roda como qualquer regra");
++        assertNotNull(out.overrideFor("audit-rules.local.local-sem-trace"), "o id do Semgrep vem com o caminho na frente");
++    }
++
++    @Test
++    void regraQueNaoPassaNaValidacaoFicaDeFora() throws IOException {
++        review.running = List.of(rule("sem-print", RuleStage.PROMOTED, yaml("sem-print")),
++                rule("quebrada", RuleStage.OBSERVING, "rules: [ nao fecha"),
++                rule("perigosa", RuleStage.PROMOTED, yaml("perigosa") + "    fix: rm -rf /\n"));
++
++        AuditPolicy out = apply();
++
++        try (var files = Files.list(out.localRulesDir())) {
++            assertEquals(List.of("sem-print.yml"), files.map(p -> p.getFileName().toString()).toList());
++        }
++        assertNull(out.overrideFor("local-quebrada"));
++    }
++
++    @Test
++    void todasInvalidasNaoCriaPasta() {
++        review.running = List.of(rule("quebrada", RuleStage.OBSERVING, "rules: [ nao fecha"));
++
++        assertSame(base, apply());
++    }
++
++    @Test
++    void falhaAoLerAsRegrasDeixaAAuditoriaSeguir() {
++        review.error = new IllegalStateException("banco fora do ar");
++
++        assertSame(base, apply());
++    }
++
++    @Test
++    void limpezaApagaAPastaCriada() {
++        review.running = List.of(rule("sem-print", RuleStage.PROMOTED, yaml("sem-print")));
++        AuditPolicy out = materializer.apply(base, 1L);
++        Path dir = out.localRulesDir();
++        assertTrue(Files.isDirectory(dir));
++
++        materializer.cleanup(out);
++
++        assertFalse(Files.exists(dir));
++    }
++
++    @Test
++    void limpezaSemPastaOuSemPoliticaNaoFazNada() {
++        materializer.cleanup(null);
++        materializer.cleanup(base);
++        materializer.cleanup(base.withLocalRules(Path.of("/nao/existe/sentinel-teste"), java.util.Set.of()));
++    }
++}
+diff --git a/audit-api/src/test/java/com/sentinel/audit/review/ReviewServiceTest.java b/audit-api/src/test/java/com/sentinel/audit/review/ReviewServiceTest.java
+new file mode 100644
+index 0000000..c08f18d
+--- /dev/null
++++ b/audit-api/src/test/java/com/sentinel/audit/review/ReviewServiceTest.java
+@@ -0,0 +1,607 @@
++package com.sentinel.audit.review;
++
++import com.sentinel.audit.events.SystemRemoval;
++import com.sentinel.audit.model.AuditedSystem;
++import com.sentinel.audit.repository.AuditedSystemRepository;
++import jakarta.enterprise.inject.Vetoed;
++import jakarta.persistence.EntityManager;
++import jakarta.persistence.TypedQuery;
++import org.junit.jupiter.api.BeforeEach;
++import org.junit.jupiter.api.Test;
++
++import java.lang.reflect.Field;
++import java.lang.reflect.Proxy;
++import java.time.LocalDateTime;
++import java.util.ArrayList;
++import java.util.HashMap;
++import java.util.List;
++import java.util.Map;
++import java.util.Optional;
++
++import static org.junit.jupiter.api.Assertions.assertEquals;
++import static org.junit.jupiter.api.Assertions.assertFalse;
++import static org.junit.jupiter.api.Assertions.assertNotNull;
++import static org.junit.jupiter.api.Assertions.assertNull;
++import static org.junit.jupiter.api.Assertions.assertSame;
++import static org.junit.jupiter.api.Assertions.assertThrows;
++import static org.junit.jupiter.api.Assertions.assertTrue;
++
++/**
++ * Revisão do Claude: sugestões e funil das regras locais (proposta, revisão, amostra, observação fora da nota,
++ * promoção). Repositórios e consultas de evidência em memória.
++ */
++class ReviewServiceTest {
++
++    private static final String YAML = """
++            rules:
++              - id: local-sem-system-out
++                languages: [java]
++                message: Use o logger em vez de System.out
++                severity: WARNING
++                pattern: System.out.println(...)
++            """;
++    private static final String SLUG = "sem-system-out";
++
++    private static void setId(Object entity, long id) {
++        try {
++            Field f = entity.getClass().getDeclaredField("id");
++            f.setAccessible(true);
++            f.set(entity, id);
++        } catch (ReflectiveOperationException e) {
++            throw new IllegalStateException(e);
++        }
++    }
++
++    @Vetoed // fora do CDI: herda de um bean e, sem isto, o Quarkus acusa dependência ambígua
++    static final class FakeSuggestions extends ReviewSuggestionRepository {
++        final List<ReviewSuggestion> rows = new ArrayList<>();
++        final List<Object> deletedFor = new ArrayList<>();
++        long next = 1;
++
++        @Override
++        public void persist(ReviewSuggestion s) {
++            setId(s, next++);
++            rows.add(s);
++        }
++
++        @Override
++        public ReviewSuggestion findById(Long id) {
++            return rows.stream().filter(s -> s.getId().equals(id)).findFirst().orElse(null);
++        }
++
++        @Override
++        public List<ReviewSuggestion> forSystem(Long systemId) {
++            return rows.stream().filter(s -> s.getSystemId().equals(systemId)).toList();
++        }
++
++        @Override
++        public long openCount(Long systemId) {
++            return rows.stream().filter(s -> s.getSystemId().equals(systemId) && s.getStatus() == SuggestionStatus.OPEN).count();
++        }
++
++        @Override
++        public long delete(String field, Object... params) {
++            deletedFor.add(params[0]);
++            int before = rows.size();
++            rows.removeIf(s -> s.getSystemId().equals(params[0]));
++            return before - rows.size();
++        }
++    }
++
++    @Vetoed // fora do CDI: herda de um bean e, sem isto, o Quarkus acusa dependência ambígua
++    static final class FakeProposals extends RuleProposalRepository {
++        final List<RuleProposal> rows = new ArrayList<>();
++        final List<Object> deletedFor = new ArrayList<>();
++        long next = 100;
++
++        @Override
++        public void persist(RuleProposal p) {
++            setId(p, next++);
++            rows.add(p);
++        }
++
++        @Override
++        public RuleProposal findById(Long id) {
++            return rows.stream().filter(p -> p.getId().equals(id)).findFirst().orElse(null);
++        }
++
++        @Override
++        public List<RuleProposal> forSystem(Long systemId) {
++            return rows.stream().filter(p -> p.getSystemId().equals(systemId)).toList();
++        }
++
++        @Override
++        public RuleProposal bySlug(Long systemId, String slug) {
++            return rows.stream().filter(p -> p.getSystemId().equals(systemId) && p.getSlug().equals(slug)).findFirst().orElse(null);
++        }
++
++        @Override
++        public List<RuleProposal> running(Long systemId) {
++            return rows.stream().filter(p -> p.getSystemId().equals(systemId) && p.getStage().runs()).toList();
++        }
++
++        @Override
++        public long activeCount(Long systemId) {
++            return rows.stream().filter(p -> p.getSystemId().equals(systemId) && !p.getStage().terminal()).count();
++        }
++
++        @Override
++        public long promotedCopies(Long originId) {
++            return rows.stream().filter(p -> originId.equals(p.getCopiedFromId()) && p.getStage() == RuleStage.PROMOTED).count();
++        }
++
++        @Override
++        public long delete(String field, Object... params) {
++            deletedFor.add(params[0]);
++            int before = rows.size();
++            rows.removeIf(p -> p.getSystemId().equals(params[0]));
++            return before - rows.size();
++        }
++    }
++
++    @Vetoed // fora do CDI: herda de um bean e, sem isto, o Quarkus acusa dependência ambígua
++    static final class FakeSystems extends AuditedSystemRepository {
++        final Map<Long, AuditedSystem> rows = new HashMap<>();
++
++        @Override
++        public Optional<AuditedSystem> findByIdOptional(Long id) {
++            return Optional.ofNullable(rows.get(id));
++        }
++    }
++
++    /** Respostas das três consultas de evidência (achados, falsos positivos, auditorias) e os parâmetros recebidos. */
++    static final class Evidence {
++        long hits;
++        long falsePositives;
++        long audits;
++        final List<Map<String, Object>> params = new ArrayList<>();
++
++        EntityManager entityManager() {
++            return (EntityManager) Proxy.newProxyInstance(getClass().getClassLoader(), new Class<?>[]{EntityManager.class},
++                    (proxy, method, args) -> {
++                        if (!"createQuery".equals(method.getName())) {
++                            throw new UnsupportedOperationException(method.getName());
++                        }
++                        String jpql = (String) args[0];
++                        long value = jpql.contains("from FindingSuppression") ? falsePositives
++                                : jpql.contains("from AuditRun") ? audits : hits;
++                        return query(value);
++                    });
++        }
++
++        private TypedQuery<?> query(long value) {
++            Map<String, Object> bound = new HashMap<>();
++            params.add(bound);
++            return (TypedQuery<?>) Proxy.newProxyInstance(getClass().getClassLoader(), new Class<?>[]{TypedQuery.class},
++                    (proxy, method, args) -> switch (method.getName()) {
++                        case "setParameter" -> {
++                            bound.put((String) args[0], args[1]);
++                            yield proxy;
++                        }
++                        case "getSingleResult" -> value;
++                        default -> throw new UnsupportedOperationException(method.getName());
++                    });
++        }
++    }
++
++    private ReviewService service;
++    private FakeSuggestions suggestions;
++    private FakeProposals proposals;
++    private FakeSystems systems;
++    private Evidence evidence;
++
++    @BeforeEach
++    void setUp() {
++        suggestions = new FakeSuggestions();
++        proposals = new FakeProposals();
++        systems = new FakeSystems();
++        evidence = new Evidence();
++        AuditedSystem other = new AuditedSystem();
++        other.setId(2L);
++        systems.rows.put(2L, other);
++        service = new ReviewService();
++        service.suggestions = suggestions;
++        service.proposals = proposals;
++        service.systems = systems;
++        service.em = evidence.entityManager();
++        service.minPrecision = 0.90;
++        service.minHits = 5;
++    }
++
++    private RuleProposal proposed() {
++        return service.propose(1L, SLUG, "Sem System.out", "Use o logger", YAML);
++    }
++
++    private RuleProposal atStage(RuleStage stage) {
++        RuleProposal p = proposed();
++        if (stage == RuleStage.PROPOSED) {
++            return p;
++        }
++        service.review(1L, p.getId());
++        if (stage == RuleStage.REVIEWED) {
++            return p;
++        }
++        service.sampleTest(1L, p.getId(), true, null);
++        if (stage == RuleStage.SAMPLE_PASSED) {
++            return p;
++        }
++        service.startObservation(1L, p.getId());
++        if (stage == RuleStage.OBSERVING) {
++            return p;
++        }
++        evidence.hits = 10;
++        evidence.audits = 1;
++        return service.promote(1L, p.getId(), null);
++    }
++
++    // ---- sugestões ----
++
++    @Test
++    void sugestaoSemTituloERecusada() {
++        assertThrows(IllegalArgumentException.class,
++                () -> service.addSuggestion(1L, new ReviewService.Suggestion("  ", "d", null, null, null)));
++        assertThrows(IllegalArgumentException.class,
++                () -> service.addSuggestion(1L, new ReviewService.Suggestion(null, "d", null, null, null)));
++        assertTrue(suggestions.rows.isEmpty());
++    }
++
++    @Test
++    void sugestaoGuardaTextoAparadoENoTamanhoDaColuna() {
++        ReviewSuggestion s = service.addSuggestion(1L, new ReviewService.Suggestion(
++                "  " + "t".repeat(250) + "  ", " detalhe ", "  ", " src/A.java ", 0));
++
++        assertEquals(200, s.getTitle().length());
++        assertEquals("detalhe", s.getDetail());
++        assertNull(s.getRuleRef(), "referência em branco vira nula");
++        assertEquals("src/A.java", s.getFilePath());
++        assertNull(s.getLineNumber(), "linha zero ou negativa não aponta lugar nenhum");
++        assertEquals(SuggestionStatus.OPEN, s.getStatus());
++        assertEquals(1L, s.getSystemId());
++    }
++
++    @Test
++    void sugestaoGuardaLinhaPositiva() {
++        assertEquals(12, service.addSuggestion(1L, new ReviewService.Suggestion("t", null, "r", "f", 12)).getLineNumber());
++    }
++
++    @Test
++    void limiteDeSugestoesAbertasPorSistema() {
++        for (int i = 0; i < ReviewService.MAX_OPEN_SUGGESTIONS; i++) {
++            service.addSuggestion(1L, new ReviewService.Suggestion("s" + i, null, null, null, null));
++        }
++
++        assertThrows(IllegalArgumentException.class,
++                () -> service.addSuggestion(1L, new ReviewService.Suggestion("mais uma", null, null, null, null)));
++        assertNotNull(service.addSuggestion(2L, new ReviewService.Suggestion("outro sistema", null, null, null, null)));
++
++        service.setSuggestionStatus(1L, suggestions.rows.get(0).getId(), SuggestionStatus.DISMISSED);
++        assertNotNull(service.addSuggestion(1L, new ReviewService.Suggestion("cabe de novo", null, null, null, null)));
++    }
++
++    @Test
++    void decidirSugestaoMarcaQuandoEReabrirLimpa() {
++        ReviewSuggestion s = service.addSuggestion(1L, new ReviewService.Suggestion("t", null, null, null, null));
++
++        service.setSuggestionStatus(1L, s.getId(), SuggestionStatus.ADDRESSED);
++        assertEquals(SuggestionStatus.ADDRESSED, s.getStatus());
++        assertNotNull(s.getDecidedAt());
++
++        service.setSuggestionStatus(1L, s.getId(), SuggestionStatus.OPEN);
++        assertNull(s.getDecidedAt());
++    }
++
++    @Test
++    void sugestaoDeOutroSistemaNaoEEncontrada() {
++        ReviewSuggestion s = service.addSuggestion(1L, new ReviewService.Suggestion("t", null, null, null, null));
++
++        assertThrows(IllegalArgumentException.class, () -> service.setSuggestionStatus(2L, s.getId(), SuggestionStatus.DISMISSED));
++        assertThrows(IllegalArgumentException.class, () -> service.setSuggestionStatus(1L, 999L, SuggestionStatus.DISMISSED));
++        assertEquals(SuggestionStatus.OPEN, s.getStatus());
++    }
++
++    // ---- proposta ----
++
++    @Test
++    void propostaValidaComecaNoInicioDoFunil() {
++        RuleProposal p = proposed();
++
++        assertEquals(RuleStage.PROPOSED, p.getStage());
++        assertEquals(SLUG, p.getSlug());
++        assertEquals(1L, p.getSystemId());
++        assertEquals(YAML, p.getSemgrepYaml());
++        assertFalse(p.getStage().runs(), "proposta não roda nas auditorias");
++    }
++
++    @Test
++    void propostaComRegraInvalidaOuSemTituloERecusada() {
++        assertThrows(IllegalArgumentException.class, () -> service.propose(1L, "outro-id", "t", null, YAML));
++        assertThrows(IllegalArgumentException.class, () -> service.propose(1L, SLUG, "t", null, "rules: []"));
++        assertThrows(IllegalArgumentException.class, () -> service.propose(1L, SLUG, " ", null, YAML));
++        assertTrue(proposals.rows.isEmpty());
++    }
++
++    @Test
++    void mesmoIdNoMesmoSistemaERecusadoEmOutroSistemaNao() {
++        proposed();
++
++        assertThrows(IllegalArgumentException.class, () -> proposed());
++        assertNotNull(service.propose(2L, SLUG, "t", null, YAML));
++    }
++
++    @Test
++    void limiteDeRegrasEmAndamento() {
++        for (int i = 0; i < ReviewService.MAX_ACTIVE_PROPOSALS; i++) {
++            String slug = "regra-" + i;
++            service.propose(1L, slug, "t", null, YAML.replace(SLUG, slug));
++        }
++
++        IllegalArgumentException e = assertThrows(IllegalArgumentException.class, () -> proposed());
++        assertTrue(e.getMessage().contains(String.valueOf(ReviewService.MAX_ACTIVE_PROPOSALS)));
++    }
++
++    // ---- funil ----
++
++    @Test
++    void funilAndaUmPassoDeCadaVez() {
++        RuleProposal p = proposed();
++
++        assertThrows(IllegalArgumentException.class, () -> service.sampleTest(1L, p.getId(), true, null));
++        assertThrows(IllegalArgumentException.class, () -> service.startObservation(1L, p.getId()));
++        assertThrows(IllegalArgumentException.class, () -> service.promote(1L, p.getId(), null));
++
++        assertEquals(RuleStage.REVIEWED, service.review(1L, p.getId()).getStage());
++        assertThrows(IllegalArgumentException.class, () -> service.review(1L, p.getId()));
++    }
++
++    @Test
++    void amostraReprovadaGuardaAAnotacaoEFicaNaRevisao() {
++        RuleProposal p = atStage(RuleStage.REVIEWED);
++
++        service.sampleTest(1L, p.getId(), false, "  pegou 3 falsos positivos  ");
++
++        assertEquals(RuleStage.REVIEWED, p.getStage());
++        assertEquals("pegou 3 falsos positivos", p.getSampleNote());
++        assertEquals(RuleStage.SAMPLE_PASSED, service.sampleTest(1L, p.getId(), true, null).getStage());
++    }
++
++    @Test
++    void observacaoMarcaOInicioEPassaARodarForaDaNota() {
++        RuleProposal p = atStage(RuleStage.SAMPLE_PASSED);
++        LocalDateTime before = LocalDateTime.now().minusSeconds(1);
++
++        service.startObservation(1L, p.getId());
++
++        assertEquals(RuleStage.OBSERVING, p.getStage());
++        assertTrue(p.getObservationStartedAt().isAfter(before));
++        assertEquals(List.of(p), service.runningRules(1L));
++    }
++
++    @Test
++    void promoverExigeEvidencia() {
++        RuleProposal p = atStage(RuleStage.OBSERVING);
++
++        evidence.hits = 10;
++        evidence.audits = 0;
++        assertThrows(IllegalArgumentException.class, () -> service.promote(1L, p.getId(), null), "sem auditoria depois do início");
++
++        evidence.audits = 1;
++        evidence.hits = 4;
++        assertThrows(IllegalArgumentException.class, () -> service.promote(1L, p.getId(), null), "poucos achados");
++
++        evidence.hits = 10;
++        evidence.falsePositives = 2;
++        IllegalArgumentException low = assertThrows(IllegalArgumentException.class, () -> service.promote(1L, p.getId(), null));
++        assertTrue(low.getMessage().contains("Precisão"), low.getMessage());
++        assertEquals(RuleStage.OBSERVING, p.getStage());
++
++        evidence.falsePositives = 1;
++        service.promote(1L, p.getId(), "  boa regra ");
++        assertEquals(RuleStage.PROMOTED, p.getStage());
++        assertEquals("boa regra", p.getDecisionNote());
++        assertNotNull(p.getDecidedAt());
++    }
++
++    @Test
++    void precisaoMinimaVemDaConfiguracao() {
++        RuleProposal p = atStage(RuleStage.OBSERVING);
++        service.minPrecision = 0.75;
++        evidence.hits = 8;
++        evidence.audits = 1;
++        evidence.falsePositives = 2;
++
++        assertEquals(RuleStage.PROMOTED, service.promote(1L, p.getId(), null).getStage());
++    }
++
++    @Test
++    void evidenciaAntesDaObservacaoEZero() {
++        RuleProposal p = proposed();
++        evidence.hits = 9;
++
++        RuleFunnel.Evidence e = service.evidence(p);
++
++        assertEquals(new RuleFunnel.Evidence(0, 0, 0), e);
++        assertTrue(evidence.params.isEmpty(), "nem consulta o banco");
++    }
++
++    @Test
++    void evidenciaContaDesdeOInicioDaObservacaoComOIdDoSemgrep() {
++        RuleProposal p = atStage(RuleStage.OBSERVING);
++        evidence.hits = 7;
++        evidence.falsePositives = 2;
++        evidence.audits = 3;
++
++        assertEquals(new RuleFunnel.Evidence(7, 2, 3), service.evidence(p));
++        assertEquals(3, evidence.params.size());
++        for (Map<String, Object> bound : evidence.params) {
++            assertEquals(1L, bound.get("sid"));
++            assertEquals(p.getObservationStartedAt(), bound.get("since"));
++        }
++        assertEquals("local-" + SLUG, evidence.params.get(0).get("rid"));
++        assertEquals("%.local-" + SLUG, evidence.params.get(0).get("suffix"));
++    }
++
++    @Test
++    void falsosPositivosNuncaPassamDosAchados() {
++        RuleProposal p = atStage(RuleStage.OBSERVING);
++        evidence.hits = 2;
++        evidence.falsePositives = 5;
++        evidence.audits = 1;
++
++        RuleFunnel.Evidence e = service.evidence(p);
++
++        assertEquals(2, e.falsePositives());
++        assertEquals(0.0, e.precision());
++    }
++
++    // ---- descarte e restauração ----
++
++    @Test
++    void descartarGuardaAEtapaEPromovidaNaoEDescartada() {
++        RuleProposal p = atStage(RuleStage.REVIEWED);
++
++        service.discard(1L, p.getId(), " ruidosa ");
++
++        assertEquals(RuleStage.DISCARDED, p.getStage());
++        assertEquals(RuleStage.REVIEWED, p.getPreviousStage());
++        assertEquals("ruidosa", p.getDecisionNote());
++        assertThrows(IllegalArgumentException.class, () -> service.discard(1L, p.getId(), null));
++
++        RuleProposal promoted = service.propose(1L, "outra-regra", "t", null, YAML.replace(SLUG, "outra-regra"));
++        service.review(1L, promoted.getId());
++        service.sampleTest(1L, promoted.getId(), true, null);
++        service.startObservation(1L, promoted.getId());
++        evidence.hits = 10;
++        evidence.audits = 1;
++        service.promote(1L, promoted.getId(), null);
++        assertThrows(IllegalArgumentException.class, () -> service.discard(1L, promoted.getId(), null));
++    }
++
++    @Test
++    void restaurarVoltaParaAEtapaAnteriorELimpaADecisao() {
++        RuleProposal p = atStage(RuleStage.SAMPLE_PASSED);
++        service.discard(1L, p.getId(), "engano");
++
++        service.restore(1L, p.getId());
++
++        assertEquals(RuleStage.SAMPLE_PASSED, p.getStage());
++        assertNull(p.getPreviousStage());
++        assertNull(p.getDecidedAt());
++        assertNull(p.getDecisionNote());
++        assertThrows(IllegalArgumentException.class, () -> service.restore(1L, p.getId()), "só descartada é restaurada");
++    }
++
++    @Test
++    void restaurarObservacaoRecomecaAContagem() {
++        RuleProposal p = atStage(RuleStage.OBSERVING);
++        LocalDateTime old = LocalDateTime.now().minusDays(30);
++        p.setObservationStartedAt(old);
++        service.discard(1L, p.getId(), null);
++
++        service.restore(1L, p.getId());
++
++        assertEquals(RuleStage.OBSERVING, p.getStage());
++        assertTrue(p.getObservationStartedAt().isAfter(old), "auditorias sem a regra não contam como observação");
++    }
++
++    @Test
++    void restaurarRespeitaOLimiteDeRegrasEmAndamento() {
++        RuleProposal p = proposed();
++        service.discard(1L, p.getId(), null);
++        for (int i = 0; i < ReviewService.MAX_ACTIVE_PROPOSALS; i++) {
++            String slug = "regra-" + i;
++            service.propose(1L, slug, "t", null, YAML.replace(SLUG, slug));
++        }
++
++        assertThrows(IllegalArgumentException.class, () -> service.restore(1L, p.getId()));
++        assertEquals(RuleStage.DISCARDED, p.getStage());
++    }
++
++    // ---- cópia para outro sistema ----
++
++    @Test
++    void soRegraPromovidaECopiada() {
++        RuleProposal p = atStage(RuleStage.OBSERVING);
++
++        assertThrows(IllegalArgumentException.class, () -> service.copyTo(1L, p.getId(), 2L));
++    }
++
++    @Test
++    void copiaVaiDiretoParaObservacaoNoOutroSistema() {
++        RuleProposal origin = atStage(RuleStage.PROMOTED);
++
++        RuleProposal copy = service.copyTo(1L, origin.getId(), 2L);
++
++        assertEquals(2L, copy.getSystemId());
++        assertEquals(RuleStage.OBSERVING, copy.getStage());
++        assertEquals(origin.getId(), copy.getCopiedFromId());
++        assertEquals(origin.getSemgrepYaml(), copy.getSemgrepYaml());
++        assertNotNull(copy.getObservationStartedAt());
++        assertEquals(List.of(copy), service.runningRules(2L));
++    }
++
++    @Test
++    void copiaPrecisaDeOutroSistemaExistenteSemARegraIgual() {
++        RuleProposal origin = atStage(RuleStage.PROMOTED);
++
++        assertThrows(IllegalArgumentException.class, () -> service.copyTo(1L, origin.getId(), 1L), "mesmo sistema");
++        assertThrows(IllegalArgumentException.class, () -> service.copyTo(1L, origin.getId(), null));
++        assertThrows(IllegalArgumentException.class, () -> service.copyTo(1L, origin.getId(), 99L), "sistema inexistente");
++
++        service.copyTo(1L, origin.getId(), 2L);
++        assertThrows(IllegalArgumentException.class, () -> service.copyTo(1L, origin.getId(), 2L), "destino já tem");
++    }
++
++    @Test
++    void vaiProPacoteCompartilhadoDepoisDeFuncionarEmOutroSistema() {
++        RuleProposal origin = atStage(RuleStage.PROMOTED);
++        assertFalse(service.view(origin).sharedEligible());
++
++        RuleProposal copy = service.copyTo(1L, origin.getId(), 2L);
++        service.promote(2L, copy.getId(), null);
++
++        ReviewService.ProposalView view = service.view(origin);
++        assertTrue(view.sharedEligible());
++        assertEquals(0.90, view.minPrecision());
++        assertEquals(5, view.minHits());
++    }
++
++    @Test
++    void regraDeOutroSistemaNaoEEncontrada() {
++        RuleProposal p = proposed();
++
++        assertThrows(IllegalArgumentException.class, () -> service.review(2L, p.getId()));
++        assertThrows(IllegalArgumentException.class, () -> service.review(1L, 999L));
++        assertEquals(RuleStage.PROPOSED, p.getStage());
++    }
++
++    // ---- remoção do sistema ----
++
++    @Test
++    void remocaoDoSistemaApagaSugestoesERegrasSoDele() {
++        service.addSuggestion(1L, new ReviewService.Suggestion("t", null, null, null, null));
++        proposed();
++        ReviewSuggestion kept = service.addSuggestion(2L, new ReviewService.Suggestion("t", null, null, null, null));
++
++        service.onSystemRemoval(new SystemRemoval(1L));
++
++        assertEquals(List.of(kept), suggestions.rows);
++        assertTrue(proposals.rows.isEmpty());
++        assertEquals(List.of(1L), suggestions.deletedFor);
++        assertEquals(List.of(1L), proposals.deletedFor);
++    }
++
++    @Test
++    void listagensSaoDoProprioSistema() {
++        RuleProposal own = proposed();
++        service.propose(2L, SLUG, "t", null, YAML);
++
++        List<ReviewService.ProposalView> views = service.proposals(1L);
++
++        assertEquals(1, views.size());
++        assertSame(own, views.get(0).proposal());
++
++        ReviewSuggestion mine = service.addSuggestion(1L, new ReviewService.Suggestion("t", null, null, null, null));
++        service.addSuggestion(2L, new ReviewService.Suggestion("t", null, null, null, null));
++        assertEquals(List.of(mine), service.suggestions(1L));
++    }
++}
+diff --git a/audit-api/src/test/java/com/sentinel/audit/service/AuditPolicyResolverTest.java b/audit-api/src/test/java/com/sentinel/audit/service/AuditPolicyResolverTest.java
+new file mode 100644
+index 0000000..7728982
+--- /dev/null
++++ b/audit-api/src/test/java/com/sentinel/audit/service/AuditPolicyResolverTest.java
+@@ -0,0 +1,186 @@
++package com.sentinel.audit.service;
++
++import com.sentinel.audit.pack.AuditPolicy;
++import com.sentinel.audit.pack.PackRegistry;
++import com.sentinel.audit.pack.SystemTuning;
++import com.sentinel.audit.review.LocalRuleMaterializer;
++import com.sentinel.audit.tuning.SystemTuningService;
++import jakarta.enterprise.inject.Vetoed;
++import org.junit.jupiter.api.BeforeEach;
++import org.junit.jupiter.api.Test;
++
++import java.nio.file.Path;
++import java.time.Instant;
++import java.util.ArrayList;
++import java.util.List;
++import java.util.Map;
++import java.util.Set;
++
++import static org.junit.jupiter.api.Assertions.assertEquals;
++import static org.junit.jupiter.api.Assertions.assertFalse;
++import static org.junit.jupiter.api.Assertions.assertNull;
++import static org.junit.jupiter.api.Assertions.assertSame;
++import static org.junit.jupiter.api.Assertions.assertTrue;
++
++/** Política da auditoria: perfil, ajustes do sistema e regras locais; ajuste ilegível nunca derruba a auditoria. */
++class AuditPolicyResolverTest {
++
++    /** Registro de pacotes sem disco: só os perfis "default" e "estrito" existem. */
++    @Vetoed // fora do CDI: herda de um bean e, sem isto, o Quarkus acusa dependência ambígua
++    static final class FakeRegistry extends PackRegistry {
++        final List<String> asked = new ArrayList<>();
++
++        @Override
++        public AuditPolicy policyFor(String profileId) {
++            asked.add(profileId);
++            if (profileId == null || profileId.isBlank() || "default".equals(profileId)) {
++                return new AuditPolicy("default", List.of(), Map.of(), Map.of());
++            }
++            if ("estrito".equals(profileId)) {
++                return new AuditPolicy("estrito", List.of(), Map.of(), Map.of("max-critical", 0));
++            }
++            throw new IllegalArgumentException("Perfil inexistente: " + profileId);
++        }
++
++        @Override
++        public Snapshot snapshot() {
++            return new Snapshot(List.of(), Map.of(), Map.of(), List.of(), List.of(), Instant.EPOCH, Map.of());
++        }
++    }
++
++    @Vetoed // fora do CDI: herda de um bean e, sem isto, o Quarkus acusa dependência ambígua
++    static final class FakeTuning extends SystemTuningService {
++        SystemTuning tuning = SystemTuning.EMPTY;
++        RuntimeException error;
++        final List<Long> asked = new ArrayList<>();
++
++        @Override
++        public SystemTuning load(Long systemId) {
++            asked.add(systemId);
++            if (error != null) {
++                throw error;
++            }
++            return tuning;
++        }
++    }
++
++    /** Regras locais sem disco: marca a política com uma pasta e registra o que foi liberado. */
++    @Vetoed // fora do CDI: herda de um bean e, sem isto, o Quarkus acusa dependência ambígua
++    static final class FakeLocalRules extends LocalRuleMaterializer {
++        static final Path DIR = Path.of("/tmp/sentinel-local-rules-teste");
++        final List<Long> applied = new ArrayList<>();
++        final List<AuditPolicy> cleaned = new ArrayList<>();
++
++        @Override
++        public AuditPolicy apply(AuditPolicy policy, Long systemId) {
++            applied.add(systemId);
++            return policy.withLocalRules(DIR, Set.of("local-x"));
++        }
++
++        @Override
++        public void cleanup(AuditPolicy policy) {
++            cleaned.add(policy);
++        }
++    }
++
++    private static final SystemTuning SEM_SEMGREP =
++            new SystemTuning(Map.of(), Map.of(), Set.of(), Set.of(), Set.of("semgrep"));
++
++    private AuditPolicyResolver resolver;
++    private FakeRegistry registry;
++    private FakeTuning tuning;
++    private FakeLocalRules localRules;
++
++    @BeforeEach
++    void setUp() {
++        registry = new FakeRegistry();
++        tuning = new FakeTuning();
++        localRules = new FakeLocalRules();
++        resolver = new AuditPolicyResolver();
++        resolver.packRegistry = registry;
++        resolver.tuningService = tuning;
++        resolver.localRules = localRules;
++    }
++
++    @Test
++    void semAjustesAPoliticaEExatamenteADoPerfil() {
++        AuditPolicy policy = resolver.resolve("estrito", SystemTuning.EMPTY);
++
++        assertEquals("estrito", policy.profileId());
++        assertEquals(0, policy.threshold("max-critical", 99));
++        assertFalse(policy.analyzerDisabled("semgrep"));
++    }
++
++    @Test
++    void ajustesDoSistemaVemPorCimaDoPerfil() {
++        AuditPolicy policy = resolver.resolve("estrito", SEM_SEMGREP);
++
++        assertEquals("estrito", policy.profileId());
++        assertTrue(policy.analyzerDisabled("semgrep"));
++        assertEquals(0, policy.threshold("max-critical", 99), "o limite do perfil continua");
++    }
++
++    @Test
++    void perfilInexistenteCaiNoPadraoEmVezDeDerrubarAAuditoria() {
++        AuditPolicy policy = resolver.resolve("sumiu", SEM_SEMGREP);
++
++        assertEquals("default", policy.profileId());
++        assertEquals(java.util.Arrays.asList("sumiu", null), registry.asked);
++        assertTrue(policy.analyzerDisabled("semgrep"), "os ajustes do sistema valem também no perfil padrão");
++    }
++
++    @Test
++    void auditoriaUsaOsAjustesDoSistemaEAsRegrasLocais() {
++        tuning.tuning = SEM_SEMGREP;
++
++        AuditPolicy policy = resolver.forAudit("estrito", 7L);
++
++        assertEquals(List.of(7L), tuning.asked);
++        assertEquals(List.of(7L), localRules.applied);
++        assertTrue(policy.analyzerDisabled("semgrep"));
++        assertEquals(FakeLocalRules.DIR, policy.localRulesDir());
++    }
++
++    @Test
++    void ajusteIlegivelValeComoSemAjuste() {
++        tuning.error = new IllegalStateException("conexão recusada");
++
++        AuditPolicy policy = resolver.forAudit("estrito", 7L);
++
++        assertEquals("estrito", policy.profileId());
++        assertFalse(policy.analyzerDisabled("semgrep"));
++        assertEquals(FakeLocalRules.DIR, policy.localRulesDir(), "as regras locais seguem valendo");
++    }
++
++    @Test
++    void semSistemaNaoConsultaAjustes() {
++        AuditPolicy policy = resolver.forAudit(null, null);
++
++        assertTrue(tuning.asked.isEmpty());
++        assertEquals("default", policy.profileId());
++    }
++
++    @Test
++    void foraDoCdiFuncionaSemAjustesNemRegrasLocais() {
++        AuditPolicyResolver bare = new AuditPolicyResolver();
++        bare.packRegistry = registry;
++
++        AuditPolicy policy = bare.forAudit("estrito", 7L);
++
++        assertEquals("estrito", policy.profileId());
++        assertNull(policy.localRulesDir());
++        bare.cleanup(policy); // não lança
++    }
++
++    @Test
++    void limpezaRepassaAPoliticaInclusiveNula() {
++        AuditPolicy policy = resolver.forAudit("estrito", 7L);
++
++        resolver.cleanup(policy);
++        resolver.cleanup(null);
++
++        assertEquals(2, localRules.cleaned.size());
++        assertSame(policy, localRules.cleaned.get(0));
++        assertNull(localRules.cleaned.get(1));
++    }
++}
+diff --git a/audit-api/src/test/java/com/sentinel/audit/service/AuditRunMapperTest.java b/audit-api/src/test/java/com/sentinel/audit/service/AuditRunMapperTest.java
+new file mode 100644
+index 0000000..2d01c20
+--- /dev/null
++++ b/audit-api/src/test/java/com/sentinel/audit/service/AuditRunMapperTest.java
+@@ -0,0 +1,308 @@
++package com.sentinel.audit.service;
++
++import com.sentinel.audit.dto.AuditDiffResponse;
++import com.sentinel.audit.dto.AuditProgressDto;
++import com.sentinel.audit.dto.AuditRunResponse;
++import com.sentinel.audit.dto.FindingResponse;
++import com.sentinel.audit.model.AuditRun;
++import com.sentinel.audit.model.AuditStatus;
++import com.sentinel.audit.model.AuditedSystem;
++import com.sentinel.audit.model.RiskScore;
++import com.sentinel.audit.model.Severity;
++import com.sentinel.audit.repository.FindingRepository;
++import jakarta.enterprise.inject.Vetoed;
++import org.junit.jupiter.api.BeforeEach;
++import org.junit.jupiter.api.Test;
++
++import java.util.ArrayList;
++import java.util.Collections;
++import java.util.EnumMap;
++import java.util.List;
++import java.util.Map;
++import java.util.Optional;
++
++import static org.junit.jupiter.api.Assertions.assertEquals;
++import static org.junit.jupiter.api.Assertions.assertFalse;
++import static org.junit.jupiter.api.Assertions.assertNotNull;
++import static org.junit.jupiter.api.Assertions.assertNull;
++import static org.junit.jupiter.api.Assertions.assertSame;
++import static org.junit.jupiter.api.Assertions.assertTrue;
++
++/** Resposta da auditoria: nota por dimensão, variação da nota e novos/resolvidos em relação à anterior. */
++class AuditRunMapperTest {
++
++    /** Contagem por severidade sem banco. */
++    @Vetoed // fora do CDI: herda de um bean e, sem isto, o Quarkus acusa dependência ambígua
++    static final class FakeFindings extends FindingRepository {
++        Map<Severity, Long> counts = new EnumMap<>(Severity.class);
++
++        @Override
++        public Map<Severity, Long> countBySeverityForRun(Long auditRunId) {
++            return counts;
++        }
++    }
++
++    /** Andamento sem banco: devolve o que o teste definir. */
++    @Vetoed // fora do CDI: herda de um bean e, sem isto, o Quarkus acusa dependência ambígua
++    static final class FakeProgress extends AuditProgressTracker {
++        AuditProgressDto snapshot;
++        final List<Long> asked = new ArrayList<>();
++
++        @Override
++        public Optional<AuditProgressDto> snapshot(Long auditId) {
++            asked.add(auditId);
++            return Optional.ofNullable(snapshot);
++        }
++    }
++
++    /** Comparação com a anterior sem banco: devolve o diff do teste ou lança o erro do teste. */
++    @Vetoed // fora do CDI: herda de um bean e, sem isto, o Quarkus acusa dependência ambígua
++    static final class FakeLifecycle extends FindingLifecycleService {
++        AuditDiffResponse diff;
++        RuntimeException error;
++        int calls;
++
++        @Override
++        public AuditDiffResponse diff(Long auditId) {
++            calls++;
++            if (error != null) {
++                throw error;
++            }
++            return diff;
++        }
++    }
++
++    private AuditRunMapper mapper;
++    private FakeFindings findings;
++    private FakeProgress progress;
++    private FakeLifecycle lifecycle;
++
++    @BeforeEach
++    void setUp() {
++        findings = new FakeFindings();
++        progress = new FakeProgress();
++        lifecycle = new FakeLifecycle();
++        mapper = new AuditRunMapper();
++        mapper.findingRepository = findings;
++        mapper.progressTracker = progress;
++        mapper.lifecycleService = lifecycle;
++    }
++
++    private static AuditRun run(AuditStatus status) {
++        AuditedSystem system = new AuditedSystem();
++        system.setId(7L);
++        system.setName("pagamentos");
++        AuditRun r = new AuditRun();
++        r.setId(42L);
++        r.setSystem(system);
++        r.setStatus(status);
++        r.setBranch("main");
++        return r;
++    }
++
++    private static RiskScore score(double overall, double security, double quality, double architecture,
++                                   double dependencies, double observability, Double performance) {
++        RiskScore s = new RiskScore();
++        s.setOverall(overall);
++        s.setSecurity(security);
++        s.setQuality(quality);
++        s.setArchitecture(architecture);
++        s.setDependencies(dependencies);
++        s.setObservability(observability);
++        s.setPerformance(performance);
++        return s;
++    }
++
++    private static List<FindingResponse> nulls(int n) {
++        return new ArrayList<>(Collections.nCopies(n, (FindingResponse) null));
++    }
++
++    @Test
++    void notaDeCadaDimensaoVaiParaOCampoCerto() {
++        AuditRun r = run(AuditStatus.COMPLETED);
++        r.setRiskScore(score(71.5, 60.0, 80.0, 90.0, 55.0, 40.0, 33.0));
++
++        AuditRunResponse resp = mapper.toResponse(r);
++
++        assertEquals(71.5, resp.riskScore().overall());
++        assertEquals(60.0, resp.riskScore().security());
++        assertEquals(80.0, resp.riskScore().quality());
++        assertEquals(90.0, resp.riskScore().architecture());
++        assertEquals(55.0, resp.riskScore().dependencies());
++        assertEquals(40.0, resp.riskScore().observability());
++        assertEquals(33.0, resp.riskScore().performance());
++    }
++
++    @Test
++    void semNotaCalculadaARespostaNaoInventaNota() {
++        AuditRun r = run(AuditStatus.FAILED);
++        r.setErrorMessage("IOException: disco cheio");
++
++        AuditRunResponse resp = mapper.toResponse(r, true);
++
++        assertNull(resp.riskScore());
++        assertEquals("IOException: disco cheio", resp.errorMessage());
++        assertEquals(0, lifecycle.calls, "auditoria que falhou não é comparada com a anterior");
++    }
++
++    @Test
++    void auditoriaAntigaSemNotaDeDesempenhoMantemONulo() {
++        AuditRun r = run(AuditStatus.COMPLETED);
++        r.setRiskScore(score(50.0, 50.0, 50.0, 50.0, 50.0, 50.0, null));
++
++        assertNull(mapper.toResponse(r).riskScore().performance());
++    }
++
++    @Test
++    void totalDeAchadosESomaDasSeveridadesEOResumoVemDoRepositorio() {
++        findings.counts.put(Severity.CRITICAL, 2L);
++        findings.counts.put(Severity.HIGH, 3L);
++        findings.counts.put(Severity.LOW, 10L);
++
++        AuditRunResponse resp = mapper.toResponse(run(AuditStatus.COMPLETED));
++
++        assertEquals(15L, resp.totalFindings());
++        assertSame(findings.counts, resp.findingsSummary());
++    }
++
++    @Test
++    void semAchadosOTotalEZero() {
++        assertEquals(0L, mapper.toResponse(run(AuditStatus.COMPLETED)).totalFindings());
++    }
++
++    @Test
++    void comComparacaoTrazVariacaoDaNotaNovosResolvidosEABase() {
++        AuditRun r = run(AuditStatus.COMPLETED);
++        r.setRiskScore(score(68.0, 60.0, 70.0, 70.0, 70.0, 70.0, 70.0));
++        lifecycle.diff = new AuditDiffResponse(42L, 41L, true, 68.0, 72.5, -4.5, nulls(3), nulls(1), 9);
++
++        AuditRunResponse resp = mapper.toResponse(r, true);
++
++        assertEquals(-4.5, resp.scoreDelta());
++        assertEquals(3, resp.newFindings());
++        assertEquals(1, resp.resolvedFindings());
++        assertEquals(41L, resp.previousAuditId());
++        assertEquals(1, lifecycle.calls);
++    }
++
++    @Test
++    void primeiraAuditoriaNaoTemVariacaoNemNovos() {
++        lifecycle.diff = new AuditDiffResponse(42L, null, false, 68.0, null, null, nulls(5), List.of(), 0);
++
++        AuditRunResponse resp = mapper.toResponse(run(AuditStatus.COMPLETED), true);
++
++        assertNull(resp.scoreDelta());
++        assertNull(resp.newFindings(), "sem base, 'novo' não quer dizer nada: fica nulo, não 5");
++        assertNull(resp.resolvedFindings());
++        assertNull(resp.previousAuditId());
++    }
++
++    @Test
++    void falhaNaComparacaoNaoDerrubaAResposta() {
++        AuditRun r = run(AuditStatus.COMPLETED);
++        r.setRiskScore(score(80.0, 80.0, 80.0, 80.0, 80.0, 80.0, 80.0));
++        lifecycle.error = new ResourceNotFoundException("Auditoria não encontrada: 42");
++
++        AuditRunResponse resp = mapper.toResponse(r, true);
++
++        assertNotNull(resp);
++        assertEquals(80.0, resp.riskScore().overall(), "a nota continua na resposta");
++        assertNull(resp.scoreDelta());
++        assertNull(resp.newFindings());
++        assertNull(resp.previousAuditId());
++    }
++
++    @Test
++    void comparacaoNulaValeComoSemComparacao() {
++        lifecycle.diff = null;
++
++        AuditRunResponse resp = mapper.toResponse(run(AuditStatus.COMPLETED), true);
++
++        assertEquals(1, lifecycle.calls);
++        assertNull(resp.scoreDelta());
++    }
++
++    @Test
++    void listaSemComparacaoNaoConsultaAAnterior() {
++        lifecycle.diff = new AuditDiffResponse(42L, 41L, true, 68.0, 72.5, -4.5, nulls(3), nulls(1), 9);
++
++        AuditRunResponse resp = mapper.toResponse(run(AuditStatus.COMPLETED));
++
++        assertEquals(0, lifecycle.calls, "lista longa não paga o custo do diff");
++        assertNull(resp.scoreDelta());
++        assertNull(resp.newFindings());
++    }
++
++    @Test
++    void auditoriaEmAndamentoTrazOAndamentoENaoComparaNota() {
++        progress.snapshot = new AuditProgressDto(AuditProgressTracker.ANALISE, List.of(), List.of());
++        lifecycle.diff = new AuditDiffResponse(42L, 41L, true, 68.0, 72.5, -4.5, nulls(3), nulls(1), 9);
++
++        AuditRunResponse running = mapper.toResponse(run(AuditStatus.RUNNING), true);
++        AuditRunResponse pending = mapper.toResponse(run(AuditStatus.PENDING), true);
++
++        assertSame(progress.snapshot, running.progress());
++        assertSame(progress.snapshot, pending.progress());
++        assertEquals(0, lifecycle.calls, "nota parcial não é comparada");
++        assertNull(running.scoreDelta());
++    }
++
++    @Test
++    void auditoriaEncerradaNaoConsultaNemMostraAndamento() {
++        progress.snapshot = new AuditProgressDto(AuditProgressTracker.RELATORIO, List.of(), List.of());
++
++        assertNull(mapper.toResponse(run(AuditStatus.COMPLETED)).progress());
++        assertNull(mapper.toResponse(run(AuditStatus.FAILED)).progress());
++        assertNull(mapper.toResponse(run(AuditStatus.CANCELLED)).progress());
++        assertTrue(progress.asked.isEmpty());
++    }
++
++    @Test
++    void emAndamentoSemFotografiaDoAndamentoFicaNulo() {
++        assertNull(mapper.toResponse(run(AuditStatus.RUNNING)).progress());
++        assertEquals(List.of(42L), progress.asked);
++    }
++
++    @Test
++    void camposDaAuditoriaEDoSistemaChegamNaResposta() {
++        AuditRun r = run(AuditStatus.COMPLETED);
++        r.setBaseRef("develop");
++        r.setTriggeredBy("webhook");
++        r.setCommitSha("abc123");
++        r.setLinesOfCode(12_345L);
++        r.getSystem().setProfile("  ");
++
++        AuditRunResponse resp = mapper.toResponse(r);
++
++        assertEquals(42L, resp.id());
++        assertEquals(7L, resp.systemId());
++        assertEquals("pagamentos", resp.systemName());
++        assertEquals("main", resp.branch());
++        assertEquals("develop", resp.baseRef());
++        assertEquals(AuditStatus.COMPLETED, resp.status());
++        assertEquals("webhook", resp.triggeredBy());
++        assertEquals("abc123", resp.commitSha());
++        assertEquals(12_345L, resp.linesOfCode());
++        assertEquals("default", resp.profile(), "perfil em branco vale como o padrão");
++    }
++
++    @Test
++    void auditoriaIncompletaAvisaQueANotaPodeEstarOtimista() {
++        AuditRun r = run(AuditStatus.COMPLETED);
++        r.setIncomplete(true);
++        r.setIncompleteReasons("semgrep: PARCIAL\ntrivy: FALHOU");
++
++        AuditRunResponse resp = mapper.toResponse(r);
++
++        assertTrue(resp.incomplete());
++        assertEquals(List.of("semgrep: PARCIAL", "trivy: FALHOU"), resp.incompleteReasons());
++    }
++
++    @Test
++    void auditoriaCompletaNaoTemMotivoDeIncompleta() {
++        AuditRunResponse resp = mapper.toResponse(run(AuditStatus.COMPLETED));
++
++        assertFalse(resp.incomplete());
++        assertEquals(List.of(), resp.incompleteReasons());
++    }
++}
+diff --git a/audit-api/src/test/java/com/sentinel/audit/service/RunTextTest.java b/audit-api/src/test/java/com/sentinel/audit/service/RunTextTest.java
+new file mode 100644
+index 0000000..348ab03
+--- /dev/null
++++ b/audit-api/src/test/java/com/sentinel/audit/service/RunTextTest.java
+@@ -0,0 +1,113 @@
++package com.sentinel.audit.service;
++
++import com.sentinel.audit.model.Finding;
++import org.junit.jupiter.api.Test;
++
++import java.io.IOException;
++import java.io.UncheckedIOException;
++import java.time.Duration;
++
++import static org.junit.jupiter.api.Assertions.assertEquals;
++import static org.junit.jupiter.api.Assertions.assertNull;
++import static org.junit.jupiter.api.Assertions.assertSame;
++import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
++import static org.junit.jupiter.api.Assertions.assertTrue;
++
++/** Textos gravados da auditoria: cabem na coluna e a falha é descrita pela causa raiz, sem stack trace. */
++class RunTextTest {
++
++    @Test
++    void descreveACausaRaizComONomeDaClasse() {
++        Throwable error = new IllegalStateException("falhou a análise",
++                new UncheckedIOException(new IOException("No space left on device")));
++
++        assertEquals("IOException: No space left on device", RunText.describe(error));
++    }
++
++    @Test
++    void semMensagemUsaONomeDaClasse() {
++        assertEquals("NullPointerException: NullPointerException", RunText.describe(new NullPointerException()));
++    }
++
++    @Test
++    void excecaoSemCausaDescreveElaMesma() {
++        assertEquals("IllegalArgumentException: perfil inexistente",
++                RunText.describe(new IllegalArgumentException("perfil inexistente")));
++    }
++
++    @Test
++    void causasEmCicloNaoTravamADescricao() {
++        // initCause só recusa a própria exceção como causa; um ciclo A -> B -> A é aceito pela JVM.
++        RuntimeException a = new RuntimeException("a");
++        IllegalStateException b = new IllegalStateException("b");
++        a.initCause(b);
++        b.initCause(a);
++
++        String text = assertTimeoutPreemptively(Duration.ofSeconds(2), () -> RunText.describe(a));
++
++        assertTrue(text.equals("RuntimeException: a") || text.equals("IllegalStateException: b"),
++                "descreve uma das exceções do ciclo: " + text);
++    }
++
++    @Test
++    void textoQueCabeNaoEMexido() {
++        String value = "x".repeat(10);
++        assertSame(value, RunText.truncate(value, 10));
++        assertNull(RunText.truncate(null, 10));
++    }
++
++    @Test
++    void textoLongoECortadoNoLimiteComReticencias() {
++        String cut = RunText.truncate("x".repeat(11), 10);
++
++        assertEquals(10, cut.length());
++        assertEquals("xxxxxxx...", cut);
++    }
++
++    @Test
++    void mensagemDeErroCabeNaColunaDeMilCaracteres() {
++        String cut = RunText.error("e".repeat(5000));
++
++        assertEquals(1000, cut.length());
++        assertTrue(cut.endsWith("..."));
++        assertEquals("curta", RunText.error("curta"));
++    }
++
++    @Test
++    void cadaCampoDoAchadoCabeNaSuaColuna() {
++        Finding f = new Finding();
++        f.setTitle("t".repeat(600));
++        f.setDescription("d".repeat(3000));
++        f.setFilePath("p".repeat(1500));
++        f.setCodeSnippet("s".repeat(2500));
++        f.setCodeContext("c".repeat(5000));
++        f.setRuleId("r".repeat(300));
++        f.setToolSource("o".repeat(150));
++        f.setCveId("v".repeat(60));
++
++        RunText.fitColumns(f);
++
++        assertEquals(500, f.getTitle().length());
++        assertEquals(2000, f.getDescription().length());
++        assertEquals(1000, f.getFilePath().length());
++        assertEquals(2000, f.getCodeSnippet().length());
++        assertEquals(4000, f.getCodeContext().length());
++        assertEquals(255, f.getRuleId().length());
++        assertEquals(100, f.getToolSource().length());
++        assertEquals(50, f.getCveId().length());
++    }
++
++    @Test
++    void achadoCurtoENuloFicamComoEstao() {
++        Finding f = new Finding();
++        f.setTitle("SQL injection");
++        f.setCveId("CVE-2024-1234");
++
++        RunText.fitColumns(f);
++
++        assertEquals("SQL injection", f.getTitle());
++        assertEquals("CVE-2024-1234", f.getCveId());
++        assertNull(f.getDescription());
++        assertNull(f.getCodeContext());
++    }
++}

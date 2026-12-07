@@ -1,0 +1,256 @@
+diff --git a/audit-rules/packs/core-security/rules/sentinel-injection.yml b/audit-rules/packs/core-security/rules/sentinel-injection.yml
+index a278611..15ceeed 100644
+--- a/audit-rules/packs/core-security/rules/sentinel-injection.yml
++++ b/audit-rules/packs/core-security/rules/sentinel-injection.yml
+@@ -87,6 +87,60 @@ rules:
+               - pattern: new ProcessBuilder($CMD, ...)
+           # só o executável (1º argumento) importa: concatenar um argumento de lista ("refs/heads/" + branch) não é shell
+           - focus-metavariable: $CMD
++    # Texto lido do mapa pela mesma chave constante em que só se guardou texto constante é constante, mesmo que
++    # outra chave do mapa guarde dado externo. Segue marcado se a chave for regravada com outro valor ou se a
++    # variável for reatribuída depois da leitura.
++    pattern-sanitizers:
++      - patterns:
++          - pattern-either:
++              - pattern-inside: |
++                  $MAP.put("$K", "$V");
++                  ...
++                  $X = ($T) $MAP.get("$K");
++                  ...
++              - pattern-inside: |
++                  $MAP.put("$K", "$V");
++                  ...
++                  $X = $MAP.get("$K");
++                  ...
++              - pattern-inside: |
++                  $MAP.put("$K", "$V");
++                  ...
++                  $TY $X = ($T) $MAP.get("$K");
++                  ...
++              - pattern-inside: |
++                  $MAP.put("$K", "$V");
++                  ...
++                  $TY $X = $MAP.get("$K");
++                  ...
++          - pattern-not-inside: |
++              $MAP.put("$K", "$V");
++              ...
++              $MAP.put("$K", $OUTRO);
++              ...
++          - pattern-not-inside: |
++              $X = $MAP.get("$K");
++              ...
++              $X = $Y;
++              ...
++          - pattern-not-inside: |
++              $X = ($T) $MAP.get("$K");
++              ...
++              $X = $Y;
++              ...
++          - pattern-not-inside: |
++              $TY $X = $MAP.get("$K");
++              ...
++              $X = $Y;
++              ...
++          - pattern-not-inside: |
++              $TY $X = ($T) $MAP.get("$K");
++              ...
++              $X = $Y;
++              ...
++          - pattern-either:
++              - pattern: '"..." + $X'
++              - pattern: '$X + "..."'
+     message: >
+       Possível Command Injection (OWASP A03): comando do sistema operacional montado com valor variável.
+       Valide contra uma lista de permitidos e passe argumentos como lista, nunca como texto concatenado.
+@@ -157,6 +211,42 @@ rules:
+       - pattern: Boolean.parseBoolean(...)
+       - pattern: java.util.UUID.fromString(...)
+       - pattern: UUID.fromString(...)
++      # switch sobre caractere de texto constante (String g = "ABC"; switch (g.charAt(1)) {...}): o ramo executado é
++      # conhecido no código. Se esse ramo só atribui texto constante, o dado externo dos outros ramos não chega ao
++      # comando. O switch inteiro vira sanitizador; ramo escolhido com dado externo, rótulo que divide corpo com
++      # outro ou alvo variável não casam e seguem marcados.
++      - pattern-regex: |-
++          (?sx)
++          # String g = "ABC"; char t = g.charAt(N);  (N de 0 a 9: o grupo 2 é o caractere da posição N)
++          String\s+(\w+)\s*=\s*"
++          (?|
++                  [^"\\]{0}([^"\\])[^"\\]*"\s*;\s*char\s+(\w+)\s*=\s*\1\.charAt\(\s*0\s*\)
++                |
++                  [^"\\]{1}([^"\\])[^"\\]*"\s*;\s*char\s+(\w+)\s*=\s*\1\.charAt\(\s*1\s*\)
++                |
++                  [^"\\]{2}([^"\\])[^"\\]*"\s*;\s*char\s+(\w+)\s*=\s*\1\.charAt\(\s*2\s*\)
++                |
++                  [^"\\]{3}([^"\\])[^"\\]*"\s*;\s*char\s+(\w+)\s*=\s*\1\.charAt\(\s*3\s*\)
++                |
++                  [^"\\]{4}([^"\\])[^"\\]*"\s*;\s*char\s+(\w+)\s*=\s*\1\.charAt\(\s*4\s*\)
++                |
++                  [^"\\]{5}([^"\\])[^"\\]*"\s*;\s*char\s+(\w+)\s*=\s*\1\.charAt\(\s*5\s*\)
++                |
++                  [^"\\]{6}([^"\\])[^"\\]*"\s*;\s*char\s+(\w+)\s*=\s*\1\.charAt\(\s*6\s*\)
++                |
++                  [^"\\]{7}([^"\\])[^"\\]*"\s*;\s*char\s+(\w+)\s*=\s*\1\.charAt\(\s*7\s*\)
++                |
++                  [^"\\]{8}([^"\\])[^"\\]*"\s*;\s*char\s+(\w+)\s*=\s*\1\.charAt\(\s*8\s*\)
++                |
++                  [^"\\]{9}([^"\\])[^"\\]*"\s*;\s*char\s+(\w+)\s*=\s*\1\.charAt\(\s*9\s*\)
++          )\s*;
++          # só espaço, linha em branco e comentário de linha entre a escolha e o switch
++          (?:\s|//[^\n]*)*?\n
++          # switch (t) { ... case 'X': v = "constante"; break; ... } com X igual ao caractere escolhido
++          ([ \t]*)switch\s*\(\s*\3\s*\)\s*\{
++          (?:(?!\n\4\}).)*?
++          case\s+'\2'\s*:(?:\s|//[^\n]*)*\w+\s*=\s*"[^"\\]*"\s*;(?:\s|//[^\n]*)*break\s*;
++          .*?\n\4\}
+     message: >
+       Possível Command Injection (CWE-78): dado da requisição chega à execução de um comando do sistema operacional.
+       Valide contra uma lista de permitidos e passe os argumentos como lista, nunca como texto concatenado.
+diff --git a/audit-rules/packs/core-security/tests/sentinel-injection.java b/audit-rules/packs/core-security/tests/sentinel-injection.java
+index 72ab6e5..8c1a2a5 100644
+--- a/audit-rules/packs/core-security/tests/sentinel-injection.java
++++ b/audit-rules/packs/core-security/tests/sentinel-injection.java
+@@ -353,3 +353,143 @@ class SqlConcatenadoExecutado {
+         cipher.update("select the best from " + MAX_ID);
+     }
+ }
++
++// switch sobre caractere constante ("ABC".charAt(1)): o ramo escolhido é conhecido no código. Se ele atribui só texto
++// constante, o dado da requisição dos outros ramos nunca chega ao comando.
++class CmdiSwitchSobreConstante {
++    void ramoEscolhidoConstante(javax.servlet.http.HttpServletRequest request) throws Exception {
++        String param = request.getHeader("X-Cmd");
++        String bar;
++        String guess = "ABC";
++        char switchTarget = guess.charAt(1); // 'B'
++
++        // comentário entre a escolha e o switch
++        switch (switchTarget) {
++            case 'A':
++                bar = param;
++                break;
++            case 'B': // ramo escolhido
++                bar = "bob";
++                break;
++            case 'C':
++            case 'D':
++                bar = param;
++                break;
++            default:
++                bar = "bob's your uncle";
++                break;
++        }
++        String[] argsEnv = {"Foo=bar"};
++        Runtime r = Runtime.getRuntime();
++        // ok: sentinel-command-injection-requisicao
++        r.exec("echo " + bar, argsEnv, new java.io.File("/tmp"));
++    }
++
++    void ramoEscolhidoComDadoDoUsuario(javax.servlet.http.HttpServletRequest request) throws Exception {
++        String param = request.getHeader("X-Cmd");
++        String bar;
++        String guess = "ABC";
++        char switchTarget = guess.charAt(2);
++        switch (switchTarget) {
++            case 'A':
++                bar = param;
++                break;
++            case 'B':
++                bar = "bob";
++                break;
++            case 'C':
++            case 'D':
++                bar = param;
++                break;
++            default:
++                bar = "bob's your uncle";
++                break;
++        }
++        // ruleid: sentinel-command-injection-requisicao, sentinel-command-injection
++        Runtime.getRuntime().exec("echo " + bar);
++    }
++
++    void ramoConstanteMasRotuloDivideCorpo(javax.servlet.http.HttpServletRequest request) throws Exception {
++        String param = request.getParameter("c");
++        String bar;
++        String guess = "ABC";
++        char switchTarget = guess.charAt(1);
++        switch (switchTarget) {
++            case 'B':
++            case 'C':
++                bar = param;
++                break;
++            default:
++                bar = "fixo";
++                break;
++        }
++        // ruleid: sentinel-command-injection-requisicao, sentinel-command-injection
++        Runtime.getRuntime().exec("echo " + bar);
++    }
++
++    void alvoQueVemDaRequisicao(javax.servlet.http.HttpServletRequest request) throws Exception {
++        String param = request.getParameter("c");
++        String bar;
++        String guess = request.getParameter("g");
++        char switchTarget = guess.charAt(1);
++        switch (switchTarget) {
++            case 'A':
++                bar = param;
++                break;
++            case 'B':
++                bar = "bob";
++                break;
++            default:
++                bar = param;
++                break;
++        }
++        // ruleid: sentinel-command-injection-requisicao, sentinel-command-injection
++        Runtime.getRuntime().exec("echo " + bar);
++    }
++}
++
++// Regra genérica de concatenação: o valor lido do mapa pela mesma chave constante em que só se guardou texto constante
++// é constante, mesmo que outra chave guarde dado externo.
++class CmdiConcatenacaoComValorDeMapaConstante {
++    void valorLidoPelaChaveConstante(String param) throws Exception {
++        String bar = "safe!";
++        java.util.HashMap<String, Object> mapa = new java.util.HashMap<String, Object>();
++        mapa.put("keyA", "a_Value");
++        mapa.put("keyB", param);
++        bar = (String) mapa.get("keyB");
++        bar = (String) mapa.get("keyA");
++        String[] args = {"sh", "-c", "echo " + bar};
++        // ok: sentinel-command-injection
++        new ProcessBuilder(args);
++    }
++
++    void valorLidoPelaChaveVariavel(String param) throws Exception {
++        java.util.HashMap<String, Object> mapa = new java.util.HashMap<String, Object>();
++        mapa.put("keyA", "a_Value");
++        mapa.put("keyB", param);
++        String bar = (String) mapa.get("keyB");
++        String[] args = {"sh", "-c", "echo " + bar};
++        // ruleid: sentinel-command-injection
++        new ProcessBuilder(args);
++    }
++
++    void chaveConstanteSobrescrita(String param) throws Exception {
++        java.util.HashMap<String, Object> mapa = new java.util.HashMap<String, Object>();
++        mapa.put("keyA", "a_Value");
++        mapa.put("keyA", param);
++        String bar = (String) mapa.get("keyA");
++        String[] args = {"sh", "-c", "echo " + bar};
++        // ruleid: sentinel-command-injection
++        new ProcessBuilder(args);
++    }
++
++    void variavelReatribuidaDepoisDaLeitura(String param) throws Exception {
++        java.util.HashMap<String, Object> mapa = new java.util.HashMap<String, Object>();
++        mapa.put("keyA", "a_Value");
++        String bar = (String) mapa.get("keyA");
++        bar = param;
++        String[] args = {"sh", "-c", "echo " + bar};
++        // ruleid: sentinel-command-injection
++        new ProcessBuilder(args);
++    }
++}

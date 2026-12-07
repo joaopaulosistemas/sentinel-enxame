@@ -1,0 +1,30 @@
+{
+  "lacuna": "L-029",
+  "branch": "enxame/L-029",
+  "base": "7d20daf8d7d0893a05d001b5a76306f84a4d341e",
+  "head": "0ee3e9662a6c147bb2f15a9b6ddb83dd64716069",
+  "aplicadas": [
+    "L-029"
+  ],
+  "ja_na_main": [],
+  "pr": {
+    "numero": 443,
+    "url": "https://github.com/joaopaulosistemas/sentinel/pull/443"
+  },
+  "em": "2026-12-06T22:20:16.622491+00:00",
+  "veredito": "neutro",
+  "detalhe": {
+    "veredito": "neutro",
+    "motivos": [
+      "CI verde e nada piorou, mas os números não mostram ganho"
+    ],
+    "ganhos": [],
+    "sem_numero": []
+  },
+  "ci": {
+    "execucao": 47709477692,
+    "status": "completed",
+    "conclusao": "success"
+  },
+  "verificado_em": "2026-12-06T22:44:29.840694+00:00"
+}

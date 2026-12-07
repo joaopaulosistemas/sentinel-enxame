@@ -1,0 +1,45 @@
+{
+  "lacuna": "L-038",
+  "titulo": "SarifAnalyzer aproveitar result.codeFlows[0].threadFlows[0].locations como evidência: acrescentar à description os passos arquivo:linha com o código (no máximo 10, respeitando o limite de 2000 caracteres); teste estendendo o de joern-real.sarif prova que as linhas de cada passo aparecem. Depende da lacuna do cveId porque mexem no mesmo método",
+  "area": "profundidade",
+  "agente": "trabalhador-profundidade-1",
+  "onda": 3,
+  "base": "efc2bd67e1f54450aaf00c92b2b0480eb7b08f73",
+  "versao": "a262f2337633",
+  "arquivos": [
+    "audit-api/src/main/java/com/sentinel/audit/analyzer/SarifAnalyzer.java",
+    "audit-api/src/test/java/com/sentinel/audit/analyzer/SarifAnalyzerTest.java"
+  ],
+  "testes": [
+    {
+      "comando": "sh /home/claude/sentinel-enxame/trabalho/L-036-harness/rodar.sh /home/claude/sentinel-enxame/trabalho/L-038",
+      "passou": true,
+      "codigo_saida": 0,
+      "saida_final": "OK    SarifAnalyzerTest.resultadoSemKindContaComoFalha\nOK    SarifAnalyzerTest.kindDiferenteDeFailNaoViraFinding\nOK    SarifAnalyzerTest.levelNoneSemKindContinuaViraInfo\nOK    SarifAnalyzerTest.baselineStateAbsentNaoViraFinding\nOK    SarifAnalyzerTest.suppressionsSoSuprimeQuandoAceitaOuSemStatus\nOK    SarifAnalyzerTest.umaSupressaoAceitaBastaMesmoComOutraRejeitada\nOK    SarifAnalyzerTest.modoInputLeArquivosDoProjetoEIgnoraPastasIgnoradas\nOK    SarifAnalyzerTest.semPoliticaOuSemFerramentasNaoFazNada\nOK    SarifAnalyzerTest.arquivoSarifQuebradoNaoDerrubaAsOutrasFontes\nOK    SarifAnalyzerTest.modoCommandSoRodaComAutorizacaoEExecutaSemShell\nOK    SarifAnalyzerTest.oResumoDizQuaisFerramentasRodaramEQuaisFicaramDeFora\nOK    SarifAnalyzerTest.oJoernTemFraseProprianoResumo\nOK    SarifAnalyzerTest.semOPacoteDeFerramentasOJoernAparecePorDesligado\nOK    SarifAnalyzerTest.semFerramentaDeComandoNaoHaResumo\nOK    SarifAnalyzerTest.executavelInexistenteOuQueNaoGeraArquivoEIgnorado\nOK    SarifAnalyzerTest.metacaracteresNoProjetoNaoViramComandos\nOK    SarifAnalyzerTest.modoStdoutCapturaOSarifImpressoPelaFerramenta\nOK    SarifAnalyzerTest.appliesToSoRodaQuandoOProjetoTemOTipoDeArquivo\nOK    SarifAnalyzerTest.filesViramArgumentosRelativosSemNomesQueSeriamOpcoes\nOK    SarifAnalyzerTest.globComDoisAsterisksNoMeioCasaZeroPastas\nOK    SarifAnalyzerTest.pacoteConfiavelRodaSemAllowToolsMasOutroNao\nOK    SarifAnalyzerTest.achadoDeQualidadeEmTesteDeIntegracaoOuPastaIgnoradaNaoEntra\nOK    SarifAnalyzerTest.achadoDeSegurancaEmTesteContinua\nOK    SarifAnalyzerTest.ferramentaDeLadoDesligadoNaoRodaEOResumoDizPorque\nOK    SarifAnalyzerTest.ferramentaComumRodaComQualquerLadoDesligado\nOK    SarifAnalyzerTest.joernPreencheOCveIdComOCweDaTag\nOK    SarifAnalyzerTest.semgrepSarifPreencheOCweSoOndeARegraTemTag\nOK    SarifAnalyzerTest.tagDoCodeQLComZeroAEsquerdaViraCweSemZeros\nOK    SarifAnalyzerTest.tagComTextoELetrasMinusculasTambemFunciona\nOK    SarifAnalyzerTest.relationshipsDaRegraComTaxonomiaCweDaoOCwe\nOK    SarifAnalyzerTest.taxaDoResultadoTemPrioridadeSobreATagDaRegra\nOK    SarifAnalyzerTest.semCweOCveIdContinuaNulo\nOK    SarifAnalyzerTest.entradasQueNaoSaoCweNaoViramCveId\nOK    SarifAnalyzerTest.cveIdDoSarifAlimentaConfiancaERemediacao\nOK    SarifAnalyzerTest.passosDoCodeFlowDoJoernAparecemNaDescricaoComArquivoELinha\nOK    SarifAnalyzerTest.descricaoTemNoMaximoDezPassosEOLimiteDeDoisMilCaracteresNaoEstoura\nOK    SarifAnalyzerTest.semCodeFlowADescricaoNaoMudaEPassoSemLinhaOuSemTextoNaoQuebra\n44 passaram, 0 falharam, 0 pulados\nPicked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Djavax.net.ssl.trustStoreType=JKS -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=37263 -Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local -Djdk.http.auth.tunneling.disabledSchemes= -Djdk.http.auth.proxying.disabledSchemes=\nPicked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock"
+    },
+    {
+      "comando": "sh -c 'sh /home/claude/sentinel-enxame/trabalho/L-038-sem-mudanca.sh 2>&1 | grep -q \"2 falharam\"'",
+      "passou": true,
+      "codigo_saida": 0,
+      "saida_final": ""
+    }
+  ],
+  "metricas_antes": {
+    "recall_validacao": null,
+    "falso_positivo": null,
+    "regras_sem_teste": null,
+    "duplicacao_pct": null
+  },
+  "metricas_depois": {
+    "recall_validacao": null,
+    "falso_positivo": null,
+    "regras_sem_teste": null,
+    "duplicacao_pct": null
+  },
+  "nao_verificado": [
+    "Maven/JUnit 5/Quarkus nao rodam aqui: SarifAnalyzerTest rodou so no harness javac com stubs (o mesmo da L-036); o segundo --teste e a prova de vermelho: o SarifAnalyzer sem a chamada withFlow reprova exatamente os 2 testes novos que exigem os passos (passam so com a mudanca); o terceiro teste novo e guarda de nao-regressao e passa dos dois lados.",
+    "O patch e INCREMENTAL: a copia tem localmente um commit com os patches das L-036 e L-037 e o .git/enxame-base aponta para ele (hash local, nao existe na main do Sentinel). Aplica na main apenas depois de L-036 e L-037 (a subida aplica a cadeia na ordem; depende_de do quadro lista so L-036 e a L-037 precisa estar aprovada/na main tambem, pois mexe no mesmo SarifAnalyzer). Nao testei a aplicacao do patch sobre a main real depois das duas.",
+    "Sem metricas de recall/FPR (Semgrep ausente); a mudanca nao toca regras. Efeito: a description dos achados SARIF com codeFlow ganha ate 10 linhas 'n. arquivo:linha  codigo' sob 'Caminho do dado:'; description tambem passa a ser cortada em 2000 chars (antes nao era; estouraria a coluna). Texto do passo lido de location.message (spec) ou do proprio passo (Joern real). Nao verificado: renderizacao no dashboard/relatorios e outros consumidores da description."
+  ],
+  "criada_em": "2026-12-06T08:07:47.347536+00:00"
+}

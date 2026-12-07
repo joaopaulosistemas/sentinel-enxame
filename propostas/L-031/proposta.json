@@ -1,0 +1,46 @@
+{
+  "lacuna": "L-031",
+  "titulo": "Regra de camadas para Quarkus em core-quarkus: sentinel-camadas-quarkus-resource-usa-repository, que avisa quando classe @Path (JAX-RS) injeta *Repository/*Dao ou EntityManager (o Spring tem sentinel-camadas-java, o Angular tem sentinel-camadas-angular, o Quarkus não tem equivalente). Pronto com caso positivo e negativo em tests/, remediação e harness do pacote verde",
+  "area": "regras-precisao",
+  "agente": "trabalhador-regras-precisao-1",
+  "onda": 3,
+  "base": "7d20daf8d7d0893a05d001b5a76306f84a4d341e",
+  "versao": "8e509b1ca876",
+  "arquivos": [
+    "README.md",
+    "audit-rules/packs/core-quarkus/pack.yml",
+    "audit-rules/packs/core-quarkus/remediation/remediation.yml",
+    "audit-rules/packs/core-quarkus/rules/sentinel-camadas-quarkus.yml",
+    "audit-rules/packs/core-quarkus/tests/sentinel-camadas-quarkus.java",
+    "docs/IMPACTO.md"
+  ],
+  "testes": [
+    {
+      "comando": "/tmp/verde031.sh",
+      "passou": true,
+      "codigo_saida": 0,
+      "saida_final": "/home/claude/sentinel-enxame/trabalho/L-031/audit-rules/packs/core-quarkus: 0 problema(s)\n359 regras, 0 problema(s)\nnúmeros da documentação em dia"
+    }
+  ],
+  "metricas_antes": {
+    "recall_validacao": 90.2,
+    "falso_positivo": 23.9,
+    "regras_sem_teste": [],
+    "duplicacao_pct": 0.0
+  },
+  "metricas_depois": {
+    "recall_validacao": null,
+    "falso_positivo": null,
+    "regras_sem_teste": null,
+    "duplicacao_pct": null
+  },
+  "nao_verificado": [
+    "Suíte Java/Maven (PackLoaderTest, GuideBookTest, PackResourceTest, ArchitectureRemediationKeysTest) e testes do dashboard não rodados; sem métricas de recall/FP no benchmark de validação; sem código Quarkus real; não pega tipo injetado só como parâmetro de método nem @Path em interface"
+  ],
+  "excecoes": {},
+  "prova_vermelha": true,
+  "prova_vermelha_comandos": [
+    "/tmp/vermelha031.sh"
+  ],
+  "criada_em": "2026-12-06T12:24:46.003204+00:00"
+}

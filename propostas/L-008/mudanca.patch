@@ -1,0 +1,513 @@
+diff --git a/audit-api/src/main/java/com/sentinel/audit/service/FindingLifecycleService.java b/audit-api/src/main/java/com/sentinel/audit/service/FindingLifecycleService.java
+index a446e82..ca64a93 100644
+--- a/audit-api/src/main/java/com/sentinel/audit/service/FindingLifecycleService.java
++++ b/audit-api/src/main/java/com/sentinel/audit/service/FindingLifecycleService.java
+@@ -7,10 +7,10 @@ import com.sentinel.audit.dto.SuppressRequest;
+ import com.sentinel.audit.dto.TrendPoint;
+ import com.sentinel.audit.model.AuditRun;
+ import com.sentinel.audit.model.AuditedSystem;
+-import com.sentinel.audit.model.Category;
+ import com.sentinel.audit.model.Finding;
+ import com.sentinel.audit.model.FindingStatus;
+ import com.sentinel.audit.model.FindingSuppression;
++import com.sentinel.audit.model.Severity;
+ import com.sentinel.audit.repository.AuditRunRepository;
+ import com.sentinel.audit.repository.FindingRepository;
+ import com.sentinel.audit.repository.FindingSuppressionRepository;
+@@ -77,7 +77,7 @@ public class FindingLifecycleService {
+         if (previous == null) {
+             return new Baseline(null, Set.of(), suppressed);
+         }
+-        return new Baseline(previous.getId(), fingerprintsOf(findingRepository.findByAuditRunId(previous.getId())), suppressed);
++        return new Baseline(previous.getId(), NewCodeGate.fingerprints(findingRepository.findByAuditRunId(previous.getId())), suppressed);
+     }
+ 
+     /**
+@@ -100,25 +100,16 @@ public class FindingLifecycleService {
+             String base = Fingerprints.compute(f);
+             int ordinal = occurrences.merge(base, 1, Integer::sum) - 1;
+             f.setFingerprint(Fingerprints.withOrdinal(base, ordinal));
+-            f.setIsNew(baseline.baseAuditId() == null ? null : !existedBefore(f, baseline));
++            f.setIsNew(baseline.baseAuditId() == null ? null : !NewCodeGate.existedBefore(f, baseline.previousFingerprints()));
+             if (baseline.suppressedFingerprints().contains(f.getFingerprint())) {
+                 f.setStatus(FindingStatus.SUPPRESSED);
+             }
+         }
+     }
+ 
+-    /** Já estava na auditoria anterior? Dependências também são reconhecidas pela identidade do formato antigo. */
+-    private static boolean existedBefore(Finding f, Baseline baseline) {
+-        return baseline.previousFingerprints().contains(f.getFingerprint())
+-                || (f.getCategory() == Category.DEPENDENCY
+-                        && baseline.previousFingerprints().contains(Fingerprints.legacyDependency(f)));
+-    }
+-
+     /** Findings que contam para o score (tudo menos os suprimidos). */
+     public static List<Finding> active(List<Finding> findings) {
+-        return findings.stream()
+-                .filter(f -> f.getStatus() != FindingStatus.SUPPRESSED && !Boolean.TRUE.equals(f.getShadow()))
+-                .toList();
++        return findings.stream().filter(NewCodeGate::isActive).toList();
+     }
+ 
+     // ------------------------------------------------------------------ supressão
+@@ -224,18 +215,36 @@ public class FindingLifecycleService {
+             return new AuditDiffResponse(auditId, null, false, overall, null, null, List.of(), List.of(), 0);
+         }
+         List<Finding> current = active(findingRepository.findByAuditRunId(auditId));
+-        List<Finding> previous = active(findingRepository.findByAuditRunId(base.getId()));
+-        Set<String> currentFps = fingerprintsOf(current);
+-        Set<String> previousFps = fingerprintsOf(previous);
++        List<Finding> baseFindings = findingRepository.findByAuditRunId(base.getId());
++        List<Finding> previous = active(baseFindings);
+ 
+-        List<FindingResponse> added = responsesNotIn(current, previousFps);
+-        List<FindingResponse> resolved = responsesNotIn(previous, currentFps);
++        // Novo = ausente de toda a base (mesmo critério do isNew e do gate); suprimido ou rascunho lá continua legado.
++        List<FindingResponse> added = NewCodeGate.separate(current, NewCodeGate.fingerprints(baseFindings))
++                .newFindings().stream().map(FindingMapper::toResponse).toList();
++        List<FindingResponse> resolved = responsesNotIn(previous, NewCodeGate.fingerprints(current));
+         int persisting = current.size() - added.size();
+         Double baseOverall = overallOf(base);
+         Double delta = overall == null || baseOverall == null ? null : Math.round((overall - baseOverall) * 100.0) / 100.0;
+         return new AuditDiffResponse(auditId, base.getId(), true, overall, baseOverall, delta, added, resolved, persisting);
+     }
+ 
++    /**
++     * Quality gate por código novo: reprova só pelos achados ativos que apareceram desde a auditoria base (a mesma da
++     * comparação) com severidade igual ou acima de {@code threshold}; os legados nunca reprovam.
++     *
++     * @param threshold severidade mínima que reprova; {@code null} usa {@link NewCodeGate#DEFAULT_THRESHOLD}
++     */
++    @Transactional
++    public NewCodeGate.Verdict newCodeGate(Long auditId, Severity threshold) {
++        AuditRun run = auditRunRepository.findById(auditId);
++        if (run == null) {
++            throw new ResourceNotFoundException("Auditoria não encontrada: " + auditId);
++        }
++        AuditRun base = previousFor(run, auditId);
++        Set<String> baseFingerprints = base == null ? null : NewCodeGate.fingerprints(findingRepository.findByAuditRunId(base.getId()));
++        return NewCodeGate.evaluate(findingRepository.findByAuditRunId(auditId), baseFingerprints, threshold);
++    }
++
+     private static Double overallOf(AuditRun run) {
+         return run.getRiskScore() == null ? null : run.getRiskScore().getOverall();
+     }
+@@ -275,14 +284,6 @@ public class FindingLifecycleService {
+ 
+     /** Fingerprint gravado, ou calculado na hora para auditorias antigas (anteriores a este recurso). */
+     private static String fingerprintOf(Finding f) {
+-        return f.getFingerprint() != null ? f.getFingerprint() : Fingerprints.compute(f);
+-    }
+-
+-    private static Set<String> fingerprintsOf(List<Finding> findings) {
+-        Set<String> set = new HashSet<>();
+-        for (Finding f : findings) {
+-            set.add(fingerprintOf(f));
+-        }
+-        return set;
++        return NewCodeGate.fingerprintOf(f);
+     }
+ }
+diff --git a/audit-api/src/main/java/com/sentinel/audit/service/NewCodeGate.java b/audit-api/src/main/java/com/sentinel/audit/service/NewCodeGate.java
+new file mode 100644
+index 0000000..74611e5
+--- /dev/null
++++ b/audit-api/src/main/java/com/sentinel/audit/service/NewCodeGate.java
+@@ -0,0 +1,115 @@
++package com.sentinel.audit.service;
++
++import com.sentinel.audit.model.Category;
++import com.sentinel.audit.model.Finding;
++import com.sentinel.audit.model.FindingStatus;
++import com.sentinel.audit.model.Severity;
++
++import java.util.ArrayList;
++import java.util.Collection;
++import java.util.HashSet;
++import java.util.List;
++import java.util.Set;
++
++/**
++ * Quality gate por código novo: separa, entre duas execuções, os achados <b>novos</b> dos <b>legados</b> e reprova só
++ * pelos novos.
++ * <p>
++ * Novo é o achado cuja identidade ({@link Fingerprints}: regra + arquivo + trecho, sem a linha) não aparece em nenhum
++ * achado da execução base, qualquer que fosse o estado dele lá. Um achado que estava suprimido na base (e cuja
++ * supressão venceu) ou que vinha de regra em rascunho continua sendo legado: o código não mudou. Dependências gravadas
++ * no formato antigo de identidade também são reconhecidas. É o mesmo critério do {@code isNew} gravado na auditoria
++ * ({@link FindingLifecycleService#apply}) e da lista {@code newFindings} da comparação, para que a tela, o relatório
++ * e o gate digam a mesma coisa.
++ * <p>
++ * Entram no gate só os achados ativos (os que pesam na nota): suprimidos e de regra em rascunho ficam de fora.
++ */
++public final class NewCodeGate {
++
++    /** Severidade mínima que reprova quando nenhuma é informada (a mesma do aviso de achados novos). */
++    public static final Severity DEFAULT_THRESHOLD = Severity.HIGH;
++
++    /** Resultado do gate. {@code SEM_BASE}: primeira execução, não há com o que comparar, então não reprova. */
++    public enum Result { APROVADO, REPROVADO, SEM_BASE }
++
++    /** Achados ativos de uma execução, divididos em novos e legados, na ordem em que vieram. */
++    public record Separation(List<Finding> newFindings, List<Finding> legacyFindings) {}
++
++    /**
++     * Decisão do gate.
++     *
++     * @param threshold   severidade mínima que reprova
++     * @param blocking    achados novos com severidade igual ou acima do limite (os que reprovam)
++     * @param newCount    quantos achados ativos são novos
++     * @param legacyCount quantos achados ativos já existiam na base (nunca reprovam)
++     */
++    public record Verdict(Result result, Severity threshold, List<Finding> blocking, int newCount, int legacyCount) {
++        public boolean passed() {
++            return result != Result.REPROVADO;
++        }
++    }
++
++    private NewCodeGate() {}
++
++    /**
++     * Decide o gate de uma execução.
++     *
++     * @param findings         achados da execução avaliada
++     * @param baseFingerprints identidades de todos os achados da execução base; {@code null} quando não há base
++     * @param threshold        severidade mínima que reprova; {@code null} usa {@link #DEFAULT_THRESHOLD}
++     */
++    public static Verdict evaluate(List<Finding> findings, Set<String> baseFingerprints, Severity threshold) {
++        Severity limit = threshold == null ? DEFAULT_THRESHOLD : threshold;
++        if (baseFingerprints == null) {
++            return new Verdict(Result.SEM_BASE, limit, List.of(), 0, 0);
++        }
++        Separation s = separate(findings, baseFingerprints);
++        List<Finding> blocking = s.newFindings().stream().filter(f -> atLeast(f.getSeverity(), limit)).toList();
++        return new Verdict(blocking.isEmpty() ? Result.APROVADO : Result.REPROVADO, limit, blocking,
++                s.newFindings().size(), s.legacyFindings().size());
++    }
++
++    /** Divide os achados ativos de {@code findings} em novos e legados em relação às identidades da base. */
++    public static Separation separate(List<Finding> findings, Set<String> baseFingerprints) {
++        List<Finding> added = new ArrayList<>();
++        List<Finding> legacy = new ArrayList<>();
++        for (Finding f : findings) {
++            if (!isActive(f)) {
++                continue;
++            }
++            (existedBefore(f, baseFingerprints) ? legacy : added).add(f);
++        }
++        return new Separation(List.copyOf(added), List.copyOf(legacy));
++    }
++
++    /** Já estava na base? Dependências também são reconhecidas pela identidade do formato antigo. */
++    public static boolean existedBefore(Finding f, Set<String> baseFingerprints) {
++        return baseFingerprints.contains(fingerprintOf(f))
++                || (f.getCategory() == Category.DEPENDENCY
++                        && baseFingerprints.contains(Fingerprints.legacyDependency(f)));
++    }
++
++    /** Identidades de uma execução, de todos os achados (inclusive suprimidos e de regra em rascunho). */
++    public static Set<String> fingerprints(Collection<Finding> findings) {
++        Set<String> set = new HashSet<>();
++        for (Finding f : findings) {
++            set.add(fingerprintOf(f));
++        }
++        return set;
++    }
++
++    /** Fingerprint gravado, ou calculado na hora para auditorias antigas (anteriores ao fingerprint). */
++    static String fingerprintOf(Finding f) {
++        return f.getFingerprint() != null ? f.getFingerprint() : Fingerprints.compute(f);
++    }
++
++    /** Pesa na nota: não está suprimido nem vem de regra em rascunho. */
++    static boolean isActive(Finding f) {
++        return f.getStatus() != FindingStatus.SUPPRESSED && !Boolean.TRUE.equals(f.getShadow());
++    }
++
++    /** Severidade ausente não reprova; no enum, a mais grave vem primeiro. */
++    private static boolean atLeast(Severity severity, Severity limit) {
++        return severity != null && severity.ordinal() <= limit.ordinal();
++    }
++}
+diff --git a/audit-api/src/test/java/com/sentinel/audit/service/FindingLifecycleServiceTest.java b/audit-api/src/test/java/com/sentinel/audit/service/FindingLifecycleServiceTest.java
+index eae7e26..1dd52e0 100644
+--- a/audit-api/src/test/java/com/sentinel/audit/service/FindingLifecycleServiceTest.java
++++ b/audit-api/src/test/java/com/sentinel/audit/service/FindingLifecycleServiceTest.java
+@@ -220,6 +220,85 @@ class FindingLifecycleServiceTest {
+         assertEquals(1, diff.resolvedFindings().size());           // o do baseline sumiu
+     }
+ 
++    @Test
++    void diffNaoTrataComoNovoOQueEstavaSuprimidoNaBase() {
++        Finding naBase = finding(10, "pwd", "C.java", "s", Severity.CRITICAL);
++        run(1, "main", AuditStatus.COMPLETED, naBase);
++        naBase.setStatus(FindingStatus.SUPPRESSED);                // supressão que depois venceu
++        run(2, "main", AuditStatus.COMPLETED, finding(20, "pwd", "C.java", "s", Severity.CRITICAL));
++
++        AuditDiffResponse diff = service.diff(2L);
++
++        assertTrue(diff.newFindings().isEmpty(), "o achado já existia: é legado, não novo");
++        assertEquals(1, diff.persistingCount());
++    }
++
++    @Test
++    void diffNaoTrataComoNovoOQueEraRegraEmRascunhoNaBase() {
++        Finding sombra = finding(10, "sql", "A.java", "q", Severity.HIGH);
++        run(1, "main", AuditStatus.COMPLETED, sombra);
++        sombra.setShadow(true);                                    // a regra saiu do rascunho depois
++        run(2, "main", AuditStatus.COMPLETED, finding(20, "sql", "A.java", "q", Severity.HIGH));
++
++        assertTrue(service.diff(2L).newFindings().isEmpty());
++    }
++
++    @Test
++    void diffReconheceDependenciaGravadaNoFormatoAntigo() {
++        Finding antiga = finding(10, "osv-g:lib", "pom.xml", null, Severity.HIGH);
++        antiga.setCategory(Category.DEPENDENCY);
++        run(1, "main", AuditStatus.COMPLETED, antiga);             // sem trecho: identidade = regra + arquivo
++        Finding atual = finding(20, "osv-g:lib", "pom.xml", "CVE-1", Severity.HIGH);
++        atual.setCategory(Category.DEPENDENCY);
++        run(2, "main", AuditStatus.COMPLETED, atual);
++
++        assertTrue(service.diff(2L).newFindings().isEmpty(), "diff e isNew usam o mesmo critério");
++    }
++
++    // ------------------------------------------------------------------ gate por código novo
++
++    @Test
++    void gatePorCodigoNovoReprovaSoPeloQueApareceuDesdeABase() {
++        run(1, "main", AuditStatus.COMPLETED, finding(10, "pwd", "C.java", "s", Severity.CRITICAL));
++        run(2, "main", AuditStatus.COMPLETED, finding(20, "pwd", "C.java", "s", Severity.CRITICAL));
++        run(3, "main", AuditStatus.COMPLETED,
++                finding(30, "pwd", "C.java", "s", Severity.CRITICAL),
++                finding(31, "sql", "A.java", "q", Severity.HIGH));
++
++        NewCodeGate.Verdict soLegado = service.newCodeGate(2L, Severity.HIGH);
++        assertEquals(NewCodeGate.Result.APROVADO, soLegado.result());
++        assertEquals(1, soLegado.legacyCount());
++
++        NewCodeGate.Verdict comNovo = service.newCodeGate(3L, Severity.HIGH);
++        assertEquals(NewCodeGate.Result.REPROVADO, comNovo.result());
++        assertEquals(List.of(31L), comNovo.blocking().stream().map(Finding::getId).toList());
++        assertEquals(1, comNovo.legacyCount());
++    }
++
++    @Test
++    void gateDaPrimeiraAuditoriaFicaSemBaseEAuditoriaInexistenteFalha() {
++        run(1, "main", AuditStatus.COMPLETED, finding(10, "pwd", "C.java", "s", Severity.CRITICAL));
++
++        assertEquals(NewCodeGate.Result.SEM_BASE, service.newCodeGate(1L, Severity.LOW).result());
++        assertThrows(ResourceNotFoundException.class, () -> service.newCodeGate(99L, Severity.HIGH));
++    }
++
++    @Test
++    void gateEDiffConcordamSobreQuemEhNovo() {
++        run(1, "main", AuditStatus.COMPLETED, finding(10, "a", "A.java", "1", Severity.HIGH));
++        run(2, "main", AuditStatus.COMPLETED,
++                finding(20, "a", "A.java", "1", Severity.HIGH),
++                finding(21, "b", "B.java", "2", Severity.LOW),
++                finding(22, "c", "C.java", "3", Severity.CRITICAL));
++
++        Set<Long> doDiff = new HashSet<>(service.diff(2L).newFindings().stream().map(f -> f.id()).toList());
++        Set<Long> doGate = new HashSet<>(NewCodeGate.separate(findingsByRun.get(2L),
++                NewCodeGate.fingerprints(findingsByRun.get(1L))).newFindings().stream().map(Finding::getId).toList());
++        assertEquals(Set.of(21L, 22L), doDiff);
++        assertEquals(doDiff, doGate);
++        assertEquals(List.of(22L), service.newCodeGate(2L, Severity.HIGH).blocking().stream().map(Finding::getId).toList());
++    }
++
+     // ------------------------------------------------------------------ suprimir / reabrir
+ 
+     @Test
+diff --git a/audit-api/src/test/java/com/sentinel/audit/service/NewCodeGateTest.java b/audit-api/src/test/java/com/sentinel/audit/service/NewCodeGateTest.java
+new file mode 100644
+index 0000000..7932ef5
+--- /dev/null
++++ b/audit-api/src/test/java/com/sentinel/audit/service/NewCodeGateTest.java
+@@ -0,0 +1,185 @@
++package com.sentinel.audit.service;
++
++import static org.junit.jupiter.api.Assertions.assertEquals;
++import static org.junit.jupiter.api.Assertions.assertFalse;
++import static org.junit.jupiter.api.Assertions.assertTrue;
++
++import com.sentinel.audit.model.Category;
++import com.sentinel.audit.model.Finding;
++import com.sentinel.audit.model.FindingStatus;
++import com.sentinel.audit.model.Severity;
++import java.util.List;
++import java.util.Set;
++import org.junit.jupiter.api.Test;
++
++/** Gate por código novo: separa novos de legados entre duas execuções e reprova só pelos novos. */
++class NewCodeGateTest {
++
++    private static Finding code(String rule, String file, String snippet, Severity severity, int line) {
++        Finding f = new Finding();
++        f.setRuleId(rule);
++        f.setFilePath(file);
++        f.setCategory(Category.SECURITY);
++        f.setSeverity(severity);
++        f.setTitle(rule + " em " + file);
++        f.setCodeSnippet(snippet);
++        f.setLineNumber(line);
++        f.setStatus(FindingStatus.OPEN);
++        return f;
++    }
++
++    private static Finding dependency(String ids) {
++        Finding f = new Finding();
++        f.setRuleId("osv-g:lib");
++        f.setFilePath("pom.xml");
++        f.setCategory(Category.DEPENDENCY);
++        f.setSeverity(Severity.HIGH);
++        f.setTitle("Dependência vulnerável: g:lib");
++        f.setCodeSnippet(ids);
++        f.setStatus(FindingStatus.OPEN);
++        return f;
++    }
++
++    /** Impressões digitais de uma execução anterior, calculadas como a auditoria calcula. */
++    private static Set<String> baseOf(Finding... findings) {
++        List<Finding> list = List.of(findings);
++        FindingLifecycleService.apply(list, FindingLifecycleService.Baseline.empty());
++        return NewCodeGate.fingerprints(list);
++    }
++
++    @Test
++    void achadoQueJaExistiaNaBaseEhLegadoMesmoEmOutraLinha() {
++        Set<String> base = baseOf(code("sql", "A.java", "q(\"x\" + id)", Severity.CRITICAL, 10));
++        Finding moved = code("sql", "A.java", "  q(\"x\"   + id)", Severity.CRITICAL, 240);
++
++        NewCodeGate.Separation s = NewCodeGate.separate(List.of(moved), base);
++
++        assertTrue(s.newFindings().isEmpty());
++        assertEquals(List.of(moved), s.legacyFindings());
++    }
++
++    @Test
++    void legadoGraveNaoReprovaONovoReprova() {
++        Set<String> base = baseOf(code("pwd", "C.java", "password = \"x\"", Severity.CRITICAL, 5));
++        Finding legacy = code("pwd", "C.java", "password = \"x\"", Severity.CRITICAL, 5);
++        Finding added = code("sql", "A.java", "q(\"x\" + id)", Severity.HIGH, 12);
++
++        NewCodeGate.Verdict onlyLegacy = NewCodeGate.evaluate(List.of(legacy), base, Severity.HIGH);
++        assertEquals(NewCodeGate.Result.APROVADO, onlyLegacy.result());
++        assertTrue(onlyLegacy.passed());
++        assertEquals(0, onlyLegacy.newCount());
++        assertEquals(1, onlyLegacy.legacyCount());
++
++        NewCodeGate.Verdict withNew = NewCodeGate.evaluate(List.of(legacy, added), base, Severity.HIGH);
++        assertEquals(NewCodeGate.Result.REPROVADO, withNew.result());
++        assertFalse(withNew.passed());
++        assertEquals(List.of(added), withNew.blocking());
++        assertEquals(1, withNew.newCount());
++        assertEquals(1, withNew.legacyCount());
++    }
++
++    @Test
++    void novoAbaixoDoLimiteNaoReprovaMasContaComoNovo() {
++        Set<String> base = baseOf();
++        Finding medium = code("xss", "B.java", "innerHTML = v", Severity.MEDIUM, 3);
++
++        NewCodeGate.Verdict v = NewCodeGate.evaluate(List.of(medium), base, Severity.HIGH);
++
++        assertEquals(NewCodeGate.Result.APROVADO, v.result());
++        assertTrue(v.blocking().isEmpty());
++        assertEquals(1, v.newCount());
++        assertEquals(NewCodeGate.Result.REPROVADO, NewCodeGate.evaluate(List.of(medium), base, Severity.MEDIUM).result());
++    }
++
++    @Test
++    void semLimiteUsaHigh() {
++        Finding high = code("sql", "A.java", "q", Severity.HIGH, 1);
++        Finding medium = code("xss", "B.java", "h", Severity.MEDIUM, 1);
++
++        NewCodeGate.Verdict v = NewCodeGate.evaluate(List.of(high, medium), Set.of(), null);
++
++        assertEquals(Severity.HIGH, v.threshold());
++        assertEquals(List.of(high), v.blocking());
++    }
++
++    @Test
++    void semExecucaoAnteriorNaoHaComoSepararEOGateNaoReprova() {
++        Finding critical = code("pwd", "C.java", "password = \"x\"", Severity.CRITICAL, 5);
++
++        NewCodeGate.Verdict v = NewCodeGate.evaluate(List.of(critical), null, Severity.LOW);
++
++        assertEquals(NewCodeGate.Result.SEM_BASE, v.result());
++        assertTrue(v.passed());
++        assertTrue(v.blocking().isEmpty());
++        assertEquals(0, v.newCount());
++        assertEquals(0, v.legacyCount());
++    }
++
++    @Test
++    void suprimidoESombraNaoEntramNoGate() {
++        Finding suppressed = code("pwd", "C.java", "password = \"x\"", Severity.CRITICAL, 5);
++        suppressed.setStatus(FindingStatus.SUPPRESSED);
++        Finding shadow = code("rascunho", "D.java", "y", Severity.CRITICAL, 7);
++        shadow.setShadow(true);
++
++        NewCodeGate.Verdict v = NewCodeGate.evaluate(List.of(suppressed, shadow), Set.of(), Severity.LOW);
++
++        assertEquals(NewCodeGate.Result.APROVADO, v.result());
++        assertEquals(0, v.newCount());
++        assertEquals(0, v.legacyCount());
++    }
++
++    @Test
++    void dependenciaDaBaseNoFormatoAntigoEhLegado() {
++        Set<String> base = Set.of(Fingerprints.legacyDependency(dependency("CVE-1")));
++        Finding dep = dependency("CVE-1");
++
++        NewCodeGate.Verdict v = NewCodeGate.evaluate(List.of(dep), base, Severity.HIGH);
++
++        assertEquals(NewCodeGate.Result.APROVADO, v.result());
++        assertEquals(1, v.legacyCount());
++    }
++
++    @Test
++    void vulnerabilidadeNovaNaMesmaDependenciaEhNova() {
++        Set<String> base = baseOf(dependency("CVE-1"));
++        Finding dep = dependency("CVE-1, CVE-2");
++
++        NewCodeGate.Verdict v = NewCodeGate.evaluate(List.of(dep), base, Severity.HIGH);
++
++        assertEquals(NewCodeGate.Result.REPROVADO, v.result());
++        assertEquals(List.of(dep), v.blocking());
++    }
++
++    @Test
++    void segundaOcorrenciaIgualNoMesmoArquivoEhNova() {
++        Set<String> base = baseOf(code("pwd", "C.java", "password = \"x\"", Severity.HIGH, 5));
++        List<Finding> current = List.of(
++                code("pwd", "C.java", "password = \"x\"", Severity.HIGH, 5),
++                code("pwd", "C.java", "password = \"x\"", Severity.HIGH, 90));
++        FindingLifecycleService.apply(current, FindingLifecycleService.Baseline.empty());
++
++        NewCodeGate.Separation s = NewCodeGate.separate(current, base);
++
++        assertEquals(List.of(current.get(0)), s.legacyFindings());
++        assertEquals(List.of(current.get(1)), s.newFindings());
++    }
++
++    @Test
++    void semFingerprintGravadoCalculaNaHora() {
++        Set<String> base = Set.of(Fingerprints.compute(code("sql", "A.java", "q", Severity.HIGH, 1)));
++        Finding semGravar = code("sql", "A.java", "q", Severity.HIGH, 40);
++
++        assertEquals(List.of(semGravar), NewCodeGate.separate(List.of(semGravar), base).legacyFindings());
++    }
++
++    @Test
++    void severidadeAusenteNaoReprova() {
++        Finding semSeveridade = code("x", "A.java", "q", null, 1);
++
++        NewCodeGate.Verdict v = NewCodeGate.evaluate(List.of(semSeveridade), Set.of(), Severity.LOW);
++
++        assertEquals(NewCodeGate.Result.APROVADO, v.result());
++        assertEquals(1, v.newCount());
++    }
++}

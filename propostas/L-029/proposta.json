@@ -1,0 +1,40 @@
+{
+  "lacuna": "L-029",
+  "titulo": "Auditoria de acesso: o ApiKeyFilter registra no log uma linha estruturada (método, caminho, IP de origem, motivo ausente ou inválida; nunca a chave) a cada 401, com limite de taxa por IP. Pronto quando o teste unitário capturar o log num 401, não achar o valor da chave e não registrar rotas abertas",
+  "area": "integracao-operacao",
+  "agente": "trabalhador-integracao-operacao-2",
+  "onda": 3,
+  "base": "7d20daf8d7d0893a05d001b5a76306f84a4d341e",
+  "versao": "edc3916bce87",
+  "arquivos": [
+    "audit-api/src/main/java/com/sentinel/audit/resource/ApiKeyFilter.java",
+    "audit-api/src/test/java/com/sentinel/audit/resource/ApiKeyFilterAuditoriaTest.java"
+  ],
+  "testes": [
+    {
+      "comando": "/usr/bin/java -cp /tmp/stub/out com.sentinel.audit.resource.Drv",
+      "passou": true,
+      "codigo_saida": 0,
+      "saida_final": "acesso-negado metodo=GET caminho=/api/v1/x acesso-negado ip=1.1.1.1 ip=203.0.113.7 motivo=invalida\nacesso-negado metodo=GET caminho=/api/v1/x acesso-negado ip=1.1.1.1 ip=203.0.113.7 motivo=invalida\nacesso-negado metodo=GET caminho=/api/v1/x acesso-negado ip=1.1.1.1 ip=203.0.113.7 motivo=invalida\nacesso-negado metodo=GET caminho=/api/v1/x acesso-negado ip=1.1.1.1 ip=203.0.113.7 motivo=invalida\nacesso-negado metodo=GET caminho=/api/v1/x acesso-negado ip=1.1.1.1 ip=203.0.113.7 motivo=invalida\nPicked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Djavax.net.ssl.trustStoreType=JKS -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=33477 -Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local -Djdk.http.auth.tunneling.disabledSchemes= -Djdk.http.auth.proxying.disabledSchemes=\nPicked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock"
+    }
+  ],
+  "metricas_antes": {
+    "recall_validacao": 90.2,
+    "falso_positivo": 23.9,
+    "regras_sem_teste": [],
+    "duplicacao_pct": 0.0
+  },
+  "metricas_depois": {
+    "recall_validacao": null,
+    "falso_positivo": null,
+    "regras_sem_teste": null,
+    "duplicacao_pct": null
+  },
+  "nao_verificado": [
+    "Maven Central bloqueado pelo proxy: mvn test do ApiKeyFilterAuditoriaTest (10 casos, JUnit+Mockito) NAO rodou, nem compilou; so o ApiKeyFilter foi compilado e exercitado contra stubs de jakarta/vertx/jboss (5 de 8 401 logados, sem quebra de linha, sem a chave). Injecao real de @Context HttpServerRequest no Quarkus REST nao verificada (fallback ip=desconhecido). Atras de proxy reverso o IP e o do proxy (X-Forwarded-For deliberadamente ignorado por ser forjavel). Build Docker/Quarkus real nao rodados. Nao e correcao de defeito: sem prova vermelha."
+  ],
+  "excecoes": {},
+  "prova_vermelha": null,
+  "prova_vermelha_comandos": [],
+  "criada_em": "2026-12-06T12:24:14.761661+00:00"
+}

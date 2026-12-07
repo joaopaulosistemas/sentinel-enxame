@@ -1,0 +1,419 @@
+diff --git a/audit-cli/exemplos/gitlab-ci.yml b/audit-cli/exemplos/gitlab-ci.yml
+new file mode 100644
+index 0000000..62a1526
+--- /dev/null
++++ b/audit-cli/exemplos/gitlab-ci.yml
+@@ -0,0 +1,69 @@
++# Exemplo: auditoria do Sentinel em merge request no GitLab CI, com relatório Code Quality, aba de testes e política por exit code.
++# Copie o job para o .gitlab-ci.yml do projeto AUDITADO (não é um pipeline do próprio Sentinel).
++#
++# Requer:
++#   - variáveis de CI SENTINEL_API_URL, SENTINEL_API_KEY (mascarada; chave da API do Sentinel, não o token do Git)
++#     e SENTINEL_SYSTEM_ID (id do sistema já cadastrado no Sentinel);
++#   - SENTINEL_CLI_URL com o endereço do sentinel-audit-cli.jar (do zip da release) que o runner alcance;
++#   - uma imagem com Java 21 e curl.
++# Não precisa de clone: quem clona o repositório e calcula o diff contra --base-ref é o servidor do Sentinel.
++#
++# Relatórios:
++#   --gitlab-codequality grava o JSON do Code Quality (fingerprint estável por achado): o GitLab mostra
++#                        "novos" e "resolvidos" no widget do merge request.
++#   --junit              cada achado vira um teste que falhou, na aba Tests do pipeline.
++#
++# Códigos de saída do CLI com --severity-exit-codes (veja ExitCodes.java):
++#   0 aprovado | 1 nota/queda/meta ISO | 2 erro ou auditoria falhou | 3 tempo esgotado | 4 incompleto
++#   10 LOW | 11 MEDIUM | 12 HIGH | 13 CRITICAL  (severidade mais grave entre os achados que reprovaram)
++# A política abaixo bloqueia o merge em HIGH/CRITICAL novos e só avisa em MEDIUM/LOW; ajuste no "case".
++# O CLI roda com `|| codigo=$?` para o job não morrer antes de os relatórios serem publicados;
++# o exit code do job sai da política. Código 10/11 termina o job com 0, e o job fica verde: o aviso vai para o log.
++
++sentinel-auditoria:
++  stage: test
++  image: eclipse-temurin:21-jdk
++  timeout: 20 minutes
++  rules:
++    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
++  variables:
++    GIT_STRATEGY: none          # o servidor do Sentinel clona; o runner não precisa do código
++  script:
++    - |
++      if [ -z "$SENTINEL_API_URL" ] || [ -z "$SENTINEL_API_KEY" ]; then
++        echo "Variáveis do Sentinel ausentes (SENTINEL_API_URL/SENTINEL_API_KEY): auditoria não executada." >&2
++        exit 1
++      fi
++    - curl -fsSL -o sentinel-cli.jar "$SENTINEL_CLI_URL"
++    - |
++      codigo=0
++      AUDIT_API_KEY="$SENTINEL_API_KEY" java -jar sentinel-cli.jar \
++        --api-url "$SENTINEL_API_URL" \
++        --system-id "$SENTINEL_SYSTEM_ID" \
++        --branch "$CI_MERGE_REQUEST_SOURCE_BRANCH_NAME" \
++        --base-ref "origin/$CI_MERGE_REQUEST_TARGET_BRANCH_NAME" \
++        --fail-on-new LOW \
++        --severity-exit-codes \
++        --gitlab-codequality gl-code-quality-report.json \
++        --junit sentinel-junit.xml || codigo=$?
++      echo "Código de saída do Sentinel: $codigo"
++      echo "$codigo" > sentinel-codigo.txt
++    - |
++      codigo="$(cat sentinel-codigo.txt)"
++      case "$codigo" in
++        0)     echo "Aprovado." ;;
++        10|11) echo "AVISO: achados novos LOW/MEDIUM (código $codigo): não bloqueiam o merge." ;;
++        12|13) echo "ERRO: achados novos HIGH/CRITICAL (código $codigo): merge bloqueado." >&2; exit 1 ;;
++        1)     echo "ERRO: nota, queda da nota ou meta ISO reprovou (código 1)." >&2; exit 1 ;;
++        4)     echo "ERRO: resultado incompleto (código 4): algum analisador falhou." >&2; exit 1 ;;
++        *)     echo "ERRO: a auditoria não concluiu (código $codigo)." >&2; exit 1 ;;
++      esac
++  artifacts:
++    when: always                # publica os relatórios também quando a política reprova
++    expire_in: 30 days
++    paths:
++      - gl-code-quality-report.json
++      - sentinel-junit.xml
++    reports:
++      codequality: gl-code-quality-report.json
++      junit: sentinel-junit.xml
+diff --git a/audit-cli/src/main/java/com/sentinel/audit/cli/AuditCli.java b/audit-cli/src/main/java/com/sentinel/audit/cli/AuditCli.java
+index ca7a440..e67ca08 100644
+--- a/audit-cli/src/main/java/com/sentinel/audit/cli/AuditCli.java
++++ b/audit-cli/src/main/java/com/sentinel/audit/cli/AuditCli.java
+@@ -30,6 +30,7 @@ import java.util.Map;
+  *     --fail-on-new HIGH \
+  *     --fail-on-score-drop 0 \
+  *     --sarif resultado.sarif --junit resultado.xml \
++ *     --gitlab-codequality gl-code-quality-report.json \
+  *     --severity-exit-codes
+  * </pre>
+  *
+@@ -223,7 +224,7 @@ public class AuditCli {
+     /** Relatórios e --fail-on precisam da lista de achados. */
+     private static boolean needsFindings(CliArgs args) {
+         return args.sarifFile != null || args.junitFile != null || args.jsonFile != null || args.failOn != null
+-                || args.prCommentFile != null;
++                || args.prCommentFile != null || args.gitlabCodeQualityFile != null;
+     }
+ 
+     private static boolean failedBelowScore(CliArgs args, JsonNode finalResult, List<String> reasons) {
+@@ -378,6 +379,9 @@ public class AuditCli {
+         if (args.junitFile != null) {
+             write(args.junitFile, JUnitWriter.write(findings, "Sentinel Audit #" + auditRunId));
+         }
++        if (args.gitlabCodeQualityFile != null) {
++            write(args.gitlabCodeQualityFile, CodeQualityWriter.write(findings));
++        }
+         if (args.jsonFile != null) {
+             write(args.jsonFile, objectMapper.writerWithDefaultPrettyPrinter().writeValueAsString(findings));
+         }
+@@ -571,6 +575,7 @@ public class AuditCli {
+         String isoProfile;
+         String sarifFile;
+         String junitFile;
++        String gitlabCodeQualityFile;
+         String jsonFile;
+         String baseRef;
+         String prCommentFile;
+diff --git a/audit-cli/src/main/java/com/sentinel/audit/cli/CliParser.java b/audit-cli/src/main/java/com/sentinel/audit/cli/CliParser.java
+index 0159707..94700dc 100644
+--- a/audit-cli/src/main/java/com/sentinel/audit/cli/CliParser.java
++++ b/audit-cli/src/main/java/com/sentinel/audit/cli/CliParser.java
+@@ -14,6 +14,7 @@ final class CliParser {
+           + "       [--fail-below-iso <caracteristica:nota,...>  ex.: security:90,maintainability:75 (ISO/IEC 25010)]\n"
+           + "       [--iso-profile <padrao|financeiro|interno>  pesos da nota ISO ponderada]\n"
+           + "       [--sarif <arquivo>] [--junit <arquivo>] [--json <arquivo>] [--repo <url> (informativo)]\n"
++          + "       [--gitlab-codequality <arquivo>  JSON do GitLab Code Quality (artifacts:reports:codequality)]\n"
+           + "       [--base-ref <branch-base>  audita só o que mudou em relação a ele (modo PR)]\n"
+           + "       [--pr-comment <arquivo.md>  grava o resumo em Markdown para comentar no PR]\n"
+           + "       [--allow-incomplete  aceita auditoria em que algum analisador falhou (padrão: sai com código 4)]\n"
+@@ -90,6 +91,7 @@ final class CliParser {
+             Map.entry("--iso-profile", (a, v) -> a.isoProfile = v),
+             Map.entry("--sarif", (a, v) -> a.sarifFile = v),
+             Map.entry("--junit", (a, v) -> a.junitFile = v),
++            Map.entry("--gitlab-codequality", (a, v) -> a.gitlabCodeQualityFile = v),
+             Map.entry("--json", (a, v) -> a.jsonFile = v),
+             Map.entry("--base-ref", (a, v) -> a.baseRef = v),
+             Map.entry("--pr-comment", (a, v) -> a.prCommentFile = v));
+diff --git a/audit-cli/src/main/java/com/sentinel/audit/cli/CodeQualityWriter.java b/audit-cli/src/main/java/com/sentinel/audit/cli/CodeQualityWriter.java
+new file mode 100644
+index 0000000..2bed652
+--- /dev/null
++++ b/audit-cli/src/main/java/com/sentinel/audit/cli/CodeQualityWriter.java
+@@ -0,0 +1,105 @@
++package com.sentinel.audit.cli;
++
++import com.fasterxml.jackson.databind.JsonNode;
++import com.fasterxml.jackson.databind.ObjectMapper;
++import com.fasterxml.jackson.databind.node.ArrayNode;
++import com.fasterxml.jackson.databind.node.ObjectNode;
++
++import java.nio.charset.StandardCharsets;
++import java.security.MessageDigest;
++import java.security.NoSuchAlgorithmException;
++import java.util.HashMap;
++import java.util.HexFormat;
++import java.util.Locale;
++import java.util.Map;
++
++/**
++ * Converte os findings no JSON do GitLab Code Quality (artifacts:reports:codequality): um array de objetos com
++ * {@code description}, {@code check_name}, {@code fingerprint}, {@code severity} e {@code location}.
++ * O GitLab usa o {@code fingerprint} para dizer o que é novo ou resolvido no merge request, por isso ele
++ * precisa ser estável entre execuções e único dentro do relatório.
++ *
++ * <p>Achados em modo sombra e suprimidos ficam de fora, como no gate do CLI ({@link AuditCli#counts}).
++ */
++final class CodeQualityWriter {
++
++    private static final ObjectMapper MAPPER = new ObjectMapper();
++    /** O GitLab exige um caminho; achado sem arquivo (ex.: de arquitetura) aponta para a raiz do repositório. */
++    private static final String ROOT_PATH = ".";
++
++    private CodeQualityWriter() {}
++
++    static String write(JsonNode findings) throws Exception {
++        ArrayNode report = MAPPER.createArrayNode();
++        Map<String, Integer> seen = new HashMap<>();
++        if (findings != null) {
++            for (JsonNode f : findings) {
++                if (AuditCli.counts(f)) {
++                    report.add(issueOf(f, seen));
++                }
++            }
++        }
++        return MAPPER.writerWithDefaultPrettyPrinter().writeValueAsString(report);
++    }
++
++    private static ObjectNode issueOf(JsonNode f, Map<String, Integer> seen) {
++        String ruleId = text(f, "ruleId", "sentinel-audit-" + text(f, "category", "finding").toLowerCase(Locale.ROOT));
++        String title = text(f, "title", ruleId);
++        String description = text(f, "description", "");
++        String path = SarifWriter.normalizePath(text(f, "filePath", ""));
++        if (path.isEmpty()) {
++            path = ROOT_PATH;
++        }
++        int line = Math.max(f.path("lineNumber").asInt(0), 1);
++
++        ObjectNode issue = MAPPER.createObjectNode();
++        issue.put("description", description.isBlank() ? title : title + " — " + description);
++        issue.put("check_name", ruleId);
++        issue.put("fingerprint", fingerprint(f, ruleId, path, title, line, seen));
++        issue.put("severity", severity(text(f, "severity", "MEDIUM")));
++        ObjectNode location = issue.putObject("location");
++        location.put("path", path);
++        location.putObject("lines").put("begin", line);
++        return issue;
++    }
++
++    /** CRITICAL e HIGH bloqueiam no GitLab; INFO e LOW só informam. Severidade desconhecida vira {@code major}. */
++    static String severity(String sentinelSeverity) {
++        return switch (sentinelSeverity.toUpperCase(Locale.ROOT)) {
++            case "CRITICAL" -> "blocker";
++            case "HIGH" -> "critical";
++            case "MEDIUM" -> "major";
++            case "LOW" -> "minor";
++            case "INFO" -> "info";
++            default -> "major";
++        };
++    }
++
++    /**
++     * SHA-256 de regra + arquivo + identidade do achado. Com a impressão digital do servidor, a linha não entra
++     * (o achado não vira "novo" só porque o código acima dele andou); sem ela, usa título e linha.
++     * Achados idênticos no relatório ganham sufixo de ocorrência, para o GitLab não descartar nenhum;
++     * como são idênticos, a ordem em que chegam não muda o conjunto de fingerprints.
++     */
++    static String fingerprint(JsonNode f, String ruleId, String path, String title, int line, Map<String, Integer> seen) {
++        String server = text(f, "fingerprint", "");
++        String identity = server.isEmpty() ? title + "\u0000" + line : "fp\u0000" + server;
++        String base = ruleId + "\u0000" + path + "\u0000" + identity;
++        int occurrence = seen.merge(base, 1, Integer::sum);
++        return sha256(occurrence == 1 ? base : base + "\u0000#" + occurrence);
++    }
++
++    private static String sha256(String value) {
++        try {
++            byte[] digest = MessageDigest.getInstance("SHA-256").digest(value.getBytes(StandardCharsets.UTF_8));
++            return HexFormat.of().formatHex(digest);
++        } catch (NoSuchAlgorithmException e) {
++            throw new IllegalStateException("SHA-256 indisponível nesta JVM", e);
++        }
++    }
++
++    private static String text(JsonNode node, String field, String fallback) {
++        JsonNode v = node.path(field);
++        return v.isMissingNode() || v.isNull() || v.asText().isBlank() ? fallback : v.asText();
++    }
++}
+diff --git a/audit-cli/src/test/java/com/sentinel/audit/cli/CodeQualityWriterTest.java b/audit-cli/src/test/java/com/sentinel/audit/cli/CodeQualityWriterTest.java
+new file mode 100644
+index 0000000..3a40b77
+--- /dev/null
++++ b/audit-cli/src/test/java/com/sentinel/audit/cli/CodeQualityWriterTest.java
+@@ -0,0 +1,168 @@
++package com.sentinel.audit.cli;
++
++import com.fasterxml.jackson.databind.JsonNode;
++import com.fasterxml.jackson.databind.ObjectMapper;
++import org.junit.jupiter.api.Test;
++
++import java.util.HashSet;
++import java.util.Set;
++
++import static org.junit.jupiter.api.Assertions.*;
++
++class CodeQualityWriterTest {
++
++    private static final ObjectMapper M = new ObjectMapper();
++
++    private static final String FINDINGS = """
++            [
++              {"ruleId":"sentinel-sql-injection","severity":"HIGH","category":"SECURITY","title":"SQL Injection",
++               "description":"Use PreparedStatement","filePath":".\\\\src\\\\Dao.java","lineNumber":42,"fingerprint":"abc123"},
++              {"ruleId":"sentinel-sql-injection","severity":"HIGH","category":"SECURITY","title":"SQL Injection",
++               "filePath":"src/Other.java","lineNumber":0},
++              {"ruleId":null,"severity":"LOW","category":"QUALITY","title":"Sem regra","filePath":""}
++            ]""";
++
++    private static JsonNode report(String findings) throws Exception {
++        return M.readTree(CodeQualityWriter.write(M.readTree(findings)));
++    }
++
++    /** Fingerprints do relatório como conjunto: a ordem dos achados nunca entra na comparação. */
++    private static Set<String> fingerprints(JsonNode report) {
++        Set<String> out = new HashSet<>();
++        report.forEach(i -> out.add(i.path("fingerprint").asText()));
++        return out;
++    }
++
++    @Test
++    void cadaAchadoViraUmaIssueComOsCamposDoGitLab() throws Exception {
++        JsonNode r = report(FINDINGS);
++
++        assertTrue(r.isArray());
++        assertEquals(3, r.size());
++        for (JsonNode issue : r) {
++            for (String campo : new String[]{"description", "check_name", "fingerprint", "severity", "location"}) {
++                assertFalse(issue.path(campo).isMissingNode(), "falta " + campo + " em " + issue);
++            }
++            assertTrue(issue.path("location").path("lines").path("begin").asInt() >= 1);
++        }
++        JsonNode first = null;
++        for (JsonNode issue : r) {
++            if (issue.path("location").path("path").asText().equals("src/Dao.java")) {
++                first = issue;
++            }
++        }
++        assertNotNull(first, "caminho normalizado (sem ./ e com barras normais)");
++        assertEquals("sentinel-sql-injection", first.path("check_name").asText());
++        assertEquals("critical", first.path("severity").asText());
++        assertEquals(42, first.path("location").path("lines").path("begin").asInt());
++        assertEquals("SQL Injection — Use PreparedStatement", first.path("description").asText());
++        assertEquals(64, first.path("fingerprint").asText().length());
++    }
++
++    @Test
++    void semLinhaSemArquivoESemRegraTemValoresPadraoValidos() throws Exception {
++        JsonNode r = report("[{\"severity\":\"LOW\",\"category\":\"QUALITY\",\"title\":\"Sem regra\",\"filePath\":\"\"}]");
++
++        JsonNode issue = r.get(0);
++        assertEquals("sentinel-audit-quality", issue.path("check_name").asText());
++        assertEquals(".", issue.path("location").path("path").asText());
++        assertEquals(1, issue.path("location").path("lines").path("begin").asInt());
++        assertEquals("minor", issue.path("severity").asText());
++        assertEquals("Sem regra", issue.path("description").asText());
++    }
++
++    @Test
++    void severidadesFicamNoVocabularioDoGitLab() {
++        Set<String> validas = Set.of("info", "minor", "major", "critical", "blocker");
++        for (String s : new String[]{"CRITICAL", "HIGH", "MEDIUM", "LOW", "INFO", "desconhecida", ""}) {
++            assertTrue(validas.contains(CodeQualityWriter.severity(s)), s);
++        }
++        assertEquals("blocker", CodeQualityWriter.severity("CRITICAL"));
++        assertEquals("critical", CodeQualityWriter.severity("HIGH"));
++        assertEquals("major", CodeQualityWriter.severity("MEDIUM"));
++        assertEquals("minor", CodeQualityWriter.severity("LOW"));
++        assertEquals("info", CodeQualityWriter.severity("INFO"));
++        assertEquals("major", CodeQualityWriter.severity("desconhecida"));
++    }
++
++    @Test
++    void listaVaziaGeraArrayVazioValido() throws Exception {
++        JsonNode r = report("[]");
++        assertTrue(r.isArray());
++        assertEquals(0, r.size());
++        assertEquals(0, M.readTree(CodeQualityWriter.write(null)).size());
++    }
++
++    @Test
++    void caracteresEspeciaisSobrevivemAoJson() throws Exception {
++        String titulo = "Injeção \"aspas\" <b>&</b> \\ barra\ttab ç 日本 🔥";
++        String json = M.writeValueAsString(java.util.List.of(java.util.Map.of(
++                "ruleId", "r\"1", "severity", "HIGH", "title", titulo, "description", "linha1\nlinha2",
++                "filePath", "src/pa sta/Ação.java", "lineNumber", 3)));
++
++        String saida = CodeQualityWriter.write(M.readTree(json));
++        JsonNode issue = M.readTree(saida).get(0);   // é JSON válido mesmo com aspas, barra, controle e emoji
++
++        assertEquals(titulo + " — linha1\nlinha2", issue.path("description").asText());
++        assertEquals("r\"1", issue.path("check_name").asText());
++        assertEquals("src/pa sta/Ação.java", issue.path("location").path("path").asText());
++    }
++
++    @Test
++    void fingerprintEhEstavelEntreDuasExecucoesEIndependenteDaOrdem() throws Exception {
++        JsonNode a = report(FINDINGS);
++        JsonNode b = report(FINDINGS);
++        assertEquals(a, b);
++
++        // mesma coleção em outra ordem: os mesmos fingerprints, cada um no mesmo achado
++        JsonNode in = M.readTree(FINDINGS);
++        com.fasterxml.jackson.databind.node.ArrayNode invertida = M.createArrayNode();
++        for (int i = in.size() - 1; i >= 0; i--) {
++            invertida.add(in.get(i));
++        }
++        assertEquals(fingerprints(a), fingerprints(M.readTree(CodeQualityWriter.write(invertida))));
++    }
++
++    @Test
++    void fingerprintDiferenteParaAchadosDiferentes() throws Exception {
++        assertEquals(3, fingerprints(report(FINDINGS)).size());
++
++        String base = "{\"ruleId\":\"r\",\"severity\":\"HIGH\",\"title\":\"t\",\"filePath\":\"A.java\",\"lineNumber\":5%s}";
++        String ref = fingerprints(report("[" + String.format(base, "") + "]")).iterator().next();
++        for (String variante : new String[]{
++                String.format(base, "").replace("\"r\"", "\"outra\""),
++                String.format(base, "").replace("A.java", "B.java"),
++                String.format(base, "").replace("\"t\"", "\"outro\""),
++                String.format(base, "").replace(":5", ":6")}) {
++            assertNotEquals(ref, fingerprints(report("[" + variante + "]")).iterator().next(), variante);
++        }
++    }
++
++    @Test
++    void comFingerprintDoServidorALinhaNaoMudaAIdentidade() throws Exception {
++        String a = "[{\"ruleId\":\"r\",\"severity\":\"HIGH\",\"title\":\"t\",\"filePath\":\"A.java\",\"lineNumber\":5,\"fingerprint\":\"x\"}]";
++        String b = a.replace(":5,", ":9,");
++        assertEquals(fingerprints(report(a)), fingerprints(report(b)));
++        assertNotEquals(fingerprints(report(a)), fingerprints(report(a.replace("\"x\"", "\"y\""))));
++    }
++
++    @Test
++    void achadosIdenticosNaoColidemEShadowESuprimidosFicamDeFora() throws Exception {
++        String igual = "{\"ruleId\":\"r\",\"severity\":\"HIGH\",\"title\":\"t\",\"filePath\":\"A.java\",\"lineNumber\":5}";
++        String json = "[" + igual + "," + igual + ","
++                + igual.replace("}", ",\"shadow\":true}") + ","
++                + igual.replace("}", ",\"status\":\"SUPPRESSED\"}") + "]";
++        JsonNode r = report(json);
++
++        assertEquals(2, r.size(), "sombra e suprimidos não entram");
++        assertEquals(2, fingerprints(r).size(), "o GitLab descarta fingerprint repetido: precisa ser único");
++    }
++
++    @Test
++    void flagGitlabCodequalityELidaNaLinhaDeComando() {
++        AuditCli.CliArgs a = AuditCli.parse(new String[]{"--system-id", "1", "--gitlab-codequality", "gl-code-quality-report.json"});
++        assertEquals("gl-code-quality-report.json", a.gitlabCodeQualityFile);
++        assertNull(AuditCli.parse(new String[]{"--system-id", "1"}).gitlabCodeQualityFile);
++        assertTrue(CliParser.USAGE.contains("--gitlab-codequality"));
++    }
++}

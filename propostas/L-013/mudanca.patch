@@ -1,0 +1,272 @@
+diff --git a/audit-api/src/main/java/com/sentinel/audit/analyzer/ArchitecturePolicyAnalyzer.java b/audit-api/src/main/java/com/sentinel/audit/analyzer/ArchitecturePolicyAnalyzer.java
+index 1e1ec69..4326e2e 100644
+--- a/audit-api/src/main/java/com/sentinel/audit/analyzer/ArchitecturePolicyAnalyzer.java
++++ b/audit-api/src/main/java/com/sentinel/audit/analyzer/ArchitecturePolicyAnalyzer.java
+@@ -25,6 +25,7 @@ import java.nio.file.attribute.BasicFileAttributes;
+ import java.time.Duration;
+ import java.time.Instant;
+ import java.util.ArrayList;
++import java.util.Comparator;
+ import java.util.HashMap;
+ import java.util.List;
+ import java.util.Locale;
+@@ -55,7 +56,10 @@ public class ArchitecturePolicyAnalyzer implements CodeAnalyzer {
+     private static final int MAX_FILES = 20_000;
+     private static final int MAX_FINDINGS = 500;
+ 
+-    private static final Pattern JAVA_IMPORT = Pattern.compile("^\\s*import\\s+(?:static\\s+)?([\\w.]+?)(?:\\.\\*)?\\s*;");
++    /** Grupo 1: {@code static} (se houver); grupo 2: nome importado; grupo 3: {@code .*} do import curinga (se houver). */
++    private static final Pattern JAVA_IMPORT = Pattern.compile("^\\s*import\\s+(static\\s+)?([\\w.]+?)(\\.\\*)?\\s*;");
++    /** Membro fictício do pacote de um import curinga: {@code app.repository.*} é julgado como {@code app.repository.X}. */
++    private static final String WILDCARD_MEMBER = ".X";
+     private static final Pattern TS_IMPORT = Pattern.compile(
+             "(?:\\b(?:import|export)\\s+(?:type\\s+)?(?:[^'\"\\n;]*?\\s+from\\s+)?|\\brequire\\(\\s*|\\bimport\\(\\s*)['\"]([^'\"\\n]+)['\"]");
+     private static final Pattern PACKAGE_DECL = Pattern.compile("^\\s*package\\s+([\\w.]+)\\s*;", Pattern.MULTILINE);
+@@ -167,7 +171,12 @@ public class ArchitecturePolicyAnalyzer implements CodeAnalyzer {
+         if (java) {
+             Matcher m = JAVA_IMPORT.matcher(line);
+             if (m.find()) {
+-                targets.add(layerOfJavaImport(m.group(1), c));
++                String fqn = m.group(2);
++                boolean packageWildcard = m.group(3) != null && m.group(1) == null;
++                // "import a.b.*;" traz os tipos do pacote a.b (ou os aninhados da classe a.b): primeiro como pacote,
++                // senão como classe. "import static a.b.C.*;" traz os membros da classe a.b.C.
++                String layer = packageWildcard ? layerOfJavaImport(fqn + WILDCARD_MEMBER, c) : null;
++                targets.add(layer != null ? layer : layerOfJavaImport(fqn, c));
+             }
+         } else {
+             Matcher m = TS_IMPORT.matcher(line);
+@@ -335,6 +344,9 @@ public class ArchitecturePolicyAnalyzer implements CodeAnalyzer {
+                 return FileVisitResult.CONTINUE;
+             }
+         });
++        // walkFileTree segue a listagem do disco (no ext4, ordem de hash): sem ordenar, o relatório e o corte em
++        // MAX_FINDINGS mudariam de uma máquina para outra. Ordem do caminho relativo, com '/' em qualquer sistema.
++        files.sort(Comparator.comparing(f -> rel(root, f)));
+         return files;
+     }
+ 
+diff --git a/audit-api/src/test/java/com/sentinel/audit/analyzer/ArchitecturePolicyAnalyzerTest.java b/audit-api/src/test/java/com/sentinel/audit/analyzer/ArchitecturePolicyAnalyzerTest.java
+index f0fc98e..0fe220d 100644
+--- a/audit-api/src/test/java/com/sentinel/audit/analyzer/ArchitecturePolicyAnalyzerTest.java
++++ b/audit-api/src/test/java/com/sentinel/audit/analyzer/ArchitecturePolicyAnalyzerTest.java
+@@ -100,6 +100,68 @@ class ArchitecturePolicyAnalyzerTest {
+         assertEquals(com.sentinel.audit.model.Category.ARCHITECTURE, f.getCategory());
+     }
+ 
++    @Test
++    void importCuringaDePacoteDeOutraCamadaTambemEhJulgado() throws IOException {
++        // "import app.repository.*;" importa o pacote inteiro: a camada vem do pacote, não de "app/repository.java"
++        Path proj = project(
++                "src/main/java/app/resource/PedidoResource.java",
++                "package app.resource;\n\nimport app.service.*;\nimport app.repository.*;\n@RolesAllowed(\"x\") class PedidoResource {}\n",
++                "src/main/java/app/resource/ClienteResource.java",
++                "package app.resource;\nimport static app.repository.Consultas.*;\n@RolesAllowed(\"x\") class ClienteResource {}\n",
++                "README.md", "x", "docs/a.md", "x");
++
++        List<Finding> fs = analyze(proj, policy(POLICY));
++
++        assertEquals(List.of(
++                "sentinel-arch-layer-resource-repository@src/main/java/app/resource/ClienteResource.java:2",
++                "sentinel-arch-layer-resource-repository@src/main/java/app/resource/PedidoResource.java:4"), rules(fs));
++        assertEquals("import app.repository.*;", fs.stream()
++                .filter(f -> f.getFilePath().endsWith("PedidoResource.java")).findFirst().orElseThrow().getCodeSnippet());
++        assertEquals("import static app.repository.Consultas.*;", fs.stream()
++                .filter(f -> f.getFilePath().endsWith("ClienteResource.java")).findFirst().orElseThrow().getCodeSnippet());
++    }
++
++    @Test
++    void achadosSaemNaOrdemDoCaminhoENaoNaDaListagemDoDisco() throws IOException {
++        // a ordem em que o sistema de arquivos lista as pastas varia de máquina para máquina (ext4 ordena por hash);
++        // o relatório e o corte em MAX_FINDINGS precisam sair iguais em qualquer uma: ordem do caminho relativo
++        List<String> nomes = List.of("Zeta", "Pedido", "Alfa", "Mu", "Beta", "Omega", "Cliente", "Delta", "Kappa", "Gama");
++        String[] arquivos = new String[nomes.size() * 2 + 4];
++        int i = 0;
++        for (String n : nomes) {
++            arquivos[i++] = "src/main/java/app/resource/" + n + "Resource.java";
++            arquivos[i++] = "package app.resource;\nimport app.repository.*;\n@RolesAllowed(\"x\") class " + n + "Resource {}\n";
++        }
++        arquivos[i++] = "README.md";
++        arquivos[i++] = "x";
++        arquivos[i++] = "docs/a.md";
++        arquivos[i] = "x";
++
++        List<String> naOrdemDoRelatorio = analyze(project(arquivos), policy(POLICY)).stream().map(Finding::getFilePath).toList();
++
++        assertEquals(nomes.size(), naOrdemDoRelatorio.size(), naOrdemDoRelatorio.toString());
++        assertEquals(naOrdemDoRelatorio.stream().sorted().toList(), naOrdemDoRelatorio);
++    }
++
++    @Test
++    void importCuringaSoCaiNaCamadaPeloPacoteQueImporta() throws IOException {
++        // por caminho e por pacote: só o pacote importado conta; nome parecido, pacote de fora e mesma camada não reportam
++        String soPorPacote = POLICY.replace("paths: [\"**/repository/**\"], packages:", "paths: [\"nada/**\"], packages:");
++        assertFalse(soPorPacote.equals(POLICY), "a política só por pacote precisa diferir da original");
++        Path proj = project(
++                "src/main/java/app/resource/PedidoResource.java",
++                "package app.resource;\nimport app.repositoryutil.*;\nimport java.util.*;\nimport app.resource.dto.*;\nimport app.service.*;\n"
++                        + "// import app.repository.*;\n@RolesAllowed(\"x\") class PedidoResource {}\n",
++                "src/main/java/app/resource/ClienteResource.java",
++                "package app.resource;\nimport app.repository.*;\n@RolesAllowed(\"x\") class ClienteResource {}\n",
++                "README.md", "x", "docs/a.md", "x");
++
++        assertEquals(List.of("sentinel-arch-layer-resource-repository@src/main/java/app/resource/ClienteResource.java:2"),
++                rules(analyze(proj, policy(POLICY))));
++        assertEquals(List.of("sentinel-arch-layer-resource-repository@src/main/java/app/resource/ClienteResource.java:2"),
++                rules(analyze(proj, policy(soPorPacote))), "a camada também casa só pelo padrão de pacote");
++    }
++
+     @Test
+     void camadaDoArquivoTambemVemDoPacoteDeclarado() throws IOException {
+         // o arquivo está fora de qualquer pasta de camada, mas declara o pacote do repositório; importa o resource
+diff --git a/audit-rules/packs/core-architecture/tests/camadas-curinga-permitidas/.gitignore b/audit-rules/packs/core-architecture/tests/camadas-curinga-permitidas/.gitignore
+new file mode 100644
+index 0000000..2f7896d
+--- /dev/null
++++ b/audit-rules/packs/core-architecture/tests/camadas-curinga-permitidas/.gitignore
+@@ -0,0 +1 @@
++target/
+diff --git a/audit-rules/packs/core-architecture/tests/camadas-curinga-permitidas/README.md b/audit-rules/packs/core-architecture/tests/camadas-curinga-permitidas/README.md
+new file mode 100644
+index 0000000..5d35314
+--- /dev/null
++++ b/audit-rules/packs/core-architecture/tests/camadas-curinga-permitidas/README.md
+@@ -0,0 +1 @@
++# Caso de teste do pacote core-architecture
+diff --git a/audit-rules/packs/core-architecture/tests/camadas-curinga-permitidas/esperado.txt b/audit-rules/packs/core-architecture/tests/camadas-curinga-permitidas/esperado.txt
+new file mode 100644
+index 0000000..9493c5a
+--- /dev/null
++++ b/audit-rules/packs/core-architecture/tests/camadas-curinga-permitidas/esperado.txt
+@@ -0,0 +1 @@
++# Imports curinga no sentido permitido, de pacote com nome parecido ou de fora das camadas: nenhum achado.
+diff --git a/audit-rules/packs/core-architecture/tests/camadas-curinga-permitidas/src/main/java/app/controller/ClienteController.java b/audit-rules/packs/core-architecture/tests/camadas-curinga-permitidas/src/main/java/app/controller/ClienteController.java
+new file mode 100644
+index 0000000..c247782
+--- /dev/null
++++ b/audit-rules/packs/core-architecture/tests/camadas-curinga-permitidas/src/main/java/app/controller/ClienteController.java
+@@ -0,0 +1,10 @@
++package app.controller;
++
++// ok: sentinel-arch-layer-resource-repository
++import app.repositoryutil.*;
++import org.springframework.data.domain.*;
++import org.springframework.security.access.prepost.PreAuthorize;
++
++@PreAuthorize("isAuthenticated()")
++public class ClienteController {
++}
+diff --git a/audit-rules/packs/core-architecture/tests/camadas-curinga-permitidas/src/main/java/app/resource/PedidoResource.java b/audit-rules/packs/core-architecture/tests/camadas-curinga-permitidas/src/main/java/app/resource/PedidoResource.java
+new file mode 100644
+index 0000000..6e90a27
+--- /dev/null
++++ b/audit-rules/packs/core-architecture/tests/camadas-curinga-permitidas/src/main/java/app/resource/PedidoResource.java
+@@ -0,0 +1,12 @@
++package app.resource;
++
++import app.model.*;
++import app.service.*;
++import app.resource.dto.*;
++import java.util.*;
++// ok: sentinel-arch-layer-resource-repository
++// import app.repository.*;
++
++@RolesAllowed("auditor")
++public class PedidoResource {
++}
+diff --git a/audit-rules/packs/core-architecture/tests/camadas-curinga-permitidas/src/main/java/app/service/PedidoService.java b/audit-rules/packs/core-architecture/tests/camadas-curinga-permitidas/src/main/java/app/service/PedidoService.java
+new file mode 100644
+index 0000000..6b741ce
+--- /dev/null
++++ b/audit-rules/packs/core-architecture/tests/camadas-curinga-permitidas/src/main/java/app/service/PedidoService.java
+@@ -0,0 +1,7 @@
++package app.service;
++
++import app.repository.*;
++import app.model.*;
++
++public class PedidoService {
++}
+diff --git a/audit-rules/packs/core-architecture/tests/camadas-curinga-proibidas/.gitignore b/audit-rules/packs/core-architecture/tests/camadas-curinga-proibidas/.gitignore
+new file mode 100644
+index 0000000..2f7896d
+--- /dev/null
++++ b/audit-rules/packs/core-architecture/tests/camadas-curinga-proibidas/.gitignore
+@@ -0,0 +1 @@
++target/
+diff --git a/audit-rules/packs/core-architecture/tests/camadas-curinga-proibidas/README.md b/audit-rules/packs/core-architecture/tests/camadas-curinga-proibidas/README.md
+new file mode 100644
+index 0000000..5d35314
+--- /dev/null
++++ b/audit-rules/packs/core-architecture/tests/camadas-curinga-proibidas/README.md
+@@ -0,0 +1 @@
++# Caso de teste do pacote core-architecture
+diff --git a/audit-rules/packs/core-architecture/tests/camadas-curinga-proibidas/esperado.txt b/audit-rules/packs/core-architecture/tests/camadas-curinga-proibidas/esperado.txt
+new file mode 100644
+index 0000000..31bb8a8
+--- /dev/null
++++ b/audit-rules/packs/core-architecture/tests/camadas-curinga-proibidas/esperado.txt
+@@ -0,0 +1,6 @@
++# Import curinga (pacote inteiro) também é dependência entre camadas: "import app.repository.*;" é o pacote app.repository.
++# ruleId@arquivo:linha de cada achado esperado (achado a mais ou a menos reprova o caso)
++sentinel-arch-layer-resource-repository@src/main/java/app/resource/PedidoResource.java:5
++sentinel-arch-layer-resource-repository@src/main/java/app/controller/ClienteController.java:4
++sentinel-arch-layer-model-service@src/main/java/app/model/Pedido.java:4
++sentinel-arch-layer-repository-resource@src/main/java/app/repository/PedidoRepository.java:5
+diff --git a/audit-rules/packs/core-architecture/tests/camadas-curinga-proibidas/src/main/java/app/controller/ClienteController.java b/audit-rules/packs/core-architecture/tests/camadas-curinga-proibidas/src/main/java/app/controller/ClienteController.java
+new file mode 100644
+index 0000000..b1efa47
+--- /dev/null
++++ b/audit-rules/packs/core-architecture/tests/camadas-curinga-proibidas/src/main/java/app/controller/ClienteController.java
+@@ -0,0 +1,9 @@
++package app.controller;
++
++// ruleid: sentinel-arch-layer-resource-repository
++import app.repository.cliente.*;
++import org.springframework.security.access.prepost.PreAuthorize;
++
++@PreAuthorize("isAuthenticated()")
++public class ClienteController {
++}
+diff --git a/audit-rules/packs/core-architecture/tests/camadas-curinga-proibidas/src/main/java/app/model/Pedido.java b/audit-rules/packs/core-architecture/tests/camadas-curinga-proibidas/src/main/java/app/model/Pedido.java
+new file mode 100644
+index 0000000..1cd1975
+--- /dev/null
++++ b/audit-rules/packs/core-architecture/tests/camadas-curinga-proibidas/src/main/java/app/model/Pedido.java
+@@ -0,0 +1,7 @@
++package app.model;
++
++// ruleid: sentinel-arch-layer-model-service
++import app.service.*;
++
++public class Pedido {
++}
+diff --git a/audit-rules/packs/core-architecture/tests/camadas-curinga-proibidas/src/main/java/app/repository/PedidoRepository.java b/audit-rules/packs/core-architecture/tests/camadas-curinga-proibidas/src/main/java/app/repository/PedidoRepository.java
+new file mode 100644
+index 0000000..d18b935
+--- /dev/null
++++ b/audit-rules/packs/core-architecture/tests/camadas-curinga-proibidas/src/main/java/app/repository/PedidoRepository.java
+@@ -0,0 +1,8 @@
++package app.repository;
++
++import app.model.*;
++// ruleid: sentinel-arch-layer-repository-resource
++import app.resource.dto.*;
++
++public interface PedidoRepository {
++}
+diff --git a/audit-rules/packs/core-architecture/tests/camadas-curinga-proibidas/src/main/java/app/resource/PedidoResource.java b/audit-rules/packs/core-architecture/tests/camadas-curinga-proibidas/src/main/java/app/resource/PedidoResource.java
+new file mode 100644
+index 0000000..0060170
+--- /dev/null
++++ b/audit-rules/packs/core-architecture/tests/camadas-curinga-proibidas/src/main/java/app/resource/PedidoResource.java
+@@ -0,0 +1,9 @@
++package app.resource;
++
++import app.service.*;
++// ruleid: sentinel-arch-layer-resource-repository
++import app.repository.*;
++
++@RolesAllowed("auditor")
++public class PedidoResource {
++}

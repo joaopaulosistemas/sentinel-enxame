@@ -1,0 +1,46 @@
+{
+  "lacuna": "L-012",
+  "titulo": "JUnit que roda os casos de audit-rules/packs/core-architecture/tests na CI (hoje só um harness local os executa); depende da L-007",
+  "area": "arquitetura-dashboard",
+  "agente": "trabalhador-arquitetura-dashboard-1",
+  "onda": 2,
+  "base": "2e516d0ea5ee97c2b928e5e1fa2382ce0f986edd",
+  "versao": "7d805bc25f3b",
+  "arquivos": [
+    "audit-api/src/test/java/com/sentinel/audit/analyzer/ArchitecturePackCasesTest.java",
+    "audit-rules/packs/core-architecture/tests/README.md"
+  ],
+  "testes": [
+    {
+      "comando": "cd audit-api && bash /home/claude/sentinel-enxame/trabalho/L-012-harness/rodar.sh",
+      "passou": true,
+      "codigo_saida": 0,
+      "saida_final": "ok      aConferenciaReprovaCasoComEsperadoOuAnotacaoErrados\nok      casosDosPacotesDeArquitetura > core-architecture/arquivos-obrigatorios-ausentes\nok      casosDosPacotesDeArquitetura > core-architecture/arquivos-obrigatorios-presentes\nok      casosDosPacotesDeArquitetura > core-architecture/camadas-permitidas\nok      casosDosPacotesDeArquitetura > core-architecture/camadas-proibidas\nok      casosDosPacotesDeArquitetura > core-architecture/componentes-dentro-da-politica\nok      casosDosPacotesDeArquitetura > core-architecture/componentes-fora-da-politica\nok      casosDosPacotesDeArquitetura > core-architecture/endpoint-com-autorizacao\nok      casosDosPacotesDeArquitetura > core-architecture/endpoint-sem-autorizacao\nok      casosDosPacotesDeArquitetura > core-architecture/system-out-em-producao\nok      casosDosPacotesDeArquitetura > core-architecture/system-out-permitido\nok      oCoreArchitectureTemCasosPositivosENegativos\nok      todoAchadoDosCasosRecebeARemediacaoDoProprioPacote\nPASSOU: 13 ok, 0 falha(s)\nPicked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Djavax.net.ssl.trustStoreType=JKS -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=33209 -Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local -Djdk.http.auth.tunneling.disabledSchemes= -Djdk.http.auth.proxying.disabledSchemes=\nPicked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock\nPicked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Djavax.net.ssl.trustStoreType=JKS -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=33209 -Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local -Djdk.http.auth.tunneling.disabledSchemes= -Djdk.http.auth.proxying.disabledSchemes=\nPicked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock"
+    },
+    {
+      "comando": "bash /home/claude/sentinel-enxame/trabalho/L-007-harness/rodar.sh audit-rules/packs/core-architecture",
+      "passou": true,
+      "codigo_saida": 0,
+      "saida_final": "ok      arquivos-obrigatorios-ausentes (2 achado(s) esperado(s))\nok      arquivos-obrigatorios-presentes (0 achado(s) esperado(s))\nok      camadas-permitidas (0 achado(s) esperado(s))\nok      camadas-proibidas (6 achado(s) esperado(s))\nok      componentes-dentro-da-politica (0 achado(s) esperado(s))\nok      componentes-fora-da-politica (6 achado(s) esperado(s))\nok      endpoint-com-autorizacao (0 achado(s) esperado(s))\nok      endpoint-sem-autorizacao (4 achado(s) esperado(s))\nok      system-out-em-producao (3 achado(s) esperado(s))\nok      system-out-permitido (0 achado(s) esperado(s))\nok      remediação de sentinel-arch-conv-endpoint-sem-autorizacao (com antes/depois)\nok      remediação de sentinel-arch-conv-sem-system-out (com antes/depois)\nok      remediação de sentinel-arch-layer-model-service (com antes/depois)\nok      remediação de sentinel-arch-layer-repository-resource (com antes/depois)\nok      remediação de sentinel-arch-layer-resource-repository (com antes/depois)\nok      remediação de sentinel-arch-required-file\nok      remediação de sentinel-comp-forbidden (com antes/depois)\nok      remediação de sentinel-comp-min-version (com antes/depois)\nok      remediação de sentinel-arch-layer-features-pages segue a do arq-frontend-fsd\nPASSOU: 10 caso(s) e remediações\nPicked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Djavax.net.ssl.trustStoreType=JKS -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=33209 -Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local -Djdk.http.auth.tunneling.disabledSchemes= -Djdk.http.auth.proxying.disabledSchemes=\nPicked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock\nPicked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Djavax.net.ssl.trustStoreType=JKS -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=33209 -Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local -Djdk.http.auth.tunneling.disabledSchemes= -Djdk.http.auth.proxying.disabledSchemes=\nPicked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock"
+    }
+  ],
+  "metricas_antes": {
+    "recall_validacao": null,
+    "falso_positivo": null,
+    "regras_sem_teste": null,
+    "duplicacao_pct": null
+  },
+  "metricas_depois": {
+    "recall_validacao": null,
+    "falso_positivo": null,
+    "regras_sem_teste": null,
+    "duplicacao_pct": null
+  },
+  "nao_verificado": [
+    "JUnit 5 e Maven não rodaram (Maven Central bloqueado, 403): o ArchitecturePackCasesTest foi compilado com javac contra o código real da cópia (inclusive PackRegistry e TestPacks) e executado por um runner de reflexão (trabalho/L-012-harness/RodarJUnit.java) com stubs mínimos de JUnit (Test, TestFactory, DynamicTest, Assertions), Quarkus, CDI, JPA, MicroProfile e Jackson; fica por confirmar no mvn -B -ntp verify da CI (Java 21 e 25)",
+    "Mutação temporária (desfeita com git checkout): remover linha de esperado.txt de camadas-proibidas, trocar ok:->ruleid: em system-out-permitido/Main.java e ruleid:->ok: em camadas-proibidas/Pedido.java reprovou os dois casos; renomear a chave de remediação sentinel-arch-conv-sem-system-out reprovou o teste de remediação. Feito no harness, não no Maven",
+    "Interação do RemediationCatalog/FindingDeduplicator globais com outros testes na mesma JVM do Surefire: o teste chama TestPacks.registry() antes e depois para reinstalar o catálogo padrão, mas a ordem de execução real do Surefire não foi exercitada",
+    "Métricas: metricas-enxame.py rodou sem Semgrep/benchmark e devolveu tudo null (recall, falso positivo, regras sem teste, duplicação); a mudança é só de teste e README, não altera regra"
+  ],
+  "criada_em": "2026-12-04T16:49:12.563418+00:00"
+}

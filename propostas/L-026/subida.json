@@ -1,0 +1,33 @@
+{
+  "lacuna": "L-026",
+  "branch": "enxame/L-026",
+  "base": "c1ee9555cd0dc6dbd144a267729ac1cb99cfa677",
+  "head": "ca9256d2018c831b650989d4794748996471e60d",
+  "aplicadas": [
+    "L-026"
+  ],
+  "ja_na_main": [],
+  "pr": {
+    "numero": 431,
+    "url": "https://github.com/joaopaulosistemas/sentinel/pull/431"
+  },
+  "em": "2026-12-06T08:06:40.198228+00:00",
+  "veredito": "neutro",
+  "detalhe": {
+    "veredito": "neutro",
+    "motivos": [
+      "CI verde e nada piorou, mas os números não mostram ganho"
+    ],
+    "ganhos": [],
+    "sem_numero": [
+      "recall_validacao",
+      "falso_positivo"
+    ]
+  },
+  "ci": {
+    "execucao": 47626180839,
+    "status": "completed",
+    "conclusao": "success"
+  },
+  "verificado_em": "2026-12-06T22:07:20.874502+00:00"
+}

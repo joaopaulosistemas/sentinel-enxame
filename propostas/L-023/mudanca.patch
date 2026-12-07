@@ -1,0 +1,231 @@
+diff --git a/audit-api/src/main/java/com/sentinel/audit/analyzer/ArchitecturePolicyAnalyzer.java b/audit-api/src/main/java/com/sentinel/audit/analyzer/ArchitecturePolicyAnalyzer.java
+index 6201b80..fbf0887 100644
+--- a/audit-api/src/main/java/com/sentinel/audit/analyzer/ArchitecturePolicyAnalyzer.java
++++ b/audit-api/src/main/java/com/sentinel/audit/analyzer/ArchitecturePolicyAnalyzer.java
+@@ -108,7 +108,8 @@ public class ArchitecturePolicyAnalyzer implements CodeAnalyzer {
+         boolean needContent = !pol.layers().isEmpty() || !pol.conventions().isEmpty() || !pol.modules().isEmpty();
+         ModuleChecks modules = new ModuleChecks(pol.modules());
+         if (layersConfigured(c)) {
+-            c.projectRoots = ProjectRoots.of(root, files);
++            c.projectRoots = ProjectRoots.withoutLayerFolders(ProjectRoots.of(root, files), asPath -> inAnyLayerPath(c, asPath));
++            c.tsScopes = ProjectRoots.tsScopesOf(files);
+         }
+         if (needContent) {
+             for (Path f : files) {
+@@ -164,6 +165,15 @@ public class ArchitecturePolicyAnalyzer implements CodeAnalyzer {
+         return (java || ts) && layersConfigured(c);
+     }
+ 
++    private static boolean inAnyLayerPath(Compiled c, String asPath) {
++        for (Layer l : c.pol.layers()) {
++            if (ArchGlobs.matchesAny(c.pathMatchers.get(l.name()), asPath)) {
++                return true;
++            }
++        }
++        return false;
++    }
++
+     private static boolean layersConfigured(Compiled c) {
+         return !c.layers.isEmpty() && !(c.pol.forbid().isEmpty() && c.pol.allow().isEmpty());
+     }
+@@ -244,14 +254,14 @@ public class ArchitecturePolicyAnalyzer implements CodeAnalyzer {
+     }
+ 
+     private String layerOfJavaImport(String fqn, Compiled c) {
++        if (!ProjectRoots.owns(c.projectRoots, fqn)) {
++            return null;                                       // biblioteca (ex.: org.springframework.data.domain.*): nem por package nem por caminho é camada do projeto
++        }
+         for (Layer l : c.pol.layers()) {
+             if (ArchGlobs.matchesAnyPackage(c.packagePatterns.get(l.name()), fqn)) {
+                 return l.name();
+             }
+         }
+-        if (!ProjectRoots.owns(c.projectRoots, fqn)) {
+-            return null;                                       // biblioteca (ex.: org.springframework.data.repository.*): não é camada do projeto
+-        }
+         String asPath = fqn.replace('.', '/') + ".java";
+         for (Layer l : c.pol.layers()) {
+             if (ArchGlobs.matchesAny(c.pathMatchers.get(l.name()), asPath)) {
+@@ -278,6 +288,9 @@ public class ArchitecturePolicyAnalyzer implements CodeAnalyzer {
+             }
+             return null;
+         }
++        if (!ProjectRoots.ownsTs(c.tsScopes, spec)) {
++            return null;                                       // biblioteca de terceiro (ex.: @sentry/utils): não é util do workspace
++        }
+         for (Layer l : c.pol.layers()) {
+             if (ArchGlobs.matchesAnyPackage(c.packagePatterns.get(l.name()), spec)) {
+                 return l.name();
+@@ -370,6 +383,8 @@ public class ArchitecturePolicyAnalyzer implements CodeAnalyzer {
+         final Map<String, List<PathMatcher>> convExclude = new HashMap<>();
+         /** Raízes de pacote do projeto auditado (vazio: desconhecidas, todo import conta como do projeto). */
+         List<String> projectRoots = List.of();
++        /** Escopos npm ({@code @org}) do workspace auditado (vazio: desconhecidos, todo import com escopo conta como do projeto). */
++        List<String> tsScopes = List.of();
+ 
+         Compiled(ArchitecturePolicy pol) {
+             this.pol = pol;
+@@ -474,6 +489,62 @@ public class ArchitecturePolicyAnalyzer implements CodeAnalyzer {
+             return roots;
+         }
+ 
++        private static final Pattern TS_PATH_KEY = Pattern.compile("\"(@[\\w.-]+)/[^\"]*\"\\s*:\\s*\\[");
++        private static final Pattern PKG_NAME = Pattern.compile("\"name\"\\s*:\\s*\"(@[\\w.-]+)/");
++
++        /**
++         * Escopos npm do próprio workspace: chaves de {@code paths} dos {@code tsconfig*.json} ({@code "@org/loja/x": [...]}) e
++         * escopo do {@code name} dos {@code package.json}. Dependências ({@code "@sentry/utils": "1.0"}) não entram. Os padrões de
++         * pacote da política ({@code @*}{@code /utils}) só valem para esses escopos: sem eles {@code @sentry/utils} viraria a camada util.
++         */
++        static List<String> tsScopesOf(List<Path> files) {
++            Set<String> scopes = new java.util.TreeSet<>();
++            for (Path f : files) {
++                String name = f.getFileName().toString();
++                boolean tsconfig = name.startsWith("tsconfig") && name.endsWith(".json");
++                if (!tsconfig && !name.equals("package.json")) {
++                    continue;
++                }
++                try {
++                    Matcher m = (tsconfig ? TS_PATH_KEY : PKG_NAME).matcher(Files.readString(f, StandardCharsets.UTF_8));
++                    while (m.find()) {
++                        scopes.add(m.group(1));
++                    }
++                } catch (IOException | RuntimeException e) {
++                    // ilegível: não contribui com escopo
++                }
++            }
++            return new ArrayList<>(scopes);
++        }
++
++        /** Import TS do workspace: sem escopo conhecido, ou sem escopo no import ({@code @/app}, {@code ~/x}), ou escopo declarado. */
++        static boolean ownsTs(List<String> scopes, String spec) {
++            if (scopes.isEmpty() || !spec.startsWith("@")) {
++                return true;
++            }
++            int slash = spec.indexOf('/');
++            return slash <= 1 || scopes.contains(spec.substring(0, slash));
++        }
++
++        /**
++         * Uma raiz do projeto nunca termina numa pasta de camada: com um pacote só, {@code app.repository.impl} daria a raiz
++         * {@code app.repository} e deixaria {@code app.resource} de fora. Tira do fim os segmentos que o caminho de alguma camada
++         * já classifica ({@code app.repository} vira {@code app}), mantendo ao menos um segmento.
++         */
++        static List<String> withoutLayerFolders(List<String> roots, java.util.function.Predicate<String> isLayerPath) {
++            List<String> out = new ArrayList<>();
++            for (String r : roots) {
++                String cur = r;
++                while (cur.contains(".") && isLayerPath.test(cur.replace('.', '/') + "/X.java")) {
++                    cur = cur.substring(0, cur.lastIndexOf('.'));
++                }
++                if (!out.contains(cur)) {
++                    out.add(cur);
++                }
++            }
++            return out;
++        }
++
+         static boolean owns(List<String> roots, String fqn) {
+             if (roots.isEmpty()) {
+                 return true;
+diff --git a/audit-api/src/test/java/com/sentinel/audit/analyzer/ArchitecturePolicyAnalyzerTest.java b/audit-api/src/test/java/com/sentinel/audit/analyzer/ArchitecturePolicyAnalyzerTest.java
+index c33ebc2..28b8334 100644
+--- a/audit-api/src/test/java/com/sentinel/audit/analyzer/ArchitecturePolicyAnalyzerTest.java
++++ b/audit-api/src/test/java/com/sentinel/audit/analyzer/ArchitecturePolicyAnalyzerTest.java
+@@ -282,6 +282,96 @@ class ArchitecturePolicyAnalyzerTest {
+         assertEquals(List.of("sentinel-arch-layer-resource-repository@a/resource/X.java:1"), camadas(proj));
+     }
+ 
++    // ------------------------------------------------------------ L-023: packages genéricos não casam com biblioteca
++
++    private static List<String> camadasDoPack(Path proj, String pack) {
++        return analyze(proj, builtin(pack)).stream()
++                .filter(f -> f.getRuleId().startsWith("sentinel-arch-layer-"))
++                .map(f -> f.getRuleId() + "@" + f.getFilePath() + ":" + f.getLineNumber()).sorted().toList();
++    }
++
++    @Test
++    void hexagonalNaoTrataImportDeBibliotecaComoAdaptador() throws IOException {
++        // *.inbound.* casaria org.springframework.integration.inbound.X e *.infrastructure.* casaria io.micronaut.infrastructure.Y:
++        // o domínio e a aplicação "dependeriam" de um adaptador que é só biblioteca
++        Path proj = project(
++                "src/main/java/br/com/acme/pedidos/domain/Pedido.java",
++                "package br.com.acme.pedidos.domain;\nimport org.springframework.integration.inbound.Canal;\nimport io.micronaut.infrastructure.*;\n"
++                        + "import static io.grpc.inbound.Algo.criar;\nclass Pedido {}\n",
++                "src/main/java/br/com/acme/pedidos/application/CriarPedido.java",
++                "package br.com.acme.pedidos.application;\nimport org.springframework.data.domain.Pageable;\nimport org.springframework.security.config.Customizer;\n"
++                        + "import com.zaxxer.hikari.outbound.Pool;\nimport br.com.acme.pedidos.domain.Pedido;\nclass CriarPedido {}\n");
++
++        assertEquals(List.of(), camadasDoPack(proj, "arq-hexagonal"));
++    }
++
++    @Test
++    void hexagonalContinuaPegandoImportDoProjetoPeloPackageMesmoComBibliotecaAoLado() throws IOException {
++        Path proj = project(
++                "src/main/java/br/com/acme/pedidos/domain/Pedido.java",
++                "package br.com.acme.pedidos.domain;\nimport org.springframework.data.domain.Page;\nimport br.com.acme.pedidos.adapter.out.PedidoJpa;\nclass Pedido {}\n",
++                "src/main/java/br/com/acme/pedidos/adapter/out/PedidoJpa.java", "package br.com.acme.pedidos.adapter.out;\nclass PedidoJpa {}\n");
++
++        assertEquals(List.of("sentinel-arch-layer-domain-adapter-out@src/main/java/br/com/acme/pedidos/domain/Pedido.java:3"),
++                camadasDoPack(proj, "arq-hexagonal"));
++    }
++
++    @Test
++    void importDeOutraRaizDoProjetoMonorepoContinuaContandoPeloPackage() throws IOException {
++        // duas raízes do projeto (br.com.acme e com.acme.shared): o import da segunda tem de continuar sendo do projeto
++        Path proj = project(
++                "svc/src/main/java/br/com/acme/pedidos/domain/Pedido.java",
++                "package br.com.acme.pedidos.domain;\nimport com.acme.shared.adapter.outbound.Jpa;\nclass Pedido {}\n",
++                "shared/src/main/java/com/acme/shared/adapter/outbound/Jpa.java", "package com.acme.shared.adapter.outbound;\nclass Jpa {}\n");
++
++        assertEquals(List.of("sentinel-arch-layer-domain-adapter-out@svc/src/main/java/br/com/acme/pedidos/domain/Pedido.java:2"),
++                camadasDoPack(proj, "arq-hexagonal"));
++    }
++
++    @Test
++    void nxNaoTrataBibliotecaDeTerceiroComoUtilDoWorkspace() throws IOException {
++        // @sentry/utils e @ngneat/utils casariam @*/utils; o escopo @org vem do tsconfig.base.json do workspace
++        Path proj = project(
++                "tsconfig.base.json", "{ \"compilerOptions\": { \"paths\": { \"@org/loja/util-formato\": [\"libs/loja/util-formato/src/index.ts\"] } } }\n",
++                "libs/loja/data-access-itens/src/d.ts",
++                "import { a } from '@sentry/utils';\nimport { b } from '@ngneat/utils';\nimport { c } from '@acme/ui';\nexport const d = 1;\n",
++                "libs/loja/util-formato/src/index.ts", "export const f = 1;\n");
++
++        assertEquals(List.of(), camadasDoPack(proj, "arq-angular-nx"));
++    }
++
++    @Test
++    void nxContinuaPegandoImportDoEscopoDoWorkspaceMesmoComBibliotecaAoLado() throws IOException {
++        Path proj = project(
++                "tsconfig.base.json", "{ \"compilerOptions\": { \"paths\": { \"@org/loja/feature-carrinho\": [\"libs/loja/feature-carrinho/src/index.ts\"] } } }\n",
++                "libs/loja/util-formato/src/f.ts", "import { z } from '@sentry/utils';\nimport { c } from '@org/loja/feature-carrinho';\n",
++                "libs/loja/feature-carrinho/src/index.ts", "export const c = 1;\n");
++
++        assertEquals(List.of("sentinel-arch-layer-nx-util-nx-feature@libs/loja/util-formato/src/f.ts:2"), camadasDoPack(proj, "arq-angular-nx"));
++    }
++
++    @Test
++    void escoposDoWorkspaceVemDoTsconfigEDoPackageJsonEIgnoraDependencias() throws IOException {
++        Path proj = project(
++                "tsconfig.base.json", "{ \"compilerOptions\": { \"paths\": { \"@org/a\": [\"x\"], \"@/app/*\": [\"src/app/*\"], \"~/x\": [\"y\"] } } }\n",
++                "libs/b/package.json", "{ \"name\": \"@outro/b\", \"dependencies\": { \"@sentry/utils\": \"1.0.0\" } }\n",
++                "package.json", "{ \"name\": \"raiz-sem-escopo\" }\n");
++        List<Path> arquivos;
++        try (var s = Files.walk(proj)) {
++            arquivos = s.filter(Files::isRegularFile).sorted().toList();
++        }
++
++        List<String> escopos = ArchitecturePolicyAnalyzer.ProjectRoots.tsScopesOf(arquivos);
++
++        assertEquals(List.of("@org", "@outro"), escopos, "dependências e aliases sem escopo não entram");
++        assertTrue(ArchitecturePolicyAnalyzer.ProjectRoots.ownsTs(escopos, "@org/loja/util-x"));
++        assertTrue(ArchitecturePolicyAnalyzer.ProjectRoots.ownsTs(escopos, "@/shared/lib"), "alias '@/' é do projeto");
++        assertFalse(ArchitecturePolicyAnalyzer.ProjectRoots.ownsTs(escopos, "@sentry/utils"));
++        assertFalse(ArchitecturePolicyAnalyzer.ProjectRoots.ownsTs(escopos, "@orgx/y"), "escopo só conta inteiro");
++        assertTrue(ArchitecturePolicyAnalyzer.ProjectRoots.ownsTs(List.of(), "@sentry/utils"),
++                "sem escopo conhecido, tudo conta como do projeto (comportamento anterior)");
++    }
++
+     @Test
+     void modoEstritoSoAceitaDependenciasListadasEmAllow() throws IOException {
+         String yaml = """

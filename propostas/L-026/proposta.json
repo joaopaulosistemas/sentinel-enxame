@@ -1,0 +1,49 @@
+{
+  "lacuna": "L-026",
+  "titulo": "CI: o job de métricas do enxame rodar também na main, para o 'antes' do veredito ser medido na CI e não pelo trabalhador na cópia",
+  "area": "integracao-operacao",
+  "agente": "trabalhador-integracao-operacao-1",
+  "onda": 3,
+  "base": "c1ee9555cd0dc6dbd144a267729ac1cb99cfa677",
+  "versao": "3effd606229d",
+  "arquivos": [
+    ".github/workflows/ci.yml",
+    ".github/workflows/testes/test_ci_metricas_enxame.py"
+  ],
+  "testes": [
+    {
+      "comando": "python3 .github/workflows/testes/test_ci_metricas_enxame.py",
+      "passou": true,
+      "codigo_saida": 0,
+      "saida_final": "...........\n----------------------------------------------------------------------\nRan 11 tests in 0.000s\n\nOK"
+    },
+    {
+      "comando": "python3 scripts/test_metricas_enxame.py",
+      "passou": true,
+      "codigo_saida": 0,
+      "saida_final": ".........\n----------------------------------------------------------------------\nRan 9 tests in 0.028s\n\nOK"
+    },
+    {
+      "comando": "python3 -c \"import yaml;yaml.safe_load(open('.github/workflows/ci.yml'))\"",
+      "passou": true,
+      "codigo_saida": 0,
+      "saida_final": ""
+    }
+  ],
+  "metricas_antes": {
+    "recall_validacao": null,
+    "falso_positivo": null,
+    "regras_sem_teste": null,
+    "duplicacao_pct": null
+  },
+  "metricas_depois": {
+    "recall_validacao": null,
+    "falso_positivo": null,
+    "regras_sem_teste": null,
+    "duplicacao_pct": null
+  },
+  "nao_verificado": [
+    "GitHub Actions real não rodou: não se viu o job executar em push na main, nem a anotação aparecer no check do commit da main, nem o enxame ler o antes dela (só a leitura em enxame/gh.py foi conferida no código). actionlint não disponível; só YAML válido e o teste de contrato. O cache npm do setup-node depende do package-lock de audit-rules/lint/jscpd (existe) mas o ganho não foi medido. A cópia veio da main c1ee955, não de 4d59f95. Não reaproveitei a varredura do job benchmark: a main passa a rodar uma varredura do Opengrep a mais por push (mesma do PR enxame/*); acoplar por needs/artefato atrasaria o PR e deixaria a main sem dado quando o benchmark é pulado. docs/evolucao/LOG.md (arquivo quente) não foi tocado: a Cabeça registra. O teste ficou em .github/workflows/testes/ porque scripts/ não tem dono de área."
+  ],
+  "criada_em": "2026-12-06T07:45:21.521712+00:00"
+}

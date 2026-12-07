@@ -1,0 +1,48 @@
+{
+  "lacuna": "L-008",
+  "titulo": "Quality gate por código novo: separar achados novos dos legados entre duas execuções (fingerprint estável) e o gate barrar só os novos, com testes",
+  "area": "backend-qualidade",
+  "agente": "trabalhador-backend-qualidade-1",
+  "onda": 2,
+  "base": "70677b7377184c1cece827b55b7feee02181936a",
+  "versao": "59efc8a40e6b",
+  "arquivos": [
+    "audit-api/src/main/java/com/sentinel/audit/service/FindingLifecycleService.java",
+    "audit-api/src/main/java/com/sentinel/audit/service/NewCodeGate.java",
+    "audit-api/src/test/java/com/sentinel/audit/service/FindingLifecycleServiceTest.java",
+    "audit-api/src/test/java/com/sentinel/audit/service/NewCodeGateTest.java"
+  ],
+  "testes": [
+    {
+      "comando": "sh /home/claude/sentinel-enxame/trabalho/L-008-harness/rodar.sh /home/claude/sentinel-enxame/trabalho/L-008",
+      "passou": true,
+      "codigo_saida": 0,
+      "saida_final": "OK    NewCodeGateTest.achadoQueJaExistiaNaBaseEhLegadoMesmoEmOutraLinha\nOK    NewCodeGateTest.legadoGraveNaoReprovaONovoReprova\nOK    NewCodeGateTest.novoAbaixoDoLimiteNaoReprovaMasContaComoNovo\nOK    NewCodeGateTest.semLimiteUsaHigh\nOK    NewCodeGateTest.semExecucaoAnteriorNaoHaComoSepararEOGateNaoReprova\nOK    NewCodeGateTest.suprimidoESombraNaoEntramNoGate\nOK    NewCodeGateTest.dependenciaDaBaseNoFormatoAntigoEhLegado\nOK    NewCodeGateTest.vulnerabilidadeNovaNaMesmaDependenciaEhNova\nOK    NewCodeGateTest.segundaOcorrenciaIgualNoMesmoArquivoEhNova\nOK    NewCodeGateTest.semFingerprintGravadoCalculaNaHora\nOK    NewCodeGateTest.severidadeAusenteNaoReprova\nOK    FingerprintsTest.novaVulnerabilidadeNaMesmaDependenciaMudaAIdentidade\nOK    FingerprintsTest.identidadeAntigaDeDependenciaIgnoraOsIds\nOK    FingerprintsTest.ocorrenciasIguaisNoMesmoArquivoGanhamIdentidadesDistintas\nOK    FingerprintsTest.suprimirUmaOcorrenciaNaoEscondeAOutra\nOK    FingerprintsTest.dependenciaDeAuditoriaAnteriorNaoViraNovaSoPorMudarOFormato\nOK    FingerprintsTest.supressaoAntigaDeDependenciaNaoEscondeAsNovasVulnerabilidades\n17 passaram, 0 falharam\nPicked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Djavax.net.ssl.trustStoreType=JKS -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=33209 -Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local -Djdk.http.auth.tunneling.disabledSchemes= -Djdk.http.auth.proxying.disabledSchemes=\nPicked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock\nPicked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Djavax.net.ssl.trustStoreType=JKS -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=33209 -Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local -Djdk.http.auth.tunneling.disabledSchemes= -Djdk.http.auth.proxying.disabledSchemes=\nPicked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock"
+    },
+    {
+      "comando": "sh /home/claude/sentinel-enxame/trabalho/L-008-harness/servico/rodar.sh /home/claude/sentinel-enxame/trabalho/L-008",
+      "passou": true,
+      "codigo_saida": 0,
+      "saida_final": "OK    FindingLifecycleServiceTest.fingerprintIgnoraNumeroDaLinhaEEspacos\nOK    FindingLifecycleServiceTest.fingerprintDeDependenciaNaoMudaComAVersao\nOK    FindingLifecycleServiceTest.baselineVemDaAuditoriaConcluidaAnteriorDaMesmaBranch\nOK    FindingLifecycleServiceTest.primeiraAuditoriaNaoTemBase\nOK    FindingLifecycleServiceTest.supressaoVencidaNaoValeMais\nOK    FindingLifecycleServiceTest.diffMostraNovosCorrigidosEPersistentes\nOK    FindingLifecycleServiceTest.diffDaPrimeiraAuditoriaNaoTemBase\nOK    FindingLifecycleServiceTest.diffIgnoraSuprimidos\nOK    FindingLifecycleServiceTest.diffNaoTrataComoNovoOQueEstavaSuprimidoNaBase\nOK    FindingLifecycleServiceTest.diffNaoTrataComoNovoOQueEraRegraEmRascunhoNaBase\nOK    FindingLifecycleServiceTest.diffReconheceDependenciaGravadaNoFormatoAntigo\nOK    FindingLifecycleServiceTest.gatePorCodigoNovoReprovaSoPeloQueApareceuDesdeABase\nOK    FindingLifecycleServiceTest.gateDaPrimeiraAuditoriaFicaSemBaseEAuditoriaInexistenteFalha\nOK    FindingLifecycleServiceTest.gateEDiffConcordamSobreQuemEhNovo\nOK    FindingLifecycleServiceTest.suprimirRetiraDoScoreDaAuditoriaEDaMaisRecente\nOK    FindingLifecycleServiceTest.suprimirDeNovoAtualizaEmVezDeDuplicar\nOK    FindingLifecycleServiceTest.naoAceitaPrazoNoPassadoNemFindingInexistente\nOK    FindingLifecycleServiceTest.removerSupressaoReabreOFindingERecalculaOScore\nOK    FindingLifecycleServiceTest.tendenciaVemEmOrdemCronologicaESemSuprimidosNaContagem\nPULADO catalogoOrientaPorRegraELinkaIdentificadores\n19 passaram, 0 falharam\nPicked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Djavax.net.ssl.trustStoreType=JKS -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=33209 -Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local -Djdk.http.auth.tunneling.disabledSchemes= -Djdk.http.auth.proxying.disabledSchemes=\nPicked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock\nPicked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Djavax.net.ssl.trustStoreType=JKS -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=33209 -Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local -Djdk.http.auth.tunneling.disabledSchemes= -Djdk.http.auth.proxying.disabledSchemes=\nPicked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock"
+    }
+  ],
+  "metricas_antes": {
+    "recall_validacao": null,
+    "falso_positivo": null,
+    "regras_sem_teste": null,
+    "duplicacao_pct": null
+  },
+  "metricas_depois": {
+    "recall_validacao": null,
+    "falso_positivo": null,
+    "regras_sem_teste": null,
+    "duplicacao_pct": null
+  },
+  "nao_verificado": [
+    "Maven: o Maven Central está bloqueado aqui (proxy 403), então nem 'mvn test' nem a compilação completa do audit-api rodaram; a confirmação fica para o CI do Sentinel.",
+    "Os testes rodaram num harness isolado (trabalho/L-008-harness): código real de NewCodeGate, Fingerprints, FindingLifecycleService, ScoringService, FindingMapper, DTOs e modelo, com stubs de anotações JPA/Quarkus/JUnit, dos repositórios Panache (o teste sobrescreve todos os métodos) e do RemediationCatalog. O caso catalogoOrientaPorRegraELinkaIdentificadores foi pulado (precisa dos pacotes YAML/snakeyaml) e não muda com esta proposta.",
+    "Banco real (Hibernate/Postgres) e o endpoint /diff com Quarkus real; o efeito no --fail-on-new do audit-cli (que lê newFindings do /diff) foi deduzido do código, não executado.",
+    "Métricas de benchmark (recall/falso positivo) não se aplicam a esta lacuna e ficaram sem número."
+  ],
+  "criada_em": "2026-12-04T16:43:36.927920+00:00"
+}

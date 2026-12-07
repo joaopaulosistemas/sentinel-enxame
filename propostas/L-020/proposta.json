@@ -1,0 +1,38 @@
+{
+  "lacuna": "L-020",
+  "titulo": "Import curinga também nas checagens de módulo (ModuleChecks) e no REPOSITORY_IMPORT do ArchitectureAnalyzer, como a L-013 fez nas camadas; depende da L-013",
+  "area": "arquitetura-dashboard",
+  "agente": "trabalhador-arquitetura-dashboard-2",
+  "onda": 3,
+  "base": "4d59f9518d456d0c7d7a545cc4911d7a271653e3",
+  "versao": "44f73ae2d7d2",
+  "arquivos": [
+    "audit-api/src/main/java/com/sentinel/audit/analyzer/ArchitectureAnalyzer.java",
+    "audit-api/src/test/java/com/sentinel/audit/analyzer/ArchitectureAnalyzerCuringaTest.java",
+    "audit-api/src/test/java/com/sentinel/audit/analyzer/ModuleChecksCuringaTest.java"
+  ],
+  "testes": [
+    {
+      "comando": "cd audit-api && bash ../../L-020-harness/rodar.sh",
+      "passou": true,
+      "codigo_saida": 0,
+      "saida_final": "ok      pacoteHexagonalPegaDominioQueConheceAdaptadorEFrameworkMasAceitaNucleoLimpo\nok      pacoteHexagonalTrataApplicationDomainComoAplicacaoENaoComoDominioPuro\nok      pacoteHexagonalTrataEntrypointsDentroDeApplicationComoAdaptadorDeEntrada\nok      pacoteHexagonalTrataJpaNoDominioComoMediaEPacotesModelComoDominio\nok      pacoteMonolitoModularEstaDesligadoPorPadraoEFuncionaComARaizAjustada\nok      pacoteNxAceitaFeatureUsandoUiDataAccessEUtil\nok      pacoteNxPegaUiQueBuscaDadosBibliotecaQueImportaDoAppECicloEntreEscopos\nok      politicaDeComponentes\nok      politicaDeModulosInvalidaEhRejeitadaNoCarregamento\nok      projetoDentroDoPacoteDoFrameworkSeparaOProjetoDaBiblioteca\nok      raizDePastasSemAliasEhRejeitada\nok      raizesDoProjetoVemDosPacotesDeclarados\nok      regexLentaNaoTravaAAuditoria\nok      semCicloNemAcessoInternoNaoReportaNada\nok      semPacoteDeclaradoMantemAClassificacaoPorCaminho\nok      semPoliticaNaoFazNada\nok      versaoDesconhecidaNaoReprovaPorVersaoMinima\nPASSOU: 45 ok, 0 falha(s)\n== analyzer.ModuleChecksCuringaTest\nok      achadosDeModuloSaemNaOrdemDoCaminhoENaoNaDaListagemDoDisco\nok      importCuringaDaApiOuDaRaizDoModuloEhLivre\nok      importCuringaDoInteriorDeOutroModuloEhProibido\nok      importCuringaFechaCicloEntreModulos\nok      importCuringaNaoCriaCicloQuandoADependenciaVaiSoPraUmLado\nok      importCuringaTypeScriptDeOutraFatiaEhJulgadoComoOsDemais\nPASSOU: 6 ok, 0 falha(s)\n== analyzer.ArchitectureAnalyzerCuringaTest\nok      importCuringaDeOutroPacoteOuComentadoOuDeBibliotecaNaoEApontado\nok      importCuringaDeRepositoryForaDeControllerNaoEApontado\nok      importCuringaDoPacoteRepositoryNoControllerEhApontado\nok      importNominalContinuaApontado\nPASSOU: 4 ok, 0 falha(s)\nPicked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Djavax.net.ssl.trustStoreType=JKS -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=36163 -Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local -Djdk.http.auth.tunneling.disabledSchemes= -Djdk.http.auth.proxying.disabledSchemes=\nPicked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock\nPicked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Djavax.net.ssl.trustStoreType=JKS -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=36163 -Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local -Djdk.http.auth.tunneling.disabledSchemes= -Djdk.http.auth.proxying.disabledSchemes=\nPicked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock\nPicked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Djavax.net.ssl.trustStoreType=JKS -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=36163 -Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local -Djdk.http.auth.tunneling.disabledSchemes= -Djdk.http.auth.proxying.disabledSchemes=\nPicked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock\nPicked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Djavax.net.ssl.trustStoreType=JKS -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=36163 -Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local -Djdk.http.auth.tunneling.disabledSchemes= -Djdk.http.auth.proxying.disabledSchemes=\nPicked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock"
+    }
+  ],
+  "metricas_antes": {
+    "recall_validacao": null,
+    "falso_positivo": null,
+    "regras_sem_teste": null,
+    "duplicacao_pct": null
+  },
+  "metricas_depois": {
+    "recall_validacao": null,
+    "falso_positivo": null,
+    "regras_sem_teste": null,
+    "duplicacao_pct": null
+  },
+  "nao_verificado": [
+    "Maven não roda aqui: testes executados por harness javac (stubs de JUnit, snakeyaml real), não pelo JUnit/Surefire; ArchitectureAnalyzerTest (service/) existente usa @TempDir/@BeforeEach e não entrou no harness, então não foi reexecutado; ArchitecturePackCasesTest não foi reexecutado (nenhuma regra/caso de pacote mudou); sem métricas de recall/FPR (nenhuma regra YAML tocada); ModuleChecks já tratava curinga Java e TS (regex preguiçosa com (?:\\.\\*)?), então só ganhou testes de regressão"
+  ],
+  "criada_em": "2026-12-06T06:54:10.915566+00:00"
+}

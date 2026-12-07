@@ -14,3 +14,188 @@
 | 2026-12-04 16:21 | 2 | L-005 (profundidade) despachada para trabalhador-profundidade-2. | — |
 | 2026-12-04 16:21 | 2 | L-007 (arquitetura-dashboard) despachada para trabalhador-arquitetura-dashboard-2. | — |
 | 2026-12-04 16:33 | 2 | Reivindicação R-L001-cmdi liberada: a L-001 já está com o CEO. | audit-rules/packs/core-security/rules/sentinel-injection.yml, audit-rules/packs/core-security/tests/sentinel-injection.java, audit-rules/packs/core-security/remediation/remediation.yml |
+| 2026-12-04 16:38 | 2 | L-008 (backend-qualidade) despachada para trabalhador-backend-qualidade-1. | — |
+| 2026-12-04 16:40 | 2 | Proposta L-006 entrou no stage: espera o CEO. | propostas/L-006/ (versão 2d0f91f91cfc); sem número: recall_validacao_antes, recall_validacao_depois, falso_positivo_antes, falso_positivo_depois, regras_sem_teste, duplicacao_pct |
+| 2026-12-04 16:40 | 2 | L-010 (integracao-operacao) despachada para trabalhador-integracao-operacao-1. | — |
+| 2026-12-04 16:41 | 2 | Proposta L-007 entrou no stage: espera o CEO. | propostas/L-007/ (versão 552e1d3667f6); sem número: recall_validacao_antes, recall_validacao_depois, falso_positivo_antes, falso_positivo_depois |
+| 2026-12-04 16:41 | 2 | L-009 (backend-qualidade) despachada para trabalhador-backend-qualidade-2. | — |
+| 2026-12-04 16:44 | 2 | Proposta L-004 entrou no stage: espera o CEO. | propostas/L-004/ (versão 730a7491ba32) |
+| 2026-12-04 16:44 | 2 | Proposta L-008 entrou no stage: espera o CEO. | propostas/L-008/ (versão 59efc8a40e6b); sem número: recall_validacao_antes, recall_validacao_depois, falso_positivo_antes, falso_positivo_depois, regras_sem_teste, duplicacao_pct |
+| 2026-12-04 16:44 | 2 | L-012 (arquitetura-dashboard) despachada para trabalhador-arquitetura-dashboard-1. | — |
+| 2026-12-04 16:44 | 2 | L-015 (integracao-operacao) despachada para trabalhador-integracao-operacao-2. | — |
+| 2026-12-04 16:46 | 2 | Proposta L-004 entrou no stage: espera o CEO. | propostas/L-004/ (versão 6c7a957932ea) |
+| 2026-12-04 16:46 | 2 | Proposta L-010 entrou no stage: espera o CEO. | propostas/L-010/ (versão 2fd9d0efc966); sem número: recall_validacao_antes, recall_validacao_depois, falso_positivo_antes, falso_positivo_depois, regras_sem_teste, duplicacao_pct |
+| 2026-12-04 16:46 | 2 | L-011 (integracao-operacao) despachada para trabalhador-integracao-operacao-1. | — |
+| 2026-12-04 16:50 | 2 | Proposta L-012 entrou no stage: espera o CEO. | propostas/L-012/ (versão 7d805bc25f3b); sem número: recall_validacao_antes, recall_validacao_depois, falso_positivo_antes, falso_positivo_depois, regras_sem_teste, duplicacao_pct |
+| 2026-12-04 16:50 | 2 | L-013 (arquitetura-dashboard) despachada para trabalhador-arquitetura-dashboard-1. | — |
+| 2026-12-04 16:52 | 2 | Proposta L-009 entrou no stage: espera o CEO. | propostas/L-009/ (versão a9232437f85d); sem número: recall_validacao_antes, recall_validacao_depois, falso_positivo_antes, falso_positivo_depois, regras_sem_teste, duplicacao_pct |
+| 2026-12-04 16:52 | 2 | L-016 (backend-qualidade) despachada para trabalhador-backend-qualidade-1. | — |
+| 2026-12-04 16:53 | 2 | Proposta L-011 entrou no stage: espera o CEO. | propostas/L-011/ (versão 5f3992b8a48b); sem número: recall_validacao_antes, recall_validacao_depois, falso_positivo_antes, falso_positivo_depois, duplicacao_pct |
+| 2026-12-04 16:53 | 2 | L-018 (integracao-operacao) despachada para trabalhador-integracao-operacao-1. | — |
+| 2026-12-04 16:55 | 2 | Proposta L-013 entrou no stage: espera o CEO. | propostas/L-013/ (versão ea19d78dd41f); sem número: recall_validacao_antes, recall_validacao_depois, falso_positivo_antes, falso_positivo_depois, duplicacao_pct |
+| 2026-12-04 16:55 | 2 | L-020 (arquitetura-dashboard) despachada para trabalhador-arquitetura-dashboard-1. | — |
+| 2026-12-04 16:56 | 2 | L-022 (arquitetura-dashboard) despachada para trabalhador-arquitetura-dashboard-1. | — |
+| 2026-12-04 17:00 | 2 | Proposta L-018 entrou no stage: espera o CEO. | propostas/L-018/ (versão cc86bcd0dfdd); sem número: recall_validacao_antes, recall_validacao_depois, falso_positivo_antes, falso_positivo_depois, regras_sem_teste, duplicacao_pct |
+| 2026-12-04 17:00 | 2 | L-014 (arquitetura-dashboard) despachada para trabalhador-arquitetura-dashboard-2. | — |
+| 2026-12-04 17:01 | 2 | Proposta L-022 entrou no stage: espera o CEO. | propostas/L-022/ (versão dc9609e323a4); sem número: recall_validacao_antes, recall_validacao_depois, falso_positivo_antes, falso_positivo_depois, duplicacao_pct |
+| 2026-12-04 17:01 | 2 | L-021 (profundidade) despachada para trabalhador-profundidade-1. | — |
+| 2026-12-04 17:01 | 2 | Proposta L-015 entrou no stage: espera o CEO. | propostas/L-015/ (versão e37ba78b5b06); sem número: duplicacao_pct |
+| 2026-12-04 17:01 | 2 | Proposta L-016 entrou no stage: espera o CEO. | propostas/L-016/ (versão 9e7874159d50); sem número: recall_validacao_antes, recall_validacao_depois, falso_positivo_antes, falso_positivo_depois, regras_sem_teste, duplicacao_pct |
+| 2026-12-04 17:01 | 2 | L-019 (integracao-operacao) despachada para trabalhador-integracao-operacao-1. | — |
+| 2026-12-04 17:01 | 2 | L-020 (arquitetura-dashboard) despachada para trabalhador-arquitetura-dashboard-1. | — |
+| 2026-12-04 17:03 | 2 | Proposta L-021 entrou no stage: espera o CEO. | propostas/L-021/ (versão e2bc3a1b6b97); sem número: recall_validacao_antes, recall_validacao_depois, falso_positivo_antes, falso_positivo_depois, duplicacao_pct |
+| 2026-12-04 17:04 | 2 | Proposta L-002 entrou no stage: espera o CEO. | propostas/L-002/ (versão 82e9ac7021bd) |
+| 2026-12-04 17:04 | 2 | Proposta L-003 entrou no stage: espera o CEO. | propostas/L-003/ (versão 5c087ecf82a1); sem número: recall_validacao_antes, recall_validacao_depois, falso_positivo_antes, falso_positivo_depois |
+| 2026-12-04 17:09 | 2 | Proposta L-014 entrou no stage: espera o CEO. | propostas/L-014/ (versão 4c8a195e730d); sem número: recall_validacao_antes, recall_validacao_depois, falso_positivo_antes, falso_positivo_depois |
+| 2026-12-04 17:09 | — | Onda 2 fechada: 0 aprovada(s), 17 no stage do CEO. | L-002, L-003, L-004, L-006, L-007, L-008, L-009, L-010, L-011, L-012, L-013, L-014, L-015, L-016, L-018, L-021, L-022 |
+| 2026-12-04 17:09 | 3 | Onda 3 aberta (só no quadro: o Sentinel não é tocado). | — |
+| 2026-12-05 03:47 | 3 | CEO aprovou a proposta L-001 (versão 18edb0aecc37). O Sentinel continua intocado até ele pedir a aplicação. | João aprovou todas as 18 do stage (05/12) |
+| 2026-12-05 03:47 | 3 | CEO aprovou a proposta L-002 (versão 82e9ac7021bd). O Sentinel continua intocado até ele pedir a aplicação. | João aprovou todas as 18 do stage (05/12) |
+| 2026-12-05 03:47 | 3 | CEO aprovou a proposta L-003 (versão 5c087ecf82a1). O Sentinel continua intocado até ele pedir a aplicação. | João aprovou todas as 18 do stage (05/12) |
+| 2026-12-05 03:47 | 3 | CEO aprovou a proposta L-004 (versão 6c7a957932ea). O Sentinel continua intocado até ele pedir a aplicação. | João aprovou todas as 18 do stage (05/12) |
+| 2026-12-05 03:47 | 3 | CEO aprovou a proposta L-006 (versão 2d0f91f91cfc). O Sentinel continua intocado até ele pedir a aplicação. | João aprovou todas as 18 do stage (05/12) |
+| 2026-12-05 03:47 | 3 | CEO aprovou a proposta L-007 (versão 552e1d3667f6). O Sentinel continua intocado até ele pedir a aplicação. | João aprovou todas as 18 do stage (05/12) |
+| 2026-12-05 03:47 | 3 | CEO aprovou a proposta L-008 (versão 59efc8a40e6b). O Sentinel continua intocado até ele pedir a aplicação. | João aprovou todas as 18 do stage (05/12) |
+| 2026-12-05 03:47 | 3 | CEO aprovou a proposta L-009 (versão a9232437f85d). O Sentinel continua intocado até ele pedir a aplicação. | João aprovou todas as 18 do stage (05/12) |
+| 2026-12-05 03:47 | 3 | CEO aprovou a proposta L-010 (versão 2fd9d0efc966). O Sentinel continua intocado até ele pedir a aplicação. | João aprovou todas as 18 do stage (05/12) |
+| 2026-12-05 03:47 | 3 | CEO aprovou a proposta L-011 (versão 5f3992b8a48b). O Sentinel continua intocado até ele pedir a aplicação. | João aprovou todas as 18 do stage (05/12) |
+| 2026-12-05 03:47 | 3 | CEO aprovou a proposta L-012 (versão 7d805bc25f3b). O Sentinel continua intocado até ele pedir a aplicação. | João aprovou todas as 18 do stage (05/12) |
+| 2026-12-05 03:47 | 3 | CEO aprovou a proposta L-013 (versão ea19d78dd41f). O Sentinel continua intocado até ele pedir a aplicação. | João aprovou todas as 18 do stage (05/12) |
+| 2026-12-05 03:47 | 3 | CEO aprovou a proposta L-014 (versão 4c8a195e730d). O Sentinel continua intocado até ele pedir a aplicação. | João aprovou todas as 18 do stage (05/12) |
+| 2026-12-05 03:47 | 3 | CEO aprovou a proposta L-015 (versão e37ba78b5b06). O Sentinel continua intocado até ele pedir a aplicação. | João aprovou todas as 18 do stage (05/12) |
+| 2026-12-05 03:47 | 3 | CEO aprovou a proposta L-016 (versão 9e7874159d50). O Sentinel continua intocado até ele pedir a aplicação. | João aprovou todas as 18 do stage (05/12) |
+| 2026-12-05 03:47 | 3 | CEO aprovou a proposta L-018 (versão cc86bcd0dfdd). O Sentinel continua intocado até ele pedir a aplicação. | João aprovou todas as 18 do stage (05/12) |
+| 2026-12-05 03:47 | 3 | CEO aprovou a proposta L-021 (versão e2bc3a1b6b97). O Sentinel continua intocado até ele pedir a aplicação. | João aprovou todas as 18 do stage (05/12) |
+| 2026-12-05 03:47 | 3 | CEO aprovou a proposta L-022 (versão dc9609e323a4). O Sentinel continua intocado até ele pedir a aplicação. | João aprovou todas as 18 do stage (05/12) |
+| 2026-12-05 03:50 | — | L-004 subiu ao Sentinel: PR #406 em rascunho. | https://github.com/joaopaulosistemas/sentinel/pull/406 |
+| 2026-12-05 03:50 | — | L-008 subiu ao Sentinel: PR #407 em rascunho. | https://github.com/joaopaulosistemas/sentinel/pull/407 |
+| 2026-12-05 03:50 | — | L-009 subiu ao Sentinel: PR #408 em rascunho. | https://github.com/joaopaulosistemas/sentinel/pull/408 |
+| 2026-12-05 03:50 | — | L-021 subiu ao Sentinel: PR #409 em rascunho. | https://github.com/joaopaulosistemas/sentinel/pull/409 |
+| 2026-12-05 03:51 | — | L-007 subiu ao Sentinel: PR #410 em rascunho. | https://github.com/joaopaulosistemas/sentinel/pull/410 |
+| 2026-12-05 03:51 | — | L-006 subiu ao Sentinel: PR #411 em rascunho. | https://github.com/joaopaulosistemas/sentinel/pull/411 |
+| 2026-12-05 04:10 | 3 | L-009 voltou para trabalhador-backend-qualidade-2: a CI do PR #408 reprovou (versão a9232437f85d). | Quarkus: as classes Fake* dos testes novos herdam dos serviços reais e viram beans CDI (10 dependências ambíguas, ex.: LocalRuleMaterializerTest$FakeReview, AuditPolicyResolverTest$FakeRegistry); o grupo integration nem roda. Marcar os fakes com @jakarta.enterprise.inject.Vetoed (ou não herdar do bean). |
+| 2026-12-05 04:10 | 3 | L-006 voltou para trabalhador-arquitetura-dashboard-1: a CI do PR #411 reprovou (versão 2d0f91f91cfc). | Playwright: o teste do PDF do relatório espera page.waitForLoadState na aba nova e estoura 30s (linha ~100, /api/v1/audits/214/report.pdf); PDF não dispara load. Conferir a URL da aba sem esperar carregamento (ex.: waitForEvent('popup') + checar a URL, ou interceptar a requisição). |
+| 2026-12-05 04:10 | — | L-015 subiu ao Sentinel: PR #412 em rascunho. | https://github.com/joaopaulosistemas/sentinel/pull/412 |
+| 2026-12-05 04:10 | 3 | L-017 (regras-precisao) despachada para trabalhador-regras-precisao-1. | — |
+| 2026-12-05 04:10 | 3 | L-020 (arquitetura-dashboard) despachada para trabalhador-arquitetura-dashboard-2. | — |
+| 2026-12-05 04:10 | 3 | L-005 (regras-precisao) despachada para trabalhador-regras-precisao-2. | — |
+| 2026-12-05 04:10 | 3 | L-019 (integracao-operacao) despachada para trabalhador-integracao-operacao-1. | — |
+| 2026-12-05 04:12 | 3 | Proposta L-009 entrou no stage: espera o CEO. | propostas/L-009/ (versão 611dbd9ef49c); sem número: recall_validacao_antes, recall_validacao_depois, falso_positivo_antes, falso_positivo_depois, regras_sem_teste, duplicacao_pct |
+| 2026-12-05 04:15 | 3 | Proposta L-006 entrou no stage: espera o CEO. | propostas/L-006/ (versão ca6a146029d4); sem número: recall_validacao_antes, recall_validacao_depois, falso_positivo_antes, falso_positivo_depois, regras_sem_teste, duplicacao_pct |
+| 2026-12-05 04:15 | 3 | L-023 (arquitetura-dashboard) despachada para trabalhador-arquitetura-dashboard-1. | — |
+| 2026-12-05 04:18 | 3 | CEO aprovou a proposta L-009 (versão 611dbd9ef49c). Sobe ao Sentinel só quando ele mandar. | aprovada pelo João |
+| 2026-12-05 04:18 | 3 | CEO aprovou a proposta L-006 (versão ca6a146029d4). Sobe ao Sentinel só quando ele mandar. | aprovada pelo João |
+| 2026-12-05 04:20 | — | L-009 subiu ao Sentinel: PR #408 em rascunho. | https://github.com/joaopaulosistemas/sentinel/pull/408 |
+| 2026-12-05 04:20 | — | L-006 subiu ao Sentinel: PR #411 em rascunho. | https://github.com/joaopaulosistemas/sentinel/pull/411 |
+| 2026-12-05 04:21 | — | L-016 subiu ao Sentinel: PR #413 em rascunho. | https://github.com/joaopaulosistemas/sentinel/pull/413 |
+| 2026-12-05 04:21 | — | L-013 subiu ao Sentinel: PR #414 em rascunho. | https://github.com/joaopaulosistemas/sentinel/pull/414 |
+| 2026-12-05 04:21 | — | L-010 subiu ao Sentinel: PR #415 em rascunho. | https://github.com/joaopaulosistemas/sentinel/pull/415 |
+| 2026-12-05 04:30 | — | L-012 passa a depender de L-007 e L-018 de L-010: os patches foram feitos sobre elas e só aplicam juntos. | — |
+| 2026-12-05 04:22 | — | L-012 subiu ao Sentinel: PR #416 em rascunho. | https://github.com/joaopaulosistemas/sentinel/pull/416 |
+| 2026-12-05 04:22 | — | L-018 subiu ao Sentinel: PR #417 em rascunho. | https://github.com/joaopaulosistemas/sentinel/pull/417 |
+| 2026-12-05 04:23 | — | L-001 subiu ao Sentinel: PR #418 em rascunho. | https://github.com/joaopaulosistemas/sentinel/pull/418 |
+| 2026-12-05 04:23 | — | L-002 subiu ao Sentinel: PR #419 em rascunho. | https://github.com/joaopaulosistemas/sentinel/pull/419 |
+| 2026-12-05 04:23 | — | L-003 subiu ao Sentinel: PR #420 em rascunho. | https://github.com/joaopaulosistemas/sentinel/pull/420 |
+| 2026-12-05 04:23 | — | L-011 subiu ao Sentinel: PR #421 em rascunho. | https://github.com/joaopaulosistemas/sentinel/pull/421 |
+| 2026-12-05 04:23 | — | L-014 subiu ao Sentinel: PR #422 em rascunho. | https://github.com/joaopaulosistemas/sentinel/pull/422 |
+| 2026-12-05 04:24 | — | L-022 subiu ao Sentinel: PR #423 em rascunho. | https://github.com/joaopaulosistemas/sentinel/pull/423 |
+| 2026-12-05 04:58 | — | CI da 2ª leva: L-016 depende de L-004 (analysisFlags) e L-018 de L-008 (NewCodeGate), dependências que estavam escondidas. | — |
+| 2026-12-05 04:54 | — | L-016 subiu ao Sentinel: PR #413 em rascunho. | https://github.com/joaopaulosistemas/sentinel/pull/413 |
+| 2026-12-05 04:54 | — | L-018 subiu ao Sentinel: PR #417 em rascunho. | https://github.com/joaopaulosistemas/sentinel/pull/417 |
+| 2026-12-05 04:54 | 3 | L-013 voltou para trabalhador-arquitetura-dashboard-1: a CI do PR #414 reprovou (versão ea19d78dd41f). | CI do PR #414: ArchitecturePolicyAnalyzerTest.importCuringaDePacoteDeOutraCamadaTambemEhJulgado falhou (linha 118): esperava 'import app.repository.*;' e veio 'import static app.repository.Consultas.*;' |
+| 2026-12-05 04:56 | 3 | Proposta L-013 entrou no stage: espera o CEO. | propostas/L-013/ (versão d191472f9cdc); sem número: recall_validacao_antes, recall_validacao_depois, falso_positivo_antes, falso_positivo_depois, duplicacao_pct |
+| 2026-12-05 20:07 | 3 | CEO aprovou a proposta L-013 (versão d191472f9cdc). Sobe ao Sentinel só quando ele mandar. | aprovada pelo João |
+| 2026-12-05 20:07 | — | L-013 subiu ao Sentinel: PR #414 em rascunho. | https://github.com/joaopaulosistemas/sentinel/pull/414 |
+| 2026-12-06 06:52 | 3 | L-005 voltou ao backlog: ninguém reivindicou em 8h. | — |
+| 2026-12-06 06:52 | 3 | L-017 voltou ao backlog: ninguém reivindicou em 8h. | — |
+| 2026-12-06 06:52 | 3 | Proposta L-019 entrou no stage: espera o CEO. | propostas/L-019/ (versão 24368cc5ea61); sem número: recall_validacao_antes, recall_validacao_depois, falso_positivo_antes, falso_positivo_depois, regras_sem_teste, duplicacao_pct |
+| 2026-12-06 06:52 | 3 | L-017 (regras-precisao) despachada para trabalhador-regras-precisao-1. | — |
+| 2026-12-06 06:52 | 3 | L-005 (regras-precisao) despachada para trabalhador-regras-precisao-2. | — |
+| 2026-12-06 06:54 | 3 | Proposta L-020 entrou no stage: espera o CEO. | propostas/L-020/ (versão 44f73ae2d7d2); sem número: recall_validacao_antes, recall_validacao_depois, falso_positivo_antes, falso_positivo_depois, regras_sem_teste, duplicacao_pct |
+| 2026-12-06 06:55 | 3 | Proposta L-023 entrou no stage: espera o CEO. | propostas/L-023/ (versão 3d466e3ce0f5); sem número: recall_validacao_antes, recall_validacao_depois, falso_positivo_antes, falso_positivo_depois, regras_sem_teste, duplicacao_pct |
+| 2026-12-06 07:06 | 3 | Proposta L-017 entrou no stage: espera o CEO. | propostas/L-017/ (versão d560d0710b4e); sem número: duplicacao_pct |
+| 2026-12-06 07:17 | 3 | CEO aprovou a proposta L-017 (versão d560d0710b4e). Sobe ao Sentinel só quando ele mandar. | aprovada pelo João |
+| 2026-12-06 07:17 | 3 | CEO aprovou a proposta L-019 (versão 24368cc5ea61). Sobe ao Sentinel só quando ele mandar. | aprovada pelo João |
+| 2026-12-06 07:17 | 3 | CEO aprovou a proposta L-020 (versão 44f73ae2d7d2). Sobe ao Sentinel só quando ele mandar. | aprovada pelo João |
+| 2026-12-06 07:17 | 3 | CEO aprovou a proposta L-023 (versão 3d466e3ce0f5). Sobe ao Sentinel só quando ele mandar. | aprovada pelo João |
+| 2026-12-06 07:17 | — | L-017 subiu ao Sentinel: PR #425 em rascunho. | https://github.com/joaopaulosistemas/sentinel/pull/425 |
+| 2026-12-06 07:18 | — | L-019 subiu ao Sentinel: PR #426 em rascunho. | https://github.com/joaopaulosistemas/sentinel/pull/426 |
+| 2026-12-06 07:18 | — | L-020 subiu ao Sentinel: PR #427 em rascunho. | https://github.com/joaopaulosistemas/sentinel/pull/427 |
+| 2026-12-06 07:18 | — | L-023 subiu ao Sentinel: PR #428 em rascunho. | https://github.com/joaopaulosistemas/sentinel/pull/428 |
+| 2026-12-06 07:43 | 3 | L-024 (regras-precisao) despachada para trabalhador-regras-precisao-1. | — |
+| 2026-12-06 07:43 | 3 | L-026 (integracao-operacao) despachada para trabalhador-integracao-operacao-1. | — |
+| 2026-12-06 07:45 | 3 | Proposta L-026 entrou no stage: espera o CEO. | propostas/L-026/ (versão 3effd606229d); sem número: recall_validacao_antes, recall_validacao_depois, falso_positivo_antes, falso_positivo_depois, regras_sem_teste, duplicacao_pct |
+| 2026-12-06 07:48 | 3 | L-025 (regras-precisao) despachada para trabalhador-regras-precisao-2. | — |
+| 2026-12-06 07:49 | 3 | L-027 (integracao-operacao) despachada para trabalhador-integracao-operacao-1. | — |
+| 2026-12-06 07:49 | 3 | L-028 (integracao-operacao) despachada para trabalhador-integracao-operacao-2. | — |
+| 2026-12-06 07:49 | 3 | L-030 (arquitetura-dashboard) despachada para trabalhador-arquitetura-dashboard-1. | — |
+| 2026-12-06 07:49 | 3 | L-031 (arquitetura-dashboard) despachada para trabalhador-arquitetura-dashboard-2. | — |
+| 2026-12-06 07:50 | 3 | L-033 (backend-qualidade) despachada para trabalhador-backend-qualidade-1. | — |
+| 2026-12-06 07:50 | 3 | L-034 (backend-qualidade) despachada para trabalhador-backend-qualidade-2. | — |
+| 2026-12-06 07:50 | 3 | L-036 (profundidade) despachada para trabalhador-profundidade-1. | — |
+| 2026-12-06 07:50 | 3 | L-037 (profundidade) despachada para trabalhador-profundidade-2. | — |
+| 2026-12-06 07:51 | 3 | Proposta L-024 (versão cb64d4179302) devolvida a trabalhador-regras-precisao-1. | testes-falharam |
+| 2026-12-06 07:51 | 3 | Proposta L-028 entrou no stage: espera o CEO. | propostas/L-028/ (versão 5e4b3b939bd3); sem número: recall_validacao_antes, recall_validacao_depois, falso_positivo_antes, falso_positivo_depois, regras_sem_teste, duplicacao_pct |
+| 2026-12-06 07:51 | 3 | L-029 (integracao-operacao) despachada para trabalhador-integracao-operacao-2. | — |
+| 2026-12-06 07:52 | 3 | Proposta L-027 entrou no stage: espera o CEO. | propostas/L-027/ (versão 89d8ede228fd); sem número: recall_validacao_antes, recall_validacao_depois, falso_positivo_antes, falso_positivo_depois, regras_sem_teste, duplicacao_pct |
+| 2026-12-06 07:52 | 3 | Proposta L-034 entrou no stage: espera o CEO. | propostas/L-034/ (versão 780a6805bfe4); sem número: recall_validacao_antes, recall_validacao_depois, falso_positivo_antes, falso_positivo_depois, regras_sem_teste, duplicacao_pct |
+| 2026-12-06 07:52 | 3 | L-035 (backend-qualidade) despachada para trabalhador-backend-qualidade-2. | — |
+| 2026-12-06 07:53 | 3 | L-024: os portões passam hoje na versão cb64d4179302; a próxima rodada a leva ao stage. | veto anterior era de estado transitório da proposta |
+| 2026-12-06 07:53 | 3 | Proposta L-024 entrou no stage: espera o CEO. | propostas/L-024/ (versão cb64d4179302); sem número: duplicacao_pct |
+| 2026-12-06 07:53 | 3 | Proposta L-036 entrou no stage: espera o CEO. | propostas/L-036/ (versão 758f34e102c2); sem número: recall_validacao_antes, recall_validacao_depois, falso_positivo_antes, falso_positivo_depois, regras_sem_teste, duplicacao_pct |
+| 2026-12-06 07:54 | 3 | Proposta L-033 (versão 78049eb0c64d) devolvida a trabalhador-backend-qualidade-1. | testes-falharam |
+| 2026-12-06 07:54 | 3 | Proposta L-035 entrou no stage: espera o CEO. | propostas/L-035/ (versão f79364ed00ad); sem número: recall_validacao_antes, recall_validacao_depois, falso_positivo_antes, falso_positivo_depois, regras_sem_teste, duplicacao_pct |
+| 2026-12-06 07:54 | 3 | L-033: os portões passam hoje na versão 78049eb0c64d; a próxima rodada a leva ao stage. | veto anterior era de estado transitório da proposta |
+| 2026-12-06 07:54 | 3 | Proposta L-033 entrou no stage: espera o CEO. | propostas/L-033/ (versão 78049eb0c64d); sem número: recall_validacao_antes, recall_validacao_depois, falso_positivo_antes, falso_positivo_depois, regras_sem_teste, duplicacao_pct |
+| 2026-12-06 07:55 | 3 | Proposta L-037 entrou no stage: espera o CEO. | propostas/L-037/ (versão 36e07888682e); sem número: recall_validacao_antes, recall_validacao_depois, falso_positivo_antes, falso_positivo_depois, regras_sem_teste, duplicacao_pct |
+| 2026-12-06 08:05 | 3 | CEO aprovou a proposta L-024 (versão cb64d4179302). Sobe ao Sentinel só quando ele mandar. | aprovada pelo João |
+| 2026-12-06 08:05 | 3 | CEO aprovou a proposta L-026 (versão 3effd606229d). Sobe ao Sentinel só quando ele mandar. | aprovada pelo João |
+| 2026-12-06 08:05 | 3 | CEO aprovou a proposta L-027 (versão 89d8ede228fd). Sobe ao Sentinel só quando ele mandar. | aprovada pelo João |
+| 2026-12-06 08:05 | 3 | CEO aprovou a proposta L-028 (versão 5e4b3b939bd3). Sobe ao Sentinel só quando ele mandar. | aprovada pelo João |
+| 2026-12-06 08:05 | 3 | CEO aprovou a proposta L-033 (versão 78049eb0c64d). Sobe ao Sentinel só quando ele mandar. | aprovada pelo João |
+| 2026-12-06 08:05 | 3 | CEO aprovou a proposta L-034 (versão 780a6805bfe4). Sobe ao Sentinel só quando ele mandar. | aprovada pelo João |
+| 2026-12-06 08:05 | 3 | CEO aprovou a proposta L-035 (versão f79364ed00ad). Sobe ao Sentinel só quando ele mandar. | aprovada pelo João |
+| 2026-12-06 08:05 | 3 | CEO aprovou a proposta L-036 (versão 758f34e102c2). Sobe ao Sentinel só quando ele mandar. | aprovada pelo João |
+| 2026-12-06 08:05 | 3 | CEO aprovou a proposta L-037 (versão 36e07888682e). Sobe ao Sentinel só quando ele mandar. | aprovada pelo João |
+| 2026-12-06 08:05 | 3 | L-005 (regras-precisao) despachada para trabalhador-regras-precisao-1. | — |
+| 2026-12-06 08:05 | 3 | L-038 (profundidade) despachada para trabalhador-profundidade-1. | — |
+| 2026-12-06 08:06 | — | L-024 subiu ao Sentinel: PR #430 em rascunho. | https://github.com/joaopaulosistemas/sentinel/pull/430 |
+| 2026-12-06 08:06 | — | L-026 subiu ao Sentinel: PR #431 em rascunho. | https://github.com/joaopaulosistemas/sentinel/pull/431 |
+| 2026-12-06 08:06 | — | L-027 subiu ao Sentinel: PR #432 em rascunho. | https://github.com/joaopaulosistemas/sentinel/pull/432 |
+| 2026-12-06 08:06 | — | L-028 subiu ao Sentinel: PR #433 em rascunho. | https://github.com/joaopaulosistemas/sentinel/pull/433 |
+| 2026-12-06 08:06 | — | L-033 subiu ao Sentinel: PR #434 em rascunho. | https://github.com/joaopaulosistemas/sentinel/pull/434 |
+| 2026-12-06 08:07 | — | L-034 subiu ao Sentinel: PR #435 em rascunho. | https://github.com/joaopaulosistemas/sentinel/pull/435 |
+| 2026-12-06 08:07 | — | L-035 subiu ao Sentinel: PR #436 em rascunho. | https://github.com/joaopaulosistemas/sentinel/pull/436 |
+| 2026-12-06 08:07 | — | L-036 subiu ao Sentinel: PR #437 em rascunho. | https://github.com/joaopaulosistemas/sentinel/pull/437 |
+| 2026-12-06 08:07 | — | L-037 subiu ao Sentinel: PR #438 em rascunho. | https://github.com/joaopaulosistemas/sentinel/pull/438 |
+| 2026-12-06 08:08 | 3 | Proposta L-038 entrou no stage: espera o CEO. | propostas/L-038/ (versão a262f2337633); sem número: recall_validacao_antes, recall_validacao_depois, falso_positivo_antes, falso_positivo_depois, regras_sem_teste, duplicacao_pct |
+| 2026-12-06 08:14 | 3 | Proposta L-025 entrou no stage: espera o CEO. | propostas/L-025/ (versão b6609d742ef2); sem número: recall_validacao_antes, recall_validacao_depois, falso_positivo_antes, falso_positivo_depois, regras_sem_teste, duplicacao_pct |
+| 2026-12-06 08:19 | 3 | Proposta L-005 entrou no stage: espera o CEO. | propostas/L-005/ (versão 66410e8fd9e1); sem número: duplicacao_pct |
+| 2026-12-06 12:21 | 3 | CEO aprovou a proposta L-005 (versão 66410e8fd9e1). Sobe ao Sentinel só quando ele mandar. | aprovada pelo João |
+| 2026-12-06 12:21 | 3 | CEO aprovou a proposta L-025 (versão b6609d742ef2). Sobe ao Sentinel só quando ele mandar. | aprovada pelo João |
+| 2026-12-06 12:21 | 3 | CEO aprovou a proposta L-038 (versão a262f2337633). Sobe ao Sentinel só quando ele mandar. | aprovada pelo João |
+| 2026-12-06 12:25 | 3 | Proposta L-029 entrou no stage: espera o CEO. | propostas/L-029/ (versão edc3916bce87); sem número: recall_validacao_depois, falso_positivo_depois, regras_sem_teste, duplicacao_pct, prova_vermelha |
+| 2026-12-06 12:25 | 3 | Proposta L-031 entrou no stage: espera o CEO. | propostas/L-031/ (versão 8e509b1ca876); sem número: recall_validacao_depois, falso_positivo_depois, regras_sem_teste, duplicacao_pct |
+| 2026-12-06 12:25 | 3 | L-032 (arquitetura-dashboard) despachada para trabalhador-arquitetura-dashboard-2. | — |
+| 2026-12-06 12:27 | 3 | Proposta L-030 entrou no stage: espera o CEO. | propostas/L-030/ (versão 948115e472a9); sem número: recall_validacao_depois, falso_positivo_depois, regras_sem_teste, duplicacao_pct, prova_vermelha |
+| 2026-12-06 22:09 | — | L-005 subiu ao Sentinel: PR #440 em rascunho. | https://github.com/joaopaulosistemas/sentinel/pull/440 |
+| 2026-12-06 22:09 | — | L-025 subiu ao Sentinel: PR #441 em rascunho. | https://github.com/joaopaulosistemas/sentinel/pull/441 |
+| 2026-12-06 22:09 | — | L-038 subiu ao Sentinel: PR #442 em rascunho. | https://github.com/joaopaulosistemas/sentinel/pull/442 |
+| 2026-12-06 22:10 | 3 | CEO aprovou a proposta L-029 (versão edc3916bce87). Sobe ao Sentinel só quando ele mandar. | aprovada pelo João |
+| 2026-12-06 22:10 | 3 | CEO aprovou a proposta L-030 (versão 948115e472a9). Sobe ao Sentinel só quando ele mandar. | aprovada pelo João |
+| 2026-12-06 22:10 | 3 | CEO aprovou a proposta L-031 (versão 8e509b1ca876). Sobe ao Sentinel só quando ele mandar. | aprovada pelo João |
+| 2026-12-06 22:20 | — | L-029 subiu ao Sentinel: PR #443 em rascunho. | https://github.com/joaopaulosistemas/sentinel/pull/443 |
+| 2026-12-06 22:20 | — | L-030 subiu ao Sentinel: PR #444 em rascunho. | https://github.com/joaopaulosistemas/sentinel/pull/444 |
+| 2026-12-06 22:20 | — | L-031 subiu ao Sentinel: PR #445 em rascunho. | https://github.com/joaopaulosistemas/sentinel/pull/445 |
+| 2026-12-06 22:44 | 3 | L-032 voltou ao backlog: ninguém reivindicou em 8h. | — |
+| 2026-12-06 22:44 | — | Onda 3 fechada: 19 aprovada(s), 0 no stage do CEO. | L-005, L-017, L-019, L-020, L-023, L-024, L-025, L-026, L-027, L-028, L-029, L-030, L-031, L-033, L-034, L-035, L-036, L-037, L-038 |
+| 2026-12-06 22:44 | 4 | Onda 4 aberta (só no quadro: o Sentinel não é tocado). | — |
+| 2026-12-06 22:44 | 4 | L-032 (arquitetura-dashboard) despachada para trabalhador-arquitetura-dashboard-1. | — |
+| 2026-12-06 22:44 | 4 | L-039 (arquitetura-dashboard) despachada para trabalhador-arquitetura-dashboard-2. | — |
+| 2026-12-06 22:50 | 4 | Proposta L-032 entrou no stage: espera o CEO. | propostas/L-032/ (versão 76c1209b6c45); sem número: recall_validacao_antes, recall_validacao_depois, falso_positivo_antes, falso_positivo_depois, regras_sem_teste, duplicacao_pct |
+| 2026-12-06 22:52 | 4 | Proposta L-039 entrou no stage: espera o CEO. | propostas/L-039/ (versão 9d2a2af178cc); sem número: recall_validacao_antes, recall_validacao_depois, falso_positivo_antes, falso_positivo_depois, regras_sem_teste, duplicacao_pct |
+| 2026-12-06 22:52 | — | Onda 4 fechada: 0 aprovada(s), 2 no stage do CEO. | L-032, L-039 |
+| 2026-12-06 23:09 | — | CEO aprovou a proposta L-032 (versão 76c1209b6c45). Sobe ao Sentinel só quando ele mandar. | João: Subir / Aprovada |
+| 2026-12-06 23:09 | — | CEO aprovou a proposta L-039 (versão 9d2a2af178cc). Sobe ao Sentinel só quando ele mandar. | João: Subir / Aprovada |
+| 2026-12-06 23:09 | — | L-032 subiu ao Sentinel: PR #447 em rascunho. | https://github.com/joaopaulosistemas/sentinel/pull/447 |
+| 2026-12-06 23:09 | — | L-039 subiu ao Sentinel: PR #448 em rascunho. | https://github.com/joaopaulosistemas/sentinel/pull/448 |

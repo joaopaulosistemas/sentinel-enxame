@@ -1,0 +1,53 @@
+{
+  "lacuna": "L-030",
+  "titulo": "Acessibilidade: abas da tela de Achados (TabBar de FindingsParts.tsx) seguirem o padrão ARIA de tabs: aria-controls em cada aba, role=tabpanel com aria-labelledby no conteúdo (FindingsPage.tsx), tabIndex roving (só a aba ativa entra no Tab) e setas/Home/End trocando de aba. Pronto quando um teste Vitest novo (FindingsParts.test.tsx) cobrir foco, setas e atributos",
+  "area": "arquitetura-dashboard",
+  "agente": "trabalhador-arquitetura-dashboard-1",
+  "onda": 3,
+  "base": "7d20daf8d7d0893a05d001b5a76306f84a4d341e",
+  "versao": "948115e472a9",
+  "arquivos": [
+    "audit-dashboard/src/pages/Findings/FindingsPage.tsx",
+    "audit-dashboard/src/pages/Findings/FindingsParts.test.tsx",
+    "audit-dashboard/src/pages/Findings/FindingsParts.tsx"
+  ],
+  "testes": [
+    {
+      "comando": "bash -c 'cd /home/claude/sentinel-enxame/trabalho/L-030/audit-dashboard && npx vitest run'",
+      "passou": true,
+      "codigo_saida": 0,
+      "saida_final": "\n RUN  v5.1.2 /home/claude/sentinel-enxame/trabalho/L-030/audit-dashboard\n\n\n Test Files  85 passed (85)\n      Tests  569 passed (569)\n   Start at  09:24:37\n   Duration  83.46s (environment 39%, tests 31%, import 18%, setup 10%, transform 1%)\n\nEnvironment  jsdom was created 85 times · 30.04s total, 39% of tracked time\n             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)\n             learn more: https://vitest.dev/guide/improving-performance#test-environments\n\n(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:\n  - ESM syntax in a file loaded as CommonJS (vite.config.ts:1:1). Use a `.mjs` extension or set `\"type\": \"module\"` in the closest package.json\nSet `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.\nNot implemented: HTMLCanvasElement's getContext() method: without installing the @napi-rs/canvas npm package\nNot implemented: HTMLCanvasElement's getContext() method: without installing the @napi-rs/canvas npm package\nNot implemented: HTMLCanvasElement's getContext() method: without installing the @napi-rs/canvas npm package"
+    },
+    {
+      "comando": "bash -c 'cd /home/claude/sentinel-enxame/trabalho/L-030/audit-dashboard && npx tsc --noEmit -p .'",
+      "passou": true,
+      "codigo_saida": 0,
+      "saida_final": ""
+    },
+    {
+      "comando": "bash -c 'cd /home/claude/sentinel-enxame/trabalho/L-030/audit-dashboard && npx eslint src/pages/Findings'",
+      "passou": true,
+      "codigo_saida": 0,
+      "saida_final": ""
+    }
+  ],
+  "metricas_antes": {
+    "recall_validacao": 90.2,
+    "falso_positivo": 23.9,
+    "regras_sem_teste": [],
+    "duplicacao_pct": 0.0
+  },
+  "metricas_depois": {
+    "recall_validacao": null,
+    "falso_positivo": null,
+    "regras_sem_teste": null,
+    "duplicacao_pct": null
+  },
+  "nao_verificado": [
+    "Playwright e2e e leitor de tela real não rodados; foco/teclas validados só em jsdom; build Docker/nginx não verificado"
+  ],
+  "excecoes": {},
+  "prova_vermelha": null,
+  "prova_vermelha_comandos": [],
+  "criada_em": "2026-12-06T12:24:35.159878+00:00"
+}

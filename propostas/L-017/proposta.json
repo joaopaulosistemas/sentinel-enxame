@@ -1,0 +1,61 @@
+{
+  "lacuna": "L-017",
+  "titulo": "Com --taint-intrafile (L-004): tirar os 5 falsos positivos novos da regra genérica sentinel-command-injection via argList.add e recuperar a detecção de trustbound e ldapi no treino; depende da L-004",
+  "area": "regras-precisao",
+  "agente": "trabalhador-regras-precisao-1",
+  "onda": 3,
+  "base": "4d59f9518d456d0c7d7a545cc4911d7a271653e3",
+  "versao": "d560d0710b4e",
+  "arquivos": [
+    "audit-rules/packs/core-security/rules/sentinel-injection.yml",
+    "audit-rules/packs/core-security/tests/sentinel-injection.java"
+  ],
+  "testes": [
+    {
+      "comando": "LC_ALL=C.UTF-8 PATH=/tmp/og:$PATH python3 -I scripts/testar-pacote.py audit-rules/packs/core-security",
+      "passou": true,
+      "codigo_saida": 0,
+      "saida_final": "audit-rules/packs/core-security: 0 problema(s)"
+    },
+    {
+      "comando": "LC_ALL=C.UTF-8 PATH=/tmp/og:$PATH opengrep test --taint-intrafile --config audit-rules/packs/core-security/rules/sentinel-injection.yml audit-rules/packs/core-security/tests/sentinel-injection.java",
+      "passou": true,
+      "codigo_saida": 0,
+      "saida_final": "8/8: ✓ All tests passed\nNo tests for fixes found."
+    },
+    {
+      "comando": "python3 -I scripts/verificar-regras.py",
+      "passou": true,
+      "codigo_saida": 0,
+      "saida_final": "355 regras, 0 problema(s)"
+    },
+    {
+      "comando": "python3 -I scripts/verificar-separacao.py",
+      "passou": true,
+      "codigo_saida": 0,
+      "saida_final": "aviso: reservado insuficiente: nenhum repositório no grupo reservado\ntreino=84 validação=8 reservado=0 problemas=0"
+    },
+    {
+      "comando": "python3 -I -m unittest discover -s scripts -p 'test_metricas_enxame.py'",
+      "passou": true,
+      "codigo_saida": 0,
+      "saida_final": ".........\n----------------------------------------------------------------------\nRan 9 tests in 0.022s\n\nOK"
+    }
+  ],
+  "metricas_antes": {
+    "recall_validacao": 89.9,
+    "falso_positivo": 23.9,
+    "regras_sem_teste": [],
+    "duplicacao_pct": null
+  },
+  "metricas_depois": {
+    "recall_validacao": 90.2,
+    "falso_positivo": 23.9,
+    "regras_sem_teste": [],
+    "duplicacao_pct": null
+  },
+  "nao_verificado": [
+    "Maven/JUnit e Quarkus real: nada de Java da API foi alterado, só regras YAML e o arquivo de casos; build Docker não rodado. O harness scripts/testar-pacote.py roda sem --taint-intrafile (como na CI): os casos novos do L-017 só ficam vermelhos com a flag, então foram conferidos à parte com 'opengrep test --taint-intrafile' (Opengrep 1.30.0 fixado, no lugar do Semgrep; testar-pacote.py foi usado com um wrapper que remove --metrics=off). Duplicação (jscpd) não medida (sem Node/jscpd aqui): duplicacao_pct = null. Medidas do Benchmark feitas localmente com Opengrep 1.30.0 + --taint-intrafile sobre BenchmarkJava (clone raso atual), mesmos pacotes da CI (core-security, core-persistencia, core-spring, core-quality); o 'antes' é a main 4d59f95 medida pelo mesmo procedimento, não a CI. Trustbound: os 3 falsos positivos novos do treino (00099, 00758, 00835) são lista add/remove(0) com --taint-intrafile (escopo da L-005) e não foram tratados; a detecção (TP) de trustbound não caiu no treino nem na validação."
+  ],
+  "criada_em": "2026-12-06T07:05:25.389618+00:00"
+}

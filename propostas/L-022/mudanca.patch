@@ -1,0 +1,240 @@
+diff --git a/audit-api/src/main/java/com/sentinel/audit/analyzer/ArchitecturePolicyAnalyzer.java b/audit-api/src/main/java/com/sentinel/audit/analyzer/ArchitecturePolicyAnalyzer.java
+index 1e1ec69..52b1093 100644
+--- a/audit-api/src/main/java/com/sentinel/audit/analyzer/ArchitecturePolicyAnalyzer.java
++++ b/audit-api/src/main/java/com/sentinel/audit/analyzer/ArchitecturePolicyAnalyzer.java
+@@ -103,6 +103,9 @@ public class ArchitecturePolicyAnalyzer implements CodeAnalyzer {
+         }
+         boolean needContent = !pol.layers().isEmpty() || !pol.conventions().isEmpty() || !pol.modules().isEmpty();
+         ModuleChecks modules = new ModuleChecks(pol.modules());
++        if (layersConfigured(c)) {
++            c.projectRoots = ProjectRoots.of(root, files);
++        }
+         if (needContent) {
+             for (Path f : files) {
+                 if (out.size() >= MAX_FINDINGS) {
+@@ -154,7 +157,11 @@ public class ArchitecturePolicyAnalyzer implements CodeAnalyzer {
+     /** Só Java e TS/JS têm imports que as camadas conseguem ler, e só há o que julgar com camadas e regras definidas. */
+     private static boolean layersApply(String rel, boolean java, Compiled c) {
+         boolean ts = rel.matches(".*\\.(ts|tsx|js|jsx|mjs)$");
+-        return (java || ts) && !c.layers.isEmpty() && !(c.pol.forbid().isEmpty() && c.pol.allow().isEmpty());
++        return (java || ts) && layersConfigured(c);
++    }
++
++    private static boolean layersConfigured(Compiled c) {
++        return !c.layers.isEmpty() && !(c.pol.forbid().isEmpty() && c.pol.allow().isEmpty());
+     }
+ 
+     private static boolean isCommentLine(String stripped) {
+@@ -233,6 +240,9 @@ public class ArchitecturePolicyAnalyzer implements CodeAnalyzer {
+                 return l.name();
+             }
+         }
++        if (!ProjectRoots.owns(c.projectRoots, fqn)) {
++            return null;                                       // biblioteca (ex.: org.springframework.data.repository.*): não é camada do projeto
++        }
+         String asPath = fqn.replace('.', '/') + ".java";
+         for (Layer l : c.pol.layers()) {
+             if (ArchGlobs.matchesAny(c.pathMatchers.get(l.name()), asPath)) {
+@@ -346,6 +356,8 @@ public class ArchitecturePolicyAnalyzer implements CodeAnalyzer {
+         final Map<String, List<Pattern>> packagePatterns = new HashMap<>();
+         final Map<String, List<PathMatcher>> convFiles = new HashMap<>();
+         final Map<String, List<PathMatcher>> convExclude = new HashMap<>();
++        /** Raízes de pacote do projeto auditado (vazio: desconhecidas, todo import conta como do projeto). */
++        List<String> projectRoots = List.of();
+ 
+         Compiled(ArchitecturePolicy pol) {
+             this.pol = pol;
+@@ -394,4 +406,88 @@ public class ArchitecturePolicyAnalyzer implements CodeAnalyzer {
+             return out;
+         }
+     }
++
++    /**
++     * Separa código do projeto de biblioteca pelos pacotes que os fontes Java auditados declaram. Os globs de caminho das
++     * camadas ({@code **}{@code /repository/**}) descrevem pastas do projeto: um import só é convertido em caminho e
++     * comparado com eles quando o pacote importado mora numa raiz do projeto. Assim {@code org.springframework.data.repository.*}
++     * deixa de ser a camada repository, sem lista fixa de prefixos de biblioteca (que falharia com projetos que moram dentro
++     * do pacote do framework, como o spring-petclinic em {@code org.springframework.samples.petclinic}).
++     * <p>Raiz: os pacotes declarados são agrupados pelos dois primeiros segmentos ({@code br.com}, {@code org.springframework})
++     * e cada grupo vira o maior prefixo comum entre eles; um grupo de um pacote só vira o pacote pai, para que camadas
++     * irmãs sem fonte na árvore auditada continuem contando. Sem nenhum {@code package} declarado não há como separar:
++     * a lista fica vazia e vale o comportamento anterior.
++     */
++    static final class ProjectRoots {
++        private static final int MAX_HEADER_LINES = 300;
++
++        private ProjectRoots() { }
++
++        static List<String> of(Path root, List<Path> files) {
++            Set<String> pkgs = new java.util.TreeSet<>();
++            for (Path f : files) {
++                if (f.getFileName().toString().endsWith(".java")) {
++                    String pkg = packageOf(f);
++                    if (pkg != null) {
++                        pkgs.add(pkg);
++                    }
++                }
++            }
++            return fromPackages(pkgs);
++        }
++
++        static List<String> fromPackages(java.util.Collection<String> packages) {
++            Map<String, List<String[]>> groups = new java.util.TreeMap<>();
++            for (String p : new java.util.TreeSet<>(packages)) {
++                String[] seg = p.split("\\.");
++                String key = seg.length >= 2 ? seg[0] + "." + seg[1] : seg[0];
++                groups.computeIfAbsent(key, k -> new ArrayList<>()).add(seg);
++            }
++            List<String> roots = new ArrayList<>();
++            for (List<String[]> g : groups.values()) {
++                String[] first = g.get(0);
++                int common = first.length;
++                for (String[] seg : g) {
++                    int i = 0;
++                    while (i < common && i < seg.length && seg[i].equals(first[i])) {
++                        i++;
++                    }
++                    common = i;
++                }
++                if (g.size() == 1 && common > 1) {
++                    common--;                                   // um pacote só: a raiz é o pai (camadas irmãs contam)
++                }
++                roots.add(String.join(".", java.util.Arrays.copyOf(first, Math.max(1, common))));
++            }
++            return roots;
++        }
++
++        static boolean owns(List<String> roots, String fqn) {
++            if (roots.isEmpty()) {
++                return true;
++            }
++            for (String r : roots) {
++                if (fqn.equals(r) || fqn.startsWith(r + ".")) {
++                    return true;
++                }
++            }
++            return false;
++        }
++
++        private static String packageOf(Path file) {
++            try (java.io.BufferedReader in = Files.newBufferedReader(file, StandardCharsets.UTF_8)) {
++                String line;
++                int n = 0;
++                while ((line = in.readLine()) != null && n++ < MAX_HEADER_LINES) {
++                    Matcher m = PACKAGE_DECL.matcher(line);
++                    if (m.find()) {
++                        return m.group(1);
++                    }
++                }
++            } catch (IOException | RuntimeException e) {
++                return null;                                   // binário ou codificação inválida
++            }
++            return null;
++        }
++    }
+ }
+diff --git a/audit-api/src/test/java/com/sentinel/audit/analyzer/ArchitecturePolicyAnalyzerTest.java b/audit-api/src/test/java/com/sentinel/audit/analyzer/ArchitecturePolicyAnalyzerTest.java
+index f0fc98e..6fa8361 100644
+--- a/audit-api/src/test/java/com/sentinel/audit/analyzer/ArchitecturePolicyAnalyzerTest.java
++++ b/audit-api/src/test/java/com/sentinel/audit/analyzer/ArchitecturePolicyAnalyzerTest.java
+@@ -126,6 +126,100 @@ class ArchitecturePolicyAnalyzerTest {
+         assertEquals(Severity.MEDIUM, fs.get(0).getSeverity(), "sem severidade declarada: padrão do carregador");
+     }
+ 
++    // ------------------------------------------------------------ L-022: biblioteca não é camada do projeto
++
++    private static List<String> camadas(Path proj) {
++        RulePack arq = PackLoader.load(com.sentinel.audit.pack.TestPacks.builtinRoot().resolve("core-architecture"));
++        return analyze(proj, AuditPolicy.defaults(List.of(arq))).stream()
++                .filter(f -> f.getRuleId().startsWith("sentinel-arch-layer-"))
++                .map(f -> f.getRuleId() + "@" + f.getFilePath() + ":" + f.getLineNumber()).sorted().toList();
++    }
++
++    @Test
++    void importDeBibliotecaComPastaRepositoryNaoViraCamadaDoProjeto() throws IOException {
++        // org.springframework.data.repository.* casaria com o glob **/repository/** se fosse lido como caminho do projeto
++        Path proj = project(
++                "src/main/java/br/com/acme/pedidos/resource/PedidoResource.java",
++                "package br.com.acme.pedidos.resource;\nimport org.springframework.data.repository.CrudRepository;\n"
++                        + "import org.springframework.data.repository.*;\nimport static org.springframework.data.repository.query.Param.X;\n"
++                        + "import jakarta.data.repository.Repository;\nimport br.com.acme.pedidos.service.PedidoService;\n"
++                        + "@RolesAllowed(\"x\") class PedidoResource {}\n",
++                "src/main/java/br/com/acme/pedidos/service/PedidoService.java",
++                "package br.com.acme.pedidos.service;\nimport br.com.acme.pedidos.repository.PedidoRepository;\nclass PedidoService {}\n",
++                "src/main/java/br/com/acme/pedidos/repository/PedidoRepository.java",
++                "package br.com.acme.pedidos.repository;\nimport org.springframework.data.repository.CrudRepository;\n"
++                        + "interface PedidoRepository extends CrudRepository<Object, Long> {}\n");
++
++        assertEquals(List.of(), camadas(proj));
++    }
++
++    @Test
++    void importDeCamadaDoProjetoContinuaViolandoMesmoComImportDeBibliotecaAoLado() throws IOException {
++        Path proj = project(
++                "src/main/java/br/com/acme/pedidos/resource/PedidoResource.java",
++                "package br.com.acme.pedidos.resource;\nimport org.springframework.data.repository.CrudRepository;\n"
++                        + "import br.com.acme.pedidos.repository.PedidoRepository;\n@RolesAllowed(\"x\") class PedidoResource {}\n",
++                "src/main/java/br/com/acme/pedidos/repository/PedidoRepository.java",
++                "package br.com.acme.pedidos.repository;\ninterface PedidoRepository {}\n");
++
++        assertEquals(List.of("sentinel-arch-layer-resource-repository@src/main/java/br/com/acme/pedidos/resource/PedidoResource.java:3"),
++                camadas(proj));
++    }
++
++    @Test
++    void camadaDoProjetoSemFonteNaPastaAuditadaAindaContaPelaRaizDoProjeto() throws IOException {
++        // auditoria parcial: o repositório não está na árvore, mas o pacote é da mesma raiz do projeto (br.com.acme.pedidos)
++        Path proj = project(
++                "src/main/java/br/com/acme/pedidos/resource/PedidoResource.java",
++                "package br.com.acme.pedidos.resource;\nimport br.com.acme.pedidos.repository.PedidoRepository;\n@RolesAllowed(\"x\") class PedidoResource {}\n",
++                "src/main/java/br/com/acme/pedidos/service/PedidoService.java", "package br.com.acme.pedidos.service;\nclass PedidoService {}\n");
++
++        assertEquals(List.of("sentinel-arch-layer-resource-repository@src/main/java/br/com/acme/pedidos/resource/PedidoResource.java:2"),
++                camadas(proj));
++    }
++
++    @Test
++    void projetoDentroDoPacoteDoFrameworkSeparaOProjetoDaBiblioteca() throws IOException {
++        // estilo spring-petclinic: o projeto mora em org.springframework.samples.petclinic; uma lista fixa de prefixos
++        // de biblioteca (org.springframework.) esconderia a violação real, e a raiz do projeto não esconde
++        Path proj = project(
++                "src/main/java/org/springframework/samples/petclinic/controller/OwnerController.java",
++                "package org.springframework.samples.petclinic.controller;\nimport org.springframework.data.repository.Repository;\n"
++                        + "import org.springframework.samples.petclinic.repository.OwnerRepository;\nclass OwnerController {}\n",
++                "src/main/java/org/springframework/samples/petclinic/repository/OwnerRepository.java",
++                "package org.springframework.samples.petclinic.repository;\nimport org.springframework.data.repository.Repository;\n"
++                        + "interface OwnerRepository extends Repository<Object, Integer> {}\n",
++                "src/main/java/org/springframework/samples/petclinic/model/Owner.java",
++                "package org.springframework.samples.petclinic.model;\nclass Owner {}\n");
++
++        assertEquals(List.of("sentinel-arch-layer-resource-repository@src/main/java/org/springframework/samples/petclinic/controller/OwnerController.java:3"),
++                camadas(proj));
++    }
++
++    @Test
++    void raizesDoProjetoVemDosPacotesDeclarados() {
++        List<String> roots = ArchitecturePolicyAnalyzer.ProjectRoots.fromPackages(List.of(
++                "org.springframework.samples.petclinic.owner", "org.springframework.samples.petclinic.vet",
++                "br.com.acme.pedidos.resource", "app", "com.exemplo.api.service"));
++
++        assertEquals(List.of("app", "br.com.acme.pedidos", "com.exemplo.api", "org.springframework.samples.petclinic"), roots);
++        assertTrue(ArchitecturePolicyAnalyzer.ProjectRoots.owns(roots, "br.com.acme.pedidos.repository.PedidoRepository"));
++        assertTrue(ArchitecturePolicyAnalyzer.ProjectRoots.owns(roots, "app"));
++        assertFalse(ArchitecturePolicyAnalyzer.ProjectRoots.owns(roots, "org.springframework.data.repository.CrudRepository"));
++        assertFalse(ArchitecturePolicyAnalyzer.ProjectRoots.owns(roots, "br.com.acme.pedidosx.repository.X"), "prefixo só conta em fronteira de pacote");
++        assertFalse(ArchitecturePolicyAnalyzer.ProjectRoots.owns(roots, "jakarta.data.repository.Repository"));
++        assertTrue(ArchitecturePolicyAnalyzer.ProjectRoots.owns(List.of(), "org.springframework.data.repository.CrudRepository"),
++                "sem pacotes declarados, tudo conta como do projeto (comportamento anterior)");
++    }
++
++    @Test
++    void semPacoteDeclaradoMantemAClassificacaoPorCaminho() throws IOException {
++        // sem 'package' nos fontes não há como separar projeto de biblioteca: fica o comportamento anterior
++        Path proj = project("a/resource/X.java", "import a.repository.Y;\n@RolesAllowed(\"x\") class X {}\n");
++
++        assertEquals(List.of("sentinel-arch-layer-resource-repository@a/resource/X.java:1"), camadas(proj));
++    }
++
+     @Test
+     void modoEstritoSoAceitaDependenciasListadasEmAllow() throws IOException {
+         String yaml = """

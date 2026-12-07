@@ -1,0 +1,47 @@
+{
+  "lacuna": "L-028",
+  "titulo": "Operação: GET /api/v1/health/ready devolve 200 só com o banco acessível (503 com {status:DOWN,checks:{...}} caso contrário) e a versão sai de uma propriedade em vez de 1.0.0 fixo; a readinessProbe do chart Helm aponta para essa rota. Pronto quando houver teste unitário com banco indisponível (503) e o teste do chart cobrir o novo path",
+  "area": "integracao-operacao",
+  "agente": "trabalhador-integracao-operacao-2",
+  "onda": 3,
+  "base": "c1ee9555cd0dc6dbd144a267729ac1cb99cfa677",
+  "versao": "5e4b3b939bd3",
+  "arquivos": [
+    "audit-api/src/main/java/com/sentinel/audit/resource/DataSourceDatabaseProbe.java",
+    "audit-api/src/main/java/com/sentinel/audit/resource/DatabaseProbe.java",
+    "audit-api/src/main/java/com/sentinel/audit/resource/HealthResource.java",
+    "audit-api/src/test/java/com/sentinel/audit/resource/HealthResourceTest.java",
+    "deploy/helm/sentinel/values.yaml",
+    "deploy/helm/testes/test_chart_helm.py"
+  ],
+  "testes": [
+    {
+      "comando": "bash ../L-028-harness/rodar.sh",
+      "passou": true,
+      "codigo_saida": 0,
+      "saida_final": "ok      healthContinuaUpSemConsultarOBancoEComVersaoConfigurada\nok      readyDevolve200ComBancoDisponivel\nok      readyDevolve503ComBancoIndisponivel\nok      readyNaoVazaMensagemDeExcecaoNemStringDeConexao\nok      readyTrataRuntimeExceptionDaSondaComo503\nPASSOU: 5 ok, 0 falha(s)\nPicked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Djavax.net.ssl.trustStoreType=JKS -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=37263 -Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local -Djdk.http.auth.tunneling.disabledSchemes= -Djdk.http.auth.proxying.disabledSchemes=\nPicked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock\nPicked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Djavax.net.ssl.trustStoreType=JKS -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=37263 -Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local -Djdk.http.auth.tunneling.disabledSchemes= -Djdk.http.auth.proxying.disabledSchemes=\nPicked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock"
+    },
+    {
+      "comando": "python3 -m unittest discover -s deploy/helm/testes -t deploy/helm/testes",
+      "passou": true,
+      "codigo_saida": 0,
+      "saida_final": "sssssssssss.......\n----------------------------------------------------------------------\nRan 18 tests in 0.039s\n\nOK (skipped=11)"
+    }
+  ],
+  "metricas_antes": {
+    "recall_validacao": null,
+    "falso_positivo": null,
+    "regras_sem_teste": null,
+    "duplicacao_pct": null
+  },
+  "metricas_depois": {
+    "recall_validacao": null,
+    "falso_positivo": null,
+    "regras_sem_teste": null,
+    "duplicacao_pct": null
+  },
+  "nao_verificado": [
+    "Maven/JUnit/Quarkus reais nao rodam aqui (teste compilado e executado por javac com stubs); injecao CDI do DataSource (javax.sql.DataSource do Agroal) e do ConfigProperty sentinel.version nao verificadas em runtime; helm ausente: testes de renderizacao do chart ficaram skipped, so o values.yaml foi conferido; build Docker e cluster nao testados; sentinel.version nao foi acrescentada ao application.properties (usa o padrao 1.0.0 da anotacao, sobrescrevivel por env SENTINEL_VERSION)"
+  ],
+  "criada_em": "2026-12-06T07:51:01.558457+00:00"
+}

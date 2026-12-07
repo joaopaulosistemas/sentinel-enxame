@@ -1,0 +1,12 @@
+{
+  "lacuna": "L-015",
+  "versao": "e37ba78b5b06",
+  "parecer": "ok",
+  "motivo": "",
+  "vetos": [],
+  "checagens": [
+    "métricas sem número: duplicacao_pct",
+    "o trabalhador declarou 5 ponto(s) não verificado(s)"
+  ],
+  "em": "2026-12-04T18:25:13.345938+00:00"
+}

@@ -1,0 +1,42 @@
+{
+  "melhorias": [
+    {
+      "id": "M-001",
+      "tipo": "licao",
+      "chave": "ci-reprova",
+      "titulo": "A CI do PR reprova o que passou nos portões",
+      "evidencia": "3 aprovadas voltaram porque a CI do PR reprovou.",
+      "alvo": "docs/licoes-aprendidas.md",
+      "atual": null,
+      "proposto": null,
+      "texto": "A CI real reprova o que o harness local aprova. Declare em `--nao-verificado` o que só a CI do Sentinel prova (Maven, Playwright, build) e prefira reproduzir o comando exato do workflow na cópia.",
+      "metrica": "nao_vale_pct",
+      "status": "proposta",
+      "criada_em": "2026-12-07T16:42:34.450014+00:00",
+      "decidida_em": null,
+      "motivo": "",
+      "onda_aplicada": null,
+      "valor_antes": null,
+      "efeito": ""
+    },
+    {
+      "id": "M-002",
+      "tipo": "licao",
+      "chave": "metricas-ausentes",
+      "titulo": "Métricas que quase nunca são medidas",
+      "evidencia": "Sem número na maioria das 43 propostas: duplicacao_pct (36 de 43), recall_validacao_depois (35 de 43), falso_positivo_depois (35 de 43), recall_validacao_antes (33 de 43), falso_positivo_antes (33 de 43).",
+      "alvo": "docs/licoes-aprendidas.md",
+      "atual": null,
+      "proposto": null,
+      "texto": "Estas métricas ficam sem número na maioria das propostas: duplicacao_pct, falso_positivo_antes, falso_positivo_depois, recall_validacao_antes, recall_validacao_depois. Ou o trabalhador passa a medi-las (`--metricas-antes/--metricas-depois`), ou a Cabeça deixa de contar com elas como critério e a CI do PR (job `metricas-enxame`) vira a medida de verdade.",
+      "metrica": null,
+      "status": "proposta",
+      "criada_em": "2026-12-07T16:42:34.450014+00:00",
+      "decidida_em": null,
+      "motivo": "",
+      "onda_aplicada": null,
+      "valor_antes": null,
+      "efeito": ""
+    }
+  ]
+}

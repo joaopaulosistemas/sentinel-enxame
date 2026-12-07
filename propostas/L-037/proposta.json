@@ -1,0 +1,37 @@
+{
+  "lacuna": "L-037",
+  "titulo": "SarifAnalyzer ignorar resultados que não são falha: kind diferente de fail (pass, notApplicable, informational, open, review) e baselineState absent, e só honrar suppressions com status accepted ou ausente; teste unitário prova que cada caso deixa de virar finding. Cuidado com o teste existente securitySeverityTemPrioridadeSobreONivel (level none vira INFO)",
+  "area": "profundidade",
+  "agente": "trabalhador-profundidade-2",
+  "onda": 3,
+  "base": "c1ee9555cd0dc6dbd144a267729ac1cb99cfa677",
+  "versao": "36e07888682e",
+  "arquivos": [
+    "audit-api/src/main/java/com/sentinel/audit/analyzer/SarifAnalyzer.java",
+    "audit-api/src/test/java/com/sentinel/audit/analyzer/SarifAnalyzerTest.java"
+  ],
+  "testes": [
+    {
+      "comando": "sh /home/claude/sentinel-enxame/trabalho/L-036-harness/rodar.sh /home/claude/sentinel-enxame/trabalho/L-037",
+      "passou": true,
+      "codigo_saida": 0,
+      "saida_final": "Picked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Djavax.net.ssl.trustStoreType=JKS -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=37263 -Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local -Djdk.http.auth.tunneling.disabledSchemes= -Djdk.http.auth.proxying.disabledSchemes=\nPicked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock\nOK    SarifAnalyzerTest.leOSarifRealDoSemgrep\nOK    SarifAnalyzerTest.leOSarifRealDoJoernComOCaminhoEntreArquivos\nOK    SarifAnalyzerTest.severidadeVemDoMapaDoPacoteDepoisDoNivelDaRegra\nOK    SarifAnalyzerTest.securitySeverityTemPrioridadeSobreONivel\nOK    SarifAnalyzerTest.caminhosEmFormatoDeUriViramRelativosAoProjeto\nOK    SarifAnalyzerTest.ignoraSuprimidosSemIdEJsonInvalido\nOK    SarifAnalyzerTest.limitaOTotalDeResultadosPorFerramenta\nOK    SarifAnalyzerTest.resultadoSemKindContaComoFalha\nOK    SarifAnalyzerTest.kindDiferenteDeFailNaoViraFinding\nOK    SarifAnalyzerTest.levelNoneSemKindContinuaViraInfo\nOK    SarifAnalyzerTest.baselineStateAbsentNaoViraFinding\nOK    SarifAnalyzerTest.suppressionsSoSuprimeQuandoAceitaOuSemStatus\nOK    SarifAnalyzerTest.umaSupressaoAceitaBastaMesmoComOutraRejeitada\nOK    SarifAnalyzerTest.modoInputLeArquivosDoProjetoEIgnoraPastasIgnoradas\nOK    SarifAnalyzerTest.semPoliticaOuSemFerramentasNaoFazNada\nOK    SarifAnalyzerTest.arquivoSarifQuebradoNaoDerrubaAsOutrasFontes\nOK    SarifAnalyzerTest.modoCommandSoRodaComAutorizacaoEExecutaSemShell\nOK    SarifAnalyzerTest.oResumoDizQuaisFerramentasRodaramEQuaisFicaramDeFora\nOK    SarifAnalyzerTest.oJoernTemFraseProprianoResumo\nOK    SarifAnalyzerTest.semOPacoteDeFerramentasOJoernAparecePorDesligado\nOK    SarifAnalyzerTest.semFerramentaDeComandoNaoHaResumo\nOK    SarifAnalyzerTest.executavelInexistenteOuQueNaoGeraArquivoEIgnorado\nOK    SarifAnalyzerTest.metacaracteresNoProjetoNaoViramComandos\nOK    SarifAnalyzerTest.modoStdoutCapturaOSarifImpressoPelaFerramenta\nOK    SarifAnalyzerTest.appliesToSoRodaQuandoOProjetoTemOTipoDeArquivo\nOK    SarifAnalyzerTest.filesViramArgumentosRelativosSemNomesQueSeriamOpcoes\nOK    SarifAnalyzerTest.globComDoisAsterisksNoMeioCasaZeroPastas\nOK    SarifAnalyzerTest.pacoteConfiavelRodaSemAllowToolsMasOutroNao\nOK    SarifAnalyzerTest.achadoDeQualidadeEmTesteDeIntegracaoOuPastaIgnoradaNaoEntra\nOK    SarifAnalyzerTest.achadoDeSegurancaEmTesteContinua\nOK    SarifAnalyzerTest.ferramentaDeLadoDesligadoNaoRodaEOResumoDizPorque\nOK    SarifAnalyzerTest.ferramentaComumRodaComQualquerLadoDesligado\n32 passaram, 0 falharam, 0 pulados\nPicked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Djavax.net.ssl.trustStoreType=JKS -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=37263 -Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local -Djdk.http.auth.tunneling.disabledSchemes= -Djdk.http.auth.proxying.disabledSchemes=\nPicked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock"
+    }
+  ],
+  "metricas_antes": {
+    "recall_validacao": null,
+    "falso_positivo": null,
+    "regras_sem_teste": null,
+    "duplicacao_pct": null
+  },
+  "metricas_depois": {
+    "recall_validacao": null,
+    "falso_positivo": null,
+    "regras_sem_teste": null,
+    "duplicacao_pct": null
+  },
+  "nao_verificado": [
+    "Maven/JUnit/Quarkus reais não rodam aqui: testes executados em harness javac com stubs (Jackson 3 adaptado sobre Jackson 2), compilando o SarifAnalyzer real. Não medidos recall/falso positivo (sem Semgrep/benchmark). Comportamento de asString(default) do Jackson 3 real em nó ausente verificado só via stub."
+  ],
+  "criada_em": "2026-12-06T07:54:36.321951+00:00"
+}

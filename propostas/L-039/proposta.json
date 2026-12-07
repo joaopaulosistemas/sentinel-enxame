@@ -1,0 +1,48 @@
+{
+  "lacuna": "L-039",
+  "titulo": "ClaudePage.tsx: o TabBar não tem aria-controls, tabIndex roving nem teclado (setas/Home/End); aplicar o mesmo padrão ARIA de tabs da L-030, reutilizando abaTabId/abaPanelId/nextAba se couber. Pronto quando um teste Vitest cobrir foco, setas e atributos",
+  "area": "arquitetura-dashboard",
+  "agente": "trabalhador-arquitetura-dashboard-2",
+  "onda": 4,
+  "base": "fa81b5e2f8ce8e6ef9082fb5b14c4ad6da2d0b30",
+  "versao": "9d2a2af178cc",
+  "arquivos": [
+    "audit-dashboard/src/pages/Claude/ClaudePage.test.tsx",
+    "audit-dashboard/src/pages/Claude/ClaudePage.tsx"
+  ],
+  "testes": [
+    {
+      "comando": "sh -c 'cd /home/claude/sentinel-enxame/trabalho/L-039/audit-dashboard && npx vitest run'",
+      "passou": true,
+      "codigo_saida": 0,
+      "saida_final": "\n RUN  v5.1.2 /home/claude/sentinel-enxame/trabalho/L-039/audit-dashboard\n\n\n Test Files  85 passed (85)\n      Tests  571 passed (571)\n   Start at  19:50:44\n   Duration  68.59s (environment 42%, tests 28%, import 18%, setup 10%, transform 1%)\n\nEnvironment  jsdom was created 85 times · 26.02s total, 42% of tracked time\n             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)\n             learn more: https://vitest.dev/guide/improving-performance#test-environments\n\n(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:\n  - ESM syntax in a file loaded as CommonJS (vite.config.ts:1:1). Use a `.mjs` extension or set `\"type\": \"module\"` in the closest package.json\nSet `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.\nNot implemented: HTMLCanvasElement's getContext() method: without installing the @napi-rs/canvas npm package\nNot implemented: HTMLCanvasElement's getContext() method: without installing the @napi-rs/canvas npm package\nNot implemented: HTMLCanvasElement's getContext() method: without installing the @napi-rs/canvas npm package"
+    },
+    {
+      "comando": "sh -c 'cd /home/claude/sentinel-enxame/trabalho/L-039/audit-dashboard && npx tsc --noEmit -p .'",
+      "passou": true,
+      "codigo_saida": 0,
+      "saida_final": ""
+    }
+  ],
+  "metricas_antes": {
+    "recall_validacao": null,
+    "falso_positivo": null,
+    "regras_sem_teste": null,
+    "duplicacao_pct": null
+  },
+  "metricas_depois": {
+    "recall_validacao": null,
+    "falso_positivo": null,
+    "regras_sem_teste": null,
+    "duplicacao_pct": null
+  },
+  "nao_verificado": [
+    "Navegador real e leitor de tela nao testados (so jsdom/Testing Library); build de producao (vite build) nao rodado; metricas de regras nao se aplicam (sem Semgrep)."
+  ],
+  "excecoes": {},
+  "prova_vermelha": true,
+  "prova_vermelha_comandos": [
+    "sh /home/claude/sentinel-enxame/trabalho/L-039-sem-mudanca.sh"
+  ],
+  "criada_em": "2026-12-06T22:50:41.941533+00:00"
+}

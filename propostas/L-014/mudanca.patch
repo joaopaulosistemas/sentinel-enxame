@@ -1,0 +1,474 @@
+diff --git a/audit-api/src/main/java/com/sentinel/audit/analyzer/ModuleChecks.java b/audit-api/src/main/java/com/sentinel/audit/analyzer/ModuleChecks.java
+index 81bd165..578c9b7 100644
+--- a/audit-api/src/main/java/com/sentinel/audit/analyzer/ModuleChecks.java
++++ b/audit-api/src/main/java/com/sentinel/audit/analyzer/ModuleChecks.java
+@@ -152,13 +152,22 @@ final class ModuleChecks {
+         }
+     }
+ 
++    /**
++     * Id do achado: {@code sentinel-arch-module-<verificação>-<id da regra de módulo>}. O id da regra entra no id do
++     * achado para que cada pacote dê a própria orientação de correção (o catálogo de remediação é global e casa pelo id):
++     * sem ele, o ciclo entre escopos do Nx e o ciclo entre módulos Java tinham o mesmo id e um pacote sobrescrevia o outro.
++     */
++    static String ruleId(String check, ModuleRule r) {
++        return "sentinel-arch-module-" + check + "-" + r.id();
++    }
++
+     private static void internalAccess(ModuleRule r, List<Edge> es, AuditRun run, List<Finding> out) {
+         for (Edge e : es) {
+             if (e.subpackage() == null || (!r.isPath() && r.publicApi().contains(e.subpackage()))) {
+                 continue;
+             }
+             out.add(ArchitecturePolicyAnalyzer.archFinding(run, new ArchPlace(e.file(), e.line(), e.snippet()), new ArchRule(
+-                    "sentinel-arch-module-internal", r.severity(), Category.ARCHITECTURE,
++                    ruleId("internal", r), r.severity(), Category.ARCHITECTURE,
+                     "Módulo '" + e.from() + "' usa o interior do módulo '" + e.to() + "'",
+                     r.message() != null ? r.message() : r.isPath()
+                             ? "Importe '" + e.to() + "' pelo index (API pública), não por '" + e.subpackage() + "'."
+@@ -170,7 +179,7 @@ final class ModuleChecks {
+     private static void crossImports(ModuleRule r, List<Edge> es, AuditRun run, List<Finding> out) {
+         for (Edge e : es) {
+             out.add(ArchitecturePolicyAnalyzer.archFinding(run, new ArchPlace(e.file(), e.line(), e.snippet()), new ArchRule(
+-                    "sentinel-arch-module-cross", r.severity(), Category.ARCHITECTURE,
++                    ruleId("cross", r), r.severity(), Category.ARCHITECTURE,
+                     "Fatia '" + e.from() + "' importa a fatia irmã '" + e.to() + "'",
+                     r.message() != null ? r.message() : "Fatias do mesmo nível não devem se importar. Suba o código compartilhado para uma camada abaixo ou componha as duas em uma camada acima.")));
+         }
+@@ -192,7 +201,7 @@ final class ModuleChecks {
+                     .orElseThrow();
+             String names = String.join(" -> ", new TreeSet<>(group)) + " -> ...";
+             out.add(ArchitecturePolicyAnalyzer.archFinding(run, new ArchPlace(first.file(), first.line(), first.snippet()), new ArchRule(
+-                    "sentinel-arch-module-cycle", r.severity(), Category.ARCHITECTURE,
++                    ruleId("cycle", r), r.severity(), Category.ARCHITECTURE,
+                     "Dependência circular entre módulos: " + String.join(", ", new TreeSet<>(group)),
+                     r.message() != null ? r.message() : "Os módulos dependem uns dos outros em círculo (" + names
+                             + "). Quebre o ciclo com um evento, uma interface no módulo dono ou movendo o código comum.")));
+diff --git a/audit-api/src/test/java/com/sentinel/audit/analyzer/ArchitecturePolicyAnalyzerTest.java b/audit-api/src/test/java/com/sentinel/audit/analyzer/ArchitecturePolicyAnalyzerTest.java
+index f0fc98e..5f6eba5 100644
+--- a/audit-api/src/test/java/com/sentinel/audit/analyzer/ArchitecturePolicyAnalyzerTest.java
++++ b/audit-api/src/test/java/com/sentinel/audit/analyzer/ArchitecturePolicyAnalyzerTest.java
+@@ -276,7 +276,7 @@ class ArchitecturePolicyAnalyzerTest {
+         List<Finding> fs = analyze(proj, policy(MODULES));
+ 
+         assertEquals(1, fs.size(), rules(fs).toString());
+-        assertEquals("sentinel-arch-module-cycle", fs.get(0).getRuleId());
++        assertEquals("sentinel-arch-module-cycle-modulos", fs.get(0).getRuleId());
+         assertEquals(Severity.HIGH, fs.get(0).getSeverity());
+         assertTrue(fs.get(0).getDescription().contains("cliente") && fs.get(0).getDescription().contains("pedido"));
+         assertFalse(fs.get(0).getDescription().contains("relatorio"));
+@@ -291,7 +291,7 @@ class ArchitecturePolicyAnalyzerTest {
+ 
+         List<Finding> fs = analyze(proj, policy(MODULES));
+ 
+-        assertEquals(List.of("sentinel-arch-module-internal@src/com/acme/pedido/P.java:2"), rules(fs));
++        assertEquals(List.of("sentinel-arch-module-internal-modulos@src/com/acme/pedido/P.java:2"), rules(fs));
+         assertEquals("import com.acme.cliente.internal.Repo;", fs.get(0).getCodeSnippet());
+     }
+ 
+@@ -424,7 +424,7 @@ class ArchitecturePolicyAnalyzerTest {
+ 
+         List<String> ids = ruleIds(analyze(proj, AuditPolicy.defaults(List.of(pack))));
+ 
+-        assertEquals(List.of("sentinel-arch-module-cycle", "sentinel-arch-module-internal"), ids);
++        assertEquals(List.of("sentinel-arch-module-cycle-modulos", "sentinel-arch-module-internal-modulos"), ids);
+     }
+ 
+     private static final String TS_MODULES = """
+@@ -443,9 +443,9 @@ class ArchitecturePolicyAnalyzerTest {
+         List<Finding> fs = analyze(proj, policy(TS_MODULES));
+ 
+         assertEquals(List.of(
+-                "sentinel-arch-module-cross@src/features/carrinho/ui/Carrinho.tsx:1",
+-                "sentinel-arch-module-cross@src/features/login/ui/Login.tsx:1",
+-                "sentinel-arch-module-cycle@src/features/carrinho/ui/Carrinho.tsx:1"), rules(fs).stream().filter(x -> !x.contains("internal")).toList());
++                "sentinel-arch-module-cross-fatias@src/features/carrinho/ui/Carrinho.tsx:1",
++                "sentinel-arch-module-cross-fatias@src/features/login/ui/Login.tsx:1",
++                "sentinel-arch-module-cycle-fatias@src/features/carrinho/ui/Carrinho.tsx:1"), rules(fs).stream().filter(x -> !x.contains("internal")).toList());
+     }
+ 
+     @Test
+@@ -471,7 +471,7 @@ class ArchitecturePolicyAnalyzerTest {
+                 "src/features/login/index.ts", "import { c } from '@/features/carrinho';\nexport const l = 1;\n",
+                 "src/features/carrinho/index.ts", "export const c = 1;\n");
+ 
+-        assertEquals(List.of("sentinel-arch-module-cross"), ruleIds(analyze(proj, builtin("arq-frontend-fsd"))));
++        assertEquals(List.of("sentinel-arch-module-cross-fatias-features"), ruleIds(analyze(proj, builtin("arq-frontend-fsd"))));
+     }
+ 
+     @Test
+@@ -486,7 +486,7 @@ class ArchitecturePolicyAnalyzerTest {
+         List<String> ids = ruleIds(analyze(proj, builtin("arq-angular-nx")));
+ 
+         assertEquals(List.of("sentinel-arch-conv-componente-standalone", "sentinel-arch-conv-ui-sem-acesso-a-dados",
+-                "sentinel-arch-layer-nx-ui-nx-feature", "sentinel-arch-layer-nx-util-nx-app", "sentinel-arch-module-cycle"), ids);
++                "sentinel-arch-layer-nx-ui-nx-feature", "sentinel-arch-layer-nx-util-nx-app", "sentinel-arch-module-cycle-escopos"), ids);
+     }
+ 
+     @Test
+@@ -510,6 +510,47 @@ class ArchitecturePolicyAnalyzerTest {
+         assertEquals(List.of(), rules(analyze(proj, builtin("arq-hexagonal"))));
+     }
+ 
++    /** Resumo da orientação que o catálogo global (todos os pacotes embutidos) dá a cada achado. */
++    private static List<String> orientacoes(List<Finding> fs) {
++        com.sentinel.audit.pack.TestPacks.registry();
++        return fs.stream().map(f -> {
++            com.sentinel.audit.pack.RemediationDto r = com.sentinel.audit.pack.RemediationCatalog.forFinding(f);
++            return f.getRuleId() + " => " + (r == null ? null : r.summary());
++        }).toList();
++    }
++
++    @Test
++    void achadosDeModuloRecebemAOrientacaoDoProprioPacoteComTodosOsPacotesCarregados() throws IOException {
++        // Antes, o ciclo do Nx e o do monólito tinham o mesmo id e a mesma chave: valia a orientação do último pacote
++        // carregado (Spring Modulith para o Nx) e a orientação Java de 'internal' caía nas fatias do FSD.
++        Path nx = project(
++                "libs/loja/feature-carrinho/src/c.ts", "import { x } from '@org/estoque/feature-itens';\n",
++                "libs/estoque/feature-itens/src/d.ts", "import { y } from '@org/loja/feature-carrinho';\n");
++        assertEquals(List.of("sentinel-arch-module-cycle-escopos"), ruleIds(analyze(nx, builtin("arq-angular-nx"))));
++        String cicloNx = orientacoes(analyze(nx, builtin("arq-angular-nx"))).get(0);
++        assertTrue(cicloNx.contains("escopo") && !cicloNx.contains("evento em vez de chamar o outro módulo"), cicloNx);
++
++        Path java = project(
++                "a/A.java", "package com.example.a;\nimport com.example.b.internal.X;\nclass A {}\n",
++                "b/B.java", "package com.example.b;\nimport com.example.a.api.Y;\nclass B {}\n");
++        List<String> mono = orientacoes(analyze(java, AuditPolicy.defaults(List.of(
++                PackLoader.load(com.sentinel.audit.pack.TestPacks.builtinRoot().resolve("arq-monolito-modular")))))).stream().sorted().toList();
++        assertEquals(2, mono.size(), mono.toString());
++        assertTrue(mono.get(0).startsWith("sentinel-arch-module-cycle-modulos => Quebre o ciclo: publique um evento"), mono.toString());
++        assertTrue(mono.get(1).startsWith("sentinel-arch-module-internal-modulos => Use só a API pública do módulo (pacote api/spi/event"), mono.toString());
++
++        Path fsd = project(
++                "src/features/login/index.ts", "import { C } from '@/features/carrinho/ui/Carrinho';\nexport const l = 1;\n",
++                "src/features/carrinho/index.ts", "export const c = 1;\n");
++        List<Finding> fs = analyze(fsd, builtin("arq-frontend-fsd")).stream()
++                .filter(f -> f.getRuleId().startsWith("sentinel-arch-module-")).toList();
++        assertEquals(List.of("sentinel-arch-module-cross-fatias-features", "sentinel-arch-module-internal-fatias-features"), ruleIds(fs));
++        for (String o : orientacoes(fs)) {
++            assertTrue(o.contains("Feature-Sliced") || o.contains("index.ts"), o);
++            assertFalse(o.contains("api/spi/event"), "orientação Java do monólito caiu na fatia do FSD: " + o);
++        }
++    }
++
+     @Test
+     void pacoteFsdFuncionaEmSubprojetoDeUmMonorepo() throws IOException {
+         Path proj = project(
+diff --git a/audit-api/src/test/java/com/sentinel/audit/pack/ArchitectureRemediationKeysTest.java b/audit-api/src/test/java/com/sentinel/audit/pack/ArchitectureRemediationKeysTest.java
+new file mode 100644
+index 0000000..0892ab8
+--- /dev/null
++++ b/audit-api/src/test/java/com/sentinel/audit/pack/ArchitectureRemediationKeysTest.java
+@@ -0,0 +1,150 @@
++package com.sentinel.audit.pack;
++
++import com.sentinel.audit.model.Finding;
++import org.junit.jupiter.api.Test;
++
++import java.util.ArrayList;
++import java.util.LinkedHashMap;
++import java.util.LinkedHashSet;
++import java.util.List;
++import java.util.Map;
++import java.util.Set;
++import java.util.TreeMap;
++
++import static org.junit.jupiter.api.Assertions.*;
++
++/**
++ * O catálogo de remediação é global: a chave mais longa contida no id do achado vence e, em chave repetida, vence o
++ * pacote carregado por último. Estes testes garantem que nenhum pacote embutido repete chave de outro e que todo achado
++ * que um pacote de arquitetura pode gerar recebe a orientação do próprio pacote, mesmo com todos os pacotes carregados.
++ */
++class ArchitectureRemediationKeysTest {
++
++    private static List<RulePack> builtin() {
++        PackLoader.Discovery d = PackLoader.discover(TestPacks.builtinRoot());
++        assertEquals(Map.of(), d.rejected(), "pacotes embutidos rejeitados");
++        assertFalse(d.packs().isEmpty(), "nenhum pacote embutido em " + TestPacks.builtinRoot().toAbsolutePath());
++        return d.packs();
++    }
++
++    private static boolean isArchitecturePack(RulePack p) {
++        return p.id().startsWith("arq-") || p.id().equals("core-architecture");
++    }
++
++    /**
++     * Ids que a política do pacote pode gerar, no formato dos analisadores: camadas em ArchitecturePolicyAnalyzer,
++     * convenções em ArchConventions, módulos em ModuleChecks, arquivos obrigatórios em ArchRequiredFiles e bibliotecas
++     * em ComponentPolicyChecks.
++     */
++    static List<String> ruleIdsOf(ArchitecturePolicy pol) {
++        Set<String> ids = new LinkedHashSet<>();
++        pol.forbid().forEach(r -> ids.add("sentinel-arch-layer-" + r.from() + "-" + r.to()));
++        pol.conventions().forEach(c -> ids.add("sentinel-arch-conv-" + c.id()));
++        for (ArchitecturePolicy.ModuleRule m : pol.modules()) {
++            if (!m.publicApi().isEmpty()) {
++                ids.add("sentinel-arch-module-internal-" + m.id());
++            }
++            if (m.noCross()) {
++                ids.add("sentinel-arch-module-cross-" + m.id());
++            }
++            if (m.noCycles()) {
++                ids.add("sentinel-arch-module-cycle-" + m.id());
++            }
++        }
++        if (!pol.requiredFiles().isEmpty()) {
++            ids.add("sentinel-arch-required-file");
++        }
++        ArchitecturePolicy.Components c = pol.components();
++        if (!c.forbidden().isEmpty()) {
++            ids.add("sentinel-comp-forbidden");
++        }
++        if (!c.minVersion().isEmpty()) {
++            ids.add("sentinel-comp-min-version");
++        }
++        if (!c.required().isEmpty()) {
++            ids.add("sentinel-comp-required");
++        }
++        if (!c.approvedOnly().isEmpty()) {
++            ids.add("sentinel-comp-not-approved");
++        }
++        return List.copyOf(ids);
++    }
++
++    /** A regra do catálogo aplicada só às entradas do pacote: a chave mais longa contida no id. */
++    private static RemediationEntry bestOwn(RulePack p, String ruleId) {
++        RemediationEntry best = null;
++        for (RemediationEntry e : p.remediation()) {
++            if (ruleId.contains(e.key()) && (best == null || e.key().length() > best.key().length())) {
++                best = e;
++            }
++        }
++        return best;
++    }
++
++    private static Finding finding(String ruleId) {
++        Finding f = new Finding();
++        f.setRuleId(ruleId);
++        return f;
++    }
++
++    @Test
++    void nenhumaChaveDeRemediacaoSeRepeteEntrePacotes() {
++        Map<String, List<String>> donos = new TreeMap<>();
++        for (RulePack p : builtin()) {
++            for (String key : new LinkedHashSet<>(p.remediation().stream().map(RemediationEntry::key).toList())) {
++                donos.computeIfAbsent(key, k -> new ArrayList<>()).add(p.id());
++            }
++        }
++        Map<String, List<String>> repetidas = new LinkedHashMap<>();
++        donos.forEach((k, v) -> {
++            if (v.size() > 1) {
++                repetidas.put(k, v);
++            }
++        });
++        assertEquals(Map.of(), repetidas, "chave de remediação repetida entre pacotes (um sobrescreve o outro)");
++    }
++
++    @Test
++    void todoAchadoDePacoteDeArquiteturaRecebeAOrientacaoDoProprioPacote() {
++        List<RulePack> packs = builtin();
++        RemediationCatalog.install(packs.stream().flatMap(p -> p.remediation().stream()).toList());
++        try {
++            List<String> problemas = new ArrayList<>();
++            int conferidos = 0;
++            for (RulePack p : packs) {
++                if (!isArchitecturePack(p)) {
++                    continue;
++                }
++                for (String id : ruleIdsOf(p.architecture())) {
++                    conferidos++;
++                    RemediationEntry own = bestOwn(p, id);
++                    RemediationDto global = RemediationCatalog.forFinding(finding(id));
++                    if (own == null) {
++                        if (p.id().startsWith("arq-")) {
++                            problemas.add(p.id() + ": " + id + " sem orientação no próprio pacote");
++                        } else if (global != null) {
++                            problemas.add(p.id() + ": " + id + " recebe orientação de outro pacote");
++                        }
++                    } else if (global == null || !own.summary().equals(global.summary())) {
++                        problemas.add(p.id() + ": " + id + " recebe a orientação de outro pacote em vez de '" + own.key() + "'");
++                    }
++                }
++            }
++            assertTrue(conferidos >= 40, "esperava conferir os achados dos pacotes de arquitetura, conferiu " + conferidos);
++            assertEquals(List.of(), problemas);
++        } finally {
++            TestPacks.registry();               // devolve o catálogo global como os outros testes esperam
++        }
++    }
++
++    @Test
++    void idsDeModuloLevamOIdDaRegraDoPacote() {
++        Map<String, RulePack> byId = new LinkedHashMap<>();
++        builtin().forEach(p -> byId.put(p.id(), p));
++        assertEquals(List.of("sentinel-arch-module-internal-modulos", "sentinel-arch-module-cycle-modulos"),
++                ruleIdsOf(byId.get("arq-monolito-modular").architecture()));
++        assertTrue(ruleIdsOf(byId.get("arq-angular-nx").architecture()).contains("sentinel-arch-module-cycle-escopos"));
++        assertTrue(ruleIdsOf(byId.get("arq-frontend-fsd").architecture()).containsAll(List.of(
++                "sentinel-arch-module-internal-fatias-features", "sentinel-arch-module-cross-fatias-features")));
++    }
++}
+diff --git a/audit-rules/packs/arq-angular-nx/pack.yml b/audit-rules/packs/arq-angular-nx/pack.yml
+index 97a0402..7950bb2 100644
+--- a/audit-rules/packs/arq-angular-nx/pack.yml
++++ b/audit-rules/packs/arq-angular-nx/pack.yml
+@@ -1,6 +1,6 @@
+ id: arq-angular-nx
+ name: "Angular em bibliotecas (Nx: feature, ui, data-access, util) (exemplo)"
+-version: 1.0.0
++version: 1.0.1
+ description: "Tipos de biblioteca do Nx como camadas (app, feature, ui, data-access, util), componente de UI sem acesso a dados, sem ciclo entre escopos e componentes standalone. Troque o prefixo '@org' pelo do seu workspace."
+ author: Sentinel
+ languages: [typescript]
+diff --git a/audit-rules/packs/arq-angular-nx/remediation/remediation.yml b/audit-rules/packs/arq-angular-nx/remediation/remediation.yml
+index 2820465..c21ee1c 100644
+--- a/audit-rules/packs/arq-angular-nx/remediation/remediation.yml
++++ b/audit-rules/packs/arq-angular-nx/remediation/remediation.yml
+@@ -15,7 +15,13 @@
+   refs:
+     - "https://angular.dev/guide/components"
+ 
+-- key: "sentinel-arch-module-cycle"
+-  summary: "Quebre o ciclo entre escopos: extraia o que é comum para um escopo compartilhado ou comunique por evento."
++# O id do achado de ciclo termina com o id da regra em architecture.yml ("escopos"): a chave é só deste pacote e não
++# se confunde com o ciclo entre módulos Java do arq-monolito-modular (o catálogo de remediação é global).
++- key: "sentinel-arch-module-cycle-escopos"
++  summary: "Quebre o ciclo entre escopos: extraia o que os dois usam para uma biblioteca de um escopo compartilhado (ex.: libs/shared/util-*), ou faça um escopo só reagir ao outro por evento/estado em vez de importá-lo."
++  before: "// libs/loja/feature-carrinho importa @org/estoque/data-access-itens\n// libs/estoque/data-access-itens importa @org/loja/util-formato"
++  after: "// o formato vai para libs/shared/util-formato\n// loja e estoque importam só @org/shared/util-formato"
++  effort: M
++  regression-risk: MEDIUM
+   refs:
+     - "https://nx.dev/docs/features/enforce-module-boundaries"
+diff --git a/audit-rules/packs/arq-frontend-fsd/pack.yml b/audit-rules/packs/arq-frontend-fsd/pack.yml
+index 8a192b1..720f49e 100644
+--- a/audit-rules/packs/arq-frontend-fsd/pack.yml
++++ b/audit-rules/packs/arq-frontend-fsd/pack.yml
+@@ -1,6 +1,6 @@
+ id: arq-frontend-fsd
+ name: "Frontend em camadas (Feature-Sliced Design) (exemplo)"
+-version: 1.1.2
++version: 1.1.3
+ description: "Camadas app > pages > widgets > features > entities > shared (só importa de baixo), API pública por fatia (index.ts) e shared sem regra de negócio. Serve também de base para React, Vue e Angular com pastas equivalentes."
+ author: Sentinel
+ languages: [typescript]
+diff --git a/audit-rules/packs/arq-frontend-fsd/remediation/remediation.yml b/audit-rules/packs/arq-frontend-fsd/remediation/remediation.yml
+index ba3ec81..993120e 100644
+--- a/audit-rules/packs/arq-frontend-fsd/remediation/remediation.yml
++++ b/audit-rules/packs/arq-frontend-fsd/remediation/remediation.yml
+@@ -1,5 +1,78 @@
+-- key: "sentinel-arch-layer"
+-  summary: "Em Feature-Sliced Design cada camada só importa das de baixo (app > pages > widgets > features > entities > shared). Mova o código para a camada que o enxerga ou passe-o por propriedade."
++# Chaves específicas deste pacote: o catálogo de remediação é global (vale a chave mais longa contida no id do achado
++# e, em chave repetida, vence o pacote carregado depois). A chave genérica "sentinel-arch-layer" daqui era a mesma do
++# core-architecture, que a sobrescrevia com a orientação resource/service/repository do Java.
++# Camadas: uma chave por camada de origem (sentinel-arch-layer-<de>-<para>). Fatias: o id do achado de módulo termina
++# com o id da regra em architecture.yml (fatias-pages, fatias-widgets...), então "...-fatias" cobre as quatro.
++
++- key: "sentinel-arch-layer-pages"
++  summary: "Em Feature-Sliced Design a página só importa de widgets, features, entities e shared. O que a página pega de 'app' (provedor, store, roteador) deve chegar por contexto/injeção montado em 'app', não por import direto."
++  before: "// pages/home/ui/Home.tsx\nimport { store } from '@/app/store';"
++  after: "// pages/home/ui/Home.tsx\nimport { useCarrinho } from '@/features/carrinho';   // 'app' monta o provider em volta das páginas"
++  effort: S
++  regression-risk: LOW
++  refs:
++    - "https://feature-sliced.design/docs/reference/layers"
++
++- key: "sentinel-arch-layer-widgets"
++  summary: "Em Feature-Sliced Design um widget é um bloco de UI composto de features e entities; ele não conhece a página onde é usado nem o 'app'. Receba da página o que varia (props, slots, callbacks) em vez de importá-la."
++  before: "// widgets/header/ui/Header.tsx\nimport { HomePage } from '@/pages/home';"
++  after: "// widgets/header/ui/Header.tsx\nexport function Header({ acoes }: { acoes: ReactNode }) { ... }\n// pages/home monta <Header acoes={...} />"
++  effort: S
++  regression-risk: LOW
++  refs:
++    - "https://feature-sliced.design/docs/reference/layers"
++
++- key: "sentinel-arch-layer-features"
++  summary: "Em Feature-Sliced Design uma feature é uma ação do usuário e só usa entities e shared. Se ela precisa de algo de widget, página ou app, a composição está invertida: quem está acima combina a feature com o resto, ou o código comum desce para entities/shared."
++  before: "// features/login/ui/LoginForm.tsx\nimport { Header } from '@/widgets/header';"
++  after: "// widgets/header/ui/Header.tsx\nimport { LoginForm } from '@/features/login';   // o widget compõe a feature"
++  effort: M
++  regression-risk: LOW
++  refs:
++    - "https://feature-sliced.design/docs/reference/layers"
++
++- key: "sentinel-arch-layer-entities"
++  summary: "Em Feature-Sliced Design uma entidade é o modelo de negócio (tipos, dados, UI de leitura) e só importa de shared. Ação do usuário que mexe na entidade fica em features; a entidade expõe dados e funções puras que a feature usa."
++  before: "// entities/usuario/model/usuario.ts\nimport { logout } from '@/features/auth';"
++  after: "// features/auth/model/logout.ts\nimport { limparUsuario } from '@/entities/usuario';"
++  effort: M
++  regression-risk: LOW
++  refs:
++    - "https://feature-sliced.design/docs/reference/layers"
++
++- key: "sentinel-arch-layer-shared"
++  summary: "Em Feature-Sliced Design a camada shared é a base: UI genérica, cliente HTTP, utilitários e config, sem saber de nenhuma camada de cima. Se shared precisa de algo de negócio, receba por parâmetro ou mova o código para a camada que conhece o negócio."
++  before: "// shared/api/http.ts\nimport { usuarioAtual } from '@/entities/usuario';"
++  after: "// shared/api/http.ts\nexport function criarHttp(token: () => string | undefined) { ... }\n// app injeta: criarHttp(() => usuarioAtual()?.token)"
++  effort: M
++  regression-risk: MEDIUM
++  refs:
++    - "https://feature-sliced.design/docs/reference/layers"
++
++- key: "sentinel-arch-module-internal-fatias"
++  summary: "Importe a outra fatia pelo index.ts (API pública), não por um arquivo interno. Se falta algo no index, exporte-o lá: a fatia pode mudar por dentro sem quebrar quem usa."
++  before: "import { Carrinho } from '@/features/carrinho/ui/Carrinho';"
++  after: "// features/carrinho/index.ts\nexport { Carrinho } from './ui/Carrinho';\n// quem usa\nimport { Carrinho } from '@/features/carrinho';"
++  effort: S
++  regression-risk: LOW
++  refs:
++    - "https://feature-sliced.design/docs/reference/public-api"
++
++- key: "sentinel-arch-module-cross-fatias"
++  summary: "Em Feature-Sliced Design fatias da mesma camada não se importam. Componha as duas numa camada acima (a página ou o widget usa as duas) ou desça o que elas compartilham para uma camada abaixo (entities ou shared)."
++  before: "// features/login/ui/LoginForm.tsx\nimport { Carrinho } from '@/features/carrinho';"
++  after: "// widgets/topo/ui/Topo.tsx\nimport { LoginForm } from '@/features/login';\nimport { Carrinho } from '@/features/carrinho';"
++  effort: M
++  regression-risk: LOW
++  refs:
++    - "https://feature-sliced.design/docs/reference/layers"
++
++- key: "sentinel-arch-module-cycle-fatias"
++  summary: "Fatias que se importam em círculo deixam de ser independentes. Mova o que as duas usam para uma camada abaixo (entities ou shared) ou junte-as numa só fatia, se forem de fato o mesmo assunto."
++  before: "// features/login importa features/carrinho e features/carrinho importa features/login"
++  after: "// o tipo comum vai para entities/sessao; login e carrinho importam só '@/entities/sessao'"
++  effort: M
++  regression-risk: MEDIUM
+   refs:
+     - "https://feature-sliced.design/docs/reference/layers"
+ 
+diff --git a/audit-rules/packs/arq-monolito-modular/pack.yml b/audit-rules/packs/arq-monolito-modular/pack.yml
+index 1fe3ca9..fce3516 100644
+--- a/audit-rules/packs/arq-monolito-modular/pack.yml
++++ b/audit-rules/packs/arq-monolito-modular/pack.yml
+@@ -1,6 +1,6 @@
+ id: arq-monolito-modular
+ name: "Monólito modular (exemplo)"
+-version: 1.0.0
++version: 1.0.1
+ description: "Sem dependência circular entre módulos e acesso a outro módulo só pela API pública (como o Spring Modulith verifica). Troque 'com.example' pelo pacote raiz do seu sistema."
+ author: Sentinel
+ languages: [java]
+diff --git a/audit-rules/packs/arq-monolito-modular/remediation/remediation.yml b/audit-rules/packs/arq-monolito-modular/remediation/remediation.yml
+index cb26b85..9ccfa6d 100644
+--- a/audit-rules/packs/arq-monolito-modular/remediation/remediation.yml
++++ b/audit-rules/packs/arq-monolito-modular/remediation/remediation.yml
+@@ -1,11 +1,14 @@
+-- key: "sentinel-arch-module-cycle"
++# O id do achado de módulo termina com o id da regra em architecture.yml ("modulos"): as chaves são só deste pacote e
++# não caem sobre o ciclo entre escopos do Nx nem sobre as fatias do Feature-Sliced Design (o catálogo de remediação é
++# global). Se você renomear o id da regra, renomeie também as chaves.
++- key: "sentinel-arch-module-cycle-modulos"
+   summary: "Quebre o ciclo: publique um evento em vez de chamar o outro módulo, mova o código comum para um módulo base, ou crie uma interface no módulo dono e implemente-a no outro."
+   before: "// pedido -> cliente e cliente -> pedido"
+   after: "// pedido publica PedidoCriado; cliente escuta o evento (só cliente -> pedido.event)"
+   refs:
+     - "https://docs.spring.io/spring-modulith/reference/verification.html"
+ 
+-- key: "sentinel-arch-module-internal"
++- key: "sentinel-arch-module-internal-modulos"
+   summary: "Use só a API pública do módulo (pacote api/spi/event ou a classe da raiz). Se falta algo, exponha na API em vez de importar o interior."
+   before: "import com.example.cliente.internal.ClienteRepository;"
+   after: "import com.example.cliente.api.ClienteApi;"

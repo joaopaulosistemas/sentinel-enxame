@@ -1,0 +1,42 @@
+{
+  "lacuna": "L-023",
+  "titulo": "Falso positivo pelos padrões packages: genéricos (arq-hexagonal *.config.*, *.domain.*, *.inbound.*; arq-angular-nx @*/utils) casando com bibliotecas; estender o filtro de raiz do projeto da L-022",
+  "area": "arquitetura-dashboard",
+  "agente": "trabalhador-arquitetura-dashboard-1",
+  "onda": 3,
+  "base": "4d59f9518d456d0c7d7a545cc4911d7a271653e3",
+  "versao": "3d466e3ce0f5",
+  "arquivos": [
+    "audit-api/src/main/java/com/sentinel/audit/analyzer/ArchitecturePolicyAnalyzer.java",
+    "audit-api/src/test/java/com/sentinel/audit/analyzer/ArchitecturePolicyAnalyzerTest.java"
+  ],
+  "testes": [
+    {
+      "comando": "cd audit-api && bash ../../L-023-harness/rodar.sh",
+      "passou": true,
+      "codigo_saida": 0,
+      "saida_final": "ok      ignoraPastasDeDependenciaELinks\nok      importCuringaDePacoteDeOutraCamadaTambemEhJulgado\nok      importCuringaSoCaiNaCamadaPeloPacoteQueImporta\nok      importDeBibliotecaComPastaRepositoryNaoViraCamadaDoProjeto\nok      importDeCamadaDoProjetoContinuaViolandoMesmoComImportDeBibliotecaAoLado\nok      importDeOutraRaizDoProjetoMonorepoContinuaContandoPeloPackage\nok      listaAprovadaIgnoraLockfilesETransitivas\nok      modoEstritoSoAceitaDependenciasListadasEmAllow\nok      nxContinuaPegandoImportDoEscopoDoWorkspaceMesmoComBibliotecaAoLado\nok      nxNaoTrataBibliotecaDeTerceiroComoUtilDoWorkspace\nok      pacoteEmbutidoDeExemploDetectaAViolacaoTipica\nok      pacoteFsdAceitaCamadasQueSoImportamDeBaixo\nok      pacoteFsdFuncionaEmSubprojetoDeUmMonorepo\nok      pacoteFsdPegaFatiaIrmaNaMesmaCamada\nok      pacoteFsdProibeImportarDeCamadaAcimaEFurarAApiPublicaDaFatia\nok      pacoteHexagonalDeixaARaizDeComposicaoConhecerOsAdaptadores\nok      pacoteHexagonalNaoReportaNadaQuandoADependenciaApontaParaDentro\nok      pacoteHexagonalNaoTrataModelDeAdaptadorNemDeAplicacaoComoDominio\nok      pacoteHexagonalPegaDominioQueConheceAdaptadorEFrameworkMasAceitaNucleoLimpo\nok      pacoteHexagonalTrataApplicationDomainComoAplicacaoENaoComoDominioPuro\nok      pacoteHexagonalTrataEntrypointsDentroDeApplicationComoAdaptadorDeEntrada\nok      pacoteHexagonalTrataJpaNoDominioComoMediaEPacotesModelComoDominio\nok      pacoteMonolitoModularEstaDesligadoPorPadraoEFuncionaComARaizAjustada\nok      pacoteNxAceitaFeatureUsandoUiDataAccessEUtil\nok      pacoteNxPegaUiQueBuscaDadosBibliotecaQueImportaDoAppECicloEntreEscopos\nok      politicaDeComponentes\nok      politicaDeModulosInvalidaEhRejeitadaNoCarregamento\nok      projetoDentroDoPacoteDoFrameworkSeparaOProjetoDaBiblioteca\nok      raizDePastasSemAliasEhRejeitada\nok      raizesDoProjetoVemDosPacotesDeclarados\nok      regexLentaNaoTravaAAuditoria\nok      semCicloNemAcessoInternoNaoReportaNada\nok      semPacoteDeclaradoMantemAClassificacaoPorCaminho\nok      semPoliticaNaoFazNada\nok      versaoDesconhecidaNaoReprovaPorVersaoMinima\nPASSOU: 51 ok, 0 falha(s)\nPicked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Djavax.net.ssl.trustStoreType=JKS -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=36163 -Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local -Djdk.http.auth.tunneling.disabledSchemes= -Djdk.http.auth.proxying.disabledSchemes=\nPicked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock\nPicked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Djavax.net.ssl.trustStoreType=JKS -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=36163 -Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local -Djdk.http.auth.tunneling.disabledSchemes= -Djdk.http.auth.proxying.disabledSchemes=\nPicked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock"
+    }
+  ],
+  "metricas_antes": {
+    "recall_validacao": null,
+    "falso_positivo": null,
+    "regras_sem_teste": null,
+    "duplicacao_pct": null
+  },
+  "metricas_depois": {
+    "recall_validacao": null,
+    "falso_positivo": null,
+    "regras_sem_teste": null,
+    "duplicacao_pct": null
+  },
+  "nao_verificado": [
+    "Maven/JUnit real (mvn bloqueado): os testes rodaram com harness javac + stubs (trabalho/L-023-harness), não com o Surefire",
+    "recall_validacao e falso_positivo: sem Semgrep e sem o conjunto de validação; o efeito na calibração de arquitetura (scripts/calibracao-arquitetura.sh) não foi medido em projetos reais",
+    "duplicacao_pct: jscpd não rodou",
+    "Quarkus real/build Docker: não exercitados",
+    "Escopos TS vêm de tsconfig*.json (chaves de paths) e package.json (name) lidos por regex, sem parser JSON: tsconfig com comentários ou escopo declarado só em nx.json/workspace.json não foi exercitado; sem nenhum escopo conhecido vale o comportamento anterior",
+    "Limitação herdada da L-022: pastas ignoradas pelo coletor (out, test, build...) não contribuem com package para as raízes do projeto"
+  ],
+  "criada_em": "2026-12-06T06:55:33.649413+00:00"
+}
