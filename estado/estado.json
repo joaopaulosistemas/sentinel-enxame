@@ -1,11 +1,11 @@
 {
   "versao": 1,
-  "atualizado_em": "2026-12-07T14:02:03.328716+00:00",
+  "atualizado_em": "2026-12-07T17:48:40.949865+00:00",
   "onda": null,
   "agentes": [
     {
       "id": "trabalhador-regras-precisao-1",
-      "nome": "Regras e precisão #1",
+      "nome": "Regras e precisão",
       "area": "regras-precisao",
       "vaga": 1,
       "status": "aguardando-vaga",
@@ -15,7 +15,7 @@
     },
     {
       "id": "trabalhador-profundidade-1",
-      "nome": "Profundidade #1",
+      "nome": "Profundidade",
       "area": "profundidade",
       "vaga": 1,
       "status": "aguardando-vaga",
@@ -25,7 +25,7 @@
     },
     {
       "id": "trabalhador-arquitetura-dashboard-1",
-      "nome": "Arquitetura e dashboard #1",
+      "nome": "Arquitetura e dashboard",
       "area": "arquitetura-dashboard",
       "vaga": 1,
       "status": "aguardando-vaga",
@@ -35,69 +35,19 @@
     },
     {
       "id": "trabalhador-backend-qualidade-1",
-      "nome": "Backend e qualidade #1",
+      "nome": "Backend e qualidade",
       "area": "backend-qualidade",
       "vaga": 1,
-      "status": "planejando",
-      "lacuna": "Quality gate por código novo: separar achados novos dos legados entre duas execuções (fingerprint estável) e o gate barrar só os novos, com testes",
-      "lacuna_id": "L-008",
+      "status": "aguardando-vaga",
+      "lacuna": null,
+      "lacuna_id": null,
       "proposta": null
     },
     {
       "id": "trabalhador-integracao-operacao-1",
-      "nome": "Integração e operação #1",
+      "nome": "Integração e operação",
       "area": "integracao-operacao",
       "vaga": 1,
-      "status": "planejando",
-      "lacuna": "Integração: exit code do audit-cli por severidade e um workflow de exemplo que comenta o resultado no PR, com testes do CLI",
-      "lacuna_id": "L-010",
-      "proposta": null
-    },
-    {
-      "id": "trabalhador-regras-precisao-2",
-      "nome": "Regras e precisão #2",
-      "area": "regras-precisao",
-      "vaga": 2,
-      "status": "aguardando-vaga",
-      "lacuna": null,
-      "lacuna_id": null,
-      "proposta": null
-    },
-    {
-      "id": "trabalhador-profundidade-2",
-      "nome": "Profundidade #2",
-      "area": "profundidade",
-      "vaga": 2,
-      "status": "aguardando-vaga",
-      "lacuna": null,
-      "lacuna_id": null,
-      "proposta": null
-    },
-    {
-      "id": "trabalhador-arquitetura-dashboard-2",
-      "nome": "Arquitetura e dashboard #2",
-      "area": "arquitetura-dashboard",
-      "vaga": 2,
-      "status": "aguardando-vaga",
-      "lacuna": null,
-      "lacuna_id": null,
-      "proposta": null
-    },
-    {
-      "id": "trabalhador-backend-qualidade-2",
-      "nome": "Backend e qualidade #2",
-      "area": "backend-qualidade",
-      "vaga": 2,
-      "status": "aguardando-vaga",
-      "lacuna": null,
-      "lacuna_id": null,
-      "proposta": null
-    },
-    {
-      "id": "trabalhador-integracao-operacao-2",
-      "nome": "Integração e operação #2",
-      "area": "integracao-operacao",
-      "vaga": 2,
       "status": "aguardando-vaga",
       "lacuna": null,
       "lacuna_id": null,
@@ -109,6 +59,8 @@
     "aprovadas": 0,
     "no_stage": 0,
     "backlog": 0,
+    "na_peneira": 0,
+    "descartadas": 0,
     "em_andamento": 0
   },
   "eventos": [
@@ -372,6 +324,29 @@
     "sem_numero": 0,
     "pendentes": [],
     "ok": [],
+    "incertas": [],
     "vetadas": []
+  },
+  "peneira": {
+    "esperando": [],
+    "descartadas": [],
+    "total_descartadas": 0
+  },
+  "melhorias": {
+    "propostas": [
+      {
+        "id": "M-001",
+        "tipo": "licao",
+        "titulo": "A CI do PR reprova o que passou nos portões",
+        "evidencia": "3 aprovadas voltaram porque a CI do PR reprovou."
+      },
+      {
+        "id": "M-002",
+        "tipo": "licao",
+        "titulo": "Métricas que quase nunca são medidas",
+        "evidencia": "Sem número na maioria das 43 propostas: duplicacao_pct (36 de 43), recall_validacao_depois (35 de 43), falso_positivo_depois (35 de 43), recall_validacao_antes (33 de 43), falso_positivo_antes (33 de 43)."
+      }
+    ],
+    "aplicadas": []
   }
 }

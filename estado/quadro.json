@@ -70,7 +70,10 @@
         }
       ],
       "depende_de": [],
-      "arquivos_previstos": []
+      "arquivos_previstos": [],
+      "disputa": null,
+      "merito": null,
+      "devolucoes": 0
     },
     {
       "id": "L-002",
@@ -116,7 +119,10 @@
         }
       ],
       "depende_de": [],
-      "arquivos_previstos": []
+      "arquivos_previstos": [],
+      "disputa": null,
+      "merito": null,
+      "devolucoes": 0
     },
     {
       "id": "L-003",
@@ -162,7 +168,10 @@
         }
       ],
       "depende_de": [],
-      "arquivos_previstos": []
+      "arquivos_previstos": [],
+      "disputa": null,
+      "merito": null,
+      "devolucoes": 0
     },
     {
       "id": "L-004",
@@ -220,7 +229,10 @@
         }
       ],
       "depende_de": [],
-      "arquivos_previstos": []
+      "arquivos_previstos": [],
+      "disputa": null,
+      "merito": null,
+      "devolucoes": 0
     },
     {
       "id": "L-005",
@@ -309,7 +321,10 @@
         "L-001",
         "L-024"
       ],
-      "arquivos_previstos": []
+      "arquivos_previstos": [],
+      "disputa": null,
+      "merito": null,
+      "devolucoes": 0
     },
     {
       "id": "L-006",
@@ -373,7 +388,10 @@
         }
       ],
       "depende_de": [],
-      "arquivos_previstos": []
+      "arquivos_previstos": [],
+      "disputa": null,
+      "merito": null,
+      "devolucoes": 0
     },
     {
       "id": "L-007",
@@ -419,7 +437,10 @@
         }
       ],
       "depende_de": [],
-      "arquivos_previstos": []
+      "arquivos_previstos": [],
+      "disputa": null,
+      "merito": null,
+      "devolucoes": 0
     },
     {
       "id": "L-008",
@@ -465,7 +486,10 @@
         }
       ],
       "depende_de": [],
-      "arquivos_previstos": []
+      "arquivos_previstos": [],
+      "disputa": null,
+      "merito": null,
+      "devolucoes": 0
     },
     {
       "id": "L-009",
@@ -529,7 +553,10 @@
         }
       ],
       "depende_de": [],
-      "arquivos_previstos": []
+      "arquivos_previstos": [],
+      "disputa": null,
+      "merito": null,
+      "devolucoes": 0
     },
     {
       "id": "L-010",
@@ -575,7 +602,10 @@
         }
       ],
       "depende_de": [],
-      "arquivos_previstos": []
+      "arquivos_previstos": [],
+      "disputa": null,
+      "merito": null,
+      "devolucoes": 0
     },
     {
       "id": "L-011",
@@ -621,7 +651,10 @@
         }
       ],
       "depende_de": [],
-      "arquivos_previstos": []
+      "arquivos_previstos": [],
+      "disputa": null,
+      "merito": null,
+      "devolucoes": 0
     },
     {
       "id": "L-012",
@@ -669,7 +702,10 @@
       "depende_de": [
         "L-007"
       ],
-      "arquivos_previstos": []
+      "arquivos_previstos": [],
+      "disputa": null,
+      "merito": null,
+      "devolucoes": 0
     },
     {
       "id": "L-013",
@@ -733,7 +769,10 @@
         }
       ],
       "depende_de": [],
-      "arquivos_previstos": []
+      "arquivos_previstos": [],
+      "disputa": null,
+      "merito": null,
+      "devolucoes": 0
     },
     {
       "id": "L-014",
@@ -779,7 +818,10 @@
         }
       ],
       "depende_de": [],
-      "arquivos_previstos": []
+      "arquivos_previstos": [],
+      "disputa": null,
+      "merito": null,
+      "devolucoes": 0
     },
     {
       "id": "L-015",
@@ -827,7 +869,10 @@
       "depende_de": [
         "L-004"
       ],
-      "arquivos_previstos": []
+      "arquivos_previstos": [],
+      "disputa": null,
+      "merito": null,
+      "devolucoes": 0
     },
     {
       "id": "L-016",
@@ -875,7 +920,10 @@
       "depende_de": [
         "L-004"
       ],
-      "arquivos_previstos": []
+      "arquivos_previstos": [],
+      "disputa": null,
+      "merito": null,
+      "devolucoes": 0
     },
     {
       "id": "L-017",
@@ -935,7 +983,10 @@
       "depende_de": [
         "L-004"
       ],
-      "arquivos_previstos": []
+      "arquivos_previstos": [],
+      "disputa": null,
+      "merito": null,
+      "devolucoes": 0
     },
     {
       "id": "L-018",
@@ -984,7 +1035,10 @@
         "L-008",
         "L-010"
       ],
-      "arquivos_previstos": []
+      "arquivos_previstos": [],
+      "disputa": null,
+      "merito": null,
+      "devolucoes": 0
     },
     {
       "id": "L-019",
@@ -1044,7 +1098,10 @@
       "depende_de": [
         "L-011"
       ],
-      "arquivos_previstos": []
+      "arquivos_previstos": [],
+      "disputa": null,
+      "merito": null,
+      "devolucoes": 0
     },
     {
       "id": "L-020",
@@ -1116,7 +1173,10 @@
       "depende_de": [
         "L-013"
       ],
-      "arquivos_previstos": []
+      "arquivos_previstos": [],
+      "disputa": null,
+      "merito": null,
+      "devolucoes": 0
     },
     {
       "id": "L-021",
@@ -1162,7 +1222,10 @@
         }
       ],
       "depende_de": [],
-      "arquivos_previstos": []
+      "arquivos_previstos": [],
+      "disputa": null,
+      "merito": null,
+      "devolucoes": 0
     },
     {
       "id": "L-022",
@@ -1208,7 +1271,10 @@
         }
       ],
       "depende_de": [],
-      "arquivos_previstos": []
+      "arquivos_previstos": [],
+      "disputa": null,
+      "merito": null,
+      "devolucoes": 0
     },
     {
       "id": "L-023",
@@ -1256,7 +1322,10 @@
       "depende_de": [
         "L-022"
       ],
-      "arquivos_previstos": []
+      "arquivos_previstos": [],
+      "disputa": null,
+      "merito": null,
+      "devolucoes": 0
     },
     {
       "id": "L-024",
@@ -1308,7 +1377,10 @@
         }
       ],
       "depende_de": [],
-      "arquivos_previstos": []
+      "arquivos_previstos": [],
+      "disputa": null,
+      "merito": null,
+      "devolucoes": 0
     },
     {
       "id": "L-025",
@@ -1360,7 +1432,10 @@
         }
       ],
       "depende_de": [],
-      "arquivos_previstos": []
+      "arquivos_previstos": [],
+      "disputa": null,
+      "merito": null,
+      "devolucoes": 0
     },
     {
       "id": "L-026",
@@ -1406,7 +1481,10 @@
         }
       ],
       "depende_de": [],
-      "arquivos_previstos": []
+      "arquivos_previstos": [],
+      "disputa": null,
+      "merito": null,
+      "devolucoes": 0
     },
     {
       "id": "L-027",
@@ -1452,7 +1530,10 @@
         }
       ],
       "depende_de": [],
-      "arquivos_previstos": []
+      "arquivos_previstos": [],
+      "disputa": null,
+      "merito": null,
+      "devolucoes": 0
     },
     {
       "id": "L-028",
@@ -1498,7 +1579,10 @@
         }
       ],
       "depende_de": [],
-      "arquivos_previstos": []
+      "arquivos_previstos": [],
+      "disputa": null,
+      "merito": null,
+      "devolucoes": 0
     },
     {
       "id": "L-029",
@@ -1544,7 +1628,10 @@
         }
       ],
       "depende_de": [],
-      "arquivos_previstos": []
+      "arquivos_previstos": [],
+      "disputa": null,
+      "merito": null,
+      "devolucoes": 0
     },
     {
       "id": "L-030",
@@ -1590,7 +1677,10 @@
         }
       ],
       "depende_de": [],
-      "arquivos_previstos": []
+      "arquivos_previstos": [],
+      "disputa": null,
+      "merito": null,
+      "devolucoes": 0
     },
     {
       "id": "L-031",
@@ -1640,7 +1730,10 @@
         "audit-rules/packs/core-quarkus",
         "README.md",
         "docs/IMPACTO.md"
-      ]
+      ],
+      "disputa": null,
+      "merito": null,
+      "devolucoes": 0
     },
     {
       "id": "L-032",
@@ -1698,7 +1791,10 @@
         }
       ],
       "depende_de": [],
-      "arquivos_previstos": []
+      "arquivos_previstos": [],
+      "disputa": null,
+      "merito": null,
+      "devolucoes": 0
     },
     {
       "id": "L-033",
@@ -1750,7 +1846,10 @@
         }
       ],
       "depende_de": [],
-      "arquivos_previstos": []
+      "arquivos_previstos": [],
+      "disputa": null,
+      "merito": null,
+      "devolucoes": 0
     },
     {
       "id": "L-034",
@@ -1796,7 +1895,10 @@
         }
       ],
       "depende_de": [],
-      "arquivos_previstos": []
+      "arquivos_previstos": [],
+      "disputa": null,
+      "merito": null,
+      "devolucoes": 0
     },
     {
       "id": "L-035",
@@ -1842,7 +1944,10 @@
         }
       ],
       "depende_de": [],
-      "arquivos_previstos": []
+      "arquivos_previstos": [],
+      "disputa": null,
+      "merito": null,
+      "devolucoes": 0
     },
     {
       "id": "L-036",
@@ -1888,7 +1993,10 @@
         }
       ],
       "depende_de": [],
-      "arquivos_previstos": []
+      "arquivos_previstos": [],
+      "disputa": null,
+      "merito": null,
+      "devolucoes": 0
     },
     {
       "id": "L-037",
@@ -1934,7 +2042,10 @@
         }
       ],
       "depende_de": [],
-      "arquivos_previstos": []
+      "arquivos_previstos": [],
+      "disputa": null,
+      "merito": null,
+      "devolucoes": 0
     },
     {
       "id": "L-038",
@@ -1985,7 +2096,10 @@
       ],
       "arquivos_previstos": [
         "audit-api/src/main/java/com/sentinel/audit/analyzer/SarifAnalyzer.java"
-      ]
+      ],
+      "disputa": null,
+      "merito": null,
+      "devolucoes": 0
     },
     {
       "id": "L-039",
@@ -2033,7 +2147,10 @@
       "depende_de": [
         "L-030"
       ],
-      "arquivos_previstos": []
+      "arquivos_previstos": [],
+      "disputa": null,
+      "merito": null,
+      "devolucoes": 0
     }
   ]
 }
