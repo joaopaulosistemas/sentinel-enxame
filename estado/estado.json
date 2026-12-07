@@ -38,9 +38,9 @@
       "nome": "Backend e qualidade #1",
       "area": "backend-qualidade",
       "vaga": 1,
-      "status": "aguardando-vaga",
-      "lacuna": null,
-      "lacuna_id": null,
+      "status": "planejando",
+      "lacuna": "Quality gate por código novo: separar achados novos dos legados entre duas execuções (fingerprint estável) e o gate barrar só os novos, com testes",
+      "lacuna_id": "L-008",
       "proposta": null
     },
     {
@@ -48,9 +48,9 @@
       "nome": "Integração e operação #1",
       "area": "integracao-operacao",
       "vaga": 1,
-      "status": "aguardando-vaga",
-      "lacuna": null,
-      "lacuna_id": null,
+      "status": "planejando",
+      "lacuna": "Integração: exit code do audit-cli por severidade e um workflow de exemplo que comenta o resultado no PR, com testes do CLI",
+      "lacuna_id": "L-010",
       "proposta": null
     },
     {
