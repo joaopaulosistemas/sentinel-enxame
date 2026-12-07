@@ -1,0 +1,140 @@
+diff --git a/audit-api/src/main/java/com/sentinel/audit/dto/CreateSystemRequest.java b/audit-api/src/main/java/com/sentinel/audit/dto/CreateSystemRequest.java
+index 5c1f943..4b4590f 100644
+--- a/audit-api/src/main/java/com/sentinel/audit/dto/CreateSystemRequest.java
++++ b/audit-api/src/main/java/com/sentinel/audit/dto/CreateSystemRequest.java
+@@ -36,11 +36,11 @@ public record CreateSystemRequest(
+         @Schema(description = "Tecnologia principal do sistema.") @NotNull Stack stack,
+         @Schema(description = "Equipe responsável (até 255 caracteres).", example = "Time Pagamentos") @Size(max = 255) String team,
+         @Schema(description = "Perfil de regras do sistema (minúsculas, números e hífen). Vazio = default.", example = "default") @Size(max = 63) @Pattern(regexp = "^$|^[a-z0-9][a-z0-9-]{1,62}$", message = "perfil inválido (minúsculas, números e hífen)") String profile,
+-        @Schema(description = "Token Git de leitura. Vazio ou ausente mantém o que já está salvo; a API nunca o devolve.") @Size(max = 500) String gitToken,
++        @Schema(description = "Token Git de leitura. Vazio ou ausente mantém o que já está salvo; a API nunca o devolve (até 719 bytes em UTF-8, o que cabe cifrado na coluna de 1000).") @Size(max = 500) String gitToken,
+         @Schema(description = "Hosts que recebem o token, separados por vírgula. Padrão: github.com.", example = "github.com") @Size(max = 500) @Pattern(regexp = "^$|^[A-Za-z0-9.-]+(\\s*,\\s*[A-Za-z0-9.-]+)*$", message = "hosts inválidos: use nomes separados por vírgula") String gitTokenHosts,
+         @Schema(description = "Segredo dos webhooks de push. Vazio mantém o salvo.") @Size(max = 200) String webhookSecret,
+         @Schema(description = "true apaga o segredo de webhook salvo.") Boolean clearWebhookSecret,
+-        @Schema(description = "URL do webhook de notificação (Teams, Slack ou genérico). Vazio mantém a salva.") @Size(max = 800) String notifyUrl,
++        @Schema(description = "URL do webhook de notificação (Teams, Slack ou genérico). Vazio mantém a salva (até 719 bytes em UTF-8, o que cabe cifrada na coluna de 1000).") @Size(max = 719) String notifyUrl,
+         @Schema(description = "true apaga a URL de notificação salva.") Boolean clearNotifyUrl,
+         @Schema(description = "Formato da notificação: slack, teams ou generic.", example = "slack") @Pattern(regexp = "^$|^(?i)(slack|teams|generic)$", message = "formato deve ser slack, teams ou generic") String notifyFormat,
+         @Schema(description = "Queda mínima de nota (0 a 100) para notificar.", example = "5") @jakarta.validation.constraints.DecimalMin("0") @jakarta.validation.constraints.DecimalMax("100") Double notifyMinScoreDrop,
+@@ -60,4 +60,27 @@ public record CreateSystemRequest(
+     public boolean isLocalPathPresentForLocal() {
+         return sourceType != SourceType.LOCAL_PATH || (localPath != null && !localPath.isBlank());
+     }
++
++    /**
++     * SecretBox grava "v2:" + Base64(IV 12 + texto + tag 16); a coluna cifrada tem 1000 caracteres, o que comporta
++     * no máximo 719 bytes de texto em UTF-8. Acima disso o INSERT estouraria como 500 em vez de 400.
++     */
++    public static final int MAX_SECRET_BYTES = 719;
++
++    @JsonIgnore
++    @AssertTrue(message = "gitToken passa de 719 bytes em UTF-8")
++    public boolean isGitTokenWithinColumn() {
++        return fitsSecretColumn(gitToken);
++    }
++
++    @JsonIgnore
++    @AssertTrue(message = "notifyUrl passa de 719 bytes em UTF-8")
++    public boolean isNotifyUrlWithinColumn() {
++        return fitsSecretColumn(notifyUrl);
++    }
++
++    private static boolean fitsSecretColumn(String value) {
++        return value == null
++                || value.getBytes(java.nio.charset.StandardCharsets.UTF_8).length <= MAX_SECRET_BYTES;
++    }
+ }
+diff --git a/audit-api/src/test/java/com/sentinel/audit/service/SecretColumnFitTest.java b/audit-api/src/test/java/com/sentinel/audit/service/SecretColumnFitTest.java
+new file mode 100644
+index 0000000..18806cb
+--- /dev/null
++++ b/audit-api/src/test/java/com/sentinel/audit/service/SecretColumnFitTest.java
+@@ -0,0 +1,88 @@
++package com.sentinel.audit.service;
++
++import com.sentinel.audit.dto.CreateSystemRequest;
++import com.sentinel.audit.model.SourceType;
++import com.sentinel.audit.model.Stack;
++import jakarta.validation.ConstraintViolation;
++import jakarta.validation.Validation;
++import jakarta.validation.Validator;
++import jakarta.validation.ValidatorFactory;
++import org.hibernate.validator.messageinterpolation.ParameterMessageInterpolator;
++import org.junit.jupiter.api.Test;
++
++import java.util.Set;
++
++import static org.junit.jupiter.api.Assertions.*;
++
++/**
++ * notifyUrl e gitToken são gravados cifrados em colunas de 1000 caracteres (AuditedSystem). O maior valor que o
++ * DTO aceita, depois de cifrado pelo SecretBox, tem de caber: senão o INSERT vira 500 em vez de 400.
++ */
++class SecretColumnFitTest {
++
++    private static final int COLUMN = 1000;
++    private static final Validator VALIDATOR;
++
++    static {
++        try (ValidatorFactory f = Validation.byDefaultProvider().configure()
++                .messageInterpolator(new ParameterMessageInterpolator()).buildValidatorFactory()) {
++            VALIDATOR = f.getValidator();
++        }
++    }
++
++    private final SecretBox box = new SecretBox("chave-de-teste-com-tamanho-suficiente");
++
++    private static CreateSystemRequest request(String gitToken, String notifyUrl) {
++        return new CreateSystemRequest("Pagamentos", null, "https://github.com/acme/pagamentos",
++                SourceType.GIT_URL, null, null, Stack.JAVA, null, null, gitToken, null, null, null, notifyUrl,
++                null, null, null, null, null, null, null);
++    }
++
++    private static boolean viola(Set<ConstraintViolation<CreateSystemRequest>> v, String campo) {
++        return v.stream().anyMatch(c -> c.getPropertyPath().toString().contains(campo));
++    }
++
++    /** Maior tamanho de ASCII que o DTO deixa passar em notifyUrl. */
++    private static int maxAceitoNotifyUrl() {
++        int n = 0;
++        for (int i = 1; i <= 2000; i++) {
++            if (!viola(VALIDATOR.validate(request(null, "a".repeat(i))), "notifyUrl")) {
++                n = i;
++            }
++        }
++        return n;
++    }
++
++    @Test
++    void notifyUrlNoLimiteMaximoPermitidoCabeCifradaNaColuna() {
++        int max = maxAceitoNotifyUrl();
++        assertTrue(max > 0);
++        assertTrue(box.encrypt("a".repeat(max)).length() <= COLUMN,
++                "notifyUrl de " + max + " caracteres cifrada estoura a coluna de " + COLUMN);
++    }
++
++    @Test
++    void limiteExatoDeNotifyUrlContinuaAceitoEUmAMaisRecusado() {
++        assertEquals(719, maxAceitoNotifyUrl());
++        assertTrue(VALIDATOR.validate(request(null, "a".repeat(719))).isEmpty());
++        assertTrue(viola(VALIDATOR.validate(request(null, "a".repeat(720))), "notifyUrl"));
++    }
++
++    @Test
++    void gitTokenMultibyteQueEstouraEmBytesERecusado() {
++        // 400 caracteres de 3 bytes = 1200 bytes: passaria no @Size(500) e estouraria a coluna cifrada.
++        String token = "€".repeat(400);
++        assertTrue(viola(VALIDATOR.validate(request(token, null)), "gitToken"));
++        // 239 x 3 bytes = 717 bytes: aceito e cabe.
++        String ok = "€".repeat(239);
++        assertFalse(viola(VALIDATOR.validate(request(ok, null)), "gitToken"));
++        assertTrue(box.encrypt(ok).length() <= COLUMN);
++    }
++
++    @Test
++    void gitTokenAsciiDe500CaracteresContinuaAceitoECabe() {
++        String token = "a".repeat(500);
++        assertFalse(viola(VALIDATOR.validate(request(token, null)), "gitToken"));
++        assertTrue(box.encrypt(token).length() <= COLUMN);
++    }
++}

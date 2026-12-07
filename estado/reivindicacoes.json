@@ -30,6 +30,50 @@
       "regras": [],
       "lacuna_id": null,
       "renovada_em": null
+    },
+    {
+      "id": "R-L048",
+      "agente": "trabalhador-profundidade-1",
+      "area": "profundidade",
+      "lacuna": "L-048",
+      "caminhos": [
+        "audit-api/src/main/java/com/sentinel/audit/analyzer/structure/SourceFiles.java",
+        "audit-api/src/test/java/com/sentinel/audit/analyzer/structure/SourceFilesTest.java"
+      ],
+      "criada_em": "2026-12-07T12:00:00+00:00",
+      "regras": [],
+      "lacuna_id": null,
+      "renovada_em": null
+    },
+    {
+      "id": "R-L049",
+      "agente": "trabalhador-arquitetura-dashboard-1",
+      "area": "arquitetura-dashboard",
+      "lacuna": "L-049",
+      "caminhos": [
+        "audit-dashboard/src/components/RecentAudits.tsx",
+        "audit-dashboard/src/components/RecentAudits.test.tsx",
+        "audit-dashboard/src/components/TrendChart.tsx",
+        "audit-dashboard/src/components/TrendChart.test.tsx"
+      ],
+      "criada_em": "2026-12-07T12:00:00+00:00",
+      "regras": [],
+      "lacuna_id": null,
+      "renovada_em": null
+    },
+    {
+      "id": "R-L046",
+      "agente": "trabalhador-backend-qualidade-1",
+      "area": "backend-qualidade",
+      "lacuna": "L-046",
+      "caminhos": [
+        "audit-api/src/main/java/com/sentinel/audit/dto/CreateSystemRequest.java",
+        "audit-api/src/test/java/com/sentinel/audit/service/SecretColumnFitTest.java"
+      ],
+      "criada_em": "2026-12-07T12:00:00+00:00",
+      "regras": [],
+      "lacuna_id": null,
+      "renovada_em": null
     }
   ]
 }

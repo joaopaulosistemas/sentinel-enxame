@@ -1,0 +1,40 @@
+{
+  "lacuna": "L-048",
+  "titulo": "SourceFiles.read corta em maxFiles antes de ordenar: structure/SourceFiles.java:75 interrompe o walk em out.size()>=maxFiles e o sort só vem na linha 39, então com mais de 20.000 arquivos o subconjunto analisado depende da ordem do disco (a própria nota da linha 39 diz que o relatório não pode variar) e o corte é silencioso; nenhum teste chama SourceFiles.read. Pronto quando SourceFilesTest, com 5 arquivos e maxFiles=3, devolver nas duas execuções os 3 primeiros por caminho (falha antes) e cobrir arquivo >1 MB, symlink e .d.ts excluídos. Fonte: caçador profundidade 07/12",
+  "area": "profundidade",
+  "agente": "trabalhador-profundidade-1",
+  "onda": 5,
+  "base": "fa81b5e2f8ce8e6ef9082fb5b14c4ad6da2d0b30",
+  "versao": "0cbdb0f5f82f",
+  "arquivos": [
+    "audit-api/src/main/java/com/sentinel/audit/analyzer/structure/SourceFiles.java",
+    "audit-api/src/test/java/com/sentinel/audit/analyzer/structure/SourceFilesTest.java"
+  ],
+  "testes": [
+    {
+      "comando": "mvn -q -f /home/claude/sentinel-enxame/trabalho/L-048/audit-api/pom.xml test -Dtest=SourceFilesTest",
+      "passou": false,
+      "codigo_saida": 1,
+      "saida_final": "[ERROR] 'dependencies.dependency.version' for tools.jackson.core:jackson-databind:jar is missing. @ line 83, column 21\n[ERROR] 'dependencies.dependency.version' for org.yaml:snakeyaml:jar is missing. @ line 96, column 21\n[ERROR] 'dependencies.dependency.version' for io.quarkus:quarkus-junit:jar is missing. @ line 102, column 21\n[ERROR] 'dependencies.dependency.version' for io.quarkus:quarkus-jacoco:jar is missing. @ line 108, column 21\n[ERROR] 'dependencies.dependency.version' for io.rest-assured:rest-assured:jar is missing. @ line 113, column 21\n @ \n[ERROR] The build could not read 1 project -> [Help 1]\n[ERROR]   \n[ERROR]   The project com.sentinel.audit:audit-api:1.0.0-SNAPSHOT (/home/claude/sentinel-enxame/trabalho/L-048/audit-api/pom.xml) has 19 errors\n[ERROR]     Unresolveable build extension: Plugin io.quarkus.platform:quarkus-maven-plugin:4.0.1 or one of its dependencies could not be resolved:\n[ERROR]     \tFailed to read artifact descriptor for io.quarkus.platform:quarkus-maven-plugin:jar:4.0.1\n[ERROR]     -> [Help 2]\n[ERROR]     Non-resolvable import POM: The following artifacts could not be resolved: com.fasterxml.jackson:jackson-bom:pom:2.23.0 (absent): Could not transfer artifact com.fasterxml.jackson:jackson-bom:pom:2.23.0 from/to central (https://repo1.maven.org/maven2): repo1.maven.org @ com.sentinel.audit:sentinel-audit-tool:1.0.0-SNAPSHOT, /home/claude/sentinel-enxame/trabalho/L-048/pom.xml, line 35, column 25: Unknown host repo1.maven.org -> [Help 3]\n[ERROR]     Non-resolvable import POM: The following artifacts could not be resolved: io.quarkus.platform:quarkus-bom:pom:4.0.1 (absent): Could not transfer artifact io.quarkus.platform:quarkus-bom:pom:4.0.1 from/to central (https://repo1.maven.org/maven2): repo1.maven.org @ com.sentinel.audit:sentinel-audit-tool:1.0.0-SNAPSHOT, /home/claude/sentinel-enxame/trabalho/L-048/pom.xml, line 57, column 25: Unknown host repo1.maven.org -> [Help 3]\n[ERROR]     'dependencies.dependency.version' for io.quarkus:quarkus-rest-jackson:jar is missing. @ line 24, column 21\n[ERROR]     'dependencies.dependency.version' for io.quarkus:quarkus-scheduler:jar is missing. @ line 28, column 21\n[ERROR]     'dependencies.dependency.version' for io.quarkus:quarkus-hibernate-orm-panache:jar is missing. @ line 34, column 21\n[ERROR]     'dependencies.dependency.version' for io.quarkus:quarkus-flyway:jar is missing. @ line 40, column 21\n[ERROR]     'dependencies.dependency.version' for org.flywaydb:flyway-database-postgresql:jar is missing. @ line 44, column 21\n[ERROR]     'dependencies.dependency.version' for io.quarkus:quarkus-jdbc-postgresql:jar is missing. @ line 50, column 21\n[ERROR]     'dependencies.dependency.version' for io.quarkus:quarkus-smallrye-openapi:jar is missing. @ line 56, column 21\n[ERROR]     'dependencies.dependency.version' for io.quarkus:quarkus-micrometer-registry-prometheus:jar is missing. @ line 63, column 21\n[ERROR]     'dependencies.dependency.version' for io.quarkus:quarkus-opentelemetry:jar is missing. @ line 67, column 21\n[ERROR]     'dependencies.dependency.version' for io.quarkus:quarkus-arc:jar is missing. @ line 71, column 21\n[ERROR]     'dependencies.dependency.version' for io.quarkus:quarkus-hibernate-validator:jar is missing. @ line 77, column 21\n[ERROR]     'dependencies.dependency.version' for tools.jackson.core:jackson-databind:jar is missing. @ line 83, column 21\n[ERROR]     'dependencies.dependency.version' for org.yaml:snakeyaml:jar is missing. @ line 96, column 21\n[ERROR]     'dependencies.dependency.version' for io.quarkus:quarkus-junit:jar is missing. @ line 102, column 21\n[ERROR]     'dependencies.dependency.version' for io.quarkus:quarkus-jacoco:jar is missing. @ line 108, column 21\n[ERROR]     'dependencies.dependency.version' for io.rest-assured:rest-assured:jar is missing. @ line 113, column 21\n[ERROR] \n[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.\n[ERROR] Re-run Maven using the -X switch to enable full debug logging.\n[ERROR] \n[ERROR] For more information about the errors and possible solutions, please read the following articles:\n[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/ProjectBuildingException\n[ERROR] [Help 2] http://cwiki.apache.org/confluence/display/MAVEN/PluginManagerException\n[ERROR] [Help 3] http://cwiki.apache.org/confluence/display/MAVEN/UnresolvableModelException\nPicked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Djavax.net.ssl.trustStoreType=JKS -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=40153 -Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local -Djdk.http.auth.tunneling.disabledSchemes= -Djdk.http.auth.proxying.disabledSchemes=\nPicked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock"
+    }
+  ],
+  "metricas_antes": {
+    "recall_validacao": null,
+    "falso_positivo": null,
+    "regras_sem_teste": null,
+    "duplicacao_pct": null
+  },
+  "metricas_depois": {
+    "recall_validacao": null,
+    "falso_positivo": null,
+    "regras_sem_teste": null,
+    "duplicacao_pct": null
+  },
+  "nao_verificado": [
+    "Maven sem rede: quarkus-bom 4.0.1 nao resolve, entao SourceFilesTest (JUnit) nao rodou. Verifiquei com harness javac/java puro: main antiga devolve b,c,e com maxFiles=3 (falha), nova devolve a,b,c nas duas execucoes; >1MB, symlink e .d.ts excluidos. Metricas nao medidas. Corte agora registra WARNING via System.Logger."
+  ],
+  "excecoes": {},
+  "prova_vermelha": null,
+  "prova_vermelha_comandos": [],
+  "criada_em": "2026-12-07T18:10:59.211861+00:00"
+}

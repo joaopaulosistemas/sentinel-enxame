@@ -1,0 +1,266 @@
+diff --git a/audit-dashboard/src/components/RecentAudits.test.tsx b/audit-dashboard/src/components/RecentAudits.test.tsx
+new file mode 100644
+index 0000000..0b4c5a3
+--- /dev/null
++++ b/audit-dashboard/src/components/RecentAudits.test.tsx
+@@ -0,0 +1,89 @@
++import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
++import { render, screen } from '@testing-library/react';
++import { MemoryRouter } from 'react-router-dom';
++import { afterEach, describe, expect, it, vi } from 'vitest';
++import type { IAnalyzerProgress, IAuditRunResponse } from '../types';
++import { RecentAudits } from './RecentAudits';
++
++const VAZIO = /Nenhuma auditoria ainda/;
++
++function analyzer(name: string, status: IAnalyzerProgress['status']): IAnalyzerProgress {
++  return { name, status, findings: 0, durationMs: 0, note: null };
++}
++
++function run(id: number, extra: Partial<IAuditRunResponse> = {}): IAuditRunResponse {
++  return {
++    id,
++    systemId: 7,
++    systemName: 'frequency',
++    branch: 'main',
++    status: 'COMPLETED',
++    riskScore: { overall: 82, security: 0, quality: 0, architecture: 0, dependencies: 0, observability: 0 },
++    findingsSummary: { CRITICAL: 0, HIGH: 0, MEDIUM: 0, LOW: 0, INFO: 0 },
++    startedAt: '2026-10-01T10:00:00',
++    completedAt: '2026-10-01T10:05:00',
++    ...extra,
++  };
++}
++
++function renderRecent(fetchImpl: () => Promise<Response>) {
++  vi.stubGlobal('fetch', vi.fn(fetchImpl));
++  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
++  return render(
++    <QueryClientProvider client={client}>
++      <MemoryRouter>
++        <RecentAudits />
++      </MemoryRouter>
++    </QueryClientProvider>,
++  );
++}
++
++const ok = (body: unknown) => async () => new Response(JSON.stringify(body), { status: 200 });
++
++afterEach(() => vi.unstubAllGlobals());
++
++describe('RecentAudits', () => {
++  it('com a API fora mostra alerta de erro e não o texto de vazio', async () => {
++    renderRecent(async () => {
++      throw new Error('API fora do ar');
++    });
++    const alerta = await screen.findByRole('alert');
++    expect(alerta).toHaveTextContent('API fora do ar');
++    expect(screen.queryByText(VAZIO)).toBeNull();
++  });
++
++  it('com resposta 500 mostra alerta de erro e não o texto de vazio', async () => {
++    renderRecent(async () => new Response('{}', { status: 500, statusText: 'Server Error' }));
++    expect(await screen.findByRole('alert')).toBeInTheDocument();
++    expect(screen.queryByText(VAZIO)).toBeNull();
++  });
++
++  it('sem auditorias mostra o texto de vazio e nenhum alerta', async () => {
++    renderRecent(ok([]));
++    expect(await screen.findByText(VAZIO)).toBeInTheDocument();
++    expect(screen.queryByRole('alert')).toBeNull();
++  });
++
++  it('auditoria concluída aparece na tabela com a nota', async () => {
++    renderRecent(ok([run(41)]));
++    expect(await screen.findByText('#41')).toBeInTheDocument();
++    expect(screen.getByText('Concluída')).toBeInTheDocument();
++    expect(screen.getByText('82')).toBeInTheDocument();
++    expect(screen.getByText('Atualizada agora')).toBeInTheDocument();
++  });
++
++  it('auditoria em execução mostra "Analisando n/m" e o aviso de atualização', async () => {
++    const ativa = run(42, {
++      status: 'RUNNING',
++      riskScore: null,
++      progress: {
++        phase: 'ANALISE',
++        analyzers: [analyzer('semgrep', 'OK'), analyzer('trivy', 'EXECUTANDO'), analyzer('lint', 'ESPERANDO')],
++        events: [],
++      },
++    });
++    renderRecent(ok([ativa]));
++    expect(await screen.findByText('Analisando 1/3')).toBeInTheDocument();
++    expect(screen.getByText('Atualizando sozinha a cada 3 s')).toBeInTheDocument();
++  });
++});
+diff --git a/audit-dashboard/src/components/RecentAudits.tsx b/audit-dashboard/src/components/RecentAudits.tsx
+index d44b470..a416cf8 100644
+--- a/audit-dashboard/src/components/RecentAudits.tsx
++++ b/audit-dashboard/src/components/RecentAudits.tsx
+@@ -1,3 +1,4 @@
++import { InlineNotification } from '@carbon/react';
+ import { Link } from 'react-router-dom';
+ import { useRecentAudits } from '../hooks/useAuditRuns';
+ import type { IAuditRunResponse } from '../types';
+@@ -62,8 +63,18 @@ function RunsTable({ rows }: { rows: IAuditRunResponse[] }) {
+   );
+ }
+ 
+-function RecentBody({ loading, rows }: { loading: boolean; rows: IAuditRunResponse[] }) {
++function ErrorNotice({ error }: { error: unknown }) {
++  return (
++    <div style={{ padding: 16 }}>
++      <InlineNotification role="alert" kind="error" title="Não foi possível carregar as auditorias" subtitle={error instanceof Error ? error.message : 'Erro desconhecido'} hideCloseButton />
++    </div>
++  );
++}
++
++function RecentBody({ loading, error, rows }: { loading: boolean; error: unknown; rows: IAuditRunResponse[] }) {
+   if (loading) return <p style={{ padding: '1rem', color: 'var(--s-text-3)' }}>Carregando…</p>;
++  // Sem isto, a API fora virava "Nenhuma auditoria ainda": um vazio falso.
++  if (error && rows.length === 0) return <ErrorNotice error={error} />;
+   if (rows.length === 0) return <p style={{ padding: '1rem', color: 'var(--s-text-3)' }}>Nenhuma auditoria ainda. Inicie a primeira em um sistema.</p>;
+   return <RunsTable rows={rows} />;
+ }
+@@ -71,7 +82,7 @@ function RecentBody({ loading, rows }: { loading: boolean; rows: IAuditRunRespon
+ /** Últimas auditorias de todos os sistemas, numa única consulta; atualiza sozinha enquanto houver alguma em andamento. */
+ export function RecentAudits() {
+   // Mesma consulta da Visão geral (cache compartilhado); a lista mostra só as 8 mais recentes.
+-  const { data, isLoading } = useRecentAudits(20);
++  const { data, isLoading, error } = useRecentAudits(20);
+   const rows = (data ?? []).slice(0, 8);
+   const live = (data ?? []).some(isActiveRun);
+ 
+@@ -84,7 +95,7 @@ export function RecentAudits() {
+           {live ? 'Atualizando sozinha a cada 3 s' : 'Atualizada agora'}
+         </span>
+       </div>
+-      <RecentBody loading={isLoading} rows={rows} />
++      <RecentBody loading={isLoading} error={error} rows={rows} />
+     </section>
+   );
+ }
+diff --git a/audit-dashboard/src/components/TrendChart.test.tsx b/audit-dashboard/src/components/TrendChart.test.tsx
+new file mode 100644
+index 0000000..40b823f
+--- /dev/null
++++ b/audit-dashboard/src/components/TrendChart.test.tsx
+@@ -0,0 +1,90 @@
++import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
++import { render, screen } from '@testing-library/react';
++import { afterEach, describe, expect, it, vi } from 'vitest';
++import type { ITrendPoint } from '../types';
++import { TrendChart } from './TrendChart';
++
++const VAZIO = /Nenhuma auditoria concluída ainda/;
++const UMA_SO = /Rode mais uma auditoria/;
++
++// O Recharts não mede nada no jsdom: troca o gráfico por um marcador com o número de pontos.
++vi.mock('recharts', () => {
++  const Nada = () => null;
++  return {
++    ResponsiveContainer: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
++    LineChart: ({ data }: { data: unknown[] }) => <div data-testid="grafico" data-pontos={data.length} />,
++    CartesianGrid: Nada,
++    Legend: Nada,
++    Line: Nada,
++    Tooltip: Nada,
++    XAxis: Nada,
++    YAxis: Nada,
++  };
++});
++
++function ponto(auditId: number, overall: number): ITrendPoint {
++  return {
++    auditId,
++    branch: 'main',
++    completedAt: `2026-10-${String(auditId).padStart(2, '0')}T10:00:00`,
++    overall,
++    security: overall,
++    quality: overall,
++    architecture: overall,
++    dependencies: overall,
++    observability: overall,
++    findings: { CRITICAL: 0, HIGH: 0, MEDIUM: 0, LOW: 0, INFO: 0 },
++  };
++}
++
++function renderTrend(fetchImpl: () => Promise<Response>) {
++  vi.stubGlobal('fetch', vi.fn(fetchImpl));
++  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
++  return render(
++    <QueryClientProvider client={client}>
++      <TrendChart systemId={7} />
++    </QueryClientProvider>,
++  );
++}
++
++const ok = (body: unknown) => async () => new Response(JSON.stringify(body), { status: 200 });
++
++afterEach(() => vi.unstubAllGlobals());
++
++describe('TrendChart', () => {
++  it('com a API fora mostra alerta de erro e não o texto de vazio', async () => {
++    renderTrend(async () => {
++      throw new Error('API fora do ar');
++    });
++    const alerta = await screen.findByRole('alert');
++    expect(alerta).toHaveTextContent('API fora do ar');
++    expect(screen.queryByText(VAZIO)).toBeNull();
++    expect(screen.queryByTestId('grafico')).toBeNull();
++  });
++
++  it('com resposta 500 mostra alerta de erro e não o texto de vazio', async () => {
++    renderTrend(async () => new Response('{}', { status: 500, statusText: 'Server Error' }));
++    expect(await screen.findByRole('alert')).toBeInTheDocument();
++    expect(screen.queryByText(VAZIO)).toBeNull();
++  });
++
++  it('sem pontos mostra o texto de vazio e nenhum alerta', async () => {
++    renderTrend(ok([]));
++    expect(await screen.findByText(VAZIO)).toBeInTheDocument();
++    expect(screen.queryByRole('alert')).toBeNull();
++  });
++
++  it('com 1 ponto pede mais uma auditoria e não desenha o gráfico', async () => {
++    renderTrend(ok([ponto(1, 70)]));
++    expect(await screen.findByText(UMA_SO)).toBeInTheDocument();
++    expect(screen.queryByTestId('grafico')).toBeNull();
++    expect(screen.queryByText(VAZIO)).toBeNull();
++  });
++
++  it('com 2 ou mais pontos desenha o gráfico com todos eles', async () => {
++    renderTrend(ok([ponto(1, 70), ponto(2, 75), ponto(3, 80)]));
++    expect(await screen.findByTestId('grafico')).toHaveAttribute('data-pontos', '3');
++    expect(screen.queryByText(UMA_SO)).toBeNull();
++    expect(screen.queryByText(VAZIO)).toBeNull();
++  });
++});
+diff --git a/audit-dashboard/src/components/TrendChart.tsx b/audit-dashboard/src/components/TrendChart.tsx
+index 8a53aa6..a2fd3d7 100644
+--- a/audit-dashboard/src/components/TrendChart.tsx
++++ b/audit-dashboard/src/components/TrendChart.tsx
+@@ -1,11 +1,11 @@
+-import { SkeletonText } from '@carbon/react';
++import { InlineNotification, SkeletonText } from '@carbon/react';
+ import { CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+ import { useTrend } from '../hooks/useLifecycle';
+ import { PageSection } from './PageSection';
+ 
+ /** Evolução do score geral e da segurança ao longo das auditorias concluídas. */
+ export function TrendChart({ systemId }: { systemId: number }) {
+-  const { data, isLoading } = useTrend(systemId);
++  const { data, isLoading, error } = useTrend(systemId);
+ 
+   const points = (data ?? []).map((p) => ({
+     label: p.completedAt ? new Date(p.completedAt).toLocaleDateString('pt-BR') : `#${p.auditId}`,
+@@ -19,6 +19,9 @@ export function TrendChart({ systemId }: { systemId: number }) {
+     <PageSection id="tendencia" title="Evolução da nota" hint="Nota geral, segurança e dependências nas auditorias concluídas.">
+       {isLoading ? (
+         <SkeletonText lineCount={4} />
++      ) : error && points.length === 0 ? (
++        // Sem isto, a API fora virava "Nenhuma auditoria concluída ainda": um vazio falso.
++        <InlineNotification role="alert" kind="error" title="Não foi possível carregar a evolução" subtitle={error instanceof Error ? error.message : 'Erro desconhecido'} hideCloseButton />
+       ) : points.length < 2 ? (
+         <p style={{ margin: 0, color: 'var(--s-text-3)' }}>
+           {points.length === 0

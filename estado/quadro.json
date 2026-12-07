@@ -2445,6 +2445,242 @@
       "disputa": null,
       "merito": 52.0,
       "devolucoes": 0
+    },
+    {
+      "id": "L-046",
+      "titulo": "notifyUrl cifrada estoura a coluna: CreateSystemRequest.java:43 aceita @Size(max=800) mas a coluna notify_url_enc tem length 1000 (model/AuditedSystem.java:103) e SecretBox grava 'v2:'+Base64(IV12+texto+tag16): 3+4*ceil((n+28)/3)<=1000 só vale até n=719, então 720-800 caracteres passam no 400 e viram 500 de banco (mesmo risco em gitToken @Size 500 com texto multibyte, linha 39). Pronto quando um teste cifrar com SecretBox a notifyUrl de tamanho máximo permitido e provar que cabe em 1000 (falha hoje), com o @Size reduzido para o que cabe (ou migração V9, se a Cabeça preferir). Fonte: caçador backend-qualidade 07/12, conta feita sobre o código, não executada",
+      "area": "backend-qualidade",
+      "eixo": "9 Qualidade interna",
+      "prioridade": 2,
+      "status": "na-peneira",
+      "onda": 5,
+      "agente": "trabalhador-backend-qualidade-1",
+      "versao": "963ac9b59848",
+      "versao_vetada": null,
+      "historico": [
+        {
+          "em": "2026-12-07T18:09:16.691388+00:00",
+          "de": null,
+          "para": "backlog",
+          "motivo": "criada"
+        },
+        {
+          "em": "2026-12-07T18:09:22.842246+00:00",
+          "de": "backlog",
+          "para": "planejada",
+          "motivo": "onda 5"
+        },
+        {
+          "em": "2026-12-07T18:10:48.000113+00:00",
+          "de": "planejada",
+          "para": "em-andamento",
+          "motivo": "reivindicada por trabalhador-backend-qualidade-1"
+        },
+        {
+          "em": "2026-12-07T18:14:55.711144+00:00",
+          "de": "em-andamento",
+          "para": "na-peneira",
+          "motivo": "proposta 963ac9b59848 passou nos portões"
+        }
+      ],
+      "depende_de": [],
+      "arquivos_previstos": [
+        "audit-api/src/main/java/com/sentinel/audit/dto/CreateSystemRequest.java,audit-api/src/test/java/com/sentinel/audit/dto"
+      ],
+      "disputa": null,
+      "merito": 29.0,
+      "devolucoes": 0
+    },
+    {
+      "id": "L-047",
+      "titulo": "FindingRefinement (service/FindingRefinement.java, 88 linhas, regra de segurança em onlyChangedFiles) e AuditExtras (54 linhas, falha de SBOM/mapa não derruba a auditoria) não têm teste: busca por nome em audit-api/src/test não acha nenhuma referência. Pronto quando FindingRefinementTest provar baseRef vazio devolve a lista igual, changed.files()==null mantém todos e filtra só os alterados, e AuditExtrasTest provar com store que lança exceção que saveSbom/saveContext não propagam e a completude é gravada mesmo se o mapa falhar. Só testes novos. Fonte: caçador backend-qualidade 07/12",
+      "area": "backend-qualidade",
+      "eixo": "9 Qualidade interna",
+      "prioridade": 2,
+      "status": "planejada",
+      "onda": 5,
+      "agente": "trabalhador-backend-qualidade-1",
+      "versao": null,
+      "versao_vetada": null,
+      "historico": [
+        {
+          "em": "2026-12-07T18:09:16.780653+00:00",
+          "de": null,
+          "para": "backlog",
+          "motivo": "criada"
+        },
+        {
+          "em": "2026-12-07T18:14:55.711144+00:00",
+          "de": "backlog",
+          "para": "planejada",
+          "motivo": "onda 5"
+        }
+      ],
+      "depende_de": [],
+      "arquivos_previstos": [
+        "audit-api/src/test/java/com/sentinel/audit/service/FindingRefinementTest.java,audit-api/src/test/java/com/sentinel/audit/service/AuditExtrasTest.java"
+      ],
+      "disputa": null,
+      "merito": null,
+      "devolucoes": 0
+    },
+    {
+      "id": "L-048",
+      "titulo": "SourceFiles.read corta em maxFiles antes de ordenar: structure/SourceFiles.java:75 interrompe o walk em out.size()>=maxFiles e o sort só vem na linha 39, então com mais de 20.000 arquivos o subconjunto analisado depende da ordem do disco (a própria nota da linha 39 diz que o relatório não pode variar) e o corte é silencioso; nenhum teste chama SourceFiles.read. Pronto quando SourceFilesTest, com 5 arquivos e maxFiles=3, devolver nas duas execuções os 3 primeiros por caminho (falha antes) e cobrir arquivo >1 MB, symlink e .d.ts excluídos. Fonte: caçador profundidade 07/12",
+      "area": "profundidade",
+      "eixo": "2 Precisão",
+      "prioridade": 2,
+      "status": "devolvida",
+      "onda": 5,
+      "agente": "trabalhador-profundidade-1",
+      "versao": "0cbdb0f5f82f",
+      "versao_vetada": "0cbdb0f5f82f",
+      "historico": [
+        {
+          "em": "2026-12-07T18:09:16.868014+00:00",
+          "de": null,
+          "para": "backlog",
+          "motivo": "criada"
+        },
+        {
+          "em": "2026-12-07T18:09:22.842246+00:00",
+          "de": "backlog",
+          "para": "planejada",
+          "motivo": "onda 5"
+        },
+        {
+          "em": "2026-12-07T18:10:56.383855+00:00",
+          "de": "planejada",
+          "para": "em-andamento",
+          "motivo": "trabalhador-profundidade-1 reivindicou R-L048"
+        },
+        {
+          "em": "2026-12-07T18:14:55.711144+00:00",
+          "de": "em-andamento",
+          "para": "devolvida",
+          "motivo": "testes-falharam"
+        }
+      ],
+      "depende_de": [],
+      "arquivos_previstos": [
+        "audit-api/src/main/java/com/sentinel/audit/analyzer/structure/SourceFiles.java,audit-api/src/test/java/com/sentinel/audit/analyzer/structure/SourceFilesTest.java"
+      ],
+      "disputa": null,
+      "merito": null,
+      "devolucoes": 1
+    },
+    {
+      "id": "L-049",
+      "titulo": "Estado de erro mostra vazio falso no dashboard: RecentAudits.tsx:74 lê só {data,isLoading} de useRecentAudits e, com a API fora, exibe 'Nenhuma auditoria ainda' (linha 67); TrendChart.tsx:98 faz o mesmo com useTrend e exibe 'Nenhuma auditoria concluída ainda' (linha 114); nenhum dos dois tem teste. Pronto quando RecentAudits.test.tsx e TrendChart.test.tsx provarem que com a consulta rejeitando aparece alerta de erro e NÃO o texto de vazio (falha hoje), mais os casos vazio, 1 ponto e 2+ pontos. Reaproveitar LoadError (EngineRulesParts.tsx:25). Fonte: caçador arquitetura-dashboard 07/12",
+      "area": "arquitetura-dashboard",
+      "eixo": "7 Dashboard",
+      "prioridade": 2,
+      "status": "aguardando-aprovacao",
+      "onda": 5,
+      "agente": "trabalhador-arquitetura-dashboard-1",
+      "versao": "437c8931f2d2",
+      "versao_vetada": null,
+      "historico": [
+        {
+          "em": "2026-12-07T18:09:16.957905+00:00",
+          "de": null,
+          "para": "backlog",
+          "motivo": "criada"
+        },
+        {
+          "em": "2026-12-07T18:09:22.842246+00:00",
+          "de": "backlog",
+          "para": "planejada",
+          "motivo": "onda 5"
+        },
+        {
+          "em": "2026-12-07T18:14:30.190464+00:00",
+          "de": "planejada",
+          "para": "em-andamento",
+          "motivo": "trabalhador-arquitetura-dashboard-1 reivindicou R-L049"
+        },
+        {
+          "em": "2026-12-07T18:14:55.711144+00:00",
+          "de": "em-andamento",
+          "para": "na-peneira",
+          "motivo": "proposta 437c8931f2d2 passou nos portões"
+        },
+        {
+          "em": "2026-12-07T18:14:55.711144+00:00",
+          "de": "na-peneira",
+          "para": "aguardando-aprovacao",
+          "motivo": "melhor da peneira (nota 52)"
+        }
+      ],
+      "depende_de": [],
+      "arquivos_previstos": [
+        "audit-dashboard/src/components/RecentAudits.tsx,audit-dashboard/src/components/RecentAudits.test.tsx,audit-dashboard/src/components/TrendChart.tsx,audit-dashboard/src/components/TrendChart.test.tsx"
+      ],
+      "disputa": null,
+      "merito": 52.0,
+      "devolucoes": 0
+    },
+    {
+      "id": "L-050",
+      "titulo": "RoleAuthorizationFilter (security/RoleAuthorizationFilter.java:30-46, 5 ramos: OIDC desligado, OPTIONS, rota PUBLIC, anônimo 401, papel insuficiente 403) não tem teste unitário: grep em audit-api/src/test não acha a classe; os ramos 401 e 403 só rodam ponta a ponta em .github/workflows/login-keycloak.yml. Pronto quando RoleAuthorizationFilterTest cobrir: OIDC desligado, OPTIONS e PUBLIC não abortam; anônimo gera 401; papel de leitura em rota ADMIN gera 403 mencionando sentinel-admin; executor em rota de executor passa. Só teste novo (eixo 5, controle de acesso). Fonte: caçador integracao-operacao 07/12",
+      "area": "integracao-operacao",
+      "eixo": "5 Integração",
+      "prioridade": 2,
+      "status": "planejada",
+      "onda": 5,
+      "agente": "trabalhador-integracao-operacao-1",
+      "versao": null,
+      "versao_vetada": null,
+      "historico": [
+        {
+          "em": "2026-12-07T18:09:17.059989+00:00",
+          "de": null,
+          "para": "backlog",
+          "motivo": "criada"
+        },
+        {
+          "em": "2026-12-07T18:14:55.711144+00:00",
+          "de": "backlog",
+          "para": "planejada",
+          "motivo": "onda 5"
+        }
+      ],
+      "depende_de": [],
+      "arquivos_previstos": [
+        "audit-api/src/test/java/com/sentinel/audit/security/RoleAuthorizationFilterTest.java"
+      ],
+      "disputa": null,
+      "merito": null,
+      "devolucoes": 0
+    },
+    {
+      "id": "L-051",
+      "titulo": "Teste de carga k6 com limites de latência (eixo 8): PLACAR.md:23 exige teste de carga com limites e PLACAR.md:46 mantém o item aberto; busca por k6, gatling e jmeter no Sentinel não acha arquivo algum. Pronto quando existir deploy/carga/k6-api.js com thresholds (http_req_duration p(95) e http_req_failed<1%) sobre /q/health e GET /api/v1/audits, deploy/carga/README.md com os mesmos números, e um unittest em deploy/carga/testes/ que falha antes (arquivo ausente) e confere thresholds e README depois. Rodar no CI exige workflow novo: pedido ao João, fora desta lacuna. Fonte: caçador integracao-operacao 07/12",
+      "area": "integracao-operacao",
+      "eixo": "8 Operação",
+      "prioridade": 1,
+      "status": "backlog",
+      "onda": null,
+      "agente": null,
+      "versao": null,
+      "versao_vetada": null,
+      "historico": [
+        {
+          "em": "2026-12-07T18:09:17.172159+00:00",
+          "de": null,
+          "para": "backlog",
+          "motivo": "criada"
+        }
+      ],
+      "depende_de": [
+        ""
+      ],
+      "arquivos_previstos": [
+        "deploy/carga"
+      ],
+      "disputa": null,
+      "merito": null,
+      "devolucoes": 0
     }
   ]
 }

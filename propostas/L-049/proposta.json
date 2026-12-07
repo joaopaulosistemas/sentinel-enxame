@@ -1,0 +1,44 @@
+{
+  "lacuna": "L-049",
+  "titulo": "Estado de erro mostra vazio falso no dashboard: RecentAudits.tsx:74 lê só {data,isLoading} de useRecentAudits e, com a API fora, exibe 'Nenhuma auditoria ainda' (linha 67); TrendChart.tsx:98 faz o mesmo com useTrend e exibe 'Nenhuma auditoria concluída ainda' (linha 114); nenhum dos dois tem teste. Pronto quando RecentAudits.test.tsx e TrendChart.test.tsx provarem que com a consulta rejeitando aparece alerta de erro e NÃO o texto de vazio (falha hoje), mais os casos vazio, 1 ponto e 2+ pontos. Reaproveitar LoadError (EngineRulesParts.tsx:25). Fonte: caçador arquitetura-dashboard 07/12",
+  "area": "arquitetura-dashboard",
+  "agente": "trabalhador-arquitetura-dashboard-1",
+  "onda": 5,
+  "base": "fa81b5e2f8ce8e6ef9082fb5b14c4ad6da2d0b30",
+  "versao": "437c8931f2d2",
+  "arquivos": [
+    "audit-dashboard/src/components/RecentAudits.test.tsx",
+    "audit-dashboard/src/components/RecentAudits.tsx",
+    "audit-dashboard/src/components/TrendChart.test.tsx",
+    "audit-dashboard/src/components/TrendChart.tsx"
+  ],
+  "testes": [
+    {
+      "comando": "bash -c 'cd /home/claude/sentinel-enxame/trabalho/L-049/audit-dashboard && npx vitest run src/components/RecentAudits.test.tsx src/components/TrendChart.test.tsx'",
+      "passou": true,
+      "codigo_saida": 0,
+      "saida_final": "\n RUN  v5.1.2 /home/claude/sentinel-enxame/trabalho/L-049/audit-dashboard\n\n\n Test Files  2 passed (2)\n      Tests  10 passed (10)\n   Start at  18:14:33\n   Duration  2.95s (environment 39%, import 35%, tests 14%, setup 9%, transform 2%)\n\n    Isolate  2 workers spawned · ~646ms startup each (spawn + environment, per file)\n             at least ~646ms faster with isolate: false — reuses workers across files instead of one per file\n\n(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:\n  - ESM syntax in a file loaded as CommonJS (vite.config.ts:1:1). Use a `.mjs` extension or set `\"type\": \"module\"` in the closest package.json\nSet `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning."
+    }
+  ],
+  "metricas_antes": {
+    "recall_validacao": null,
+    "falso_positivo": null,
+    "regras_sem_teste": null,
+    "duplicacao_pct": null
+  },
+  "metricas_depois": {
+    "recall_validacao": null,
+    "falso_positivo": null,
+    "regras_sem_teste": null,
+    "duplicacao_pct": null
+  },
+  "nao_verificado": [
+    "Metricas de recall/falso positivo nao se aplicam (so dashboard). Suite vitest completa (87 arquivos, 579 testes), tsc --noEmit e eslint passaram na copia; build Vite e navegador real nao verificados."
+  ],
+  "excecoes": {},
+  "prova_vermelha": true,
+  "prova_vermelha_comandos": [
+    "bash /tmp/claude-0/-home-claude/66d251d6-2b97-5113-a817-228bb6ab31ad/scratchpad/vermelha.sh"
+  ],
+  "criada_em": "2026-12-07T18:14:30.297984+00:00"
+}

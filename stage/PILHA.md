@@ -1,6 +1,6 @@
 # Stage: propostas esperando o CEO
 
-Atualizado em 2026-12-07T17:54:19.116584+00:00. 5 proposta(s) na pilha, da mais antiga para a mais nova.
+Atualizado em 2026-12-07T18:14:55.711144+00:00. 6 proposta(s) na pilha, da mais antiga para a mais nova.
 
 Aprovar não muda o Sentinel: o patch só é aplicado quando o CEO pedir.
 
@@ -73,3 +73,17 @@ Aprovar não muda o Sentinel: o patch só é aplicado quando o CEO pedir.
 - Segunda leitura do Verificador: não precisa (nada sensível)
 - Detalhes: `propostas/L-042/parecer.md` e `mudanca.patch`
 - Decidir: `python -m enxame aprovar L-042` ou `python -m enxame rejeitar L-042 --motivo "..."`
+
+## 6. L-049 · Estado de erro mostra vazio falso no dashboard: RecentAudits.tsx:74 lê só {data,isLoading} de useRecentAudits e, com a API fora, exibe 'Nenhuma auditoria ainda' (linha 67); TrendChart.tsx:98 faz o mesmo com useTrend e exibe 'Nenhuma auditoria concluída ainda' (linha 114); nenhum dos dois tem teste. Pronto quando RecentAudits.test.tsx e TrendChart.test.tsx provarem que com a consulta rejeitando aparece alerta de erro e NÃO o texto de vazio (falha hoje), mais os casos vazio, 1 ponto e 2+ pontos. Reaproveitar LoadError (EngineRulesParts.tsx:25). Fonte: caçador arquitetura-dashboard 07/12
+
+- Área: arquitetura-dashboard · agente: trabalhador-arquitetura-dashboard-1 · onda 5 · versão 437c8931f2d2
+- Entrou no stage: 2026-12-07T18:14:55.711144+00:00
+- Arquivos (4): `audit-dashboard/src/components/RecentAudits.test.tsx`, `audit-dashboard/src/components/RecentAudits.tsx`, `audit-dashboard/src/components/TrendChart.test.tsx`, `audit-dashboard/src/components/TrendChart.tsx`
+- Testes que passaram: 1/1
+- Depois: recall de validação None, falso positivo None, duplicação None
+- Sem número: recall_validacao_antes, recall_validacao_depois, falso_positivo_antes, falso_positivo_depois, regras_sem_teste, duplicacao_pct
+- Conflita com: nenhuma outra proposta do stage
+- Atenção: nada sensível
+- Segunda leitura do Verificador: não precisa (nada sensível)
+- Detalhes: `propostas/L-049/parecer.md` e `mudanca.patch`
+- Decidir: `python -m enxame aprovar L-049` ou `python -m enxame rejeitar L-049 --motivo "..."`

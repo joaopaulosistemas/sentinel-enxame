@@ -1,6 +1,6 @@
 {
   "versao": 1,
-  "atualizado_em": "2026-12-07T17:54:19.116584+00:00",
+  "atualizado_em": "2026-12-07T18:14:55.711144+00:00",
   "onda": 5,
   "agentes": [
     {
@@ -18,10 +18,10 @@
       "nome": "Profundidade",
       "area": "profundidade",
       "vaga": 1,
-      "status": "aguardando-aprovacao",
-      "lacuna": "Snippet e descrição sem limite estouram a coluna de 2000 (Finding.java:48,57): SemgrepMapper.toFinding grava description=message (:41) e codeSnippet=extra.lines (:46) sem cortar, e SarifAnalyzer grava snippet.text sem cortar (:400-402); o setter não trunca (Finding.java:162,186). Linha minificada ou mensagem longa pode derrubar o persist do lote. Pronto quando testes em SemgrepAnalyzerTest e SarifAnalyzerTest com lines/snippet.text de 5000 caracteres exigirem getCodeSnippet().length() <= 2000 terminando em reticências (hoje 5000). Fonte: caçador profundidade, 07/12",
-      "lacuna_id": "L-042",
-      "proposta": "propostas/L-042"
+      "status": "vetado",
+      "lacuna": "SourceFiles.read corta em maxFiles antes de ordenar: structure/SourceFiles.java:75 interrompe o walk em out.size()>=maxFiles e o sort só vem na linha 39, então com mais de 20.000 arquivos o subconjunto analisado depende da ordem do disco (a própria nota da linha 39 diz que o relatório não pode variar) e o corte é silencioso; nenhum teste chama SourceFiles.read. Pronto quando SourceFilesTest, com 5 arquivos e maxFiles=3, devolver nas duas execuções os 3 primeiros por caminho (falha antes) e cobrir arquivo >1 MB, symlink e .d.ts excluídos. Fonte: caçador profundidade 07/12",
+      "lacuna_id": "L-048",
+      "proposta": "propostas/L-048"
     },
     {
       "id": "trabalhador-arquitetura-dashboard-1",
@@ -29,28 +29,28 @@
       "area": "arquitetura-dashboard",
       "vaga": 1,
       "status": "aguardando-aprovacao",
-      "lacuna": "Falso positivo em arq-frontend-fsd shared-sem-regra-de-negocio: o forbid (architecture.yml:39) usa (?i)\\b(?:class|function|const)\\s+\\w*(?:...|Order|...)\\w*, que casa const borderRadius, const sortOrder e function reorderItems em src/shared (UI base e tokens), e não há caso de teste (grep em ArchitecturePackCasesTest.java vazio). Pronto quando ArchitecturePackCasesTest tiver negativo (const borderRadius = 4; function sortOrder() em src/shared sem achado) e positivos (class Pedido, const Order, PedidoService com achado), falhando antes e passando depois. Fonte: caçador arquitetura-dashboard, 07/12",
-      "lacuna_id": "L-045",
-      "proposta": "propostas/L-045"
+      "lacuna": "Estado de erro mostra vazio falso no dashboard: RecentAudits.tsx:74 lê só {data,isLoading} de useRecentAudits e, com a API fora, exibe 'Nenhuma auditoria ainda' (linha 67); TrendChart.tsx:98 faz o mesmo com useTrend e exibe 'Nenhuma auditoria concluída ainda' (linha 114); nenhum dos dois tem teste. Pronto quando RecentAudits.test.tsx e TrendChart.test.tsx provarem que com a consulta rejeitando aparece alerta de erro e NÃO o texto de vazio (falha hoje), mais os casos vazio, 1 ponto e 2+ pontos. Reaproveitar LoadError (EngineRulesParts.tsx:25). Fonte: caçador arquitetura-dashboard 07/12",
+      "lacuna_id": "L-049",
+      "proposta": "propostas/L-049"
     },
     {
       "id": "trabalhador-backend-qualidade-1",
       "nome": "Backend e qualidade",
       "area": "backend-qualidade",
       "vaga": 1,
-      "status": "aguardando-aprovacao",
-      "lacuna": "PUT /settings devolve 500 em vez de 400 para texto longo: AppSetting.setting_value tem 2000 (settings/AppSetting.java:21, V1__baseline.sql:32), mas SettingsCatalog.validateText (:87-98) só limita o default a 1000; OSV_URL, TRIVY_SCANNERS, PACKS_DISABLED e PACKS_TRUSTED_TOOL_PACKS passam com mais de 2000 e estouram no banco (SettingsResource:58 só captura IllegalArgumentException). Pronto quando SettingsCatalogTest provar que validate(OSV_URL, 'https://x/'+'a'*2100) devolve mensagem de erro (hoje null) e o PUT devolve 400. Fonte: caçador backend-qualidade, 07/12",
-      "lacuna_id": "L-040",
-      "proposta": "propostas/L-040"
+      "status": "planejando",
+      "lacuna": "FindingRefinement (service/FindingRefinement.java, 88 linhas, regra de segurança em onlyChangedFiles) e AuditExtras (54 linhas, falha de SBOM/mapa não derruba a auditoria) não têm teste: busca por nome em audit-api/src/test não acha nenhuma referência. Pronto quando FindingRefinementTest provar baseRef vazio devolve a lista igual, changed.files()==null mantém todos e filtra só os alterados, e AuditExtrasTest provar com store que lança exceção que saveSbom/saveContext não propagam e a completude é gravada mesmo se o mapa falhar. Só testes novos. Fonte: caçador backend-qualidade 07/12",
+      "lacuna_id": "L-047",
+      "proposta": null
     },
     {
       "id": "trabalhador-integracao-operacao-1",
       "nome": "Integração e operação",
       "area": "integracao-operacao",
       "vaga": 1,
-      "status": "aguardando-vaga",
-      "lacuna": null,
-      "lacuna_id": null,
+      "status": "planejando",
+      "lacuna": "RoleAuthorizationFilter (security/RoleAuthorizationFilter.java:30-46, 5 ramos: OIDC desligado, OPTIONS, rota PUBLIC, anônimo 401, papel insuficiente 403) não tem teste unitário: grep em audit-api/src/test não acha a classe; os ramos 401 e 403 só rodam ponta a ponta em .github/workflows/login-keycloak.yml. Pronto quando RoleAuthorizationFilterTest cobrir: OIDC desligado, OPTIONS e PUBLIC não abortam; anônimo gera 401; papel de leitura em rota ADMIN gera 403 mencionando sentinel-admin; executor em rota de executor passa. Só teste novo (eixo 5, controle de acesso). Fonte: caçador integracao-operacao 07/12",
+      "lacuna_id": "L-050",
       "proposta": null
     }
   ],
@@ -241,62 +241,54 @@
       "avisos": [],
       "posicao": 5,
       "segunda_leitura": "nao-precisa"
+    },
+    {
+      "lacuna": "L-049",
+      "titulo": "Estado de erro mostra vazio falso no dashboard: RecentAudits.tsx:74 lê só {data,isLoading} de useRecentAudits e, com a API fora, exibe 'Nenhuma auditoria ainda' (linha 67); TrendChart.tsx:98 faz o mesmo com useTrend e exibe 'Nenhuma auditoria concluída ainda' (linha 114); nenhum dos dois tem teste. Pronto quando RecentAudits.test.tsx e TrendChart.test.tsx provarem que com a consulta rejeitando aparece alerta de erro e NÃO o texto de vazio (falha hoje), mais os casos vazio, 1 ponto e 2+ pontos. Reaproveitar LoadError (EngineRulesParts.tsx:25). Fonte: caçador arquitetura-dashboard 07/12",
+      "area": "arquitetura-dashboard",
+      "agente": "trabalhador-arquitetura-dashboard-1",
+      "onda": 5,
+      "versao": "437c8931f2d2",
+      "entrou_em": "2026-12-07T18:14:55.711144+00:00",
+      "arquivos": [
+        "audit-dashboard/src/components/RecentAudits.test.tsx",
+        "audit-dashboard/src/components/RecentAudits.tsx",
+        "audit-dashboard/src/components/TrendChart.test.tsx",
+        "audit-dashboard/src/components/TrendChart.tsx"
+      ],
+      "testes": "1/1",
+      "metricas_depois": {
+        "recall_validacao": null,
+        "falso_positivo": null,
+        "regras_sem_teste": null,
+        "duplicacao_pct": null
+      },
+      "pendencias": [
+        "recall_validacao_antes",
+        "recall_validacao_depois",
+        "falso_positivo_antes",
+        "falso_positivo_depois",
+        "regras_sem_teste",
+        "duplicacao_pct"
+      ],
+      "nao_verificado": [
+        "Metricas de recall/falso positivo nao se aplicam (so dashboard). Suite vitest completa (87 arquivos, 579 testes), tsc --noEmit e eslint passaram na copia; build Vite e navegador real nao verificados."
+      ],
+      "conflitos": [],
+      "avisos": [],
+      "posicao": 6,
+      "segunda_leitura": "nao-precisa"
     }
   ],
   "metricas": {
     "aprovadas": 0,
-    "no_stage": 5,
-    "backlog": 0,
-    "na_peneira": 0,
+    "no_stage": 6,
+    "backlog": 1,
+    "na_peneira": 1,
     "descartadas": 0,
-    "em_andamento": 1
+    "em_andamento": 4
   },
   "eventos": [
-    {
-      "em": "2026-12-06T08:05:17.682569+00:00",
-      "tipo": "aprovada",
-      "mensagem": "CEO aprovou a proposta L-026 (versão 3effd606229d). Sobe ao Sentinel só quando ele mandar."
-    },
-    {
-      "em": "2026-12-06T08:05:17.757823+00:00",
-      "tipo": "aprovada",
-      "mensagem": "CEO aprovou a proposta L-027 (versão 89d8ede228fd). Sobe ao Sentinel só quando ele mandar."
-    },
-    {
-      "em": "2026-12-06T08:05:17.820368+00:00",
-      "tipo": "aprovada",
-      "mensagem": "CEO aprovou a proposta L-028 (versão 5e4b3b939bd3). Sobe ao Sentinel só quando ele mandar."
-    },
-    {
-      "em": "2026-12-06T08:05:17.885350+00:00",
-      "tipo": "aprovada",
-      "mensagem": "CEO aprovou a proposta L-033 (versão 78049eb0c64d). Sobe ao Sentinel só quando ele mandar."
-    },
-    {
-      "em": "2026-12-06T08:05:17.955224+00:00",
-      "tipo": "aprovada",
-      "mensagem": "CEO aprovou a proposta L-034 (versão 780a6805bfe4). Sobe ao Sentinel só quando ele mandar."
-    },
-    {
-      "em": "2026-12-06T08:05:18.023092+00:00",
-      "tipo": "aprovada",
-      "mensagem": "CEO aprovou a proposta L-035 (versão f79364ed00ad). Sobe ao Sentinel só quando ele mandar."
-    },
-    {
-      "em": "2026-12-06T08:05:18.089297+00:00",
-      "tipo": "aprovada",
-      "mensagem": "CEO aprovou a proposta L-036 (versão 758f34e102c2). Sobe ao Sentinel só quando ele mandar."
-    },
-    {
-      "em": "2026-12-06T08:05:18.151603+00:00",
-      "tipo": "aprovada",
-      "mensagem": "CEO aprovou a proposta L-037 (versão 36e07888682e). Sobe ao Sentinel só quando ele mandar."
-    },
-    {
-      "em": "2026-12-06T08:05:22.225187+00:00",
-      "tipo": "planejada",
-      "mensagem": "L-005 (regras-precisao) despachada para trabalhador-regras-precisao-1."
-    },
     {
       "em": "2026-12-06T08:05:22.225187+00:00",
       "tipo": "planejada",
@@ -501,6 +493,51 @@
       "em": "2026-12-07T17:29:07.865243+00:00",
       "tipo": "aguardando-aprovacao",
       "mensagem": "Proposta L-042 passou na peneira (nota 52) e entrou no stage: espera o CEO."
+    },
+    {
+      "em": "2026-12-07T18:09:22.842246+00:00",
+      "tipo": "planejada",
+      "mensagem": "L-046 (backend-qualidade) despachada para trabalhador-backend-qualidade-1."
+    },
+    {
+      "em": "2026-12-07T18:09:22.842246+00:00",
+      "tipo": "planejada",
+      "mensagem": "L-048 (profundidade) despachada para trabalhador-profundidade-1."
+    },
+    {
+      "em": "2026-12-07T18:09:22.842246+00:00",
+      "tipo": "planejada",
+      "mensagem": "L-049 (arquitetura-dashboard) despachada para trabalhador-arquitetura-dashboard-1."
+    },
+    {
+      "em": "2026-12-07T18:14:55.711144+00:00",
+      "tipo": "na-peneira",
+      "mensagem": "Proposta L-046 passou nos portões e entrou na peneira."
+    },
+    {
+      "em": "2026-12-07T18:14:55.711144+00:00",
+      "tipo": "vetado",
+      "mensagem": "Proposta L-048 (versão 0cbdb0f5f82f) devolvida a trabalhador-profundidade-1."
+    },
+    {
+      "em": "2026-12-07T18:14:55.711144+00:00",
+      "tipo": "na-peneira",
+      "mensagem": "Proposta L-049 passou nos portões e entrou na peneira."
+    },
+    {
+      "em": "2026-12-07T18:14:55.711144+00:00",
+      "tipo": "aguardando-aprovacao",
+      "mensagem": "Proposta L-049 passou na peneira (nota 52) e entrou no stage: espera o CEO."
+    },
+    {
+      "em": "2026-12-07T18:14:55.711144+00:00",
+      "tipo": "planejada",
+      "mensagem": "L-047 (backend-qualidade) despachada para trabalhador-backend-qualidade-1."
+    },
+    {
+      "em": "2026-12-07T18:14:55.711144+00:00",
+      "tipo": "planejada",
+      "mensagem": "L-050 (integracao-operacao) despachada para trabalhador-integracao-operacao-1."
     }
   ],
   "proxima_rodada": {
@@ -508,8 +545,8 @@
     "motivo": "quando um trabalhador entregar a proposta"
   },
   "verificador": {
-    "conferidas": 5,
-    "sem_numero": 5,
+    "conferidas": 6,
+    "sem_numero": 6,
     "pendentes": [],
     "ok": [],
     "incertas": [],
@@ -522,7 +559,13 @@
       "L-042",
       "L-043",
       "L-044",
-      "L-045"
+      "L-045",
+      "L-046",
+      "L-047",
+      "L-048",
+      "L-049",
+      "L-050",
+      "L-051"
     ],
     "abertas": [
       "L-040",
@@ -530,11 +573,25 @@
       "L-042",
       "L-043",
       "L-044",
-      "L-045"
+      "L-045",
+      "L-046",
+      "L-047",
+      "L-048",
+      "L-049",
+      "L-050",
+      "L-051"
     ]
   },
   "peneira": {
-    "esperando": [],
+    "esperando": [
+      {
+        "lacuna": "L-046",
+        "titulo": "notifyUrl cifrada estoura a coluna: CreateSystemRequest.java:43 aceita @Size(max=800) mas a coluna notify_url_enc tem length 1000 (model/AuditedSystem.java:103) e SecretBox grava 'v2:'+Base64(IV12+texto+tag16): 3+4*ceil((n+28)/3)<=1000 só vale até n=719, então 720-800 caracteres passam no 400 e viram 500 de banco (mesmo risco em gitToken @Size 500 com texto multibyte, linha 39). Pronto quando um teste cifrar com SecretBox a notifyUrl de tamanho máximo permitido e provar que cabe em 1000 (falha hoje), com o @Size reduzido para o que cabe (ou migração V9, se a Cabeça preferir). Fonte: caçador backend-qualidade 07/12, conta feita sobre o código, não executada",
+        "area": "backend-qualidade",
+        "nota": 29.0,
+        "disputa": null
+      }
+    ],
     "descartadas": [],
     "total_descartadas": 0
   },

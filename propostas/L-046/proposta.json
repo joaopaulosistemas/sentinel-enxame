@@ -1,0 +1,40 @@
+{
+  "lacuna": "L-046",
+  "titulo": "notifyUrl cifrada estoura a coluna: CreateSystemRequest.java:43 aceita @Size(max=800) mas a coluna notify_url_enc tem length 1000 (model/AuditedSystem.java:103) e SecretBox grava 'v2:'+Base64(IV12+texto+tag16): 3+4*ceil((n+28)/3)<=1000 só vale até n=719, então 720-800 caracteres passam no 400 e viram 500 de banco (mesmo risco em gitToken @Size 500 com texto multibyte, linha 39). Pronto quando um teste cifrar com SecretBox a notifyUrl de tamanho máximo permitido e provar que cabe em 1000 (falha hoje), com o @Size reduzido para o que cabe (ou migração V9, se a Cabeça preferir). Fonte: caçador backend-qualidade 07/12, conta feita sobre o código, não executada",
+  "area": "backend-qualidade",
+  "agente": "trabalhador-backend-qualidade-1",
+  "onda": 5,
+  "base": "fa81b5e2f8ce8e6ef9082fb5b14c4ad6da2d0b30",
+  "versao": "963ac9b59848",
+  "arquivos": [
+    "audit-api/src/main/java/com/sentinel/audit/dto/CreateSystemRequest.java",
+    "audit-api/src/test/java/com/sentinel/audit/service/SecretColumnFitTest.java"
+  ],
+  "testes": [
+    {
+      "comando": "python3 -c \"import base64;assert len('v2:'+base64.b64encode(bytes(719+28)).decode())<=1000 and len('v2:'+base64.b64encode(bytes(720+28)).decode())>1000\"",
+      "passou": true,
+      "codigo_saida": 0,
+      "saida_final": ""
+    }
+  ],
+  "metricas_antes": {
+    "recall_validacao": null,
+    "falso_positivo": null,
+    "regras_sem_teste": null,
+    "duplicacao_pct": null
+  },
+  "metricas_depois": {
+    "recall_validacao": null,
+    "falso_positivo": null,
+    "regras_sem_teste": null,
+    "duplicacao_pct": null
+  },
+  "nao_verificado": [
+    "Maven nao resolve o BOM do Quarkus neste ambiente (sem rede/repositorio): SecretColumnFitTest e o DTO nao foram compilados nem executados; so a conta do tamanho foi conferida em Python (719 ASCII -> 999 chars, 720 -> 1003, 800 -> 1107). Prova vermelha nao rodada."
+  ],
+  "excecoes": {},
+  "prova_vermelha": null,
+  "prova_vermelha_comandos": [],
+  "criada_em": "2026-12-07T18:10:48.109610+00:00"
+}
