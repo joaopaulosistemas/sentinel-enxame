@@ -1,3 +1,35 @@
 {
-  "ativas": []
+  "ativas": [
+    {
+      "id": "R-L041",
+      "agente": "trabalhador-backend-qualidade-2",
+      "area": "backend-qualidade",
+      "lacuna": "L-041",
+      "caminhos": [
+        "audit-api/src/main/java/com/sentinel/audit/service/RuleQualityService.java",
+        "audit-api/src/main/java/com/sentinel/audit/repository/FindingSuppressionRepository.java",
+        "audit-api/src/test/java/com/sentinel/audit/service/RuleQualityServiceTest.java"
+      ],
+      "criada_em": "2026-12-07T12:00:00+00:00",
+      "regras": [],
+      "lacuna_id": null,
+      "renovada_em": null
+    },
+    {
+      "id": "R-L042",
+      "agente": "trabalhador-profundidade-1",
+      "area": "profundidade",
+      "lacuna": "L-042",
+      "caminhos": [
+        "audit-api/src/main/java/com/sentinel/audit/analyzer/SemgrepMapper.java",
+        "audit-api/src/main/java/com/sentinel/audit/analyzer/SarifAnalyzer.java",
+        "audit-api/src/test/java/com/sentinel/audit/analyzer/SemgrepAnalyzerTest.java",
+        "audit-api/src/test/java/com/sentinel/audit/analyzer/SarifAnalyzerTest.java"
+      ],
+      "criada_em": "2026-12-07T12:00:00+00:00",
+      "regras": [],
+      "lacuna_id": null,
+      "renovada_em": null
+    }
+  ]
 }

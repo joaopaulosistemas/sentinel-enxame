@@ -1,0 +1,98 @@
+diff --git a/audit-api/src/main/java/com/sentinel/audit/analyzer/SarifAnalyzer.java b/audit-api/src/main/java/com/sentinel/audit/analyzer/SarifAnalyzer.java
+index 1844335..25e96dd 100644
+--- a/audit-api/src/main/java/com/sentinel/audit/analyzer/SarifAnalyzer.java
++++ b/audit-api/src/main/java/com/sentinel/audit/analyzer/SarifAnalyzer.java
+@@ -399,7 +399,7 @@ public class SarifAnalyzer implements CodeAnalyzer {
+         f.setDescription(withFlow(base, result, projectPath));
+         String snippet = phys.path("region").path("snippet").path("text").asString("");
+         if (!snippet.isBlank()) {
+-            f.setCodeSnippet(snippet);
++            f.setCodeSnippet(SemgrepMapper.limitar(snippet));
+         }
+         f.setCveId(cweOf(result, rule));
+         return f;
+diff --git a/audit-api/src/main/java/com/sentinel/audit/analyzer/SemgrepMapper.java b/audit-api/src/main/java/com/sentinel/audit/analyzer/SemgrepMapper.java
+index 5935cca..fa27494 100644
+--- a/audit-api/src/main/java/com/sentinel/audit/analyzer/SemgrepMapper.java
++++ b/audit-api/src/main/java/com/sentinel/audit/analyzer/SemgrepMapper.java
+@@ -20,11 +20,21 @@ final class SemgrepMapper {
+     private static final String TOOL = SastEngine.TOOL_NAME;
+     private static final String ELLIPSIS = "...";
+     private static final int TITLE_MAX_CHARS = 500;
++    /** Tamanho das colunas {@code description} e {@code code_snippet} de Finding. */
++    static final int TEXT_MAX_CHARS = 2000;
+     private static final Pattern CWE_PATTERN = Pattern.compile("CWE-\\d+", Pattern.CASE_INSENSITIVE);
+ 
+     private SemgrepMapper() {
+     }
+ 
++    /** Corta o texto em {@value #TEXT_MAX_CHARS} caracteres (com reticências), para não estourar a coluna no persist do lote. */
++    static String limitar(String texto) {
++        if (texto == null || texto.length() <= TEXT_MAX_CHARS) {
++            return texto;
++        }
++        return texto.substring(0, TEXT_MAX_CHARS - ELLIPSIS.length()) + ELLIPSIS;
++    }
++
+     static Finding toFinding(JsonNode result, Path projectPath, AuditRun auditRun) {
+         Finding finding = new Finding();
+         finding.setAuditRun(auditRun);
+@@ -38,12 +48,12 @@ final class SemgrepMapper {
+         JsonNode extra = result.path("extra");
+         String message = extra.path("message").asString(checkId);
+         finding.setTitle(message.length() > TITLE_MAX_CHARS ? message.substring(0, TITLE_MAX_CHARS - ELLIPSIS.length()) + ELLIPSIS : message);
+-        finding.setDescription(message);
++        finding.setDescription(limitar(message));
+ 
+         // Sem login, o Semgrep devolve "requires login" no lugar do trecho de código.
+         String codeSnippet = extra.path("lines").asString("");
+         if (!codeSnippet.isBlank() && !"requires login".equalsIgnoreCase(codeSnippet.strip())) {
+-            finding.setCodeSnippet(codeSnippet);
++            finding.setCodeSnippet(limitar(codeSnippet));
+         }
+ 
+         JsonNode metadata = extra.path("metadata");
+diff --git a/audit-api/src/test/java/com/sentinel/audit/analyzer/SarifAnalyzerTest.java b/audit-api/src/test/java/com/sentinel/audit/analyzer/SarifAnalyzerTest.java
+index e7107c1..20f2913 100644
+--- a/audit-api/src/test/java/com/sentinel/audit/analyzer/SarifAnalyzerTest.java
++++ b/audit-api/src/test/java/com/sentinel/audit/analyzer/SarifAnalyzerTest.java
+@@ -695,4 +695,17 @@ class SarifAnalyzerTest {
+         assertTrue(d.startsWith("m"), d);
+         assertFalse(d.contains("null"), d);
+     }
++
++    @Test
++    void snippetEDescricaoLongosSaoCortadosNaColuna() throws Exception {
++        String longo = "x".repeat(5000);
++        String sarif = "{\"runs\":[{\"tool\":{\"driver\":{\"rules\":[]}},\"results\":[{\"ruleId\":\"R1\","
++                + "\"message\":{\"text\":\"a\"},\"locations\":[{\"physicalLocation\":{\"artifactLocation\":{\"uri\":\"A.java\"},"
++                + "\"region\":{\"startLine\":3,\"snippet\":{\"text\":\"" + longo + "\"}}}}]}]}]}";
++        List<Finding> fs = new SarifAnalyzer().parse(sarif, spec("t", "*", null, Map.of()), PROJ, run());
++
++        String snippet = fs.get(0).getCodeSnippet();
++        assertTrue(snippet.length() <= 2000, "tamanho: " + snippet.length());
++        assertTrue(snippet.endsWith("..."));
++    }
+ }
+diff --git a/audit-api/src/test/java/com/sentinel/audit/analyzer/SemgrepAnalyzerTest.java b/audit-api/src/test/java/com/sentinel/audit/analyzer/SemgrepAnalyzerTest.java
+index a0e5c74..a77e4ff 100644
+--- a/audit-api/src/test/java/com/sentinel/audit/analyzer/SemgrepAnalyzerTest.java
++++ b/audit-api/src/test/java/com/sentinel/audit/analyzer/SemgrepAnalyzerTest.java
+@@ -156,4 +156,17 @@ class SemgrepAnalyzerTest {
+         assertTrue(SemgrepAnalyzer.VENDORED_EXCLUDES.containsAll(
+                 List.of("node_modules", "vendor", "libs", "*.min.js", "coverage", "lcov-report", "htmlcov")));
+     }
++
++    @Test
++    void linhasEMensagemLongasSaoCortadasNaColuna() {
++        String longo = "y".repeat(5000);
++        String json = "{\"results\":[{\"check_id\":\"r\",\"path\":\"a.js\",\"start\":{\"line\":1},"
++                + "\"extra\":{\"message\":\"" + longo + "\",\"severity\":\"WARNING\",\"lines\":\"" + longo + "\",\"metadata\":{}}}]}";
++        Finding f = analyzer.parseSemgrepOutput(json, Path.of("/work/proj"), new AuditRun()).get(0);
++
++        assertTrue(f.getCodeSnippet().length() <= 2000, "snippet: " + f.getCodeSnippet().length());
++        assertTrue(f.getCodeSnippet().endsWith("..."));
++        assertTrue(f.getDescription().length() <= 2000, "descricao: " + f.getDescription().length());
++        assertTrue(f.getDescription().endsWith("..."));
++    }
+ }

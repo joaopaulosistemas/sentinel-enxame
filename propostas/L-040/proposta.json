@@ -1,0 +1,42 @@
+{
+  "lacuna": "L-040",
+  "titulo": "PUT /settings devolve 500 em vez de 400 para texto longo: AppSetting.setting_value tem 2000 (settings/AppSetting.java:21, V1__baseline.sql:32), mas SettingsCatalog.validateText (:87-98) só limita o default a 1000; OSV_URL, TRIVY_SCANNERS, PACKS_DISABLED e PACKS_TRUSTED_TOOL_PACKS passam com mais de 2000 e estouram no banco (SettingsResource:58 só captura IllegalArgumentException). Pronto quando SettingsCatalogTest provar que validate(OSV_URL, 'https://x/'+'a'*2100) devolve mensagem de erro (hoje null) e o PUT devolve 400. Fonte: caçador backend-qualidade, 07/12",
+  "area": "backend-qualidade",
+  "agente": "trabalhador-backend-qualidade-1",
+  "onda": 5,
+  "base": "fa81b5e2f8ce8e6ef9082fb5b14c4ad6da2d0b30",
+  "versao": "5b8c3fef0a11",
+  "arquivos": [
+    "audit-api/src/main/java/com/sentinel/audit/settings/SettingsCatalog.java",
+    "audit-api/src/test/java/com/sentinel/audit/settings/SettingsCatalogTest.java"
+  ],
+  "testes": [
+    {
+      "comando": "/tmp/claude-0/-home-claude/25f59ce9-4410-5281-a425-3f022426cc5f/scratchpad/h/run.sh novo",
+      "passou": true,
+      "codigo_saida": 0,
+      "saida_final": ""
+    }
+  ],
+  "metricas_antes": {
+    "recall_validacao": null,
+    "falso_positivo": null,
+    "regras_sem_teste": null,
+    "duplicacao_pct": null
+  },
+  "metricas_depois": {
+    "recall_validacao": null,
+    "falso_positivo": null,
+    "regras_sem_teste": null,
+    "duplicacao_pct": null
+  },
+  "nao_verificado": [
+    "Maven/Quarkus nao rodou (pom sem BOM resolvivel offline, sem JUnit no ambiente): SettingsCatalogTest (2 testes novos) NAO foi executado; a verificacao foi um harness javac equivalente (original falha, corrigido passa). PUT 400 end-to-end nao testado; baseia-se em SettingsService.save lancar IllegalArgumentException com a mensagem de validate (SettingsService:107-122) e SettingsResource:58 converter em 400. Sem metricas do Semgrep."
+  ],
+  "excecoes": {},
+  "prova_vermelha": true,
+  "prova_vermelha_comandos": [
+    "/tmp/claude-0/-home-claude/25f59ce9-4410-5281-a425-3f022426cc5f/scratchpad/h/run.sh original"
+  ],
+  "criada_em": "2026-12-07T17:26:33.268024+00:00"
+}

@@ -1,0 +1,43 @@
+{
+  "lacuna": "L-041",
+  "titulo": "N+1 em RuleQualityService.compute: o laço por sistema (service/RuleQualityService.java:76-84) chama suppressionRepository.findBySystemId a cada volta, e o repositório só tem a versão por um sistema (FindingSuppressionRepository.java:14-15), enquanto os findings já vêm em lote. Criar findBySystemIds. Pronto quando um teste com repositório contador e 50 sistemas exigir 1 consulta de supressões (hoje 50) e compute() devolver resultado idêntico ao atual. Item do PLACAR eixo 9 (o N+1 do AuditScheduler foi refutado: já usa findLastStartedBySystem em lote, AuditScheduler.java:104). Fonte: caçador backend-qualidade, 07/12",
+  "area": "backend-qualidade",
+  "agente": "trabalhador-backend-qualidade-2",
+  "onda": 5,
+  "base": "fa81b5e2f8ce8e6ef9082fb5b14c4ad6da2d0b30",
+  "versao": "3def914a368f",
+  "arquivos": [
+    "audit-api/src/main/java/com/sentinel/audit/repository/FindingSuppressionRepository.java",
+    "audit-api/src/main/java/com/sentinel/audit/service/RuleQualityService.java",
+    "audit-api/src/test/java/com/sentinel/audit/service/RuleQualityServiceTest.java"
+  ],
+  "testes": [
+    {
+      "comando": "/tmp/claude-0/-home-claude/25f59ce9-4410-5281-a425-3f022426cc5f/scratchpad/h41/run.sh /home/claude/sentinel-enxame/trabalho/L-041/audit-api/src/main/java/com/sentinel/audit/service/RuleQualityService.java",
+      "passou": true,
+      "codigo_saida": 0,
+      "saida_final": "consultas por sistema=0 em lote=1 resultado=RuleQuality[ruleId=regra, tool=Semgrep, total=50, falsePositive=25, acceptedRisk=0, falsePositiveRate=0.5, needsReview=true]\nOK\nPicked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Djavax.net.ssl.trustStoreType=JKS -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=45747 -Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local -Djdk.http.auth.tunneling.disabledSchemes= -Djdk.http.auth.proxying.disabledSchemes=\nPicked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock\nPicked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Djavax.net.ssl.trustStoreType=JKS -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=45747 -Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local -Djdk.http.auth.tunneling.disabledSchemes= -Djdk.http.auth.proxying.disabledSchemes=\nPicked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock"
+    }
+  ],
+  "metricas_antes": {
+    "recall_validacao": null,
+    "falso_positivo": null,
+    "regras_sem_teste": null,
+    "duplicacao_pct": null
+  },
+  "metricas_depois": {
+    "recall_validacao": null,
+    "falso_positivo": null,
+    "regras_sem_teste": null,
+    "duplicacao_pct": null
+  },
+  "nao_verificado": [
+    "Maven/Quarkus não rodaram: o JUnit novo (RuleQualityServiceTest.computeConsultaSupressoesUmaVezParaVariosSistemas) e os 5 existentes não foram compilados nem executados. A prova é um harness javac com stubs mínimos (Panache, modelos, anotações) que compila o RuleQualityService e o FindingSuppressionRepository reais: antigo = 50 consultas por sistema (falha), novo = 1 em lote com resultado idêntico. A HQL 'system.id IN ?1 ORDER BY createdAt DESC' do Panache com Collection não foi executada contra Hibernate real (se não aceitar, usar IN :ids com Parameters); no harness o findBySystemIds real só é compilado, a execução usa subclasse que o sobrescreve. docs/licoes-aprendidas.md não existe."
+  ],
+  "excecoes": {},
+  "prova_vermelha": true,
+  "prova_vermelha_comandos": [
+    "/tmp/claude-0/-home-claude/25f59ce9-4410-5281-a425-3f022426cc5f/scratchpad/h41/run.sh /tmp/claude-0/-home-claude/25f59ce9-4410-5281-a425-3f022426cc5f/scratchpad/h41/antigo/RuleQualityService.java"
+  ],
+  "criada_em": "2026-12-07T17:28:53.645718+00:00"
+}

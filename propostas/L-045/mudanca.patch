@@ -1,0 +1,130 @@
+diff --git a/audit-api/src/test/java/com/sentinel/audit/analyzer/ArchitecturePackCasesTest.java b/audit-api/src/test/java/com/sentinel/audit/analyzer/ArchitecturePackCasesTest.java
+index c97e6a8..78f6c1b 100644
+--- a/audit-api/src/test/java/com/sentinel/audit/analyzer/ArchitecturePackCasesTest.java
++++ b/audit-api/src/test/java/com/sentinel/audit/analyzer/ArchitecturePackCasesTest.java
+@@ -73,6 +73,24 @@ class ArchitecturePackCasesTest {
+         assertTrue(comAchado < casos.size(), "nenhum caso negativo");
+     }
+ 
++    /** L-045: "order" dentro de borderRadius/sortOrder/reorderItems não é o domínio Pedido; Pedido/Order/PedidoService são. */
++    @Test
++    void sharedSemRegraDeNegocioNaoCasaIdentificadorGenericoComOrder() throws IOException {
++        Path pacote = TestPacks.builtinRoot().resolve("arq-frontend-fsd");
++        AuditPolicy pol = AuditPolicy.defaults(List.of(PackLoader.load(pacote)));
++        String regra = "sentinel-arch-conv-shared-sem-regra-de-negocio";
++
++        Path negativo = pacote.resolve("tests/shared-sem-regra-de-negocio-falso-positivo");
++        assertEquals(List.of(), achados(negativo, pol).stream().map(Finding::getRuleId).filter(regra::equals).toList(),
++                "const borderRadius, function sortOrder e reorderItems em shared não são regra de negócio");
++        assertEquals(List.of(), problemas(negativo, pol));
++
++        Path positivo = pacote.resolve("tests/shared-com-regra-de-negocio");
++        assertEquals(5, achados(positivo, pol).stream().map(Finding::getRuleId).filter(regra::equals).count(),
++                "class Pedido, const Order, PedidoService, calcularFatura e pagamentoPadrao devem ter achado");
++        assertEquals(List.of(), problemas(positivo, pol));
++    }
++
+     @Test
+     void todoAchadoDosCasosRecebeARemediacaoDoProprioPacote() throws IOException {
+         TestPacks.registry();                          // catálogo global, na ordem do PackRegistry
+diff --git a/audit-rules/packs/arq-frontend-fsd/architecture.yml b/audit-rules/packs/arq-frontend-fsd/architecture.yml
+index 178fc83..6a38f69 100644
+--- a/audit-rules/packs/arq-frontend-fsd/architecture.yml
++++ b/audit-rules/packs/arq-frontend-fsd/architecture.yml
+@@ -36,7 +36,7 @@ conventions:
+     title: "Regra de negócio em shared"
+     files: ["**/src/shared/**/*.ts", "**/src/shared/**/*.tsx"]
+     exclude: ["**/*.spec.ts", "**/*.test.ts"]
+-    forbid: '(?i)\b(?:class|function|const)\s+\w*(?:Pedido|Cliente|Fatura|Pagamento|Order|Customer|Invoice|Payment)\w*'
++    forbid: '\b(?:class|function|const)\s+(?:\w*(?:Pedido|Cliente|Fatura|Pagamento|Customer|Invoice|Payment)|[Pp]edido|[Cc]liente|[Ff]atura|[Pp]agamento|[Oo]rder|[Cc]ustomer|[Ii]nvoice|[Pp]ayment)\w*'
+     severity: low
+     message: "shared guarda só o que não sabe do negócio (UI base, utilitários, cliente HTTP). Mova a regra para entities ou features."
+ 
+diff --git a/audit-rules/packs/arq-frontend-fsd/tests/shared-com-regra-de-negocio/.gitignore b/audit-rules/packs/arq-frontend-fsd/tests/shared-com-regra-de-negocio/.gitignore
+new file mode 100644
+index 0000000..c2658d7
+--- /dev/null
++++ b/audit-rules/packs/arq-frontend-fsd/tests/shared-com-regra-de-negocio/.gitignore
+@@ -0,0 +1 @@
++node_modules/
+diff --git a/audit-rules/packs/arq-frontend-fsd/tests/shared-com-regra-de-negocio/README.md b/audit-rules/packs/arq-frontend-fsd/tests/shared-com-regra-de-negocio/README.md
+new file mode 100644
+index 0000000..c760809
+--- /dev/null
++++ b/audit-rules/packs/arq-frontend-fsd/tests/shared-com-regra-de-negocio/README.md
+@@ -0,0 +1 @@
++# Caso de teste do pacote arq-frontend-fsd
+diff --git a/audit-rules/packs/arq-frontend-fsd/tests/shared-com-regra-de-negocio/esperado.txt b/audit-rules/packs/arq-frontend-fsd/tests/shared-com-regra-de-negocio/esperado.txt
+new file mode 100644
+index 0000000..2df0407
+--- /dev/null
++++ b/audit-rules/packs/arq-frontend-fsd/tests/shared-com-regra-de-negocio/esperado.txt
+@@ -0,0 +1,5 @@
++sentinel-arch-conv-shared-sem-regra-de-negocio@src/shared/lib/negocio.ts:2
++sentinel-arch-conv-shared-sem-regra-de-negocio@src/shared/lib/negocio.ts:7
++sentinel-arch-conv-shared-sem-regra-de-negocio@src/shared/lib/negocio.ts:10
++sentinel-arch-conv-shared-sem-regra-de-negocio@src/shared/lib/negocio.ts:15
++sentinel-arch-conv-shared-sem-regra-de-negocio@src/shared/lib/negocio.ts:18
+diff --git a/audit-rules/packs/arq-frontend-fsd/tests/shared-com-regra-de-negocio/src/shared/lib/negocio.ts b/audit-rules/packs/arq-frontend-fsd/tests/shared-com-regra-de-negocio/src/shared/lib/negocio.ts
+new file mode 100644
+index 0000000..ee0fe03
+--- /dev/null
++++ b/audit-rules/packs/arq-frontend-fsd/tests/shared-com-regra-de-negocio/src/shared/lib/negocio.ts
+@@ -0,0 +1,18 @@
++// ruleid: sentinel-arch-conv-shared-sem-regra-de-negocio
++export class Pedido {
++  total = 0;
++}
++
++// ruleid: sentinel-arch-conv-shared-sem-regra-de-negocio
++export const Order = { status: 'novo' };
++
++// ruleid: sentinel-arch-conv-shared-sem-regra-de-negocio
++export class PedidoService {
++  fechar(): void {}
++}
++
++// ruleid: sentinel-arch-conv-shared-sem-regra-de-negocio
++export function calcularFatura(): number { return 0; }
++
++// ruleid: sentinel-arch-conv-shared-sem-regra-de-negocio
++export const pagamentoPadrao = 'pix';
+diff --git a/audit-rules/packs/arq-frontend-fsd/tests/shared-sem-regra-de-negocio-falso-positivo/.gitignore b/audit-rules/packs/arq-frontend-fsd/tests/shared-sem-regra-de-negocio-falso-positivo/.gitignore
+new file mode 100644
+index 0000000..c2658d7
+--- /dev/null
++++ b/audit-rules/packs/arq-frontend-fsd/tests/shared-sem-regra-de-negocio-falso-positivo/.gitignore
+@@ -0,0 +1 @@
++node_modules/
+diff --git a/audit-rules/packs/arq-frontend-fsd/tests/shared-sem-regra-de-negocio-falso-positivo/README.md b/audit-rules/packs/arq-frontend-fsd/tests/shared-sem-regra-de-negocio-falso-positivo/README.md
+new file mode 100644
+index 0000000..c760809
+--- /dev/null
++++ b/audit-rules/packs/arq-frontend-fsd/tests/shared-sem-regra-de-negocio-falso-positivo/README.md
+@@ -0,0 +1 @@
++# Caso de teste do pacote arq-frontend-fsd
+diff --git a/audit-rules/packs/arq-frontend-fsd/tests/shared-sem-regra-de-negocio-falso-positivo/esperado.txt b/audit-rules/packs/arq-frontend-fsd/tests/shared-sem-regra-de-negocio-falso-positivo/esperado.txt
+new file mode 100644
+index 0000000..e41ff63
+--- /dev/null
++++ b/audit-rules/packs/arq-frontend-fsd/tests/shared-sem-regra-de-negocio-falso-positivo/esperado.txt
+@@ -0,0 +1 @@
++# Nenhum achado: identificadores genéricos que só contêm 'order'.
+diff --git a/audit-rules/packs/arq-frontend-fsd/tests/shared-sem-regra-de-negocio-falso-positivo/src/shared/lib/tokens.ts b/audit-rules/packs/arq-frontend-fsd/tests/shared-sem-regra-de-negocio-falso-positivo/src/shared/lib/tokens.ts
+new file mode 100644
+index 0000000..8a8f297
+--- /dev/null
++++ b/audit-rules/packs/arq-frontend-fsd/tests/shared-sem-regra-de-negocio-falso-positivo/src/shared/lib/tokens.ts
+@@ -0,0 +1,12 @@
++// UI base e tokens: "order" dentro de outra palavra não é o domínio Pedido.
++// ok: sentinel-arch-conv-shared-sem-regra-de-negocio
++export const borderRadius = 4;
++
++// ok: sentinel-arch-conv-shared-sem-regra-de-negocio
++export function sortOrder(a: number, b: number): number { return a - b; }
++
++// ok: sentinel-arch-conv-shared-sem-regra-de-negocio
++export function reorderItems<T>(xs: T[]): T[] { return [...xs].reverse(); }
++
++// ok: sentinel-arch-conv-shared-sem-regra-de-negocio
++export const zIndexOrder = 10;
