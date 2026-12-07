@@ -17,27 +17,26 @@ body{margin:0;background:#1B1F3B;font-family:VT323,monospace;font-size:20px;colo
 </head>
 <body>
 <style>
-.wrap{max-width:1440px;margin:0 auto;padding:24px;box-sizing:border-box;display:flex;flex-direction:column;gap:24px}
-header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px}
-h1{margin:0;font-size:24px;line-height:1.4;color:#FFF;text-shadow:4px 4px 0 #6D28D9}
-.sub{margin:0;font-size:22px;color:#E2E8F0;max-width:720px}
+.wrap{max-width:1440px;margin:0 auto;padding:12px 24px 24px;box-sizing:border-box;display:flex;flex-direction:column;gap:12px}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px}
+h1{margin:0;font-size:16px;line-height:1.4;color:#FFF;text-shadow:4px 4px 0 #6D28D9}
+.sub{margin:0;font-size:17px;line-height:1.05;color:#E2E8F0;max-width:900px}
 .tag{margin:0;font-size:10px;color:#FDE68A}
-.carimbo{font-size:20px;color:#FDE68A}
+.carimbo{margin:0;font-size:17px;color:#FDE68A}
 </style>
 <div class="wrap">
 <header>
   <div style="display:flex;flex-direction:column;gap:10px;min-width:0">
     <p class="px tag" id="rotulo">SENTINEL AUDIT TOOL</p>
     <h1 class="px">Escritório de Agentes da Evolução Sentinel</h1>
-    <p class="sub">Cada robô é um agente dono de uma área do código. Os robôs codam numa cópia local do Sentinel e entregam propostas; o team leader confere os portões e manda para o stage, a pilha do arquiteto. O João, o arquiteto e única pessoa do escritório, aprova ou rejeita. O Sentinel não é tocado.</p>
   </div>
   <p class="carimbo" id="carimbo"></p>
 </header>
 
 <style>
-.palco{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start}
-.planta{flex:999 1 760px;min-width:0;overflow-x:auto;border:4px solid #0F172A;box-shadow:6px 6px 0 #0F172A;background:#C9A27A}
-.agent{position:absolute;transition:left 1.2s steps(10),top 1.2s steps(10)}
+.palco{display:flex;flex-direction:column;gap:24px;align-items:stretch}
+.planta{flex:none;width:100%;min-width:0;overflow:hidden;box-sizing:border-box;border:4px solid #0F172A;box-shadow:6px 6px 0 #0F172A;background:#C9A27A}
+.agent{position:absolute;transform:scale(1.35);transform-origin:50% 100%;transition:left 1.2s steps(10),top 1.2s steps(10)}
 .spr,.spr g{transform-box:fill-box}
 .typing .a1{animation:up .24s steps(1) infinite}
 .typing .a2{animation:up .24s .12s steps(1) infinite}
@@ -70,17 +69,17 @@ h1{margin:0;font-size:24px;line-height:1.4;color:#FFF;text-shadow:4px 4px 0 #6D2
 .placa-nome{font-size:9px;line-height:1.4}
 .placa-funcao{font-size:17px;line-height:1.05}
 .placa-agora{font-size:17px;line-height:1.05;color:#0F172A;background:rgba(255,255,255,.6);padding:1px 4px;align-self:flex-start}
-.cracha{position:absolute;width:176px;min-height:44px;text-align:left;font:inherit;color:#0F172A;cursor:pointer;background:#FFF7E6;border:3px solid #0F172A;border-radius:0;padding:4px 8px;box-sizing:border-box;z-index:2}
+.cracha{position:absolute;width:232px;min-height:44px;text-align:left;font:inherit;color:#0F172A;cursor:pointer;background:#FFF7E6;border:3px solid #0F172A;border-radius:0;padding:4px 8px;box-sizing:border-box;z-index:2}
 .cracha[aria-pressed="true"]{border-color:#DC2626}
 .cracha:focus-visible{outline:3px solid #FDE68A;outline-offset:2px}
 </style>
 <div class="palco">
 <section class="planta" aria-label="Planta do escritório">
-<div class="floor" id="sala" style="position:relative;width:960px;height:720px;margin:0 auto">
+<div class="floor" id="sala" style="position:relative;width:1420px;height:720px;margin:0 auto">
   <!-- Cada sala: placa no alto (nome, função e o que faz agora) e a mesa embaixo, sem nada por cima da placa. -->
-  <div class="abs" style="left:20px;top:20px;width:300px;height:280px;box-sizing:border-box;border:8px solid #334155;background:#93C5FD"></div>
-  <div class="abs" style="left:28px;top:28px;width:284px;height:12px;background:#60A5FA"></div>
-  <div class="placa" style="left:36px;top:46px;width:268px">
+  <div class="abs" style="left:20px;top:20px;width:330px;height:280px;box-sizing:border-box;border:8px solid #334155;background:#93C5FD"></div>
+  <div class="abs" style="left:28px;top:28px;width:314px;height:12px;background:#60A5FA"></div>
+  <div class="placa" style="left:36px;top:46px;width:298px">
     <span class="px placa-nome" style="color:#0F172A">SALA DO AGENTE TEAM LEADER</span>
     <span class="placa-funcao" style="color:#1E3A8A">Planeja as ondas, divide as lacunas por área e confere os portões de cada proposta.</span>
     <span class="placa-agora" id="agoraCabeca"></span>
@@ -88,34 +87,34 @@ h1{margin:0;font-size:24px;line-height:1.4;color:#FFF;text-shadow:4px 4px 0 #6D2
   <div class="mesa" style="left:60px;top:244px;width:160px;height:32px"></div>
   <div class="scr" id="telaCabeca" style="left:166px;top:212px;width:44px;height:32px"><span class="ln"></span><span class="ln"></span><span class="ln"></span></div>
 
-  <div class="abs" style="left:330px;top:20px;width:300px;height:280px;box-sizing:border-box;border:8px solid #92400E;background:#FEF3C7"></div>
-  <div class="abs" style="left:338px;top:28px;width:284px;height:12px;background:#FCD34D"></div>
-  <div class="placa" style="left:346px;top:46px;width:268px">
+  <div class="abs" style="left:370px;top:20px;width:330px;height:280px;box-sizing:border-box;border:8px solid #92400E;background:#FEF3C7"></div>
+  <div class="abs" style="left:378px;top:28px;width:314px;height:12px;background:#FCD34D"></div>
+  <div class="placa" style="left:386px;top:46px;width:298px">
     <span class="px placa-nome" style="color:#78350F">SALA DO ARQUITETO JOÃO</span>
     <span class="placa-funcao" style="color:#92400E">Aprova ou rejeita cada proposta do stage. Nada chega ao Sentinel sem a decisão dele.</span>
     <span class="placa-agora" id="agoraCeo"></span>
   </div>
-  <div class="mesa" style="left:370px;top:244px;width:180px;height:32px;background:#451A03;border-top-color:#92400E"></div>
-  <div class="abs" id="pilhaCeo" style="left:500px;top:244px;width:40px;height:0;z-index:3"></div>
+  <div class="mesa" style="left:410px;top:244px;width:180px;height:32px;background:#451A03;border-top-color:#92400E"></div>
+  <div class="abs" id="pilhaCeo" style="left:540px;top:244px;width:40px;height:0;z-index:3"></div>
 
-  <div class="abs" style="left:640px;top:20px;width:300px;height:280px;box-sizing:border-box;border:8px solid #4C1D95;background:#DDD6FE"></div>
-  <div class="abs" style="left:648px;top:28px;width:284px;height:12px;background:#C4B5FD"></div>
-  <div class="placa" style="left:656px;top:46px;width:268px">
+  <div class="abs" style="left:720px;top:20px;width:330px;height:280px;box-sizing:border-box;border:8px solid #4C1D95;background:#DDD6FE"></div>
+  <div class="abs" style="left:728px;top:28px;width:314px;height:12px;background:#C4B5FD"></div>
+  <div class="placa" style="left:736px;top:46px;width:298px">
     <span class="px placa-nome" style="color:#2E1065">LAB DO VERIFICADOR</span>
     <span class="placa-funcao" style="color:#4C1D95">Segunda leitura às cegas das propostas que mexem em CI, autenticação ou banco: só números, sem ver o patch.</span>
     <span class="placa-agora" id="agoraVerificador"></span>
   </div>
-  <div class="mesa" style="left:680px;top:244px;width:170px;height:32px"></div>
-  <div class="abs lab" style="left:786px;top:202px;width:58px;height:42px;background:#0F172A;border:3px solid #475569;padding:3px 5px;box-sizing:border-box;display:flex;align-items:flex-end;gap:4px;z-index:2"><span class="bar"></span><span class="bar"></span><span class="bar"></span></div>
-  <div class="abs lab" style="left:866px;top:224px;width:20px;height:20px;z-index:2"><span class="lamp" style="display:block;width:20px;height:20px;background:#A78BFA;border:3px solid #2E1065;box-sizing:border-box"></span></div>
+  <div class="mesa" style="left:760px;top:244px;width:170px;height:32px"></div>
+  <div class="abs lab" style="left:866px;top:202px;width:58px;height:42px;background:#0F172A;border:3px solid #475569;padding:3px 5px;box-sizing:border-box;display:flex;align-items:flex-end;gap:4px;z-index:2"><span class="bar"></span><span class="bar"></span><span class="bar"></span></div>
+  <div class="abs lab" style="left:946px;top:224px;width:20px;height:20px;z-index:2"><span class="lamp" style="display:block;width:20px;height:20px;background:#A78BFA;border:3px solid #2E1065;box-sizing:border-box"></span></div>
 
-  <span class="abs" style="left:330px;top:378px;width:560px;height:4px;background:repeating-linear-gradient(90deg,#78350F 0 12px,transparent 12px 20px)"></span>
-  <span class="px abs" style="left:330px;top:388px;font-size:8px;color:#451A03">STAGE · FILA DO ARQUITETO: quem entregou espera aqui a decisão</span>
+  <span class="abs" style="left:370px;top:378px;width:900px;height:4px;background:repeating-linear-gradient(90deg,#78350F 0 12px,transparent 12px 20px)"></span>
+  <span class="px abs" style="left:370px;top:388px;font-size:8px;color:#451A03">STAGE · FILA DO ARQUITETO: quem entregou espera aqui a decisão</span>
 
-  <div class="abs" style="left:900px;top:314px;width:44px;height:60px;background:#3F3F46;border:3px solid #18181B;box-sizing:border-box"></div>
-  <div class="abs" style="left:910px;top:324px;width:24px;height:12px;background:#F87171"></div>
-  <div class="abs" style="left:914px;top:350px;width:16px;height:14px;background:#FFF"></div>
-  <span class="px abs" style="left:900px;top:380px;font-size:8px;color:#451A03">CAFÉ</span>
+  <div class="abs" style="left:1340px;top:314px;width:44px;height:60px;background:#3F3F46;border:3px solid #18181B;box-sizing:border-box"></div>
+  <div class="abs" style="left:1350px;top:324px;width:24px;height:12px;background:#F87171"></div>
+  <div class="abs" style="left:1354px;top:350px;width:16px;height:14px;background:#FFF"></div>
+  <span class="px abs" style="left:1340px;top:380px;font-size:8px;color:#451A03">CAFÉ</span>
   <div class="abs" style="left:30px;top:320px;width:36px;height:12px;background:#15803D"></div>
   <div class="abs" style="left:24px;top:332px;width:48px;height:18px;background:#16A34A"></div>
   <div class="abs" style="left:36px;top:350px;width:24px;height:22px;background:#B45309;border:3px solid #78350F;box-sizing:border-box"></div>
@@ -123,7 +122,11 @@ h1{margin:0;font-size:24px;line-height:1.4;color:#FFF;text-shadow:4px 4px 0 #6D2
 </section>
 
 <style>
-.lado{flex:1 1 340px;min-width:0;display:flex;flex-direction:column;gap:20px}
+.lado{flex:none;width:100%;min-width:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px;align-items:start}
+.lado>p{grid-column:1/-1}
+.lado .panel{min-width:0;overflow-wrap:anywhere}
+.pilha li>div:nth-of-type(1){display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+#carimbo,#rotulo,.sub{overflow-wrap:anywhere}
 .metricas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .metricas p{margin:0}.rot{font-size:18px;color:#475569}.num{margin-top:4px!important;font-size:18px}
 .mural{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
@@ -167,6 +170,7 @@ h1{margin:0;font-size:24px;line-height:1.4;color:#FFF;text-shadow:4px 4px 0 #6D2
     <h2 class="px" style="margin:0;font-size:12px">Mural de eventos</h2>
     <ul class="mural" id="mural"></ul>
   </div>
+  <p class="sub" style="margin:0">Cada robô é um agente dono de uma área do código. Os robôs codam numa cópia local do Sentinel e entregam propostas; o team leader confere os portões e manda para o stage, a pilha do arquiteto. O João, o arquiteto e única pessoa do escritório, aprova ou rejeita. O Sentinel não é tocado.</p>
   <p style="margin:0;font-size:18px;color:#E2E8F0">Clique no crachá de uma mesa para ver o agente. A foto muda a cada rodada do team leader.</p>
 </aside>
 </div>
@@ -322,11 +326,11 @@ const colunas = new Set(agentes.map(a => a.area)).size || 1;
 function mesa(i) {
   if (tres) return { x: 120 + i * 270, y: 470 };
   if (colunas <= 3) return { x: 120 + (i % colunas) * 270, y: 460 + Math.floor(i / colunas) * 255 };
-  return { x: 36 + (i % 5) * 186, y: 460 + Math.floor(i / 5) * 255 };
+  return { x: 50 + (i % 5) * 280, y: 480 + Math.floor(i / 5) * 250 };
 }
 if (!tres) {  // a sala cresce para caber todas as fileiras de mesas
   const fileiras = Math.ceil(agentes.length / (colunas <= 3 ? colunas : 5));
-  sala.style.height = Math.max(760, 460 + fileiras * 255) + "px";
+  sala.style.height = Math.max(760, 480 + fileiras * 250 + 20) + "px";
 }
 
 // o que cada área faz, numa frase (mesmo texto do crachá e do painel lateral)
@@ -338,7 +342,7 @@ const FUNCAO_AREA = {
   "integracao-operacao": "CLI, CI, deploy e autenticação.",
 };
 const titulo = el("span", { className: "px abs", textContent: "MESAS DOS TRABALHADORES · cada um mexe só na sua área e entrega uma proposta" }, sala);
-titulo.style.cssText = "left:36px;top:420px;font-size:8px;color:#451A03";
+titulo.style.cssText = "left:130px;top:414px;font-size:10px;color:#451A03";
 let selecionado = 0;
 const crachas = [];
 function mostrar(i) {
@@ -357,22 +361,22 @@ function mostrar(i) {
 agentes.forEach((a, i) => {
   const p = mesa(i);
   const s = STATUS[a.status] || STATUS["aguardando-vaga"];
-  el("div", { className: "mesa" }, sala).style.cssText = `left:${p.x}px;top:${p.y + 46}px;width:140px;height:30px`;
+  el("div", { className: "mesa" }, sala).style.cssText = `left:${p.x}px;top:${p.y + 46}px;width:190px;height:30px`;
   const tela = el("div", { className: "scr" + (s.tela ? " on" : "") }, sala);
-  tela.style.cssText = `left:${p.x + 88}px;top:${p.y + 16}px;width:42px;height:30px`;
+  tela.style.cssText = `left:${p.x + 130}px;top:${p.y + 16}px;width:48px;height:30px`;
   for (let k = 0; k < 3; k++) el("span", { className: "ln" }, tela);
   const c = el("button", { type: "button", className: "cracha" }, sala);
   c.style.left = (p.x - 6) + "px"; c.style.top = (p.y + 82) + "px";
-  el("span", { textContent: a.nome }, c).style.cssText = "display:block;font-size:19px;line-height:1";
-  if (FUNCAO_AREA[a.area]) el("span", { textContent: FUNCAO_AREA[a.area] }, c).style.cssText = "display:block;font-size:15px;line-height:1;color:#475569;margin-top:4px";
+  el("span", { textContent: a.nome }, c).style.cssText = "display:block;font-size:22px;line-height:1";
+  if (FUNCAO_AREA[a.area]) el("span", { textContent: FUNCAO_AREA[a.area] }, c).style.cssText = "display:block;font-size:17px;line-height:1;color:#475569;margin-top:4px";
   c.addEventListener("click", () => mostrar(i));
   crachas.push(c);
 
   const cor = { camisa: SH[i % 10], pele: SK[i % 10], cabelo: HR[i % 10], longo: i % 3 === 1, robo: true, modelo: MODELOS_ROBO[i % 4] };
-  let x = p.x + 22, y = p.y + 6, z = 1, anim = s.anim, bolha = s.bolha;
+  let x = p.x + 40, y = p.y + 6, z = 1, anim = s.anim, bolha = s.bolha;
   if (a.status === "aguardando-aprovacao" && a.lacuna_id in posFila) {
     const k = posFila[a.lacuna_id];
-    x = 340 + (k % 12) * 46; y = 326; z = 4; bolha = k === 0 ? "esperando o arquiteto" : null;
+    x = 400 + (k % 12) * 56; y = 326; z = 4; bolha = k === 0 ? "esperando o arquiteto" : null;
   }
   pessoa(x, y, z, anim, bolha, s.tom, cor);
 });
@@ -396,8 +400,25 @@ texto("agoraVerificador", "Agora: " + (medindo
   : (VER.ok.length || VER.vetadas.length)
     ? [VER.ok.length ? VER.ok.join(", ") + " ok" : "", VER.vetadas.length ? "vetou " + VER.vetadas.join(", ") : ""].filter(Boolean).join(" · ")
     : "nenhuma proposta sensível no stage"));
-pessoa(730, 196, 1, medindo ? "typing" : "", null, "normal",
+pessoa(810, 196, 1, medindo ? "typing" : "", null, "normal",
        { camisa: "#7C3AED", pele: "#F1C7A5", cabelo: "#7C2D12", longo: true, robo: true, modelo: "domo" });
+
+// ---------- Sala do Caçador (fica abaixo das mesas; a sala cresce para caber) ----------
+const CAC = ESTADO.cacador || { lacunas: [], abertas: [] };
+const yC = 0, dx = 1050;
+function caixaC(css, cls) { const d = el("div", { className: cls || "abs" }, sala); d.style.cssText = css; return d; }
+caixaC(`left:${20 + dx}px;top:${yC + 20}px;width:330px;height:280px;box-sizing:border-box;border:8px solid #065F46;background:#D1FAE5`);
+caixaC(`left:${28 + dx}px;top:${yC + 28}px;width:314px;height:12px;background:#6EE7B7`);
+const placaC = caixaC(`left:${36 + dx}px;top:${yC + 46}px;width:298px`, "placa");
+el("span", { className: "px placa-nome", textContent: "SALA DO CAÇADOR" }, placaC).style.color = "#064E3B";
+el("span", { className: "placa-funcao", textContent: "Lê o Sentinel só em leitura e traz à Cabeça achados com arquivo:linha. Não escreve nada." }, placaC).style.color = "#065F46";
+el("span", { className: "placa-agora", textContent: "Agora: " + (CAC.lacunas.length
+  ? "pesquisou " + CAC.lacunas.length + (CAC.lacunas.length === 1 ? " lacuna" : " lacunas") + (CAC.abertas.length ? " · " + CAC.abertas.length + (CAC.abertas.length === 1 ? " aberta" : " abertas") : " · todas já decididas")
+  : "nenhuma pesquisa registrada") }, placaC);
+caixaC(`left:${60 + dx}px;top:${yC + 244}px;width:160px;height:32px`, "mesa");
+caixaC(`left:${166 + dx}px;top:${yC + 212}px;width:44px;height:32px`, "scr" + (CAC.abertas.length ? " on" : "")).innerHTML = '<span class="ln"></span><span class="ln"></span><span class="ln"></span>';
+pessoa(110 + dx, yC + 196, 1, CAC.abertas.length ? "typing" : "think", null, "normal",
+       { camisa: "#059669", pele: "#C68642", cabelo: "#1C1917", longo: false, robo: true, modelo: "domo" });
 
 // ---------- CEO e a pilha do stage ----------
 const pilhaCeo = document.getElementById("pilhaCeo");
@@ -473,6 +494,23 @@ recentes.forEach(e => {
 });
 
 mostrar(0);
+
+// ---------- o escritório inteiro cabe na tela (escala pela largura e pela altura disponíveis); o painel fica sempre embaixo ----------
+const planta = sala.parentElement;
+const LARG = 1420;
+function ajustar() {
+  const alt = parseInt(sala.style.height, 10) || 720;
+  const larguraLivre = planta.clientWidth;
+  const topo = planta.getBoundingClientRect().top + window.scrollY;
+  const alturaLivre = Math.max(240, window.innerHeight - topo - 16);
+  const k = Math.min(1, larguraLivre / LARG, alturaLivre / alt);
+  sala.style.transformOrigin = "0 0";
+  sala.style.transform = "scale(" + k + ")";
+  sala.style.margin = "0 0 0 " + Math.max(0, (larguraLivre - LARG * k) / 2) + "px";
+  planta.style.height = Math.ceil(alt * k) + 8 + "px";
+}
+ajustar();
+window.addEventListener("resize", ajustar);
 </script>
 </body>
 </html>

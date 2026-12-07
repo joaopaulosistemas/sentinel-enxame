@@ -14,7 +14,7 @@ MAX_EVENTOS = 50
 
 
 def montar(onda, agentes: list[dict], stage: list[dict], metricas: dict, eventos: list[dict],
-           agora: datetime | None = None, proxima: dict | None = None) -> dict:
+           agora: datetime | None = None, proxima: dict | None = None, cacador: dict | None = None) -> dict:
     for a in agentes:
         if a["status"] not in STATUS_VALIDOS:
             raise ValueError(f"Status inválido para {a['id']}: {a['status']}")
@@ -28,7 +28,15 @@ def montar(onda, agentes: list[dict], stage: list[dict], metricas: dict, eventos
         "eventos": eventos[-MAX_EVENTOS:],
         "proxima_rodada": proxima or {"em": None, "motivo": "sem agendamento"},
         "verificador": verificacao.resumo(stage),
+        "cacador": cacador or {"lacunas": [], "abertas": []},
     }
+
+
+def resumo_cacador(quadro) -> dict:
+    """O que a sala do Caçador mostra: lacunas que vieram da pesquisa dele (a fonte vai escrita no título) e as ainda abertas."""
+    achadas = [l for l in quadro.lacunas if "fonte: caçador" in l.titulo.lower()]
+    return {"lacunas": [l.id for l in achadas],
+            "abertas": [l.id for l in achadas if l.status not in ("feito", "descartada", "rejeitada")]}
 
 
 def proxima_rodada(metricas: dict, agora: datetime, intervalo_minutos: int | None = None) -> dict:
@@ -96,7 +104,7 @@ def montar_do_quadro(quadro, mapa, eventos_novos: list[dict], anteriores: list[d
     eventos = [{"em": e["em"], "tipo": e["tipo"], "mensagem": e["mensagem"]} for e in eventos_novos]
     agora = agora or datetime.now(timezone.utc)
     foto = montar(onda.numero if onda else None, agentes, stage, metricas, anteriores + eventos, agora,
-                  proxima_rodada(metricas, agora, intervalo_minutos))
+                  proxima_rodada(metricas, agora, intervalo_minutos), resumo_cacador(quadro))
     foto.update(extras or {})  # peneira e melhorias (retro.resumo_para_o_escritorio)
     return foto
 

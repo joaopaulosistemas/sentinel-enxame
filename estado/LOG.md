@@ -199,3 +199,23 @@
 | 2026-12-06 23:09 | — | CEO aprovou a proposta L-039 (versão 9d2a2af178cc). Sobe ao Sentinel só quando ele mandar. | João: Subir / Aprovada |
 | 2026-12-06 23:09 | — | L-032 subiu ao Sentinel: PR #447 em rascunho. | https://github.com/joaopaulosistemas/sentinel/pull/447 |
 | 2026-12-06 23:09 | — | L-039 subiu ao Sentinel: PR #448 em rascunho. | https://github.com/joaopaulosistemas/sentinel/pull/448 |
+| 2026-12-07 17:25 | 5 | Onda 5 aberta (só no quadro: o Sentinel não é tocado). | — |
+| 2026-12-07 17:25 | 5 | L-040 (backend-qualidade) despachada para trabalhador-backend-qualidade-1. | — |
+| 2026-12-07 17:25 | 5 | L-041 (backend-qualidade) despachada para trabalhador-backend-qualidade-2. | — |
+| 2026-12-07 17:25 | 5 | L-042 (profundidade) despachada para trabalhador-profundidade-1. | — |
+| 2026-12-07 17:25 | 5 | L-043 (regras-precisao) despachada para trabalhador-regras-precisao-1. | — |
+| 2026-12-07 17:25 | 5 | L-044 (regras-precisao) despachada para trabalhador-regras-precisao-2. | — |
+| 2026-12-07 17:25 | 5 | L-045 (arquitetura-dashboard) despachada para trabalhador-arquitetura-dashboard-1. | — |
+| 2026-12-07 17:26 | 5 | Proposta L-040 passou nos portões e entrou na peneira. | propostas/L-040/ (versão 5b8c3fef0a11); sem número: recall_validacao_antes, recall_validacao_depois, falso_positivo_antes, falso_positivo_depois, regras_sem_teste, duplicacao_pct |
+| 2026-12-07 17:26 | 5 | Proposta L-044 passou nos portões e entrou na peneira. | propostas/L-044/ (versão 506874cf3622); sem número: recall_validacao_antes, recall_validacao_depois, falso_positivo_antes, falso_positivo_depois, regras_sem_teste, duplicacao_pct |
+| 2026-12-07 17:26 | 5 | Proposta L-045 passou nos portões e entrou na peneira. | propostas/L-045/ (versão 8eec16a10ae0); sem número: recall_validacao_antes, recall_validacao_depois, falso_positivo_antes, falso_positivo_depois, regras_sem_teste, duplicacao_pct |
+| 2026-12-07 17:26 | 5 | Proposta L-040 passou na peneira (nota 56) e entrou no stage: espera o CEO. | propostas/L-040/ (versão 5b8c3fef0a11) |
+| 2026-12-07 17:26 | 5 | Proposta L-044 passou na peneira (nota 52) e entrou no stage: espera o CEO. | propostas/L-044/ (versão 506874cf3622) |
+| 2026-12-07 17:26 | 5 | Proposta L-045 passou na peneira (nota 52) e entrou no stage: espera o CEO. | propostas/L-045/ (versão 8eec16a10ae0) |
+| 2026-12-07 17:29 | 5 | Proposta L-041 passou nos portões e entrou na peneira. | propostas/L-041/ (versão 3def914a368f); sem número: recall_validacao_antes, recall_validacao_depois, falso_positivo_antes, falso_positivo_depois, regras_sem_teste, duplicacao_pct |
+| 2026-12-07 17:29 | 5 | Proposta L-042 passou nos portões e entrou na peneira. | propostas/L-042/ (versão fbf032ba7204); sem número: recall_validacao_antes, recall_validacao_depois, falso_positivo_antes, falso_positivo_depois, regras_sem_teste, duplicacao_pct |
+| 2026-12-07 17:29 | 5 | Proposta L-041 passou na peneira (nota 52) e entrou no stage: espera o CEO. | propostas/L-041/ (versão 3def914a368f) |
+| 2026-12-07 17:29 | 5 | Proposta L-042 passou na peneira (nota 52) e entrou no stage: espera o CEO. | propostas/L-042/ (versão fbf032ba7204) |
+
+## Pesquisa de 07/12 (caçadores por área, só leitura)
+5 caçadores (um por área) leram o Sentinel e devolveram 19 achados com arquivo:linha; 6 viraram lacunas (L-040 a L-045). Refutado: N+1 do AuditScheduler (já usa findLastStartedBySystem em lote). Guardados para as próximas rodadas: RecentAudits/TrendChart sem estado de erro e sem teste; testes de resources REST (Webhook, AuditExport, Guide, Rule, Report); FindingDeduplicator por substring e quadrático; SemgrepAnalyzer sem cancelamento e sem teto de saída; Joern sem stderr; truncamento silencioso de 500 arquivos no SARIF; AuditRetentionJob com delete run a run; teste de carga (k6); imagens sem digest; release.yml sem timeout (exige .github/, pedido ao João). Bloqueio: L-043 vetada (fora-da-area): config/areas.json não dá dono a audit-api/src/test/java/.../pack/ nem a RemediationCatalog; decisão do João.

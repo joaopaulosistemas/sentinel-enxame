@@ -1,0 +1,43 @@
+{
+  "lacuna": "L-044",
+  "titulo": "Falso positivo e variante perdida em sentinel-compose-docker-sock: o regex /var/run/docker\\.sock roda em qualquer *.yml/*.yaml e casa comentários e DOCKER_HOST: unix:///var/run/docker.sock de .gitlab-ci.yml (só .github/** é excluído), mas não casa o mount /run/docker.sock (audit-rules/packs/core-iac/rules/sentinel-compose-k8s.yml:21,28); os testes só têm 1 positivo (tests/sentinel-compose-k8s.yml:9) e 1 negativo sem socket (negativos.yml:7). Pronto quando scripts/testar-pacote.py audit-rules/packs/core-iac falhar antes e passar depois com ruleid: '- /run/docker.sock:/var/run/docker.sock' e dois ok: (linha comentada com # e DOCKER_HOST em .gitlab-ci). Fonte: caçador regras-precisao, 07/12",
+  "area": "regras-precisao",
+  "agente": "trabalhador-regras-precisao-2",
+  "onda": 5,
+  "base": "fa81b5e2f8ce8e6ef9082fb5b14c4ad6da2d0b30",
+  "versao": "506874cf3622",
+  "arquivos": [
+    "audit-rules/packs/core-iac/rules/sentinel-compose-k8s.yml",
+    "audit-rules/packs/core-iac/tests/sentinel-compose-k8s.negativos.yml",
+    "audit-rules/packs/core-iac/tests/sentinel-compose-k8s.yml"
+  ],
+  "testes": [
+    {
+      "comando": "python /tmp/claude-0/-home-claude/25f59ce9-4410-5281-a425-3f022426cc5f/scratchpad/chk.py regra",
+      "passou": true,
+      "codigo_saida": 0,
+      "saida_final": "pos {9, 11} {9, 11} neg {8, 16, 11} set() OK"
+    }
+  ],
+  "metricas_antes": {
+    "recall_validacao": null,
+    "falso_positivo": null,
+    "regras_sem_teste": null,
+    "duplicacao_pct": null
+  },
+  "metricas_depois": {
+    "recall_validacao": null,
+    "falso_positivo": null,
+    "regras_sem_teste": null,
+    "duplicacao_pct": null
+  },
+  "nao_verificado": [
+    "scripts/testar-pacote.py nao rodou: semgrep/opengrep ausentes no ambiente (pip bloqueado); validei a regex com re do Python (PCRE equivalente para lookahead), comando de teste e prova vermelha sao um verificador substituto em scratchpad, nao o Semgrep real. Sem metricas de recall/FP."
+  ],
+  "excecoes": {},
+  "prova_vermelha": true,
+  "prova_vermelha_comandos": [
+    "python /tmp/claude-0/-home-claude/25f59ce9-4410-5281-a425-3f022426cc5f/scratchpad/chk.py /var/run/docker\\.sock"
+  ],
+  "criada_em": "2026-12-07T17:26:06.252070+00:00"
+}

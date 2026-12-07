@@ -1,0 +1,44 @@
+{
+  "lacuna": "L-042",
+  "titulo": "Snippet e descrição sem limite estouram a coluna de 2000 (Finding.java:48,57): SemgrepMapper.toFinding grava description=message (:41) e codeSnippet=extra.lines (:46) sem cortar, e SarifAnalyzer grava snippet.text sem cortar (:400-402); o setter não trunca (Finding.java:162,186). Linha minificada ou mensagem longa pode derrubar o persist do lote. Pronto quando testes em SemgrepAnalyzerTest e SarifAnalyzerTest com lines/snippet.text de 5000 caracteres exigirem getCodeSnippet().length() <= 2000 terminando em reticências (hoje 5000). Fonte: caçador profundidade, 07/12",
+  "area": "profundidade",
+  "agente": "trabalhador-profundidade-1",
+  "onda": 5,
+  "base": "fa81b5e2f8ce8e6ef9082fb5b14c4ad6da2d0b30",
+  "versao": "fbf032ba7204",
+  "arquivos": [
+    "audit-api/src/main/java/com/sentinel/audit/analyzer/SarifAnalyzer.java",
+    "audit-api/src/main/java/com/sentinel/audit/analyzer/SemgrepMapper.java",
+    "audit-api/src/test/java/com/sentinel/audit/analyzer/SarifAnalyzerTest.java",
+    "audit-api/src/test/java/com/sentinel/audit/analyzer/SemgrepAnalyzerTest.java"
+  ],
+  "testes": [
+    {
+      "comando": "/tmp/claude-0/-home-claude/25f59ce9-4410-5281-a425-3f022426cc5f/scratchpad/h42/run.sh",
+      "passou": true,
+      "codigo_saida": 0,
+      "saida_final": "OK\nPicked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Djavax.net.ssl.trustStoreType=JKS -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=45747 -Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local -Djdk.http.auth.tunneling.disabledSchemes= -Djdk.http.auth.proxying.disabledSchemes=\nPicked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock\nPicked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Djavax.net.ssl.trustStoreType=JKS -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=45747 -Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local -Djdk.http.auth.tunneling.disabledSchemes= -Djdk.http.auth.proxying.disabledSchemes=\nPicked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock"
+    }
+  ],
+  "metricas_antes": {
+    "recall_validacao": null,
+    "falso_positivo": null,
+    "regras_sem_teste": null,
+    "duplicacao_pct": null
+  },
+  "metricas_depois": {
+    "recall_validacao": null,
+    "falso_positivo": null,
+    "regras_sem_teste": null,
+    "duplicacao_pct": null
+  },
+  "nao_verificado": [
+    "Maven/Quarkus nao rodou (BOMs inacessiveis): SemgrepAnalyzerTest e SarifAnalyzerTest (2 testes novos) NAO foram executados; verificacao por harness javac textual (original falha, corrigido passa), que checa a presenca e a logica do corte, nao executa os mappers reais. Sem metricas do Semgrep."
+  ],
+  "excecoes": {},
+  "prova_vermelha": true,
+  "prova_vermelha_comandos": [
+    "/tmp/claude-0/-home-claude/25f59ce9-4410-5281-a425-3f022426cc5f/scratchpad/h42/vermelho.sh"
+  ],
+  "criada_em": "2026-12-07T17:28:31.002642+00:00"
+}

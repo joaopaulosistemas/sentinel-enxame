@@ -23,6 +23,12 @@
       "status": "fechada",
       "aberta_em": "2026-12-06T22:44:14.634414+00:00",
       "fechada_em": "2026-12-06T22:52:16.337817+00:00"
+    },
+    {
+      "numero": 5,
+      "status": "aberta",
+      "aberta_em": "2026-12-07T17:25:04.093346+00:00",
+      "fechada_em": null
     }
   ],
   "lacunas": [
@@ -72,8 +78,7 @@
       "depende_de": [],
       "arquivos_previstos": [],
       "disputa": null,
-      "merito": null,
-      "devolucoes": 0
+      "merito": null
     },
     {
       "id": "L-002",
@@ -121,8 +126,7 @@
       "depende_de": [],
       "arquivos_previstos": [],
       "disputa": null,
-      "merito": null,
-      "devolucoes": 0
+      "merito": null
     },
     {
       "id": "L-003",
@@ -170,8 +174,7 @@
       "depende_de": [],
       "arquivos_previstos": [],
       "disputa": null,
-      "merito": null,
-      "devolucoes": 0
+      "merito": null
     },
     {
       "id": "L-004",
@@ -231,8 +234,7 @@
       "depende_de": [],
       "arquivos_previstos": [],
       "disputa": null,
-      "merito": null,
-      "devolucoes": 0
+      "merito": null
     },
     {
       "id": "L-005",
@@ -323,8 +325,7 @@
       ],
       "arquivos_previstos": [],
       "disputa": null,
-      "merito": null,
-      "devolucoes": 0
+      "merito": null
     },
     {
       "id": "L-006",
@@ -390,8 +391,7 @@
       "depende_de": [],
       "arquivos_previstos": [],
       "disputa": null,
-      "merito": null,
-      "devolucoes": 0
+      "merito": null
     },
     {
       "id": "L-007",
@@ -439,8 +439,7 @@
       "depende_de": [],
       "arquivos_previstos": [],
       "disputa": null,
-      "merito": null,
-      "devolucoes": 0
+      "merito": null
     },
     {
       "id": "L-008",
@@ -488,8 +487,7 @@
       "depende_de": [],
       "arquivos_previstos": [],
       "disputa": null,
-      "merito": null,
-      "devolucoes": 0
+      "merito": null
     },
     {
       "id": "L-009",
@@ -555,8 +553,7 @@
       "depende_de": [],
       "arquivos_previstos": [],
       "disputa": null,
-      "merito": null,
-      "devolucoes": 0
+      "merito": null
     },
     {
       "id": "L-010",
@@ -604,8 +601,7 @@
       "depende_de": [],
       "arquivos_previstos": [],
       "disputa": null,
-      "merito": null,
-      "devolucoes": 0
+      "merito": null
     },
     {
       "id": "L-011",
@@ -653,8 +649,7 @@
       "depende_de": [],
       "arquivos_previstos": [],
       "disputa": null,
-      "merito": null,
-      "devolucoes": 0
+      "merito": null
     },
     {
       "id": "L-012",
@@ -704,8 +699,7 @@
       ],
       "arquivos_previstos": [],
       "disputa": null,
-      "merito": null,
-      "devolucoes": 0
+      "merito": null
     },
     {
       "id": "L-013",
@@ -771,8 +765,7 @@
       "depende_de": [],
       "arquivos_previstos": [],
       "disputa": null,
-      "merito": null,
-      "devolucoes": 0
+      "merito": null
     },
     {
       "id": "L-014",
@@ -820,8 +813,7 @@
       "depende_de": [],
       "arquivos_previstos": [],
       "disputa": null,
-      "merito": null,
-      "devolucoes": 0
+      "merito": null
     },
     {
       "id": "L-015",
@@ -871,8 +863,7 @@
       ],
       "arquivos_previstos": [],
       "disputa": null,
-      "merito": null,
-      "devolucoes": 0
+      "merito": null
     },
     {
       "id": "L-016",
@@ -922,8 +913,7 @@
       ],
       "arquivos_previstos": [],
       "disputa": null,
-      "merito": null,
-      "devolucoes": 0
+      "merito": null
     },
     {
       "id": "L-017",
@@ -985,8 +975,7 @@
       ],
       "arquivos_previstos": [],
       "disputa": null,
-      "merito": null,
-      "devolucoes": 0
+      "merito": null
     },
     {
       "id": "L-018",
@@ -1037,8 +1026,7 @@
       ],
       "arquivos_previstos": [],
       "disputa": null,
-      "merito": null,
-      "devolucoes": 0
+      "merito": null
     },
     {
       "id": "L-019",
@@ -1100,8 +1088,7 @@
       ],
       "arquivos_previstos": [],
       "disputa": null,
-      "merito": null,
-      "devolucoes": 0
+      "merito": null
     },
     {
       "id": "L-020",
@@ -1175,8 +1162,7 @@
       ],
       "arquivos_previstos": [],
       "disputa": null,
-      "merito": null,
-      "devolucoes": 0
+      "merito": null
     },
     {
       "id": "L-021",
@@ -1224,8 +1210,7 @@
       "depende_de": [],
       "arquivos_previstos": [],
       "disputa": null,
-      "merito": null,
-      "devolucoes": 0
+      "merito": null
     },
     {
       "id": "L-022",
@@ -1273,8 +1258,7 @@
       "depende_de": [],
       "arquivos_previstos": [],
       "disputa": null,
-      "merito": null,
-      "devolucoes": 0
+      "merito": null
     },
     {
       "id": "L-023",
@@ -1324,8 +1308,7 @@
       ],
       "arquivos_previstos": [],
       "disputa": null,
-      "merito": null,
-      "devolucoes": 0
+      "merito": null
     },
     {
       "id": "L-024",
@@ -1379,8 +1362,7 @@
       "depende_de": [],
       "arquivos_previstos": [],
       "disputa": null,
-      "merito": null,
-      "devolucoes": 0
+      "merito": null
     },
     {
       "id": "L-025",
@@ -1434,8 +1416,7 @@
       "depende_de": [],
       "arquivos_previstos": [],
       "disputa": null,
-      "merito": null,
-      "devolucoes": 0
+      "merito": null
     },
     {
       "id": "L-026",
@@ -1483,8 +1464,7 @@
       "depende_de": [],
       "arquivos_previstos": [],
       "disputa": null,
-      "merito": null,
-      "devolucoes": 0
+      "merito": null
     },
     {
       "id": "L-027",
@@ -1532,8 +1512,7 @@
       "depende_de": [],
       "arquivos_previstos": [],
       "disputa": null,
-      "merito": null,
-      "devolucoes": 0
+      "merito": null
     },
     {
       "id": "L-028",
@@ -1581,8 +1560,7 @@
       "depende_de": [],
       "arquivos_previstos": [],
       "disputa": null,
-      "merito": null,
-      "devolucoes": 0
+      "merito": null
     },
     {
       "id": "L-029",
@@ -1630,8 +1608,7 @@
       "depende_de": [],
       "arquivos_previstos": [],
       "disputa": null,
-      "merito": null,
-      "devolucoes": 0
+      "merito": null
     },
     {
       "id": "L-030",
@@ -1679,8 +1656,7 @@
       "depende_de": [],
       "arquivos_previstos": [],
       "disputa": null,
-      "merito": null,
-      "devolucoes": 0
+      "merito": null
     },
     {
       "id": "L-031",
@@ -1732,8 +1708,7 @@
         "docs/IMPACTO.md"
       ],
       "disputa": null,
-      "merito": null,
-      "devolucoes": 0
+      "merito": null
     },
     {
       "id": "L-032",
@@ -1793,8 +1768,7 @@
       "depende_de": [],
       "arquivos_previstos": [],
       "disputa": null,
-      "merito": null,
-      "devolucoes": 0
+      "merito": null
     },
     {
       "id": "L-033",
@@ -1848,8 +1822,7 @@
       "depende_de": [],
       "arquivos_previstos": [],
       "disputa": null,
-      "merito": null,
-      "devolucoes": 0
+      "merito": null
     },
     {
       "id": "L-034",
@@ -1897,8 +1870,7 @@
       "depende_de": [],
       "arquivos_previstos": [],
       "disputa": null,
-      "merito": null,
-      "devolucoes": 0
+      "merito": null
     },
     {
       "id": "L-035",
@@ -1946,8 +1918,7 @@
       "depende_de": [],
       "arquivos_previstos": [],
       "disputa": null,
-      "merito": null,
-      "devolucoes": 0
+      "merito": null
     },
     {
       "id": "L-036",
@@ -1995,8 +1966,7 @@
       "depende_de": [],
       "arquivos_previstos": [],
       "disputa": null,
-      "merito": null,
-      "devolucoes": 0
+      "merito": null
     },
     {
       "id": "L-037",
@@ -2044,8 +2014,7 @@
       "depende_de": [],
       "arquivos_previstos": [],
       "disputa": null,
-      "merito": null,
-      "devolucoes": 0
+      "merito": null
     },
     {
       "id": "L-038",
@@ -2098,8 +2067,7 @@
         "audit-api/src/main/java/com/sentinel/audit/analyzer/SarifAnalyzer.java"
       ],
       "disputa": null,
-      "merito": null,
-      "devolucoes": 0
+      "merito": null
     },
     {
       "id": "L-039",
@@ -2149,8 +2117,289 @@
       ],
       "arquivos_previstos": [],
       "disputa": null,
-      "merito": null,
-      "devolucoes": 0
+      "merito": null
+    },
+    {
+      "id": "L-040",
+      "titulo": "PUT /settings devolve 500 em vez de 400 para texto longo: AppSetting.setting_value tem 2000 (settings/AppSetting.java:21, V1__baseline.sql:32), mas SettingsCatalog.validateText (:87-98) só limita o default a 1000; OSV_URL, TRIVY_SCANNERS, PACKS_DISABLED e PACKS_TRUSTED_TOOL_PACKS passam com mais de 2000 e estouram no banco (SettingsResource:58 só captura IllegalArgumentException). Pronto quando SettingsCatalogTest provar que validate(OSV_URL, 'https://x/'+'a'*2100) devolve mensagem de erro (hoje null) e o PUT devolve 400. Fonte: caçador backend-qualidade, 07/12",
+      "area": "backend-qualidade",
+      "eixo": "9",
+      "prioridade": 1,
+      "status": "aguardando-aprovacao",
+      "onda": 5,
+      "agente": "trabalhador-backend-qualidade-1",
+      "versao": "5b8c3fef0a11",
+      "versao_vetada": null,
+      "historico": [
+        {
+          "em": "2026-12-07T17:25:00.225491+00:00",
+          "de": null,
+          "para": "backlog",
+          "motivo": "criada"
+        },
+        {
+          "em": "2026-12-07T17:25:04.093346+00:00",
+          "de": "backlog",
+          "para": "planejada",
+          "motivo": "onda 5"
+        },
+        {
+          "em": "2026-12-07T17:25:25.108159+00:00",
+          "de": "planejada",
+          "para": "em-andamento",
+          "motivo": "reivindicação R-L040"
+        },
+        {
+          "em": "2026-12-07T17:26:57.630404+00:00",
+          "de": "em-andamento",
+          "para": "na-peneira",
+          "motivo": "proposta 5b8c3fef0a11 passou nos portões"
+        },
+        {
+          "em": "2026-12-07T17:26:57.630404+00:00",
+          "de": "na-peneira",
+          "para": "aguardando-aprovacao",
+          "motivo": "melhor da peneira (nota 56)"
+        }
+      ],
+      "depende_de": [],
+      "arquivos_previstos": [
+        "audit-api/src/main/java/com/sentinel/audit/settings/SettingsCatalog.java"
+      ],
+      "disputa": null,
+      "merito": 56.0
+    },
+    {
+      "id": "L-041",
+      "titulo": "N+1 em RuleQualityService.compute: o laço por sistema (service/RuleQualityService.java:76-84) chama suppressionRepository.findBySystemId a cada volta, e o repositório só tem a versão por um sistema (FindingSuppressionRepository.java:14-15), enquanto os findings já vêm em lote. Criar findBySystemIds. Pronto quando um teste com repositório contador e 50 sistemas exigir 1 consulta de supressões (hoje 50) e compute() devolver resultado idêntico ao atual. Item do PLACAR eixo 9 (o N+1 do AuditScheduler foi refutado: já usa findLastStartedBySystem em lote, AuditScheduler.java:104). Fonte: caçador backend-qualidade, 07/12",
+      "area": "backend-qualidade",
+      "eixo": "9",
+      "prioridade": 2,
+      "status": "aguardando-aprovacao",
+      "onda": 5,
+      "agente": "trabalhador-backend-qualidade-2",
+      "versao": "3def914a368f",
+      "versao_vetada": null,
+      "historico": [
+        {
+          "em": "2026-12-07T17:25:00.331506+00:00",
+          "de": null,
+          "para": "backlog",
+          "motivo": "criada"
+        },
+        {
+          "em": "2026-12-07T17:25:04.093346+00:00",
+          "de": "backlog",
+          "para": "planejada",
+          "motivo": "onda 5"
+        },
+        {
+          "em": "2026-12-07T17:28:48.838446+00:00",
+          "de": "planejada",
+          "para": "em-andamento",
+          "motivo": "reivindicação R-L041 liberada"
+        },
+        {
+          "em": "2026-12-07T17:29:07.865243+00:00",
+          "de": "em-andamento",
+          "para": "na-peneira",
+          "motivo": "proposta 3def914a368f passou nos portões"
+        },
+        {
+          "em": "2026-12-07T17:29:07.865243+00:00",
+          "de": "na-peneira",
+          "para": "aguardando-aprovacao",
+          "motivo": "melhor da peneira (nota 52)"
+        }
+      ],
+      "depende_de": [],
+      "arquivos_previstos": [
+        "audit-api/src/main/java/com/sentinel/audit/service/RuleQualityService.java,audit-api/src/main/java/com/sentinel/audit/repository/FindingSuppressionRepository.java"
+      ],
+      "disputa": null,
+      "merito": 52.0
+    },
+    {
+      "id": "L-042",
+      "titulo": "Snippet e descrição sem limite estouram a coluna de 2000 (Finding.java:48,57): SemgrepMapper.toFinding grava description=message (:41) e codeSnippet=extra.lines (:46) sem cortar, e SarifAnalyzer grava snippet.text sem cortar (:400-402); o setter não trunca (Finding.java:162,186). Linha minificada ou mensagem longa pode derrubar o persist do lote. Pronto quando testes em SemgrepAnalyzerTest e SarifAnalyzerTest com lines/snippet.text de 5000 caracteres exigirem getCodeSnippet().length() <= 2000 terminando em reticências (hoje 5000). Fonte: caçador profundidade, 07/12",
+      "area": "profundidade",
+      "eixo": "9",
+      "prioridade": 2,
+      "status": "aguardando-aprovacao",
+      "onda": 5,
+      "agente": "trabalhador-profundidade-1",
+      "versao": "fbf032ba7204",
+      "versao_vetada": null,
+      "historico": [
+        {
+          "em": "2026-12-07T17:25:00.435742+00:00",
+          "de": null,
+          "para": "backlog",
+          "motivo": "criada"
+        },
+        {
+          "em": "2026-12-07T17:25:04.093346+00:00",
+          "de": "backlog",
+          "para": "planejada",
+          "motivo": "onda 5"
+        },
+        {
+          "em": "2026-12-07T17:28:30.882144+00:00",
+          "de": "planejada",
+          "para": "em-andamento",
+          "motivo": "Cabeça já mandou mover; estado ainda constava planejada"
+        },
+        {
+          "em": "2026-12-07T17:29:07.865243+00:00",
+          "de": "em-andamento",
+          "para": "na-peneira",
+          "motivo": "proposta fbf032ba7204 passou nos portões"
+        },
+        {
+          "em": "2026-12-07T17:29:07.865243+00:00",
+          "de": "na-peneira",
+          "para": "aguardando-aprovacao",
+          "motivo": "melhor da peneira (nota 52)"
+        }
+      ],
+      "depende_de": [],
+      "arquivos_previstos": [
+        "audit-api/src/main/java/com/sentinel/audit/analyzer/SemgrepMapper.java,audit-api/src/main/java/com/sentinel/audit/analyzer/SarifAnalyzer.java"
+      ],
+      "disputa": null,
+      "merito": 52.0
+    },
+    {
+      "id": "L-043",
+      "titulo": "Quatro regras ERROR de segurança saem sem remediação porque RemediationCatalog casa por ruleId.contains(chave) (pack/RemediationCatalog.java:41) e nenhuma chave de core-security/remediation/remediation.yml casa: sentinel-jdbc-senha-fixa (rules/sentinel-java-extras.yml:329), sentinel-spring-oauth-segredo-fixo (:347), sentinel-spring-usuario-memoria-senha-fixa (:367) e sentinel-node-node-serialize-unserialize (rules/sentinel-node.yml:935). Pronto quando um teste novo percorrer todas as regras severity ERROR dos packs e exigir RemediationCatalog.find(ruleId) != null (falha hoje para esses 4 ids) e as 4 entradas tiverem summary, before, after e refs revisados contra OWASP/CWE. Eixo 6 do PLACAR. Fonte: caçador regras-precisao, 07/12",
+      "area": "regras-precisao",
+      "eixo": "6",
+      "prioridade": 2,
+      "status": "planejada",
+      "onda": 5,
+      "agente": "trabalhador-regras-precisao-1",
+      "versao": null,
+      "versao_vetada": null,
+      "historico": [
+        {
+          "em": "2026-12-07T17:25:00.550170+00:00",
+          "de": null,
+          "para": "backlog",
+          "motivo": "criada"
+        },
+        {
+          "em": "2026-12-07T17:25:04.093346+00:00",
+          "de": "backlog",
+          "para": "planejada",
+          "motivo": "onda 5"
+        }
+      ],
+      "depende_de": [],
+      "arquivos_previstos": [
+        "audit-rules/packs/core-security/remediation/remediation.yml,audit-api/src/test/java/com/sentinel/audit/pack/"
+      ],
+      "disputa": null,
+      "merito": null
+    },
+    {
+      "id": "L-044",
+      "titulo": "Falso positivo e variante perdida em sentinel-compose-docker-sock: o regex /var/run/docker\\.sock roda em qualquer *.yml/*.yaml e casa comentários e DOCKER_HOST: unix:///var/run/docker.sock de .gitlab-ci.yml (só .github/** é excluído), mas não casa o mount /run/docker.sock (audit-rules/packs/core-iac/rules/sentinel-compose-k8s.yml:21,28); os testes só têm 1 positivo (tests/sentinel-compose-k8s.yml:9) e 1 negativo sem socket (negativos.yml:7). Pronto quando scripts/testar-pacote.py audit-rules/packs/core-iac falhar antes e passar depois com ruleid: '- /run/docker.sock:/var/run/docker.sock' e dois ok: (linha comentada com # e DOCKER_HOST em .gitlab-ci). Fonte: caçador regras-precisao, 07/12",
+      "area": "regras-precisao",
+      "eixo": "2",
+      "prioridade": 2,
+      "status": "aguardando-aprovacao",
+      "onda": 5,
+      "agente": "trabalhador-regras-precisao-2",
+      "versao": "506874cf3622",
+      "versao_vetada": null,
+      "historico": [
+        {
+          "em": "2026-12-07T17:25:00.639005+00:00",
+          "de": null,
+          "para": "backlog",
+          "motivo": "criada"
+        },
+        {
+          "em": "2026-12-07T17:25:04.093346+00:00",
+          "de": "backlog",
+          "para": "planejada",
+          "motivo": "onda 5"
+        },
+        {
+          "em": "2026-12-07T17:25:27.316485+00:00",
+          "de": "planejada",
+          "para": "em-andamento",
+          "motivo": "reivindicação R-L044-2"
+        },
+        {
+          "em": "2026-12-07T17:26:57.630404+00:00",
+          "de": "em-andamento",
+          "para": "na-peneira",
+          "motivo": "proposta 506874cf3622 passou nos portões"
+        },
+        {
+          "em": "2026-12-07T17:26:57.630404+00:00",
+          "de": "na-peneira",
+          "para": "aguardando-aprovacao",
+          "motivo": "melhor da peneira (nota 52)"
+        }
+      ],
+      "depende_de": [],
+      "arquivos_previstos": [
+        "audit-rules/packs/core-iac/"
+      ],
+      "disputa": null,
+      "merito": 52.0
+    },
+    {
+      "id": "L-045",
+      "titulo": "Falso positivo em arq-frontend-fsd shared-sem-regra-de-negocio: o forbid (architecture.yml:39) usa (?i)\\b(?:class|function|const)\\s+\\w*(?:...|Order|...)\\w*, que casa const borderRadius, const sortOrder e function reorderItems em src/shared (UI base e tokens), e não há caso de teste (grep em ArchitecturePackCasesTest.java vazio). Pronto quando ArchitecturePackCasesTest tiver negativo (const borderRadius = 4; function sortOrder() em src/shared sem achado) e positivos (class Pedido, const Order, PedidoService com achado), falhando antes e passando depois. Fonte: caçador arquitetura-dashboard, 07/12",
+      "area": "arquitetura-dashboard",
+      "eixo": "2",
+      "prioridade": 2,
+      "status": "aguardando-aprovacao",
+      "onda": 5,
+      "agente": "trabalhador-arquitetura-dashboard-1",
+      "versao": "8eec16a10ae0",
+      "versao_vetada": null,
+      "historico": [
+        {
+          "em": "2026-12-07T17:25:00.723874+00:00",
+          "de": null,
+          "para": "backlog",
+          "motivo": "criada"
+        },
+        {
+          "em": "2026-12-07T17:25:04.093346+00:00",
+          "de": "backlog",
+          "para": "planejada",
+          "motivo": "onda 5"
+        },
+        {
+          "em": "2026-12-07T17:25:26.794524+00:00",
+          "de": "planejada",
+          "para": "em-andamento",
+          "motivo": "reivindicação R-L045"
+        },
+        {
+          "em": "2026-12-07T17:26:57.630404+00:00",
+          "de": "em-andamento",
+          "para": "na-peneira",
+          "motivo": "proposta 8eec16a10ae0 passou nos portões"
+        },
+        {
+          "em": "2026-12-07T17:26:57.630404+00:00",
+          "de": "na-peneira",
+          "para": "aguardando-aprovacao",
+          "motivo": "melhor da peneira (nota 52)"
+        }
+      ],
+      "depende_de": [],
+      "arquivos_previstos": [
+        "audit-rules/packs/arq-frontend-fsd/,audit-api/src/test/java/com/sentinel/audit/analyzer/ArchitecturePackCasesTest.java"
+      ],
+      "disputa": null,
+      "merito": 52.0
     }
   ]
 }

@@ -1,154 +1,307 @@
 {
   "versao": 1,
-  "atualizado_em": "2026-12-07T17:48:40.949865+00:00",
-  "onda": null,
+  "atualizado_em": "2026-12-07T17:37:44.265313+00:00",
+  "onda": 5,
   "agentes": [
     {
       "id": "trabalhador-regras-precisao-1",
-      "nome": "Regras e precisão",
+      "nome": "Regras e precisão #1",
       "area": "regras-precisao",
       "vaga": 1,
-      "status": "aguardando-vaga",
-      "lacuna": null,
-      "lacuna_id": null,
+      "status": "planejando",
+      "lacuna": "Quatro regras ERROR de segurança saem sem remediação porque RemediationCatalog casa por ruleId.contains(chave) (pack/RemediationCatalog.java:41) e nenhuma chave de core-security/remediation/remediation.yml casa: sentinel-jdbc-senha-fixa (rules/sentinel-java-extras.yml:329), sentinel-spring-oauth-segredo-fixo (:347), sentinel-spring-usuario-memoria-senha-fixa (:367) e sentinel-node-node-serialize-unserialize (rules/sentinel-node.yml:935). Pronto quando um teste novo percorrer todas as regras severity ERROR dos packs e exigir RemediationCatalog.find(ruleId) != null (falha hoje para esses 4 ids) e as 4 entradas tiverem summary, before, after e refs revisados contra OWASP/CWE. Eixo 6 do PLACAR. Fonte: caçador regras-precisao, 07/12",
+      "lacuna_id": "L-043",
       "proposta": null
     },
     {
       "id": "trabalhador-profundidade-1",
-      "nome": "Profundidade",
+      "nome": "Profundidade #1",
       "area": "profundidade",
       "vaga": 1,
-      "status": "aguardando-vaga",
-      "lacuna": null,
-      "lacuna_id": null,
-      "proposta": null
+      "status": "aguardando-aprovacao",
+      "lacuna": "Snippet e descrição sem limite estouram a coluna de 2000 (Finding.java:48,57): SemgrepMapper.toFinding grava description=message (:41) e codeSnippet=extra.lines (:46) sem cortar, e SarifAnalyzer grava snippet.text sem cortar (:400-402); o setter não trunca (Finding.java:162,186). Linha minificada ou mensagem longa pode derrubar o persist do lote. Pronto quando testes em SemgrepAnalyzerTest e SarifAnalyzerTest com lines/snippet.text de 5000 caracteres exigirem getCodeSnippet().length() <= 2000 terminando em reticências (hoje 5000). Fonte: caçador profundidade, 07/12",
+      "lacuna_id": "L-042",
+      "proposta": "propostas/L-042"
     },
     {
       "id": "trabalhador-arquitetura-dashboard-1",
-      "nome": "Arquitetura e dashboard",
+      "nome": "Arquitetura e dashboard #1",
       "area": "arquitetura-dashboard",
       "vaga": 1,
-      "status": "aguardando-vaga",
-      "lacuna": null,
-      "lacuna_id": null,
-      "proposta": null
+      "status": "aguardando-aprovacao",
+      "lacuna": "Falso positivo em arq-frontend-fsd shared-sem-regra-de-negocio: o forbid (architecture.yml:39) usa (?i)\\b(?:class|function|const)\\s+\\w*(?:...|Order|...)\\w*, que casa const borderRadius, const sortOrder e function reorderItems em src/shared (UI base e tokens), e não há caso de teste (grep em ArchitecturePackCasesTest.java vazio). Pronto quando ArchitecturePackCasesTest tiver negativo (const borderRadius = 4; function sortOrder() em src/shared sem achado) e positivos (class Pedido, const Order, PedidoService com achado), falhando antes e passando depois. Fonte: caçador arquitetura-dashboard, 07/12",
+      "lacuna_id": "L-045",
+      "proposta": "propostas/L-045"
     },
     {
       "id": "trabalhador-backend-qualidade-1",
-      "nome": "Backend e qualidade",
+      "nome": "Backend e qualidade #1",
       "area": "backend-qualidade",
       "vaga": 1,
-      "status": "aguardando-vaga",
-      "lacuna": null,
-      "lacuna_id": null,
-      "proposta": null
+      "status": "aguardando-aprovacao",
+      "lacuna": "PUT /settings devolve 500 em vez de 400 para texto longo: AppSetting.setting_value tem 2000 (settings/AppSetting.java:21, V1__baseline.sql:32), mas SettingsCatalog.validateText (:87-98) só limita o default a 1000; OSV_URL, TRIVY_SCANNERS, PACKS_DISABLED e PACKS_TRUSTED_TOOL_PACKS passam com mais de 2000 e estouram no banco (SettingsResource:58 só captura IllegalArgumentException). Pronto quando SettingsCatalogTest provar que validate(OSV_URL, 'https://x/'+'a'*2100) devolve mensagem de erro (hoje null) e o PUT devolve 400. Fonte: caçador backend-qualidade, 07/12",
+      "lacuna_id": "L-040",
+      "proposta": "propostas/L-040"
     },
     {
       "id": "trabalhador-integracao-operacao-1",
-      "nome": "Integração e operação",
+      "nome": "Integração e operação #1",
       "area": "integracao-operacao",
       "vaga": 1,
       "status": "aguardando-vaga",
       "lacuna": null,
       "lacuna_id": null,
       "proposta": null
+    },
+    {
+      "id": "trabalhador-regras-precisao-2",
+      "nome": "Regras e precisão #2",
+      "area": "regras-precisao",
+      "vaga": 2,
+      "status": "aguardando-aprovacao",
+      "lacuna": "Falso positivo e variante perdida em sentinel-compose-docker-sock: o regex /var/run/docker\\.sock roda em qualquer *.yml/*.yaml e casa comentários e DOCKER_HOST: unix:///var/run/docker.sock de .gitlab-ci.yml (só .github/** é excluído), mas não casa o mount /run/docker.sock (audit-rules/packs/core-iac/rules/sentinel-compose-k8s.yml:21,28); os testes só têm 1 positivo (tests/sentinel-compose-k8s.yml:9) e 1 negativo sem socket (negativos.yml:7). Pronto quando scripts/testar-pacote.py audit-rules/packs/core-iac falhar antes e passar depois com ruleid: '- /run/docker.sock:/var/run/docker.sock' e dois ok: (linha comentada com # e DOCKER_HOST em .gitlab-ci). Fonte: caçador regras-precisao, 07/12",
+      "lacuna_id": "L-044",
+      "proposta": "propostas/L-044"
+    },
+    {
+      "id": "trabalhador-profundidade-2",
+      "nome": "Profundidade #2",
+      "area": "profundidade",
+      "vaga": 2,
+      "status": "aguardando-vaga",
+      "lacuna": null,
+      "lacuna_id": null,
+      "proposta": null
+    },
+    {
+      "id": "trabalhador-arquitetura-dashboard-2",
+      "nome": "Arquitetura e dashboard #2",
+      "area": "arquitetura-dashboard",
+      "vaga": 2,
+      "status": "aguardando-vaga",
+      "lacuna": null,
+      "lacuna_id": null,
+      "proposta": null
+    },
+    {
+      "id": "trabalhador-backend-qualidade-2",
+      "nome": "Backend e qualidade #2",
+      "area": "backend-qualidade",
+      "vaga": 2,
+      "status": "aguardando-aprovacao",
+      "lacuna": "N+1 em RuleQualityService.compute: o laço por sistema (service/RuleQualityService.java:76-84) chama suppressionRepository.findBySystemId a cada volta, e o repositório só tem a versão por um sistema (FindingSuppressionRepository.java:14-15), enquanto os findings já vêm em lote. Criar findBySystemIds. Pronto quando um teste com repositório contador e 50 sistemas exigir 1 consulta de supressões (hoje 50) e compute() devolver resultado idêntico ao atual. Item do PLACAR eixo 9 (o N+1 do AuditScheduler foi refutado: já usa findLastStartedBySystem em lote, AuditScheduler.java:104). Fonte: caçador backend-qualidade, 07/12",
+      "lacuna_id": "L-041",
+      "proposta": "propostas/L-041"
+    },
+    {
+      "id": "trabalhador-integracao-operacao-2",
+      "nome": "Integração e operação #2",
+      "area": "integracao-operacao",
+      "vaga": 2,
+      "status": "aguardando-vaga",
+      "lacuna": null,
+      "lacuna_id": null,
+      "proposta": null
     }
   ],
-  "stage": [],
+  "stage": [
+    {
+      "lacuna": "L-040",
+      "titulo": "PUT /settings devolve 500 em vez de 400 para texto longo: AppSetting.setting_value tem 2000 (settings/AppSetting.java:21, V1__baseline.sql:32), mas SettingsCatalog.validateText (:87-98) só limita o default a 1000; OSV_URL, TRIVY_SCANNERS, PACKS_DISABLED e PACKS_TRUSTED_TOOL_PACKS passam com mais de 2000 e estouram no banco (SettingsResource:58 só captura IllegalArgumentException). Pronto quando SettingsCatalogTest provar que validate(OSV_URL, 'https://x/'+'a'*2100) devolve mensagem de erro (hoje null) e o PUT devolve 400. Fonte: caçador backend-qualidade, 07/12",
+      "area": "backend-qualidade",
+      "agente": "trabalhador-backend-qualidade-1",
+      "onda": 5,
+      "versao": "5b8c3fef0a11",
+      "entrou_em": "2026-12-07T17:26:57.630404+00:00",
+      "arquivos": [
+        "audit-api/src/main/java/com/sentinel/audit/settings/SettingsCatalog.java",
+        "audit-api/src/test/java/com/sentinel/audit/settings/SettingsCatalogTest.java"
+      ],
+      "testes": "1/1",
+      "metricas_depois": {
+        "recall_validacao": null,
+        "falso_positivo": null,
+        "regras_sem_teste": null,
+        "duplicacao_pct": null
+      },
+      "pendencias": [
+        "recall_validacao_antes",
+        "recall_validacao_depois",
+        "falso_positivo_antes",
+        "falso_positivo_depois",
+        "regras_sem_teste",
+        "duplicacao_pct"
+      ],
+      "nao_verificado": [
+        "Maven/Quarkus nao rodou (pom sem BOM resolvivel offline, sem JUnit no ambiente): SettingsCatalogTest (2 testes novos) NAO foi executado; a verificacao foi um harness javac equivalente (original falha, corrigido passa). PUT 400 end-to-end nao testado; baseia-se em SettingsService.save lancar IllegalArgumentException com a mensagem de validate (SettingsService:107-122) e SettingsResource:58 converter em 400. Sem metricas do Semgrep."
+      ],
+      "conflitos": [],
+      "avisos": [],
+      "posicao": 1,
+      "segunda_leitura": "nao-precisa"
+    },
+    {
+      "lacuna": "L-044",
+      "titulo": "Falso positivo e variante perdida em sentinel-compose-docker-sock: o regex /var/run/docker\\.sock roda em qualquer *.yml/*.yaml e casa comentários e DOCKER_HOST: unix:///var/run/docker.sock de .gitlab-ci.yml (só .github/** é excluído), mas não casa o mount /run/docker.sock (audit-rules/packs/core-iac/rules/sentinel-compose-k8s.yml:21,28); os testes só têm 1 positivo (tests/sentinel-compose-k8s.yml:9) e 1 negativo sem socket (negativos.yml:7). Pronto quando scripts/testar-pacote.py audit-rules/packs/core-iac falhar antes e passar depois com ruleid: '- /run/docker.sock:/var/run/docker.sock' e dois ok: (linha comentada com # e DOCKER_HOST em .gitlab-ci). Fonte: caçador regras-precisao, 07/12",
+      "area": "regras-precisao",
+      "agente": "trabalhador-regras-precisao-2",
+      "onda": 5,
+      "versao": "506874cf3622",
+      "entrou_em": "2026-12-07T17:26:57.630404+00:00",
+      "arquivos": [
+        "audit-rules/packs/core-iac/rules/sentinel-compose-k8s.yml",
+        "audit-rules/packs/core-iac/tests/sentinel-compose-k8s.negativos.yml",
+        "audit-rules/packs/core-iac/tests/sentinel-compose-k8s.yml"
+      ],
+      "testes": "1/1",
+      "metricas_depois": {
+        "recall_validacao": null,
+        "falso_positivo": null,
+        "regras_sem_teste": null,
+        "duplicacao_pct": null
+      },
+      "pendencias": [
+        "recall_validacao_antes",
+        "recall_validacao_depois",
+        "falso_positivo_antes",
+        "falso_positivo_depois",
+        "regras_sem_teste",
+        "duplicacao_pct"
+      ],
+      "nao_verificado": [
+        "scripts/testar-pacote.py nao rodou: semgrep/opengrep ausentes no ambiente (pip bloqueado); validei a regex com re do Python (PCRE equivalente para lookahead), comando de teste e prova vermelha sao um verificador substituto em scratchpad, nao o Semgrep real. Sem metricas de recall/FP."
+      ],
+      "conflitos": [],
+      "avisos": [],
+      "posicao": 2,
+      "segunda_leitura": "nao-precisa"
+    },
+    {
+      "lacuna": "L-045",
+      "titulo": "Falso positivo em arq-frontend-fsd shared-sem-regra-de-negocio: o forbid (architecture.yml:39) usa (?i)\\b(?:class|function|const)\\s+\\w*(?:...|Order|...)\\w*, que casa const borderRadius, const sortOrder e function reorderItems em src/shared (UI base e tokens), e não há caso de teste (grep em ArchitecturePackCasesTest.java vazio). Pronto quando ArchitecturePackCasesTest tiver negativo (const borderRadius = 4; function sortOrder() em src/shared sem achado) e positivos (class Pedido, const Order, PedidoService com achado), falhando antes e passando depois. Fonte: caçador arquitetura-dashboard, 07/12",
+      "area": "arquitetura-dashboard",
+      "agente": "trabalhador-arquitetura-dashboard-1",
+      "onda": 5,
+      "versao": "8eec16a10ae0",
+      "entrou_em": "2026-12-07T17:26:57.630404+00:00",
+      "arquivos": [
+        "audit-api/src/test/java/com/sentinel/audit/analyzer/ArchitecturePackCasesTest.java",
+        "audit-rules/packs/arq-frontend-fsd/architecture.yml",
+        "audit-rules/packs/arq-frontend-fsd/tests/shared-com-regra-de-negocio/.gitignore",
+        "audit-rules/packs/arq-frontend-fsd/tests/shared-com-regra-de-negocio/README.md",
+        "audit-rules/packs/arq-frontend-fsd/tests/shared-com-regra-de-negocio/esperado.txt",
+        "audit-rules/packs/arq-frontend-fsd/tests/shared-com-regra-de-negocio/src/shared/lib/negocio.ts",
+        "audit-rules/packs/arq-frontend-fsd/tests/shared-sem-regra-de-negocio-falso-positivo/.gitignore",
+        "audit-rules/packs/arq-frontend-fsd/tests/shared-sem-regra-de-negocio-falso-positivo/README.md",
+        "audit-rules/packs/arq-frontend-fsd/tests/shared-sem-regra-de-negocio-falso-positivo/esperado.txt",
+        "audit-rules/packs/arq-frontend-fsd/tests/shared-sem-regra-de-negocio-falso-positivo/src/shared/lib/tokens.ts"
+      ],
+      "testes": "1/1",
+      "metricas_depois": {
+        "recall_validacao": null,
+        "falso_positivo": null,
+        "regras_sem_teste": null,
+        "duplicacao_pct": null
+      },
+      "pendencias": [
+        "recall_validacao_antes",
+        "recall_validacao_depois",
+        "falso_positivo_antes",
+        "falso_positivo_depois",
+        "regras_sem_teste",
+        "duplicacao_pct"
+      ],
+      "nao_verificado": [
+        "mvn indisponível (sem acesso a repo1.maven.org): ArchitecturePackCasesTest não rodou; a verificação foi por emulação da regex em Python (re, mesma sintaxe usada) sobre os casos novos. Os números de linha do esperado.txt e as anotações ruleid/ok foram conferidos à mão; falta confirmar na CI. Sem métricas de recall/FP (sem Semgrep/benchmark). Sem bump de versão do pack. Limitação: nomes ingleses com Order no meio (createOrder, getOrderTotal) deixam de casar; Customer/Invoice/Payment e termos em português seguem casando em qualquer posição."
+      ],
+      "conflitos": [],
+      "avisos": [],
+      "posicao": 3,
+      "segunda_leitura": "nao-precisa"
+    },
+    {
+      "lacuna": "L-041",
+      "titulo": "N+1 em RuleQualityService.compute: o laço por sistema (service/RuleQualityService.java:76-84) chama suppressionRepository.findBySystemId a cada volta, e o repositório só tem a versão por um sistema (FindingSuppressionRepository.java:14-15), enquanto os findings já vêm em lote. Criar findBySystemIds. Pronto quando um teste com repositório contador e 50 sistemas exigir 1 consulta de supressões (hoje 50) e compute() devolver resultado idêntico ao atual. Item do PLACAR eixo 9 (o N+1 do AuditScheduler foi refutado: já usa findLastStartedBySystem em lote, AuditScheduler.java:104). Fonte: caçador backend-qualidade, 07/12",
+      "area": "backend-qualidade",
+      "agente": "trabalhador-backend-qualidade-2",
+      "onda": 5,
+      "versao": "3def914a368f",
+      "entrou_em": "2026-12-07T17:29:07.865243+00:00",
+      "arquivos": [
+        "audit-api/src/main/java/com/sentinel/audit/repository/FindingSuppressionRepository.java",
+        "audit-api/src/main/java/com/sentinel/audit/service/RuleQualityService.java",
+        "audit-api/src/test/java/com/sentinel/audit/service/RuleQualityServiceTest.java"
+      ],
+      "testes": "1/1",
+      "metricas_depois": {
+        "recall_validacao": null,
+        "falso_positivo": null,
+        "regras_sem_teste": null,
+        "duplicacao_pct": null
+      },
+      "pendencias": [
+        "recall_validacao_antes",
+        "recall_validacao_depois",
+        "falso_positivo_antes",
+        "falso_positivo_depois",
+        "regras_sem_teste",
+        "duplicacao_pct"
+      ],
+      "nao_verificado": [
+        "Maven/Quarkus não rodaram: o JUnit novo (RuleQualityServiceTest.computeConsultaSupressoesUmaVezParaVariosSistemas) e os 5 existentes não foram compilados nem executados. A prova é um harness javac com stubs mínimos (Panache, modelos, anotações) que compila o RuleQualityService e o FindingSuppressionRepository reais: antigo = 50 consultas por sistema (falha), novo = 1 em lote com resultado idêntico. A HQL 'system.id IN ?1 ORDER BY createdAt DESC' do Panache com Collection não foi executada contra Hibernate real (se não aceitar, usar IN :ids com Parameters); no harness o findBySystemIds real só é compilado, a execução usa subclasse que o sobrescreve. docs/licoes-aprendidas.md não existe."
+      ],
+      "conflitos": [],
+      "avisos": [],
+      "posicao": 4,
+      "segunda_leitura": "nao-precisa"
+    },
+    {
+      "lacuna": "L-042",
+      "titulo": "Snippet e descrição sem limite estouram a coluna de 2000 (Finding.java:48,57): SemgrepMapper.toFinding grava description=message (:41) e codeSnippet=extra.lines (:46) sem cortar, e SarifAnalyzer grava snippet.text sem cortar (:400-402); o setter não trunca (Finding.java:162,186). Linha minificada ou mensagem longa pode derrubar o persist do lote. Pronto quando testes em SemgrepAnalyzerTest e SarifAnalyzerTest com lines/snippet.text de 5000 caracteres exigirem getCodeSnippet().length() <= 2000 terminando em reticências (hoje 5000). Fonte: caçador profundidade, 07/12",
+      "area": "profundidade",
+      "agente": "trabalhador-profundidade-1",
+      "onda": 5,
+      "versao": "fbf032ba7204",
+      "entrou_em": "2026-12-07T17:29:07.865243+00:00",
+      "arquivos": [
+        "audit-api/src/main/java/com/sentinel/audit/analyzer/SarifAnalyzer.java",
+        "audit-api/src/main/java/com/sentinel/audit/analyzer/SemgrepMapper.java",
+        "audit-api/src/test/java/com/sentinel/audit/analyzer/SarifAnalyzerTest.java",
+        "audit-api/src/test/java/com/sentinel/audit/analyzer/SemgrepAnalyzerTest.java"
+      ],
+      "testes": "1/1",
+      "metricas_depois": {
+        "recall_validacao": null,
+        "falso_positivo": null,
+        "regras_sem_teste": null,
+        "duplicacao_pct": null
+      },
+      "pendencias": [
+        "recall_validacao_antes",
+        "recall_validacao_depois",
+        "falso_positivo_antes",
+        "falso_positivo_depois",
+        "regras_sem_teste",
+        "duplicacao_pct"
+      ],
+      "nao_verificado": [
+        "Maven/Quarkus nao rodou (BOMs inacessiveis): SemgrepAnalyzerTest e SarifAnalyzerTest (2 testes novos) NAO foram executados; verificacao por harness javac textual (original falha, corrigido passa), que checa a presenca e a logica do corte, nao executa os mappers reais. Sem metricas do Semgrep."
+      ],
+      "conflitos": [],
+      "avisos": [],
+      "posicao": 5,
+      "segunda_leitura": "nao-precisa"
+    }
+  ],
   "metricas": {
     "aprovadas": 0,
-    "no_stage": 0,
+    "no_stage": 5,
     "backlog": 0,
     "na_peneira": 0,
     "descartadas": 0,
-    "em_andamento": 0
+    "em_andamento": 1
   },
   "eventos": [
-    {
-      "em": "2026-12-06T07:50:11.115433+00:00",
-      "tipo": "planejada",
-      "mensagem": "L-036 (profundidade) despachada para trabalhador-profundidade-1."
-    },
-    {
-      "em": "2026-12-06T07:50:11.115433+00:00",
-      "tipo": "planejada",
-      "mensagem": "L-037 (profundidade) despachada para trabalhador-profundidade-2."
-    },
-    {
-      "em": "2026-12-06T07:51:24.314024+00:00",
-      "tipo": "vetado",
-      "mensagem": "Proposta L-024 (versão cb64d4179302) devolvida a trabalhador-regras-precisao-1."
-    },
-    {
-      "em": "2026-12-06T07:51:24.314024+00:00",
-      "tipo": "aguardando-aprovacao",
-      "mensagem": "Proposta L-028 entrou no stage: espera o CEO."
-    },
-    {
-      "em": "2026-12-06T07:51:24.314024+00:00",
-      "tipo": "planejada",
-      "mensagem": "L-029 (integracao-operacao) despachada para trabalhador-integracao-operacao-2."
-    },
-    {
-      "em": "2026-12-06T07:52:21.283990+00:00",
-      "tipo": "aguardando-aprovacao",
-      "mensagem": "Proposta L-027 entrou no stage: espera o CEO."
-    },
-    {
-      "em": "2026-12-06T07:52:21.283990+00:00",
-      "tipo": "aguardando-aprovacao",
-      "mensagem": "Proposta L-034 entrou no stage: espera o CEO."
-    },
-    {
-      "em": "2026-12-06T07:52:21.283990+00:00",
-      "tipo": "planejada",
-      "mensagem": "L-035 (backend-qualidade) despachada para trabalhador-backend-qualidade-2."
-    },
-    {
-      "em": "2026-12-06T07:53:23.345555+00:00",
-      "tipo": "reavaliada",
-      "mensagem": "L-024: os portões passam hoje na versão cb64d4179302; a próxima rodada a leva ao stage."
-    },
-    {
-      "em": "2026-12-06T07:53:23.497351+00:00",
-      "tipo": "aguardando-aprovacao",
-      "mensagem": "Proposta L-024 entrou no stage: espera o CEO."
-    },
-    {
-      "em": "2026-12-06T07:53:23.497351+00:00",
-      "tipo": "aguardando-aprovacao",
-      "mensagem": "Proposta L-036 entrou no stage: espera o CEO."
-    },
-    {
-      "em": "2026-12-06T07:54:04.584756+00:00",
-      "tipo": "vetado",
-      "mensagem": "Proposta L-033 (versão 78049eb0c64d) devolvida a trabalhador-backend-qualidade-1."
-    },
-    {
-      "em": "2026-12-06T07:54:04.584756+00:00",
-      "tipo": "aguardando-aprovacao",
-      "mensagem": "Proposta L-035 entrou no stage: espera o CEO."
-    },
-    {
-      "em": "2026-12-06T07:54:09.667072+00:00",
-      "tipo": "reavaliada",
-      "mensagem": "L-033: os portões passam hoje na versão 78049eb0c64d; a próxima rodada a leva ao stage."
-    },
-    {
-      "em": "2026-12-06T07:54:13.460791+00:00",
-      "tipo": "aguardando-aprovacao",
-      "mensagem": "Proposta L-033 entrou no stage: espera o CEO."
-    },
-    {
-      "em": "2026-12-06T07:55:16.883905+00:00",
-      "tipo": "aguardando-aprovacao",
-      "mensagem": "Proposta L-037 entrou no stage: espera o CEO."
-    },
-    {
-      "em": "2026-12-06T08:05:17.605656+00:00",
-      "tipo": "aprovada",
-      "mensagem": "CEO aprovou a proposta L-024 (versão cb64d4179302). Sobe ao Sentinel só quando ele mandar."
-    },
     {
       "em": "2026-12-06T08:05:17.682569+00:00",
       "tipo": "aprovada",
@@ -313,40 +466,120 @@
       "em": "2026-12-06T23:09:29.300702+00:00",
       "tipo": "aprovada",
       "mensagem": "CEO aprovou a proposta L-039 (versão 9d2a2af178cc). Sobe ao Sentinel só quando ele mandar."
+    },
+    {
+      "em": "2026-12-07T17:25:04.093346+00:00",
+      "tipo": "onda-aberta",
+      "mensagem": "Onda 5 aberta (só no quadro: o Sentinel não é tocado)."
+    },
+    {
+      "em": "2026-12-07T17:25:04.093346+00:00",
+      "tipo": "planejada",
+      "mensagem": "L-040 (backend-qualidade) despachada para trabalhador-backend-qualidade-1."
+    },
+    {
+      "em": "2026-12-07T17:25:04.093346+00:00",
+      "tipo": "planejada",
+      "mensagem": "L-041 (backend-qualidade) despachada para trabalhador-backend-qualidade-2."
+    },
+    {
+      "em": "2026-12-07T17:25:04.093346+00:00",
+      "tipo": "planejada",
+      "mensagem": "L-042 (profundidade) despachada para trabalhador-profundidade-1."
+    },
+    {
+      "em": "2026-12-07T17:25:04.093346+00:00",
+      "tipo": "planejada",
+      "mensagem": "L-043 (regras-precisao) despachada para trabalhador-regras-precisao-1."
+    },
+    {
+      "em": "2026-12-07T17:25:04.093346+00:00",
+      "tipo": "planejada",
+      "mensagem": "L-044 (regras-precisao) despachada para trabalhador-regras-precisao-2."
+    },
+    {
+      "em": "2026-12-07T17:25:04.093346+00:00",
+      "tipo": "planejada",
+      "mensagem": "L-045 (arquitetura-dashboard) despachada para trabalhador-arquitetura-dashboard-1."
+    },
+    {
+      "em": "2026-12-07T17:26:57.630404+00:00",
+      "tipo": "na-peneira",
+      "mensagem": "Proposta L-040 passou nos portões e entrou na peneira."
+    },
+    {
+      "em": "2026-12-07T17:26:57.630404+00:00",
+      "tipo": "na-peneira",
+      "mensagem": "Proposta L-044 passou nos portões e entrou na peneira."
+    },
+    {
+      "em": "2026-12-07T17:26:57.630404+00:00",
+      "tipo": "na-peneira",
+      "mensagem": "Proposta L-045 passou nos portões e entrou na peneira."
+    },
+    {
+      "em": "2026-12-07T17:26:57.630404+00:00",
+      "tipo": "aguardando-aprovacao",
+      "mensagem": "Proposta L-040 passou na peneira (nota 56) e entrou no stage: espera o CEO."
+    },
+    {
+      "em": "2026-12-07T17:26:57.630404+00:00",
+      "tipo": "aguardando-aprovacao",
+      "mensagem": "Proposta L-044 passou na peneira (nota 52) e entrou no stage: espera o CEO."
+    },
+    {
+      "em": "2026-12-07T17:26:57.630404+00:00",
+      "tipo": "aguardando-aprovacao",
+      "mensagem": "Proposta L-045 passou na peneira (nota 52) e entrou no stage: espera o CEO."
+    },
+    {
+      "em": "2026-12-07T17:29:07.865243+00:00",
+      "tipo": "na-peneira",
+      "mensagem": "Proposta L-041 passou nos portões e entrou na peneira."
+    },
+    {
+      "em": "2026-12-07T17:29:07.865243+00:00",
+      "tipo": "na-peneira",
+      "mensagem": "Proposta L-042 passou nos portões e entrou na peneira."
+    },
+    {
+      "em": "2026-12-07T17:29:07.865243+00:00",
+      "tipo": "aguardando-aprovacao",
+      "mensagem": "Proposta L-041 passou na peneira (nota 52) e entrou no stage: espera o CEO."
+    },
+    {
+      "em": "2026-12-07T17:29:07.865243+00:00",
+      "tipo": "aguardando-aprovacao",
+      "mensagem": "Proposta L-042 passou na peneira (nota 52) e entrou no stage: espera o CEO."
     }
   ],
   "proxima_rodada": {
     "em": null,
-    "motivo": "quando entrar lacuna nova no quadro"
+    "motivo": "quando um trabalhador entregar a proposta"
   },
   "verificador": {
-    "conferidas": 0,
-    "sem_numero": 0,
+    "conferidas": 5,
+    "sem_numero": 5,
     "pendentes": [],
     "ok": [],
-    "incertas": [],
     "vetadas": []
   },
-  "peneira": {
-    "esperando": [],
-    "descartadas": [],
-    "total_descartadas": 0
-  },
-  "melhorias": {
-    "propostas": [
-      {
-        "id": "M-001",
-        "tipo": "licao",
-        "titulo": "A CI do PR reprova o que passou nos portões",
-        "evidencia": "3 aprovadas voltaram porque a CI do PR reprovou."
-      },
-      {
-        "id": "M-002",
-        "tipo": "licao",
-        "titulo": "Métricas que quase nunca são medidas",
-        "evidencia": "Sem número na maioria das 43 propostas: duplicacao_pct (36 de 43), recall_validacao_depois (35 de 43), falso_positivo_depois (35 de 43), recall_validacao_antes (33 de 43), falso_positivo_antes (33 de 43)."
-      }
+  "cacador": {
+    "lacunas": [
+      "L-040",
+      "L-041",
+      "L-042",
+      "L-043",
+      "L-044",
+      "L-045"
     ],
-    "aplicadas": []
+    "abertas": [
+      "L-040",
+      "L-041",
+      "L-042",
+      "L-043",
+      "L-044",
+      "L-045"
+    ]
   }
 }

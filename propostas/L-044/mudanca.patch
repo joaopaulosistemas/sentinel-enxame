@@ -1,0 +1,44 @@
+diff --git a/audit-rules/packs/core-iac/rules/sentinel-compose-k8s.yml b/audit-rules/packs/core-iac/rules/sentinel-compose-k8s.yml
+index 88a74dd..fb40635 100644
+--- a/audit-rules/packs/core-iac/rules/sentinel-compose-k8s.yml
++++ b/audit-rules/packs/core-iac/rules/sentinel-compose-k8s.yml
+@@ -18,7 +18,7 @@ rules:
+       owasp: A05:2021 - Security Misconfiguration
+ 
+   - id: sentinel-compose-docker-sock
+-    pattern-regex: '/var/run/docker\.sock'
++    pattern-regex: '(?m)^(?![ \t]*#)(?![^\n]*DOCKER_HOST)[^\n]*(?:/var)?/run/docker\.sock'
+     message: >
+       O socket do Docker montado no contêiner dá controle total do host a quem comprometer a aplicação. Evite;
+       se for indispensável, use um proxy do socket com permissões mínimas e somente leitura.
+diff --git a/audit-rules/packs/core-iac/tests/sentinel-compose-k8s.negativos.yml b/audit-rules/packs/core-iac/tests/sentinel-compose-k8s.negativos.yml
+index 272a245..ad145aa 100644
+--- a/audit-rules/packs/core-iac/tests/sentinel-compose-k8s.negativos.yml
++++ b/audit-rules/packs/core-iac/tests/sentinel-compose-k8s.negativos.yml
+@@ -7,6 +7,13 @@ services:
+     # ok: sentinel-compose-docker-sock
+     volumes:
+       - app-data:/var/lib/app
++    # ok: sentinel-compose-docker-sock
++    # - /var/run/docker.sock:/var/run/docker.sock
++---
++# .gitlab-ci.yml (DOCKER_HOST aponta o cliente, não monta o socket)
++variables:
++  # ok: sentinel-compose-docker-sock
++  DOCKER_HOST: unix:///var/run/docker.sock
+ ---
+ apiVersion: v1
+ kind: Pod
+diff --git a/audit-rules/packs/core-iac/tests/sentinel-compose-k8s.yml b/audit-rules/packs/core-iac/tests/sentinel-compose-k8s.yml
+index e371c35..bc4acbd 100644
+--- a/audit-rules/packs/core-iac/tests/sentinel-compose-k8s.yml
++++ b/audit-rules/packs/core-iac/tests/sentinel-compose-k8s.yml
+@@ -7,6 +7,8 @@ services:
+     volumes:
+       # ruleid: sentinel-compose-docker-sock
+       - /var/run/docker.sock:/var/run/docker.sock
++      # ruleid: sentinel-compose-docker-sock
++      - /run/docker.sock:/var/run/docker.sock
+     securityContext:
+       # ruleid: sentinel-k8s-escalada-de-privilegio
+       allowPrivilegeEscalation: true
