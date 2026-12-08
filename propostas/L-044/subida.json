@@ -12,5 +12,23 @@
     "url": "https://github.com/joaopaulosistemas/sentinel/pull/467"
   },
   "em": "2026-12-08T04:22:14.526186+00:00",
-  "veredito": "aguardando"
+  "veredito": "neutro",
+  "detalhe": {
+    "veredito": "neutro",
+    "motivos": [
+      "CI verde e nada piorou, mas os números não mostram ganho"
+    ],
+    "ganhos": [],
+    "sem_numero": [
+      "recall_validacao",
+      "falso_positivo"
+    ]
+  },
+  "ci": {
+    "execucao": 47986039677,
+    "status": "completed",
+    "conclusao": "success"
+  },
+  "verificado_em": "2026-12-08T04:27:50.968370+00:00",
+  "comentado_em_head": "f82c23264af1915fe392c4cf280a8b941cfecb97"
 }
