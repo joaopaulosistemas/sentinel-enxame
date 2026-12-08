@@ -257,3 +257,4 @@
 - Nenhum despacho: 8 propostas esperam o João (limite 8).
 - Pesquisa não disparada: backlog com 8 lacunas abertas (L-043, L-051..L-057) e stage cheio; a condição (backlog < 3 e stage < 8) não se cumpriu.
 - Subidas: nenhum veredito aguardando. Testes: 248 OK.
+| 2026-12-08 04:06 | 6 | Nenhuma lacuna nova despachada: 8 proposta(s) esperam o João (limite 8). | — |

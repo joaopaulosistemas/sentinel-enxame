@@ -1,6 +1,6 @@
 {
   "versao": 1,
-  "atualizado_em": "2026-12-08T02:06:45.672251+00:00",
+  "atualizado_em": "2026-12-08T04:06:36.625648+00:00",
   "onda": 6,
   "agentes": [
     {
@@ -361,11 +361,6 @@
   "eventos": [
     {
       "em": "2026-12-06T22:44:14.634414+00:00",
-      "tipo": "onda-aberta",
-      "mensagem": "Onda 4 aberta (só no quadro: o Sentinel não é tocado)."
-    },
-    {
-      "em": "2026-12-06T22:44:14.634414+00:00",
       "tipo": "planejada",
       "mensagem": "L-032 (arquitetura-dashboard) despachada para trabalhador-arquitetura-dashboard-1."
     },
@@ -606,6 +601,11 @@
     },
     {
       "em": "2026-12-08T02:06:45.672251+00:00",
+      "tipo": "fila-cheia",
+      "mensagem": "Nenhuma lacuna nova despachada: 8 proposta(s) esperam o João (limite 8)."
+    },
+    {
+      "em": "2026-12-08T04:06:36.625648+00:00",
       "tipo": "fila-cheia",
       "mensagem": "Nenhuma lacuna nova despachada: 8 proposta(s) esperam o João (limite 8)."
     }
