@@ -245,3 +245,15 @@
 | 2026-12-08 00:22 | 5 | Proposta L-047 passou na peneira (nota 52) e entrou no stage: espera o CEO. | propostas/L-047/ (versão c258c1534e62) |
 | 2026-12-08 00:22 | 5 | Proposta L-048 passou na peneira (nota 52) e entrou no stage: espera o CEO. | propostas/L-048/ (versão 866238344445) |
 | 2026-12-08 00:22 | 5 | Nenhuma lacuna nova despachada: 8 proposta(s) esperam o João (limite 8). | — |
+| 2026-12-08 02:06 | 5 | L-043 voltou ao backlog: ninguém reivindicou em 8h. | — |
+| 2026-12-08 02:06 | — | Onda 5 fechada: 0 aprovada(s), 8 no stage do CEO. | L-040, L-041, L-042, L-044, L-045, L-047, L-048, L-049 |
+| 2026-12-08 02:06 | — | Retrospectiva da onda 5: 1 melhoria(s) nova(s) esperam o João. | M-003 Veto 'testes-falharam' se repete |
+| 2026-12-08 02:06 | 6 | Onda 6 aberta (só no quadro: o Sentinel não é tocado). | — |
+| 2026-12-08 02:06 | 6 | Nenhuma lacuna nova despachada: 8 proposta(s) esperam o João (limite 8). | — |
+
+## 08/12/2026 02:07 UTC — rodada agendada (Cabeça)
+- Onda 5 fechada (0 aprovadas, 8 no stage); retro propôs M-003 (veto 'testes-falharam' se repete). Onda 6 aberta.
+- L-043 recolhida ao backlog (sem reivindicação em 8h).
+- Nenhum despacho: 8 propostas esperam o João (limite 8).
+- Pesquisa não disparada: backlog com 8 lacunas abertas (L-043, L-051..L-057) e stage cheio; a condição (backlog < 3 e stage < 8) não se cumpriu.
+- Subidas: nenhum veredito aguardando. Testes: 248 OK.

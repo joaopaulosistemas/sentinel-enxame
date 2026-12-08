@@ -26,8 +26,14 @@
     },
     {
       "numero": 5,
-      "status": "aberta",
+      "status": "fechada",
       "aberta_em": "2026-12-07T17:25:04.093346+00:00",
+      "fechada_em": "2026-12-08T02:06:45.672251+00:00"
+    },
+    {
+      "numero": 6,
+      "status": "aberta",
+      "aberta_em": "2026-12-08T02:06:45.672251+00:00",
       "fechada_em": null
     }
   ],
@@ -2317,9 +2323,9 @@
       "area": "regras-precisao",
       "eixo": "6",
       "prioridade": 2,
-      "status": "planejada",
-      "onda": 5,
-      "agente": "trabalhador-regras-precisao-1",
+      "status": "backlog",
+      "onda": null,
+      "agente": null,
       "versao": null,
       "versao_vetada": null,
       "historico": [
@@ -2334,6 +2340,12 @@
           "de": "backlog",
           "para": "planejada",
           "motivo": "onda 5"
+        },
+        {
+          "em": "2026-12-08T02:06:45.672251+00:00",
+          "de": "planejada",
+          "para": "backlog",
+          "motivo": "planejada sem reivindicação no prazo"
         }
       ],
       "depende_de": [],

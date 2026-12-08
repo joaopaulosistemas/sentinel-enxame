@@ -1,16 +1,16 @@
 {
   "versao": 1,
-  "atualizado_em": "2026-12-08T00:22:51.066295+00:00",
-  "onda": 5,
+  "atualizado_em": "2026-12-08T02:06:45.672251+00:00",
+  "onda": 6,
   "agentes": [
     {
       "id": "trabalhador-regras-precisao-1",
       "nome": "Regras e precisão",
       "area": "regras-precisao",
       "vaga": 1,
-      "status": "planejando",
-      "lacuna": "Quatro regras ERROR de segurança saem sem remediação porque RemediationCatalog casa por ruleId.contains(chave) (pack/RemediationCatalog.java:41) e nenhuma chave de core-security/remediation/remediation.yml casa: sentinel-jdbc-senha-fixa (rules/sentinel-java-extras.yml:329), sentinel-spring-oauth-segredo-fixo (:347), sentinel-spring-usuario-memoria-senha-fixa (:367) e sentinel-node-node-serialize-unserialize (rules/sentinel-node.yml:935). Pronto quando um teste novo percorrer todas as regras severity ERROR dos packs e exigir RemediationCatalog.find(ruleId) != null (falha hoje para esses 4 ids) e as 4 entradas tiverem summary, before, after e refs revisados contra OWASP/CWE. Eixo 6 do PLACAR. Fonte: caçador regras-precisao, 07/12",
-      "lacuna_id": "L-043",
+      "status": "aguardando-vaga",
+      "lacuna": null,
+      "lacuna_id": null,
       "proposta": null
     },
     {
@@ -18,30 +18,30 @@
       "nome": "Profundidade",
       "area": "profundidade",
       "vaga": 1,
-      "status": "aguardando-aprovacao",
-      "lacuna": "SourceFiles.read corta em maxFiles antes de ordenar: structure/SourceFiles.java:75 interrompe o walk em out.size()>=maxFiles e o sort só vem na linha 39, então com mais de 20.000 arquivos o subconjunto analisado depende da ordem do disco (a própria nota da linha 39 diz que o relatório não pode variar) e o corte é silencioso; nenhum teste chama SourceFiles.read. Pronto quando SourceFilesTest, com 5 arquivos e maxFiles=3, devolver nas duas execuções os 3 primeiros por caminho (falha antes) e cobrir arquivo >1 MB, symlink e .d.ts excluídos. Fonte: caçador profundidade 07/12",
-      "lacuna_id": "L-048",
-      "proposta": "propostas/L-048"
+      "status": "aguardando-vaga",
+      "lacuna": null,
+      "lacuna_id": null,
+      "proposta": null
     },
     {
       "id": "trabalhador-arquitetura-dashboard-1",
       "nome": "Arquitetura e dashboard",
       "area": "arquitetura-dashboard",
       "vaga": 1,
-      "status": "aguardando-aprovacao",
-      "lacuna": "Estado de erro mostra vazio falso no dashboard: RecentAudits.tsx:74 lê só {data,isLoading} de useRecentAudits e, com a API fora, exibe 'Nenhuma auditoria ainda' (linha 67); TrendChart.tsx:98 faz o mesmo com useTrend e exibe 'Nenhuma auditoria concluída ainda' (linha 114); nenhum dos dois tem teste. Pronto quando RecentAudits.test.tsx e TrendChart.test.tsx provarem que com a consulta rejeitando aparece alerta de erro e NÃO o texto de vazio (falha hoje), mais os casos vazio, 1 ponto e 2+ pontos. Reaproveitar LoadError (EngineRulesParts.tsx:25). Fonte: caçador arquitetura-dashboard 07/12",
-      "lacuna_id": "L-049",
-      "proposta": "propostas/L-049"
+      "status": "aguardando-vaga",
+      "lacuna": null,
+      "lacuna_id": null,
+      "proposta": null
     },
     {
       "id": "trabalhador-backend-qualidade-1",
       "nome": "Backend e qualidade",
       "area": "backend-qualidade",
       "vaga": 1,
-      "status": "aguardando-aprovacao",
-      "lacuna": "FindingRefinement (service/FindingRefinement.java, 88 linhas, regra de segurança em onlyChangedFiles) e AuditExtras (54 linhas, falha de SBOM/mapa não derruba a auditoria) não têm teste: busca por nome em audit-api/src/test não acha nenhuma referência. Pronto quando FindingRefinementTest provar baseRef vazio devolve a lista igual, changed.files()==null mantém todos e filtra só os alterados, e AuditExtrasTest provar com store que lança exceção que saveSbom/saveContext não propagam e a completude é gravada mesmo se o mapa falhar. Só testes novos. Fonte: caçador backend-qualidade 07/12",
-      "lacuna_id": "L-047",
-      "proposta": "propostas/L-047"
+      "status": "aguardando-vaga",
+      "lacuna": null,
+      "lacuna_id": null,
+      "proposta": null
     },
     {
       "id": "trabalhador-integracao-operacao-1",
@@ -49,9 +49,9 @@
       "area": "integracao-operacao",
       "vaga": 1,
       "status": "aguardando-vaga",
-      "lacuna": "RoleAuthorizationFilter (security/RoleAuthorizationFilter.java:30-46, 5 ramos: OIDC desligado, OPTIONS, rota PUBLIC, anônimo 401, papel insuficiente 403) não tem teste unitário: grep em audit-api/src/test não acha a classe; os ramos 401 e 403 só rodam ponta a ponta em .github/workflows/login-keycloak.yml. Pronto quando RoleAuthorizationFilterTest cobrir: OIDC desligado, OPTIONS e PUBLIC não abortam; anônimo gera 401; papel de leitura em rota ADMIN gera 403 mencionando sentinel-admin; executor em rota de executor passa. Só teste novo (eixo 5, controle de acesso). Fonte: caçador integracao-operacao 07/12",
-      "lacuna_id": "L-050",
-      "proposta": "propostas/L-050"
+      "lacuna": null,
+      "lacuna_id": null,
+      "proposta": null
     }
   ],
   "stage": [
@@ -353,37 +353,12 @@
   "metricas": {
     "aprovadas": 0,
     "no_stage": 8,
-    "backlog": 7,
+    "backlog": 8,
     "na_peneira": 2,
     "descartadas": 0,
-    "em_andamento": 1
+    "em_andamento": 0
   },
   "eventos": [
-    {
-      "em": "2026-12-06T22:10:02.965989+00:00",
-      "tipo": "aprovada",
-      "mensagem": "CEO aprovou a proposta L-029 (versão edc3916bce87). Sobe ao Sentinel só quando ele mandar."
-    },
-    {
-      "em": "2026-12-06T22:10:03.019872+00:00",
-      "tipo": "aprovada",
-      "mensagem": "CEO aprovou a proposta L-030 (versão 948115e472a9). Sobe ao Sentinel só quando ele mandar."
-    },
-    {
-      "em": "2026-12-06T22:10:03.071636+00:00",
-      "tipo": "aprovada",
-      "mensagem": "CEO aprovou a proposta L-031 (versão 8e509b1ca876). Sobe ao Sentinel só quando ele mandar."
-    },
-    {
-      "em": "2026-12-06T22:44:14.634414+00:00",
-      "tipo": "recolhida",
-      "mensagem": "L-032 voltou ao backlog: ninguém reivindicou em 8h."
-    },
-    {
-      "em": "2026-12-06T22:44:14.634414+00:00",
-      "tipo": "onda-fechada",
-      "mensagem": "Onda 3 fechada: 19 aprovada(s), 0 no stage do CEO."
-    },
     {
       "em": "2026-12-06T22:44:14.634414+00:00",
       "tipo": "onda-aberta",
@@ -608,11 +583,36 @@
       "em": "2026-12-08T00:22:51.066295+00:00",
       "tipo": "fila-cheia",
       "mensagem": "Nenhuma lacuna nova despachada: 8 proposta(s) esperam o João (limite 8)."
+    },
+    {
+      "em": "2026-12-08T02:06:45.672251+00:00",
+      "tipo": "recolhida",
+      "mensagem": "L-043 voltou ao backlog: ninguém reivindicou em 8h."
+    },
+    {
+      "em": "2026-12-08T02:06:45.672251+00:00",
+      "tipo": "onda-fechada",
+      "mensagem": "Onda 5 fechada: 0 aprovada(s), 8 no stage do CEO."
+    },
+    {
+      "em": "2026-12-08T02:06:45.672251+00:00",
+      "tipo": "retro",
+      "mensagem": "Retrospectiva da onda 5: 1 melhoria(s) nova(s) esperam o João."
+    },
+    {
+      "em": "2026-12-08T02:06:45.672251+00:00",
+      "tipo": "onda-aberta",
+      "mensagem": "Onda 6 aberta (só no quadro: o Sentinel não é tocado)."
+    },
+    {
+      "em": "2026-12-08T02:06:45.672251+00:00",
+      "tipo": "fila-cheia",
+      "mensagem": "Nenhuma lacuna nova despachada: 8 proposta(s) esperam o João (limite 8)."
     }
   ],
   "proxima_rodada": {
     "em": null,
-    "motivo": "quando um trabalhador entregar a proposta"
+    "motivo": "quando o CEO aprovar ou rejeitar uma proposta do stage"
   },
   "verificador": {
     "conferidas": 8,
@@ -697,6 +697,12 @@
         "tipo": "licao",
         "titulo": "Métricas que quase nunca são medidas",
         "evidencia": "Sem número na maioria das 43 propostas: duplicacao_pct (36 de 43), recall_validacao_depois (35 de 43), falso_positivo_depois (35 de 43), recall_validacao_antes (33 de 43), falso_positivo_antes (33 de 43)."
+      },
+      {
+        "id": "M-003",
+        "tipo": "licao",
+        "titulo": "Veto 'testes-falharam' se repete",
+        "evidencia": "3 devoluções por 'testes-falharam' até aqui."
       }
     ],
     "aplicadas": []

@@ -37,6 +37,25 @@
       "onda_aplicada": null,
       "valor_antes": null,
       "efeito": ""
+    },
+    {
+      "id": "M-003",
+      "tipo": "licao",
+      "chave": "veto:testes-falharam",
+      "titulo": "Veto 'testes-falharam' se repete",
+      "evidencia": "3 devoluções por 'testes-falharam' até aqui.",
+      "alvo": "docs/licoes-aprendidas.md",
+      "atual": null,
+      "proposto": null,
+      "texto": "O veto `testes-falharam` já devolveu 3 propostas. Antes de `propor`, confira o portão `testes-falharam` (`python -m enxame portoes <resultado.json>`) e corrija na cópia em vez de entregar para a Cabeça vetar.",
+      "metrica": "retrabalho_pct",
+      "status": "proposta",
+      "criada_em": "2026-12-08T02:06:45.672251+00:00",
+      "decidida_em": null,
+      "motivo": "",
+      "onda_aplicada": null,
+      "valor_antes": null,
+      "efeito": ""
     }
   ]
 }
