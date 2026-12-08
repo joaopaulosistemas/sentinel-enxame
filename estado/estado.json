@@ -1,6 +1,6 @@
 {
   "versao": 1,
-  "atualizado_em": "2026-12-07T18:14:55.711144+00:00",
+  "atualizado_em": "2026-12-08T00:22:51.066295+00:00",
   "onda": 5,
   "agentes": [
     {
@@ -18,7 +18,7 @@
       "nome": "Profundidade",
       "area": "profundidade",
       "vaga": 1,
-      "status": "vetado",
+      "status": "aguardando-aprovacao",
       "lacuna": "SourceFiles.read corta em maxFiles antes de ordenar: structure/SourceFiles.java:75 interrompe o walk em out.size()>=maxFiles e o sort só vem na linha 39, então com mais de 20.000 arquivos o subconjunto analisado depende da ordem do disco (a própria nota da linha 39 diz que o relatório não pode variar) e o corte é silencioso; nenhum teste chama SourceFiles.read. Pronto quando SourceFilesTest, com 5 arquivos e maxFiles=3, devolver nas duas execuções os 3 primeiros por caminho (falha antes) e cobrir arquivo >1 MB, symlink e .d.ts excluídos. Fonte: caçador profundidade 07/12",
       "lacuna_id": "L-048",
       "proposta": "propostas/L-048"
@@ -38,20 +38,20 @@
       "nome": "Backend e qualidade",
       "area": "backend-qualidade",
       "vaga": 1,
-      "status": "planejando",
+      "status": "aguardando-aprovacao",
       "lacuna": "FindingRefinement (service/FindingRefinement.java, 88 linhas, regra de segurança em onlyChangedFiles) e AuditExtras (54 linhas, falha de SBOM/mapa não derruba a auditoria) não têm teste: busca por nome em audit-api/src/test não acha nenhuma referência. Pronto quando FindingRefinementTest provar baseRef vazio devolve a lista igual, changed.files()==null mantém todos e filtra só os alterados, e AuditExtrasTest provar com store que lança exceção que saveSbom/saveContext não propagam e a completude é gravada mesmo se o mapa falhar. Só testes novos. Fonte: caçador backend-qualidade 07/12",
       "lacuna_id": "L-047",
-      "proposta": null
+      "proposta": "propostas/L-047"
     },
     {
       "id": "trabalhador-integracao-operacao-1",
       "nome": "Integração e operação",
       "area": "integracao-operacao",
       "vaga": 1,
-      "status": "planejando",
+      "status": "aguardando-vaga",
       "lacuna": "RoleAuthorizationFilter (security/RoleAuthorizationFilter.java:30-46, 5 ramos: OIDC desligado, OPTIONS, rota PUBLIC, anônimo 401, papel insuficiente 403) não tem teste unitário: grep em audit-api/src/test não acha a classe; os ramos 401 e 403 só rodam ponta a ponta em .github/workflows/login-keycloak.yml. Pronto quando RoleAuthorizationFilterTest cobrir: OIDC desligado, OPTIONS e PUBLIC não abortam; anônimo gera 401; papel de leitura em rota ADMIN gera 403 mencionando sentinel-admin; executor em rota de executor passa. Só teste novo (eixo 5, controle de acesso). Fonte: caçador integracao-operacao 07/12",
       "lacuna_id": "L-050",
-      "proposta": null
+      "proposta": "propostas/L-050"
     }
   ],
   "stage": [
@@ -278,72 +278,87 @@
       "avisos": [],
       "posicao": 6,
       "segunda_leitura": "nao-precisa"
+    },
+    {
+      "lacuna": "L-047",
+      "titulo": "FindingRefinement (service/FindingRefinement.java, 88 linhas, regra de segurança em onlyChangedFiles) e AuditExtras (54 linhas, falha de SBOM/mapa não derruba a auditoria) não têm teste: busca por nome em audit-api/src/test não acha nenhuma referência. Pronto quando FindingRefinementTest provar baseRef vazio devolve a lista igual, changed.files()==null mantém todos e filtra só os alterados, e AuditExtrasTest provar com store que lança exceção que saveSbom/saveContext não propagam e a completude é gravada mesmo se o mapa falhar. Só testes novos. Fonte: caçador backend-qualidade 07/12",
+      "area": "backend-qualidade",
+      "agente": "trabalhador-backend-qualidade-1",
+      "onda": 5,
+      "versao": "c258c1534e62",
+      "entrou_em": "2026-12-08T00:22:51.066295+00:00",
+      "arquivos": [
+        "audit-api/src/test/java/com/sentinel/audit/service/AuditExtrasTest.java",
+        "audit-api/src/test/java/com/sentinel/audit/service/FindingRefinementTest.java"
+      ],
+      "testes": "1/1",
+      "metricas_depois": {
+        "recall_validacao": null,
+        "falso_positivo": null,
+        "regras_sem_teste": null,
+        "duplicacao_pct": null
+      },
+      "pendencias": [
+        "recall_validacao_antes",
+        "recall_validacao_depois",
+        "falso_positivo_antes",
+        "falso_positivo_depois",
+        "regras_sem_teste",
+        "duplicacao_pct"
+      ],
+      "nao_verificado": [
+        "JUnit/Maven NAO rodou (Maven Central bloqueado: CONNECT 403). So rodou um harness javac/java puro (trabalho/L-047-harness/rodar.sh) que compila FindingRefinement.java e AuditExtras.java REAIS e os dois testes JUnit sem alteracao, com stubs de JUnit (Test/BeforeEach/TempDir/Assertions + runner por reflexao), de bibliotecas externas (jboss-logging, jakarta.persistence/inject/transaction, microprofile, snakeyaml, ObjectMapper do Jackson 3) e SOMBRAS de colaboradores ligados a banco/Jackson (AuditRunStore, IngestionService, AuditProgressTracker, AnalyzerRunner.Analysis, AuditOrchestrationService.AuditContext, FindingLifecycleService, RuleQualityService, SbomWriter, DependencyExtractor, ProjectProfiler, JsonMappers). Com Maven real, FindingLifecycleService.apply, FindingConfidence, ProjectConfig, SbomWriter, DependencyExtractor e ProjectProfiler rodam de verdade: os testes nao dependem do resultado deles, mas isso nao foi executado. Prova vermelha = 7 mutantes da producao (tirar isBlank do baseRef, esvaziar a lista quando files()==null, ignorar snapshot TREE, estreitar os 3 catch, remover storeCompleteness), todos pegos; o teste novo passa na main limpa porque e so cobertura (sem defeito achado). Metricas (recall/FP/duplicacao) nao medidas: so testes novos, sem efeito em regra; benchmark-owasp e Semgrep nao rodaram. docs/licoes-aprendidas.md nao existe."
+      ],
+      "conflitos": [],
+      "avisos": [],
+      "posicao": 7,
+      "segunda_leitura": "nao-precisa"
+    },
+    {
+      "lacuna": "L-048",
+      "titulo": "SourceFiles.read corta em maxFiles antes de ordenar: structure/SourceFiles.java:75 interrompe o walk em out.size()>=maxFiles e o sort só vem na linha 39, então com mais de 20.000 arquivos o subconjunto analisado depende da ordem do disco (a própria nota da linha 39 diz que o relatório não pode variar) e o corte é silencioso; nenhum teste chama SourceFiles.read. Pronto quando SourceFilesTest, com 5 arquivos e maxFiles=3, devolver nas duas execuções os 3 primeiros por caminho (falha antes) e cobrir arquivo >1 MB, symlink e .d.ts excluídos. Fonte: caçador profundidade 07/12",
+      "area": "profundidade",
+      "agente": "trabalhador-profundidade-1",
+      "onda": 5,
+      "versao": "866238344445",
+      "entrou_em": "2026-12-08T00:22:51.066295+00:00",
+      "arquivos": [
+        "audit-api/src/main/java/com/sentinel/audit/analyzer/structure/SourceFiles.java",
+        "audit-api/src/test/java/com/sentinel/audit/analyzer/structure/SourceFilesTest.java"
+      ],
+      "testes": "1/1",
+      "metricas_depois": {
+        "recall_validacao": null,
+        "falso_positivo": null,
+        "regras_sem_teste": null,
+        "duplicacao_pct": null
+      },
+      "pendencias": [
+        "recall_validacao_antes",
+        "recall_validacao_depois",
+        "falso_positivo_antes",
+        "falso_positivo_depois",
+        "regras_sem_teste",
+        "duplicacao_pct"
+      ],
+      "nao_verificado": [
+        "JUnit/Maven nao rodou: Maven Central bloqueado neste ambiente (quarkus-bom 4.0.1 nao resolve). SourceFilesTest.java (JUnit) nao foi executado; as mesmas assercoes rodaram num harness javac/java puro fora do patch (/home/claude/sentinel-enxame/trabalho/L-048-harness/rodar.sh), que compila o SourceFiles da copia + PathRole real. Na main: corte devolve b,c,e (3 falhas); com o patch: a,b,c nas duas execucoes e o texto lido e o do proprio arquivo; >1MB, symlink, .d.ts/.min.js e nao-producao cobertos. Metricas (recall, FP, regras_sem_teste, duplicacao) nao medidas: sem Semgrep/Maven. Corte agora registra WARNING via System.Logger. Versao nova so acrescenta assercao de conteudo ao teste (o SourceFiles.java e o da versao 0cbdb0f5f82f)."
+      ],
+      "conflitos": [],
+      "avisos": [],
+      "posicao": 8,
+      "segunda_leitura": "nao-precisa"
     }
   ],
   "metricas": {
     "aprovadas": 0,
-    "no_stage": 6,
-    "backlog": 1,
-    "na_peneira": 1,
+    "no_stage": 8,
+    "backlog": 7,
+    "na_peneira": 2,
     "descartadas": 0,
-    "em_andamento": 4
+    "em_andamento": 1
   },
   "eventos": [
-    {
-      "em": "2026-12-06T08:05:22.225187+00:00",
-      "tipo": "planejada",
-      "mensagem": "L-038 (profundidade) despachada para trabalhador-profundidade-1."
-    },
-    {
-      "em": "2026-12-06T08:08:26.703022+00:00",
-      "tipo": "aguardando-aprovacao",
-      "mensagem": "Proposta L-038 entrou no stage: espera o CEO."
-    },
-    {
-      "em": "2026-12-06T08:14:19.960474+00:00",
-      "tipo": "aguardando-aprovacao",
-      "mensagem": "Proposta L-025 entrou no stage: espera o CEO."
-    },
-    {
-      "em": "2026-12-06T08:19:15.270431+00:00",
-      "tipo": "aguardando-aprovacao",
-      "mensagem": "Proposta L-005 entrou no stage: espera o CEO."
-    },
-    {
-      "em": "2026-12-06T12:21:31.099561+00:00",
-      "tipo": "aprovada",
-      "mensagem": "CEO aprovou a proposta L-005 (versão 66410e8fd9e1). Sobe ao Sentinel só quando ele mandar."
-    },
-    {
-      "em": "2026-12-06T12:21:31.280946+00:00",
-      "tipo": "aprovada",
-      "mensagem": "CEO aprovou a proposta L-025 (versão b6609d742ef2). Sobe ao Sentinel só quando ele mandar."
-    },
-    {
-      "em": "2026-12-06T12:21:31.369468+00:00",
-      "tipo": "aprovada",
-      "mensagem": "CEO aprovou a proposta L-038 (versão a262f2337633). Sobe ao Sentinel só quando ele mandar."
-    },
-    {
-      "em": "2026-12-06T12:25:13.530916+00:00",
-      "tipo": "aguardando-aprovacao",
-      "mensagem": "Proposta L-029 entrou no stage: espera o CEO."
-    },
-    {
-      "em": "2026-12-06T12:25:13.530916+00:00",
-      "tipo": "aguardando-aprovacao",
-      "mensagem": "Proposta L-031 entrou no stage: espera o CEO."
-    },
-    {
-      "em": "2026-12-06T12:25:13.530916+00:00",
-      "tipo": "planejada",
-      "mensagem": "L-032 (arquitetura-dashboard) despachada para trabalhador-arquitetura-dashboard-2."
-    },
-    {
-      "em": "2026-12-06T12:27:10.664565+00:00",
-      "tipo": "aguardando-aprovacao",
-      "mensagem": "Proposta L-030 entrou no stage: espera o CEO."
-    },
     {
       "em": "2026-12-06T22:10:02.965989+00:00",
       "tipo": "aprovada",
@@ -538,6 +553,61 @@
       "em": "2026-12-07T18:14:55.711144+00:00",
       "tipo": "planejada",
       "mensagem": "L-050 (integracao-operacao) despachada para trabalhador-integracao-operacao-1."
+    },
+    {
+      "em": "2026-12-08T00:06:43.014546+00:00",
+      "tipo": "recolhida",
+      "mensagem": "Reivindicação R-L041 de trabalhador-backend-qualidade-2 recolhida: sem sinal de vida há mais de 8h."
+    },
+    {
+      "em": "2026-12-08T00:06:43.014546+00:00",
+      "tipo": "recolhida",
+      "mensagem": "Reivindicação R-L042 de trabalhador-profundidade-1 recolhida: sem sinal de vida há mais de 8h."
+    },
+    {
+      "em": "2026-12-08T00:06:43.014546+00:00",
+      "tipo": "recolhida",
+      "mensagem": "Reivindicação R-L048 de trabalhador-profundidade-1 recolhida: sem sinal de vida há mais de 8h."
+    },
+    {
+      "em": "2026-12-08T00:06:43.014546+00:00",
+      "tipo": "recolhida",
+      "mensagem": "Reivindicação R-L049 de trabalhador-arquitetura-dashboard-1 recolhida: sem sinal de vida há mais de 8h."
+    },
+    {
+      "em": "2026-12-08T00:06:43.014546+00:00",
+      "tipo": "recolhida",
+      "mensagem": "Reivindicação R-L046 de trabalhador-backend-qualidade-1 recolhida: sem sinal de vida há mais de 8h."
+    },
+    {
+      "em": "2026-12-08T00:22:51.066295+00:00",
+      "tipo": "na-peneira",
+      "mensagem": "Proposta L-047 passou nos portões e entrou na peneira."
+    },
+    {
+      "em": "2026-12-08T00:22:51.066295+00:00",
+      "tipo": "na-peneira",
+      "mensagem": "Proposta L-048 passou nos portões e entrou na peneira."
+    },
+    {
+      "em": "2026-12-08T00:22:51.066295+00:00",
+      "tipo": "na-peneira",
+      "mensagem": "Proposta L-050 passou nos portões e entrou na peneira."
+    },
+    {
+      "em": "2026-12-08T00:22:51.066295+00:00",
+      "tipo": "aguardando-aprovacao",
+      "mensagem": "Proposta L-047 passou na peneira (nota 52) e entrou no stage: espera o CEO."
+    },
+    {
+      "em": "2026-12-08T00:22:51.066295+00:00",
+      "tipo": "aguardando-aprovacao",
+      "mensagem": "Proposta L-048 passou na peneira (nota 52) e entrou no stage: espera o CEO."
+    },
+    {
+      "em": "2026-12-08T00:22:51.066295+00:00",
+      "tipo": "fila-cheia",
+      "mensagem": "Nenhuma lacuna nova despachada: 8 proposta(s) esperam o João (limite 8)."
     }
   ],
   "proxima_rodada": {
@@ -545,8 +615,8 @@
     "motivo": "quando um trabalhador entregar a proposta"
   },
   "verificador": {
-    "conferidas": 6,
-    "sem_numero": 6,
+    "conferidas": 8,
+    "sem_numero": 8,
     "pendentes": [],
     "ok": [],
     "incertas": [],
@@ -565,7 +635,13 @@
       "L-048",
       "L-049",
       "L-050",
-      "L-051"
+      "L-051",
+      "L-052",
+      "L-053",
+      "L-054",
+      "L-055",
+      "L-056",
+      "L-057"
     ],
     "abertas": [
       "L-040",
@@ -579,11 +655,24 @@
       "L-048",
       "L-049",
       "L-050",
-      "L-051"
+      "L-051",
+      "L-052",
+      "L-053",
+      "L-054",
+      "L-055",
+      "L-056",
+      "L-057"
     ]
   },
   "peneira": {
     "esperando": [
+      {
+        "lacuna": "L-050",
+        "titulo": "RoleAuthorizationFilter (security/RoleAuthorizationFilter.java:30-46, 5 ramos: OIDC desligado, OPTIONS, rota PUBLIC, anônimo 401, papel insuficiente 403) não tem teste unitário: grep em audit-api/src/test não acha a classe; os ramos 401 e 403 só rodam ponta a ponta em .github/workflows/login-keycloak.yml. Pronto quando RoleAuthorizationFilterTest cobrir: OIDC desligado, OPTIONS e PUBLIC não abortam; anônimo gera 401; papel de leitura em rota ADMIN gera 403 mencionando sentinel-admin; executor em rota de executor passa. Só teste novo (eixo 5, controle de acesso). Fonte: caçador integracao-operacao 07/12",
+        "area": "integracao-operacao",
+        "nota": 52.0,
+        "disputa": null
+      },
       {
         "lacuna": "L-046",
         "titulo": "notifyUrl cifrada estoura a coluna: CreateSystemRequest.java:43 aceita @Size(max=800) mas a coluna notify_url_enc tem length 1000 (model/AuditedSystem.java:103) e SecretBox grava 'v2:'+Base64(IV12+texto+tag16): 3+4*ceil((n+28)/3)<=1000 só vale até n=719, então 720-800 caracteres passam no 400 e viram 500 de banco (mesmo risco em gitToken @Size 500 com texto multibyte, linha 39). Pronto quando um teste cifrar com SecretBox a notifyUrl de tamanho máximo permitido e provar que cabe em 1000 (falha hoje), com o @Size reduzido para o que cabe (ou migração V9, se a Cabeça preferir). Fonte: caçador backend-qualidade 07/12, conta feita sobre o código, não executada",

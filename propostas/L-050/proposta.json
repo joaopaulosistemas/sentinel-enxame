@@ -1,0 +1,41 @@
+{
+  "lacuna": "L-050",
+  "titulo": "RoleAuthorizationFilter (security/RoleAuthorizationFilter.java:30-46, 5 ramos: OIDC desligado, OPTIONS, rota PUBLIC, anônimo 401, papel insuficiente 403) não tem teste unitário: grep em audit-api/src/test não acha a classe; os ramos 401 e 403 só rodam ponta a ponta em .github/workflows/login-keycloak.yml. Pronto quando RoleAuthorizationFilterTest cobrir: OIDC desligado, OPTIONS e PUBLIC não abortam; anônimo gera 401; papel de leitura em rota ADMIN gera 403 mencionando sentinel-admin; executor em rota de executor passa. Só teste novo (eixo 5, controle de acesso). Fonte: caçador integracao-operacao 07/12",
+  "area": "integracao-operacao",
+  "agente": "trabalhador-integracao-operacao-1",
+  "onda": 5,
+  "base": "fa81b5e2f8ce8e6ef9082fb5b14c4ad6da2d0b30",
+  "versao": "c884f5d69add",
+  "arquivos": [
+    "audit-api/src/test/java/com/sentinel/audit/security/RoleAuthorizationFilterTest.java"
+  ],
+  "testes": [
+    {
+      "comando": "sh /home/claude/sentinel-enxame/trabalho/L-050-harness/rodar.sh /home/claude/sentinel-enxame/trabalho/L-050/audit-api",
+      "passou": true,
+      "codigo_saida": 0,
+      "saida_final": "OK    oidcDesligadoNaoAborta\nOK    optionsNaoAborta\nOK    rotaPublicaNaoAborta\nOK    anonimoGera401\nOK    semIdentidadeResolvivelGera401\nOK    papelDeLeituraEmRotaAdminGera403MencionandoAdmin\nOK    executorEmRotaDeExecutorPassa\n7 ok, 0 falha(s)\nPicked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Djavax.net.ssl.trustStoreType=JKS -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=34123 -Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local -Djdk.http.auth.tunneling.disabledSchemes= -Djdk.http.auth.proxying.disabledSchemes=\nPicked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock\nPicked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Djavax.net.ssl.trustStoreType=JKS -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=34123 -Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local -Djdk.http.auth.tunneling.disabledSchemes= -Djdk.http.auth.proxying.disabledSchemes=\nPicked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock"
+    }
+  ],
+  "metricas_antes": {
+    "recall_validacao": null,
+    "falso_positivo": null,
+    "regras_sem_teste": null,
+    "duplicacao_pct": null
+  },
+  "metricas_depois": {
+    "recall_validacao": null,
+    "falso_positivo": null,
+    "regras_sem_teste": null,
+    "duplicacao_pct": null
+  },
+  "nao_verificado": [
+    "Só rodou com javac/java puro e stubs mínimos de JAX-RS, CDI Instance, SecurityIdentity, MicroProfile Config e JUnit (harness em trabalho/L-050-harness/, fora do patch): Maven Central bloqueado (CONNECT 403), então mvn test, JUnit real e o RuntimeDelegate do RESTEasy (Response.status/getEntity) do Quarkus real não foram verificados. Prova vermelha é por mutação (remove o abortWith FORBIDDEN numa cópia), não por ausência de mudança de produção, pois a lacuna é só teste. Métricas (recall, FP, duplicação) não medidas: sem Semgrep/jscpd; mudança só de teste. docs/licoes-aprendidas.md não existe."
+  ],
+  "excecoes": {},
+  "prova_vermelha": true,
+  "prova_vermelha_comandos": [
+    "sh /home/claude/sentinel-enxame/trabalho/L-050-harness/vermelho.sh"
+  ],
+  "criada_em": "2026-12-08T00:08:43.738363+00:00"
+}

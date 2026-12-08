@@ -2497,10 +2497,10 @@
       "area": "backend-qualidade",
       "eixo": "9 Qualidade interna",
       "prioridade": 2,
-      "status": "planejada",
+      "status": "aguardando-aprovacao",
       "onda": 5,
       "agente": "trabalhador-backend-qualidade-1",
-      "versao": null,
+      "versao": "c258c1534e62",
       "versao_vetada": null,
       "historico": [
         {
@@ -2514,6 +2514,24 @@
           "de": "backlog",
           "para": "planejada",
           "motivo": "onda 5"
+        },
+        {
+          "em": "2026-12-08T00:07:48.755516+00:00",
+          "de": "planejada",
+          "para": "em-andamento",
+          "motivo": "reivindicação R-L047-1"
+        },
+        {
+          "em": "2026-12-08T00:22:51.066295+00:00",
+          "de": "em-andamento",
+          "para": "na-peneira",
+          "motivo": "proposta c258c1534e62 passou nos portões"
+        },
+        {
+          "em": "2026-12-08T00:22:51.066295+00:00",
+          "de": "na-peneira",
+          "para": "aguardando-aprovacao",
+          "motivo": "melhor da peneira (nota 52)"
         }
       ],
       "depende_de": [],
@@ -2521,7 +2539,7 @@
         "audit-api/src/test/java/com/sentinel/audit/service/FindingRefinementTest.java,audit-api/src/test/java/com/sentinel/audit/service/AuditExtrasTest.java"
       ],
       "disputa": null,
-      "merito": null,
+      "merito": 52.0,
       "devolucoes": 0
     },
     {
@@ -2530,10 +2548,10 @@
       "area": "profundidade",
       "eixo": "2 Precisão",
       "prioridade": 2,
-      "status": "devolvida",
+      "status": "aguardando-aprovacao",
       "onda": 5,
       "agente": "trabalhador-profundidade-1",
-      "versao": "0cbdb0f5f82f",
+      "versao": "866238344445",
       "versao_vetada": "0cbdb0f5f82f",
       "historico": [
         {
@@ -2559,6 +2577,18 @@
           "de": "em-andamento",
           "para": "devolvida",
           "motivo": "testes-falharam"
+        },
+        {
+          "em": "2026-12-08T00:22:51.066295+00:00",
+          "de": "devolvida",
+          "para": "na-peneira",
+          "motivo": "proposta 866238344445 passou nos portões"
+        },
+        {
+          "em": "2026-12-08T00:22:51.066295+00:00",
+          "de": "na-peneira",
+          "para": "aguardando-aprovacao",
+          "motivo": "melhor da peneira (nota 52)"
         }
       ],
       "depende_de": [],
@@ -2566,7 +2596,7 @@
         "audit-api/src/main/java/com/sentinel/audit/analyzer/structure/SourceFiles.java,audit-api/src/test/java/com/sentinel/audit/analyzer/structure/SourceFilesTest.java"
       ],
       "disputa": null,
-      "merito": null,
+      "merito": 52.0,
       "devolucoes": 1
     },
     {
@@ -2626,10 +2656,10 @@
       "area": "integracao-operacao",
       "eixo": "5 Integração",
       "prioridade": 2,
-      "status": "planejada",
+      "status": "na-peneira",
       "onda": 5,
       "agente": "trabalhador-integracao-operacao-1",
-      "versao": null,
+      "versao": "c884f5d69add",
       "versao_vetada": null,
       "historico": [
         {
@@ -2643,6 +2673,18 @@
           "de": "backlog",
           "para": "planejada",
           "motivo": "onda 5"
+        },
+        {
+          "em": "2026-12-08T00:07:45.324137+00:00",
+          "de": "planejada",
+          "para": "em-andamento",
+          "motivo": "reivindicação R-L050-1"
+        },
+        {
+          "em": "2026-12-08T00:22:51.066295+00:00",
+          "de": "em-andamento",
+          "para": "na-peneira",
+          "motivo": "proposta c884f5d69add passou nos portões"
         }
       ],
       "depende_de": [],
@@ -2650,7 +2692,7 @@
         "audit-api/src/test/java/com/sentinel/audit/security/RoleAuthorizationFilterTest.java"
       ],
       "disputa": null,
-      "merito": null,
+      "merito": 52.0,
       "devolucoes": 0
     },
     {
@@ -2677,6 +2719,176 @@
       ],
       "arquivos_previstos": [
         "deploy/carga"
+      ],
+      "disputa": null,
+      "merito": null,
+      "devolucoes": 0
+    },
+    {
+      "id": "L-052",
+      "titulo": "Falso positivo em sentinel-spring-requestbody-sem-valid: o regex (core-spring/rules/sentinel-spring-codigo.yml:23) só aceita '@Valid ' com um espaço antes de @RequestBody; medido com Semgrep 1.188, disparou em 8 de 9 casos válidos (comentário, dois espaços, @Valid na linha anterior, @jakarta.validation.Valid, @Validated(Grupo.class), @RequestBody @jakarta.validation.Valid, @RequestBody(required = false) @Valid, texto em string); o teste (tests/sentinel-spring-codigo.java:25-35) só cobre a forma com um espaço. Pronto quando esses casos entrarem como ok: em tests/sentinel-spring-codigo.java e scripts/testar-pacote.py audit-rules/packs/core-spring falhar antes e passar depois, sem perder o ruleid: da linha 26. Fonte: caçador regras-precisao 08/12, medição com Semgrep sobre arquivo de prova",
+      "area": "regras-precisao",
+      "eixo": "2",
+      "prioridade": 1,
+      "status": "backlog",
+      "onda": null,
+      "agente": null,
+      "versao": null,
+      "versao_vetada": null,
+      "historico": [
+        {
+          "em": "2026-12-08T00:22:41.752982+00:00",
+          "de": null,
+          "para": "backlog",
+          "motivo": "criada"
+        }
+      ],
+      "depende_de": [],
+      "arquivos_previstos": [
+        "audit-rules/packs/core-spring/rules/sentinel-spring-codigo.yml",
+        "audit-rules/packs/core-spring/tests/sentinel-spring-codigo.java"
+      ],
+      "disputa": null,
+      "merito": null,
+      "devolucoes": 0
+    },
+    {
+      "id": "L-053",
+      "titulo": "sentinel-crossorigin-aberto: o regex (core-security/rules/sentinel-java-extras.yml:262, @CrossOrigin(?!\\s*\\()|...\"\\*\") acusa Javadoc que só menciona a anotação e não acusa @CrossOrigin() nem @CrossOrigin(maxAge = 3600), em que a origem fica no padrão que a própria mensagem (:264) chama de qualquer site; testes atuais em tests/sentinel-java-extras.java:90-99. Pronto quando ruleid: para () e (maxAge = 3600) e ok: para Javadoc e origins = \"${...}\" fizerem scripts/testar-pacote.py audit-rules/packs/core-security falhar antes e passar depois; conferir o padrão de origins no Javadoc oficial de @CrossOrigin do Spring e citar na proposta. Não toca remediation.yml (L-043). Fonte: caçador regras-precisao 08/12, medição com Semgrep",
+      "area": "regras-precisao",
+      "eixo": "2",
+      "prioridade": 2,
+      "status": "backlog",
+      "onda": null,
+      "agente": null,
+      "versao": null,
+      "versao_vetada": null,
+      "historico": [
+        {
+          "em": "2026-12-08T00:22:41.822057+00:00",
+          "de": null,
+          "para": "backlog",
+          "motivo": "criada"
+        }
+      ],
+      "depende_de": [],
+      "arquivos_previstos": [
+        "audit-rules/packs/core-security/rules/sentinel-java-extras.yml",
+        "audit-rules/packs/core-security/tests/sentinel-java-extras.java"
+      ],
+      "disputa": null,
+      "merito": null,
+      "devolucoes": 0
+    },
+    {
+      "id": "L-054",
+      "titulo": "arq-angular-nx ui-sem-acesso-a-dados conta a mesma violação várias vezes e casa em comentário: o forbid (architecture.yml:29, @angular/common/http|\\bHttpClient\\b|@ngrx/) não é preso ao import, e ArchConventions.java:60-67 gera um finding por casamento (até 20 por arquivo); medido: comentário + import + parâmetro de construtor dão 4 findings para 1 violação; o teste atual esconde isso porque ruleIds usa distinct() (ArchitecturePolicyAnalyzerTest.java:575). Pronto quando um caso novo em arq-angular-nx/tests/ com esperado de 1 achado (a linha do import) e ok: no comentário, rodado pelo ArchitecturePackCasesTest sem editá-lo, falhar antes e passar depois. Risco médio: muda contagem e score. Fonte: caçador arquitetura-dashboard 08/12",
+      "area": "arquitetura-dashboard",
+      "eixo": "2",
+      "prioridade": 1,
+      "status": "backlog",
+      "onda": null,
+      "agente": null,
+      "versao": null,
+      "versao_vetada": null,
+      "historico": [
+        {
+          "em": "2026-12-08T00:22:41.889831+00:00",
+          "de": null,
+          "para": "backlog",
+          "motivo": "criada"
+        }
+      ],
+      "depende_de": [],
+      "arquivos_previstos": [
+        "audit-rules/packs/arq-angular-nx/architecture.yml",
+        "audit-rules/packs/arq-angular-nx/tests"
+      ],
+      "disputa": null,
+      "merito": null,
+      "devolucoes": 0
+    },
+    {
+      "id": "L-055",
+      "titulo": "Visão geral mostra '0 em execução' e esconde os pedidos do Claude quando a API falha: OverviewPage.tsx:220 lê só {data} de useRecentAudits(20), a linha 238 usa recent ?? [] e as linhas 67-70 exibem 0/nenhuma auditoria; usePendingClaude.ts:28-29 conta consulta com erro como 0 e o PendingClaudeNotice (OverviewPage.tsx:136) some; só useSystems tem tela de erro (:231). Pronto quando OverviewPage.test.tsx com /api/v1/audits devolvendo 500 esperar KPI 'indisponível' (ou '-') e não '0' (falha hoje), e o aviso do Claude indicar erro em vez de sumir. Reaproveitar o padrão de erro da L-049 se couber. Fonte: caçador arquitetura-dashboard 08/12",
+      "area": "arquitetura-dashboard",
+      "eixo": "7",
+      "prioridade": 2,
+      "status": "backlog",
+      "onda": null,
+      "agente": null,
+      "versao": null,
+      "versao_vetada": null,
+      "historico": [
+        {
+          "em": "2026-12-08T00:22:41.957544+00:00",
+          "de": null,
+          "para": "backlog",
+          "motivo": "criada"
+        }
+      ],
+      "depende_de": [],
+      "arquivos_previstos": [
+        "audit-dashboard/src/pages/Overview/OverviewPage.tsx",
+        "audit-dashboard/src/pages/Overview/OverviewPage.test.tsx",
+        "audit-dashboard/src/hooks/usePendingClaude.ts"
+      ],
+      "disputa": null,
+      "merito": null,
+      "devolucoes": 0
+    },
+    {
+      "id": "L-056",
+      "titulo": "Evidência corrompida aparece como lida: PlanChecks.java:36-38 devolve lista vazia com JSON inválido e CoverageChecks.java:74-75 faz o mesmo com XML JaCoCo inválido; depois EvidenceAnalyzer.java:91 faz read.add(fileName) e a nota diz 'leu 1: plano.json' sem achado, como se o plano estivesse saudável (o catch da linha 92 já sabe registrar como ignorado). Pronto quando EvidenceTest com .sentinel/evidence/plano.json contendo '{quebrado' (e um jacoco.xml inválido) exigir a nota 'ignorou 1: plano.json (não foi possível ler)' em vez de 'leu' (falha hoje). Fonte: caçador profundidade 08/12",
+      "area": "profundidade",
+      "eixo": "10",
+      "prioridade": 2,
+      "status": "backlog",
+      "onda": null,
+      "agente": null,
+      "versao": null,
+      "versao_vetada": null,
+      "historico": [
+        {
+          "em": "2026-12-08T00:22:42.024771+00:00",
+          "de": null,
+          "para": "backlog",
+          "motivo": "criada"
+        }
+      ],
+      "depende_de": [],
+      "arquivos_previstos": [
+        "audit-api/src/main/java/com/sentinel/audit/analyzer/evidence/PlanChecks.java",
+        "audit-api/src/main/java/com/sentinel/audit/analyzer/evidence/CoverageChecks.java",
+        "audit-api/src/test/java/com/sentinel/audit/analyzer/evidence/EvidenceTest.java"
+      ],
+      "disputa": null,
+      "merito": null,
+      "devolucoes": 0
+    },
+    {
+      "id": "L-057",
+      "titulo": "RunText.fitColumns (service/RunText.java:52-61) corta 8 campos mas não confidenceReason (coluna confidence_reason varchar 300, V1__baseline.sql:158) nem aiRecommendation (2000, Finding.java:77), embora o javadoc (:49) prometa que nenhum campo estoura; FindingConfidence.java:103 monta o motivo com parte fixa de 149 a 172 caracteres mais nomes de classe/arquivo, então um nome com mais de ~128 caracteres derruba a transação inteira (AuditRunStore.java:202-207). Pronto quando RunTextTest com confidenceReason de 400 caracteres e aiRecommendation de 2500 exigir <=300 e <=2000 terminando em reticências após fitColumns (hoje ficam 400 e 2500). Fonte: caçador backend-qualidade 08/12",
+      "area": "backend-qualidade",
+      "eixo": "9",
+      "prioridade": 2,
+      "status": "backlog",
+      "onda": null,
+      "agente": null,
+      "versao": null,
+      "versao_vetada": null,
+      "historico": [
+        {
+          "em": "2026-12-08T00:22:42.135532+00:00",
+          "de": null,
+          "para": "backlog",
+          "motivo": "criada"
+        }
+      ],
+      "depende_de": [],
+      "arquivos_previstos": [
+        "audit-api/src/main/java/com/sentinel/audit/service/RunText.java",
+        "audit-api/src/test/java/com/sentinel/audit/service/RunTextTest.java"
       ],
       "disputa": null,
       "merito": null,

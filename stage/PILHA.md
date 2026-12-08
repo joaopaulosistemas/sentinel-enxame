@@ -1,6 +1,6 @@
 # Stage: propostas esperando o CEO
 
-Atualizado em 2026-12-07T18:14:55.711144+00:00. 6 proposta(s) na pilha, da mais antiga para a mais nova.
+Atualizado em 2026-12-08T00:22:51.066295+00:00. 8 proposta(s) na pilha, da mais antiga para a mais nova.
 
 Aprovar não muda o Sentinel: o patch só é aplicado quando o CEO pedir.
 
@@ -87,3 +87,31 @@ Aprovar não muda o Sentinel: o patch só é aplicado quando o CEO pedir.
 - Segunda leitura do Verificador: não precisa (nada sensível)
 - Detalhes: `propostas/L-049/parecer.md` e `mudanca.patch`
 - Decidir: `python -m enxame aprovar L-049` ou `python -m enxame rejeitar L-049 --motivo "..."`
+
+## 7. L-047 · FindingRefinement (service/FindingRefinement.java, 88 linhas, regra de segurança em onlyChangedFiles) e AuditExtras (54 linhas, falha de SBOM/mapa não derruba a auditoria) não têm teste: busca por nome em audit-api/src/test não acha nenhuma referência. Pronto quando FindingRefinementTest provar baseRef vazio devolve a lista igual, changed.files()==null mantém todos e filtra só os alterados, e AuditExtrasTest provar com store que lança exceção que saveSbom/saveContext não propagam e a completude é gravada mesmo se o mapa falhar. Só testes novos. Fonte: caçador backend-qualidade 07/12
+
+- Área: backend-qualidade · agente: trabalhador-backend-qualidade-1 · onda 5 · versão c258c1534e62
+- Entrou no stage: 2026-12-08T00:22:51.066295+00:00
+- Arquivos (2): `audit-api/src/test/java/com/sentinel/audit/service/AuditExtrasTest.java`, `audit-api/src/test/java/com/sentinel/audit/service/FindingRefinementTest.java`
+- Testes que passaram: 1/1
+- Depois: recall de validação None, falso positivo None, duplicação None
+- Sem número: recall_validacao_antes, recall_validacao_depois, falso_positivo_antes, falso_positivo_depois, regras_sem_teste, duplicacao_pct
+- Conflita com: nenhuma outra proposta do stage
+- Atenção: nada sensível
+- Segunda leitura do Verificador: não precisa (nada sensível)
+- Detalhes: `propostas/L-047/parecer.md` e `mudanca.patch`
+- Decidir: `python -m enxame aprovar L-047` ou `python -m enxame rejeitar L-047 --motivo "..."`
+
+## 8. L-048 · SourceFiles.read corta em maxFiles antes de ordenar: structure/SourceFiles.java:75 interrompe o walk em out.size()>=maxFiles e o sort só vem na linha 39, então com mais de 20.000 arquivos o subconjunto analisado depende da ordem do disco (a própria nota da linha 39 diz que o relatório não pode variar) e o corte é silencioso; nenhum teste chama SourceFiles.read. Pronto quando SourceFilesTest, com 5 arquivos e maxFiles=3, devolver nas duas execuções os 3 primeiros por caminho (falha antes) e cobrir arquivo >1 MB, symlink e .d.ts excluídos. Fonte: caçador profundidade 07/12
+
+- Área: profundidade · agente: trabalhador-profundidade-1 · onda 5 · versão 866238344445
+- Entrou no stage: 2026-12-08T00:22:51.066295+00:00
+- Arquivos (2): `audit-api/src/main/java/com/sentinel/audit/analyzer/structure/SourceFiles.java`, `audit-api/src/test/java/com/sentinel/audit/analyzer/structure/SourceFilesTest.java`
+- Testes que passaram: 1/1
+- Depois: recall de validação None, falso positivo None, duplicação None
+- Sem número: recall_validacao_antes, recall_validacao_depois, falso_positivo_antes, falso_positivo_depois, regras_sem_teste, duplicacao_pct
+- Conflita com: nenhuma outra proposta do stage
+- Atenção: nada sensível
+- Segunda leitura do Verificador: não precisa (nada sensível)
+- Detalhes: `propostas/L-048/parecer.md` e `mudanca.patch`
+- Decidir: `python -m enxame aprovar L-048` ou `python -m enxame rejeitar L-048 --motivo "..."`

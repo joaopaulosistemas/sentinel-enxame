@@ -98,10 +98,10 @@ index 02adcd3..6f0671b 100644
              return FileVisitResult.CONTINUE;
 diff --git a/audit-api/src/test/java/com/sentinel/audit/analyzer/structure/SourceFilesTest.java b/audit-api/src/test/java/com/sentinel/audit/analyzer/structure/SourceFilesTest.java
 new file mode 100644
-index 0000000..261f114
+index 0000000..3e56bed
 --- /dev/null
 +++ b/audit-api/src/test/java/com/sentinel/audit/analyzer/structure/SourceFilesTest.java
-@@ -0,0 +1,85 @@
+@@ -0,0 +1,88 @@
 +package com.sentinel.audit.analyzer.structure;
 +
 +import com.sentinel.audit.analyzer.structure.SourceFiles.Src;
@@ -143,6 +143,9 @@ index 0000000..261f114
 +
 +        assertEquals(esperado, primeira);
 +        assertEquals(esperado, segunda);
++        // o conteúdo é lido depois do corte: cada Src traz o texto do próprio arquivo
++        assertEquals(List.of("class A {}", "class B {}", "class C {}"),
++                SourceFiles.read(root, SourceFiles.JAVA, 3, false).stream().map(Src::text).toList());
 +    }
 +
 +    @Test

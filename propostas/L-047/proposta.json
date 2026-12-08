@@ -1,0 +1,42 @@
+{
+  "lacuna": "L-047",
+  "titulo": "FindingRefinement (service/FindingRefinement.java, 88 linhas, regra de segurança em onlyChangedFiles) e AuditExtras (54 linhas, falha de SBOM/mapa não derruba a auditoria) não têm teste: busca por nome em audit-api/src/test não acha nenhuma referência. Pronto quando FindingRefinementTest provar baseRef vazio devolve a lista igual, changed.files()==null mantém todos e filtra só os alterados, e AuditExtrasTest provar com store que lança exceção que saveSbom/saveContext não propagam e a completude é gravada mesmo se o mapa falhar. Só testes novos. Fonte: caçador backend-qualidade 07/12",
+  "area": "backend-qualidade",
+  "agente": "trabalhador-backend-qualidade-1",
+  "onda": 5,
+  "base": "fa81b5e2f8ce8e6ef9082fb5b14c4ad6da2d0b30",
+  "versao": "c258c1534e62",
+  "arquivos": [
+    "audit-api/src/test/java/com/sentinel/audit/service/AuditExtrasTest.java",
+    "audit-api/src/test/java/com/sentinel/audit/service/FindingRefinementTest.java"
+  ],
+  "testes": [
+    {
+      "comando": "bash /home/claude/sentinel-enxame/trabalho/L-047-harness/rodar.sh /home/claude/sentinel-enxame/trabalho/L-047/audit-api",
+      "passou": true,
+      "codigo_saida": 0,
+      "saida_final": "== com.sentinel.audit.service.FindingRefinementTest\nok      comAListaDeAlteradosFicamSoOsAchadosDessesArquivos\nok      comparacaoAproximadaTambemFiltra\nok      pastaLocalComHistoricoUsaODiffLocal\nok      pastaLocalComoEstaNaoTemHistoricoEMantemTodos\nok      semBranchBaseDevolveTodosOsAchadosSemConsultarOGit\nok      semSaberOQueMudouMantemTodosOsAchados\n== com.sentinel.audit.service.AuditExtrasTest\nok      falhaAoGerarOSbomNaoPropaga\nok      falhaAoGravarOSbomNaoPropaga\nok      falhaDaCompletudeNaoPropagaENaoImpedeOMapa\nok      falhaDoMapaNaoPropagaEACompletudeJaFoiGravada\nok      sbomGravadoQuandoOStoreFunciona\nok      semFalhaGravaCompletudeEMapa\nok      tudoFalhandoAindaNaoPropaga\nPASSOU: 13 ok, 0 falha(s)"
+    }
+  ],
+  "metricas_antes": {
+    "recall_validacao": null,
+    "falso_positivo": null,
+    "regras_sem_teste": null,
+    "duplicacao_pct": null
+  },
+  "metricas_depois": {
+    "recall_validacao": null,
+    "falso_positivo": null,
+    "regras_sem_teste": null,
+    "duplicacao_pct": null
+  },
+  "nao_verificado": [
+    "JUnit/Maven NAO rodou (Maven Central bloqueado: CONNECT 403). So rodou um harness javac/java puro (trabalho/L-047-harness/rodar.sh) que compila FindingRefinement.java e AuditExtras.java REAIS e os dois testes JUnit sem alteracao, com stubs de JUnit (Test/BeforeEach/TempDir/Assertions + runner por reflexao), de bibliotecas externas (jboss-logging, jakarta.persistence/inject/transaction, microprofile, snakeyaml, ObjectMapper do Jackson 3) e SOMBRAS de colaboradores ligados a banco/Jackson (AuditRunStore, IngestionService, AuditProgressTracker, AnalyzerRunner.Analysis, AuditOrchestrationService.AuditContext, FindingLifecycleService, RuleQualityService, SbomWriter, DependencyExtractor, ProjectProfiler, JsonMappers). Com Maven real, FindingLifecycleService.apply, FindingConfidence, ProjectConfig, SbomWriter, DependencyExtractor e ProjectProfiler rodam de verdade: os testes nao dependem do resultado deles, mas isso nao foi executado. Prova vermelha = 7 mutantes da producao (tirar isBlank do baseRef, esvaziar a lista quando files()==null, ignorar snapshot TREE, estreitar os 3 catch, remover storeCompleteness), todos pegos; o teste novo passa na main limpa porque e so cobertura (sem defeito achado). Metricas (recall/FP/duplicacao) nao medidas: so testes novos, sem efeito em regra; benchmark-owasp e Semgrep nao rodaram. docs/licoes-aprendidas.md nao existe."
+  ],
+  "excecoes": {},
+  "prova_vermelha": true,
+  "prova_vermelha_comandos": [
+    "bash /home/claude/sentinel-enxame/trabalho/L-047-harness/prova-vermelha.sh"
+  ],
+  "criada_em": "2026-12-08T00:11:43.568737+00:00"
+}

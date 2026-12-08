@@ -1,0 +1,311 @@
+diff --git a/audit-api/src/test/java/com/sentinel/audit/service/AuditExtrasTest.java b/audit-api/src/test/java/com/sentinel/audit/service/AuditExtrasTest.java
+new file mode 100644
+index 0000000..c36029d
+--- /dev/null
++++ b/audit-api/src/test/java/com/sentinel/audit/service/AuditExtrasTest.java
+@@ -0,0 +1,151 @@
++package com.sentinel.audit.service;
++
++import com.sentinel.audit.insights.AnalyzerRunInfo;
++import com.sentinel.audit.insights.AuditCompleteness;
++import com.sentinel.audit.model.SourceType;
++import com.sentinel.audit.model.Stack;
++import org.junit.jupiter.api.Test;
++import org.junit.jupiter.api.io.TempDir;
++
++import java.nio.file.Path;
++import java.util.ArrayList;
++import java.util.List;
++
++import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
++import static org.junit.jupiter.api.Assertions.assertEquals;
++import static org.junit.jupiter.api.Assertions.assertFalse;
++import static org.junit.jupiter.api.Assertions.assertNotNull;
++import static org.junit.jupiter.api.Assertions.assertTrue;
++
++/**
++ * SBOM e mapa do projeto são extras: nenhuma falha ao gravá-los derruba a auditoria, e a completude é gravada
++ * antes e independentemente do mapa (uma auditoria incompleta não pode passar por completa).
++ */
++class AuditExtrasTest {
++
++    @TempDir
++    Path projectPath;
++
++    /** Store que registra o que foi gravado e pode lançar exceção em cada gravação. */
++    private static final class FakeStore extends AuditRunStore {
++        boolean failSbom;
++        boolean failCompleteness;
++        boolean failContext;
++        final List<String> sboms = new ArrayList<>();
++        final List<AuditCompleteness.Result> completeness = new ArrayList<>();
++        final List<String> contexts = new ArrayList<>();
++        int contextAttempts;
++
++        @Override
++        void storeSbom(Long auditRunId, String sbom) {
++            if (failSbom) {
++                throw new IllegalStateException("banco fora do ar (sbom)");
++            }
++            sboms.add(sbom);
++        }
++
++        @Override
++        void storeCompleteness(Long auditRunId, AuditCompleteness.Result result) {
++            if (failCompleteness) {
++                throw new IllegalStateException("banco fora do ar (completude)");
++            }
++            completeness.add(result);
++        }
++
++        @Override
++        void storeContext(Long auditRunId, String json) {
++            contextAttempts++;
++            if (failContext) {
++                throw new IllegalStateException("banco fora do ar (mapa)");
++            }
++            contexts.add(json);
++        }
++    }
++
++    private static AuditOrchestrationService.AuditContext context() {
++        return new AuditOrchestrationService.AuditContext("https://github.com/org/repo.git", "main", Stack.JAVA,
++                "sistema", null, null, null, null, null, null, SourceType.GIT_URL, null, null);
++    }
++
++    private static List<AnalyzerRunInfo> runsWithFailure() {
++        return List.of(new AnalyzerRunInfo("Semgrep", "OK", 3, 10L, null),
++                new AnalyzerRunInfo("Gitleaks", "FALHOU", 0, 5L, "exceção"));
++    }
++
++    @Test
++    void sbomGravadoQuandoOStoreFunciona() {
++        FakeStore store = new FakeStore();
++
++        AuditExtras.saveSbom(store, 1L, context(), projectPath);
++
++        assertEquals(1, store.sboms.size());
++        assertNotNull(store.sboms.get(0));
++    }
++
++    @Test
++    void falhaAoGravarOSbomNaoPropaga() {
++        FakeStore store = new FakeStore();
++        store.failSbom = true;
++
++        assertDoesNotThrow(() -> AuditExtras.saveSbom(store, 1L, context(), projectPath));
++        assertTrue(store.sboms.isEmpty());
++    }
++
++    @Test
++    void falhaAoGerarOSbomNaoPropaga() {
++        FakeStore store = new FakeStore();
++
++        // Contexto nulo faz a geração lançar NullPointerException antes de chegar ao store.
++        assertDoesNotThrow(() -> AuditExtras.saveSbom(store, 1L, null, projectPath));
++        assertTrue(store.sboms.isEmpty());
++    }
++
++    @Test
++    void falhaDoMapaNaoPropagaEACompletudeJaFoiGravada() {
++        FakeStore store = new FakeStore();
++        store.failContext = true;
++
++        assertDoesNotThrow(() -> AuditExtras.saveContext(store, 1L, projectPath, runsWithFailure()));
++
++        assertEquals(1, store.contextAttempts, "o mapa foi tentado");
++        assertTrue(store.contexts.isEmpty());
++        assertEquals(1, store.completeness.size(), "a completude é gravada mesmo com o mapa falhando");
++        AuditCompleteness.Result result = store.completeness.get(0);
++        assertTrue(result.incomplete(), "um analisador que falhou deixa a auditoria incompleta");
++        assertEquals(List.of("Gitleaks: falhou"), result.reasons());
++    }
++
++    @Test
++    void falhaDaCompletudeNaoPropagaENaoImpedeOMapa() {
++        FakeStore store = new FakeStore();
++        store.failCompleteness = true;
++
++        assertDoesNotThrow(() -> AuditExtras.saveContext(store, 1L, projectPath, runsWithFailure()));
++
++        assertTrue(store.completeness.isEmpty());
++        assertEquals(1, store.contexts.size(), "o mapa é gravado mesmo se a completude falhar");
++        assertTrue(store.contexts.get(0).contains("Gitleaks"));
++    }
++
++    @Test
++    void tudoFalhandoAindaNaoPropaga() {
++        FakeStore store = new FakeStore();
++        store.failSbom = true;
++        store.failCompleteness = true;
++        store.failContext = true;
++
++        assertDoesNotThrow(() -> AuditExtras.saveSbom(store, 1L, context(), projectPath));
++        assertDoesNotThrow(() -> AuditExtras.saveContext(store, 1L, projectPath, runsWithFailure()));
++    }
++
++    @Test
++    void semFalhaGravaCompletudeEMapa() {
++        FakeStore store = new FakeStore();
++
++        AuditExtras.saveContext(store, 1L, projectPath, List.of(new AnalyzerRunInfo("Semgrep", "OK", 0, 1L, null)));
++
++        assertEquals(1, store.completeness.size());
++        assertFalse(store.completeness.get(0).incomplete());
++        assertEquals(1, store.contexts.size());
++    }
++}
+diff --git a/audit-api/src/test/java/com/sentinel/audit/service/FindingRefinementTest.java b/audit-api/src/test/java/com/sentinel/audit/service/FindingRefinementTest.java
+new file mode 100644
+index 0000000..c3054a5
+--- /dev/null
++++ b/audit-api/src/test/java/com/sentinel/audit/service/FindingRefinementTest.java
+@@ -0,0 +1,148 @@
++package com.sentinel.audit.service;
++
++import com.sentinel.audit.model.Category;
++import com.sentinel.audit.model.Finding;
++import com.sentinel.audit.model.LocalSnapshot;
++import com.sentinel.audit.model.Severity;
++import com.sentinel.audit.model.SourceType;
++import com.sentinel.audit.model.Stack;
++import com.sentinel.audit.pack.AuditPolicy;
++import org.junit.jupiter.api.Test;
++import org.junit.jupiter.api.io.TempDir;
++
++import java.nio.file.Path;
++import java.util.ArrayList;
++import java.util.List;
++import java.util.Map;
++import java.util.Set;
++
++import static org.junit.jupiter.api.Assertions.assertEquals;
++
++/**
++ * Regra de segurança da auditoria de PR ({@code onlyChangedFiles}): sem branch base, ou sem saber o que mudou,
++ * nenhum achado é escondido; com a lista de alterados, só os achados desses arquivos ficam.
++ */
++class FindingRefinementTest {
++
++    @TempDir
++    Path clonedPath;
++
++    /** Banco fora do caminho: sem base de comparação e sem qualidade de regras. */
++    private final AuditRunStore store = new AuditRunStore() {
++        @Override
++        FindingLifecycleService.Baseline loadBaselineSafely(Long auditRunId) {
++            return FindingLifecycleService.Baseline.empty();
++        }
++
++        @Override
++        Map<String, RuleQualityService.RuleQuality> loadRuleQualitySafely() {
++            return Map.of();
++        }
++    };
++
++    /** Ingestão que devolve um resultado fixo e conta quantas vezes o git foi consultado. */
++    private static final class FakeIngestion extends IngestionService {
++        private final ChangedFiles.Result result;
++        int calls;
++
++        FakeIngestion(ChangedFiles.Result result) {
++            this.result = result;
++        }
++
++        @Override
++        public ChangedFiles.Result changedFiles(String repoUrl, Path clonedPath, String baseRef, String token, String hosts) {
++            calls++;
++            return result;
++        }
++
++        @Override
++        public ChangedFiles.Result changedFilesLocal(String relative, Path clonedPath, String baseRef) {
++            calls++;
++            return result;
++        }
++    }
++
++    private static Finding finding(String file, int line) {
++        Finding f = new Finding();
++        f.setCategory(Category.SECURITY);
++        f.setSeverity(Severity.HIGH);
++        f.setTitle("achado em " + file);
++        f.setDescription("d");
++        f.setRuleId("regra-" + file);
++        f.setFilePath(file);
++        f.setLineNumber(line);
++        return f;
++    }
++
++    private static List<Finding> findings() {
++        return new ArrayList<>(List.of(finding("src/A.java", 1), finding("src/B.java", 2), finding("src/C.java", 3)));
++    }
++
++    private static AuditOrchestrationService.AuditContext remote(String baseRef) {
++        return new AuditOrchestrationService.AuditContext("https://github.com/org/repo.git", "feature", Stack.JAVA,
++                "sistema", null, baseRef, null, null, null, null, SourceType.GIT_URL, null, null);
++    }
++
++    private static AuditOrchestrationService.AuditContext local(String baseRef, LocalSnapshot snapshot) {
++        return new AuditOrchestrationService.AuditContext(null, "feature", Stack.JAVA, "sistema", null, baseRef,
++                null, null, null, null, SourceType.LOCAL_PATH, "projeto", snapshot);
++    }
++
++    private List<String> refine(FakeIngestion ingestion, AuditOrchestrationService.AuditContext context) {
++        FindingRefinement refinement = new FindingRefinement(store, new AuditProgressTracker(), ingestion);
++        List<Finding> out = refinement.refine(1L, context, clonedPath,
++                new AnalyzerRunner.Analysis(findings(), List.of()), AuditPolicy.defaults(List.of()));
++        return out.stream().map(Finding::getFilePath).sorted().toList();
++    }
++
++    @Test
++    void semBranchBaseDevolveTodosOsAchadosSemConsultarOGit() {
++        for (String baseRef : new String[] {null, "", "   "}) {
++            FakeIngestion ingestion = new FakeIngestion(new ChangedFiles.Result(Set.of("src/A.java"), false, null));
++
++            assertEquals(List.of("src/A.java", "src/B.java", "src/C.java"), refine(ingestion, remote(baseRef)),
++                    "baseRef '" + baseRef + "' não é auditoria de PR: nada pode sumir");
++            assertEquals(0, ingestion.calls, "sem branch base o git não é consultado");
++        }
++    }
++
++    @Test
++    void semSaberOQueMudouMantemTodosOsAchados() {
++        FakeIngestion ingestion = new FakeIngestion(new ChangedFiles.Result(null, false, "branch base não encontrado"));
++
++        assertEquals(List.of("src/A.java", "src/B.java", "src/C.java"), refine(ingestion, remote("main")));
++        assertEquals(1, ingestion.calls);
++    }
++
++    @Test
++    void comAListaDeAlteradosFicamSoOsAchadosDessesArquivos() {
++        FakeIngestion ingestion = new FakeIngestion(
++                new ChangedFiles.Result(Set.of("src/A.java", "src/C.java", "docs/README.md"), false, null));
++
++        assertEquals(List.of("src/A.java", "src/C.java"), refine(ingestion, remote("main")));
++        assertEquals(1, ingestion.calls);
++    }
++
++    @Test
++    void comparacaoAproximadaTambemFiltra() {
++        FakeIngestion ingestion = new FakeIngestion(new ChangedFiles.Result(Set.of("src/B.java"), true, null));
++
++        assertEquals(List.of("src/B.java"), refine(ingestion, remote("main")));
++    }
++
++    @Test
++    void pastaLocalComHistoricoUsaODiffLocal() {
++        FakeIngestion ingestion = new FakeIngestion(new ChangedFiles.Result(Set.of("src/B.java"), false, null));
++
++        assertEquals(List.of("src/B.java"), refine(ingestion, local("main", LocalSnapshot.COMMIT)));
++        assertEquals(1, ingestion.calls);
++    }
++
++    @Test
++    void pastaLocalComoEstaNaoTemHistoricoEMantemTodos() {
++        FakeIngestion ingestion = new FakeIngestion(new ChangedFiles.Result(Set.of("src/B.java"), false, null));
++
++        assertEquals(List.of("src/A.java", "src/B.java", "src/C.java"), refine(ingestion, local("main", LocalSnapshot.TREE)));
++        assertEquals(0, ingestion.calls, "sem histórico não há o que comparar");
++    }
++}
