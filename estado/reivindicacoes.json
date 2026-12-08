@@ -1,3 +1,20 @@
 {
-  "ativas": []
+  "ativas": [
+    {
+      "id": "R-L056-1",
+      "agente": "trabalhador-profundidade-1",
+      "area": "profundidade",
+      "lacuna": "Evidência corrompida (plano JSON / JaCoCo XML inválido) aparece como lida na nota do EvidenceAnalyzer",
+      "caminhos": [
+        "audit-api/src/main/java/com/sentinel/audit/analyzer/evidence/EvidenceAnalyzer.java",
+        "audit-api/src/main/java/com/sentinel/audit/analyzer/evidence/PlanChecks.java",
+        "audit-api/src/main/java/com/sentinel/audit/analyzer/evidence/CoverageChecks.java",
+        "audit-api/src/test/java/com/sentinel/audit/analyzer/evidence/EvidenceTest.java"
+      ],
+      "criada_em": "2026-12-08T06:07:51.387882+00:00",
+      "regras": [],
+      "lacuna_id": "L-056",
+      "renovada_em": null
+    }
+  ]
 }

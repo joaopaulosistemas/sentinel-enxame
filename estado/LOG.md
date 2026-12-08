@@ -274,3 +274,38 @@
 | 2026-12-08 04:22 | — | L-047 subiu ao Sentinel: PR #469 em rascunho. | https://github.com/joaopaulosistemas/sentinel/pull/469 |
 | 2026-12-08 04:22 | — | L-048 subiu ao Sentinel: PR #470 em rascunho. | https://github.com/joaopaulosistemas/sentinel/pull/470 |
 | 2026-12-08 04:22 | — | L-049 subiu ao Sentinel: PR #471 em rascunho. | https://github.com/joaopaulosistemas/sentinel/pull/471 |
+| 2026-12-08 06:06 | 6 | Proposta L-050 passou na peneira (nota 52) e entrou no stage: espera o CEO. | propostas/L-050/ (versão c884f5d69add) |
+| 2026-12-08 06:06 | 6 | L-052 (regras-precisao) despachada para trabalhador-regras-precisao-1. | — |
+| 2026-12-08 06:06 | 6 | L-054 (arquitetura-dashboard) despachada para trabalhador-arquitetura-dashboard-1. | — |
+| 2026-12-08 06:06 | 6 | L-056 (profundidade) despachada para trabalhador-profundidade-1. | — |
+| 2026-12-08 06:06 | 6 | L-057 (backend-qualidade) despachada para trabalhador-backend-qualidade-1. | — |
+| 2026-12-08 06:14 | 6 | Proposta L-052 passou nos portões e entrou na peneira. | propostas/L-052/ (versão 90c3437cd115); sem número: recall_validacao_antes, recall_validacao_depois, falso_positivo_antes, falso_positivo_depois, duplicacao_pct |
+| 2026-12-08 06:14 | 6 | Proposta L-054 passou nos portões e entrou na peneira. | propostas/L-054/ (versão 045a670760fd); sem número: recall_validacao_antes, recall_validacao_depois, falso_positivo_antes, falso_positivo_depois, regras_sem_teste, duplicacao_pct |
+| 2026-12-08 06:14 | 6 | Proposta L-056 (versão 4ccb30e65f8a) devolvida a trabalhador-profundidade-1. | testes-falharam |
+| 2026-12-08 06:14 | 6 | Proposta L-057 passou nos portões e entrou na peneira. | propostas/L-057/ (versão 3c6a16e6d032); sem número: recall_validacao_antes, recall_validacao_depois, falso_positivo_antes, falso_positivo_depois, regras_sem_teste, duplicacao_pct |
+| 2026-12-08 06:14 | 6 | Proposta L-052 passou na peneira (nota 59) e entrou no stage: espera o CEO. | propostas/L-052/ (versão 90c3437cd115) |
+| 2026-12-08 06:14 | 6 | Proposta L-054 passou na peneira (nota 50) e entrou no stage: espera o CEO. | propostas/L-054/ (versão 045a670760fd) |
+| 2026-12-08 06:14 | 6 | Proposta L-057 passou na peneira (nota 48) e entrou no stage: espera o CEO. | propostas/L-057/ (versão 3c6a16e6d032) |
+| 2026-12-08 06:14 | 6 | L-043 (regras-precisao) despachada para trabalhador-regras-precisao-1. | — |
+| 2026-12-08 06:14 | 6 | L-055 (arquitetura-dashboard) despachada para trabalhador-arquitetura-dashboard-1. | — |
+
+## 2026-12-08 ~06:40 UTC: pesquisa da Cabeça (backlog com 2 abertas)
+Caçadores só de leitura (clone da main 7f51d3e) em 4 áreas: profundidade, backend-qualidade, integracao-operacao, regras-precisao. CI do Sentinel: 0 falhas nos últimos 30-40 runs (só cancelados por concorrência).
+Lacunas criadas com evidência: L-058 (cert-wait for(;;), FP medido com Semgrep 1.188), L-059 (MyBatis anotação, 4 de 5 formas de ${} perdidas, medido), L-060 (K8s YAML inline, 5 de 6 perdidas, medido), L-061 (SarifAnalyzer extensions/ruleIndex/URI; SARIF 2.1.0 e docs GitHub), L-062 (SarifWriter do audit-cli: tag security, locations, 25.000 resultados; docs GitHub), L-063 (WebhookResourceTest, sem teste de rota).
+Candidatos não cadastrados: SarifAnalyzer executionSuccessful (mesmo arquivo da L-061; depois dela), Joern taint sem anotação (não executável aqui), ScoreTrend misturando branches (chamadores fora da área), base do gate de branch e queda de nota (risco médio, depende de decisão), MCP Origin/MCP-Protocol-Version (risco médio de cortar clientes).
+Infra: o proxy desta sessão recusa repo1.maven.org (403 por política): JUnit/Maven não roda nas rodadas agendadas; L-056 vetada por isso (testes-falharam).
+| 2026-12-08 06:22 | 6 | Proposta L-043 passou nos portões e entrou na peneira. | propostas/L-043/ (versão b89609fbe52e); sem número: recall_validacao_antes, recall_validacao_depois, falso_positivo_antes, falso_positivo_depois, regras_sem_teste, duplicacao_pct |
+| 2026-12-08 06:22 | 6 | Proposta L-055 passou nos portões e entrou na peneira. | propostas/L-055/ (versão 7d527eea15e4); sem número: recall_validacao_antes, recall_validacao_depois, falso_positivo_antes, falso_positivo_depois, regras_sem_teste, duplicacao_pct |
+| 2026-12-08 06:22 | 6 | Proposta L-055 passou na peneira (nota 52) e entrou no stage: espera o CEO. | propostas/L-055/ (versão 7d527eea15e4) |
+| 2026-12-08 06:22 | 6 | Proposta L-043 passou na peneira (nota 44) e entrou no stage: espera o CEO. | propostas/L-043/ (versão b89609fbe52e) |
+| 2026-12-08 06:22 | 6 | L-058 (regras-precisao) despachada para trabalhador-regras-precisao-1. | — |
+| 2026-12-08 06:22 | 6 | L-062 (integracao-operacao) despachada para trabalhador-integracao-operacao-1. | — |
+| 2026-12-08 06:25 | 6 | Proposta L-058 passou nos portões e entrou na peneira. | propostas/L-058/ (versão bd1ae4a6fd70); sem número: recall_validacao_antes, recall_validacao_depois, falso_positivo_antes, falso_positivo_depois, regras_sem_teste, duplicacao_pct |
+| 2026-12-08 06:25 | 6 | Proposta L-062 passou nos portões e entrou na peneira. | propostas/L-062/ (versão a048739cee64); sem número: recall_validacao_antes, recall_validacao_depois, falso_positivo_antes, falso_positivo_depois, regras_sem_teste, duplicacao_pct |
+| 2026-12-08 06:25 | 6 | Proposta L-058 passou na peneira (nota 56) e entrou no stage: espera o CEO. | propostas/L-058/ (versão bd1ae4a6fd70) |
+| 2026-12-08 06:25 | 6 | L-059 (regras-precisao) despachada para trabalhador-regras-precisao-1. | — |
+| 2026-12-08 06:25 | 6 | L-063 (integracao-operacao) despachada para trabalhador-integracao-operacao-1. | — |
+| 2026-12-08 06:32 | 6 | Proposta L-059 passou nos portões e entrou na peneira. | propostas/L-059/ (versão 3b4b90f72ee7); sem número: recall_validacao_antes, recall_validacao_depois, falso_positivo_antes, falso_positivo_depois, regras_sem_teste, duplicacao_pct |
+| 2026-12-08 06:32 | 6 | Proposta L-063 passou nos portões e entrou na peneira. | propostas/L-063/ (versão 9cef84ce1e3c); sem número: recall_validacao_antes, recall_validacao_depois, falso_positivo_antes, falso_positivo_depois, regras_sem_teste, duplicacao_pct |
+| 2026-12-08 06:32 | 6 | Proposta L-059 passou na peneira (nota 56) e entrou no stage: espera o CEO. | propostas/L-059/ (versão 3b4b90f72ee7) |
+| 2026-12-08 06:32 | 6 | Nenhuma lacuna nova despachada: 8 proposta(s) esperam o João (limite 8). | — |

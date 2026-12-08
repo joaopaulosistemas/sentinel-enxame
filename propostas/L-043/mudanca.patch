@@ -1,0 +1,144 @@
+diff --git a/audit-rules/packs/core-security/remediation/remediation.yml b/audit-rules/packs/core-security/remediation/remediation.yml
+index 4cf333a..9d47e30 100644
+--- a/audit-rules/packs/core-security/remediation/remediation.yml
++++ b/audit-rules/packs/core-security/remediation/remediation.yml
+@@ -1063,3 +1063,55 @@
+     window.location.href = interno ? destino : '/'
+   refs:
+     - "https://cheatsheetseries.owasp.org/cheatsheets/Unvalidated_Redirects_and_Forwards_Cheat_Sheet.html"
++
++- key: "sentinel-jdbc-senha-fixa"
++  summary: "Tire a senha do banco do código: leia de variável de ambiente ou cofre de segredos (ou use o DataSource do container) e troque a senha atual, que já está exposta."
++  before: "Connection c = DriverManager.getConnection(url, \"app\", \"S3nh@Fixa\");"
++  after: |-
++    String senha = System.getenv("DB_PASSWORD");   // ou cofre de segredos / DataSource configurado fora do código
++    Connection c = DriverManager.getConnection(url, System.getenv("DB_USER"), senha);
++  effort: S
++  regression-risk: LOW
++  refs:
++    - "https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html"
++    - "https://cwe.mitre.org/data/definitions/798.html"
++
++- key: "sentinel-spring-oauth-segredo-fixo"
++  summary: "Não grave o client secret do OAuth2 no código: leia de configuração externa ou cofre, guarde-o codificado (PasswordEncoder) e rotacione o segredo já exposto."
++  before: "clients.inMemory().withClient(\"app\").secret(\"segredo123\")"
++  after: |-
++    @Value("${oauth.client-secret}") String segredo;   // injetado por variável de ambiente ou cofre
++    clients.inMemory().withClient("app").secret(passwordEncoder.encode(segredo))
++  effort: S
++  regression-risk: LOW
++  refs:
++    - "https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html"
++    - "https://cwe.mitre.org/data/definitions/798.html"
++
++- key: "sentinel-spring-usuario-memoria-senha-fixa"
++  summary: "Não defina usuário com senha fixa no código: use um repositório de usuários real (UserDetailsService) ou leia a senha de configuração externa, sempre com hash (PasswordEncoder), e troque a senha exposta."
++  before: "auth.inMemoryAuthentication().withUser(\"admin\").password(\"{noop}admin123\").roles(\"ADMIN\")"
++  after: |-
++    @Bean
++    UserDetailsService usuarios(DataSource ds) {
++        return new JdbcUserDetailsManager(ds);   // senhas guardadas com hash (BCrypt/Argon2), fora do código
++    }
++  effort: M
++  regression-risk: MEDIUM
++  refs:
++    - "https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html"
++    - "https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html"
++    - "https://cwe.mitre.org/data/definitions/798.html"
++
++- key: "sentinel-node-node-serialize-unserialize"
++  summary: "Não passe texto externo ao `unserialize` do `node-serialize` (executa funções embutidas, CVE-2017-5941). Troque por JSON.parse e valide o formato do resultado."
++  before: "const perfil = serialize.unserialize(Buffer.from(req.cookies.perfil, 'base64').toString())"
++  after: |-
++    const perfil = JSON.parse(Buffer.from(req.cookies.perfil, 'base64').toString())
++    if (typeof perfil?.nome !== 'string') throw new Error('perfil inválido')   // valide os campos esperados
++  effort: S
++  regression-risk: MEDIUM
++  refs:
++    - "https://cheatsheetseries.owasp.org/cheatsheets/Deserialization_Cheat_Sheet.html"
++    - "https://cwe.mitre.org/data/definitions/502.html"
++    - "https://nvd.nist.gov/vuln/detail/CVE-2017-5941"
+diff --git a/scripts/test_testar_pacote.py b/scripts/test_testar_pacote.py
+index b2c95a3..26ef6bb 100644
+--- a/scripts/test_testar_pacote.py
++++ b/scripts/test_testar_pacote.py
+@@ -188,5 +188,79 @@ class TaintEntreFuncoes(unittest.TestCase):
+             self.assertEqual([], testar_pacote.verifica(pacote))
+ 
+ 
++PACOTES = os.path.join(os.path.dirname(AQUI), "audit-rules", "packs")
++
++
++def _chaves_de_remediacao(pacotes=PACOTES):
++    """Chaves de todos os remediation/*.yml, em minúsculas, como o PackLoader instala no RemediationCatalog."""
++    import glob
++    import yaml
++    chaves = set()
++    for arquivo in glob.glob(os.path.join(pacotes, "*", "remediation", "*.y*ml")):
++        with open(arquivo, encoding="utf-8") as f:
++            for item in yaml.safe_load(f) or []:
++                chaves.add(str(item["key"]).lower())
++    return chaves
++
++
++def _regras_error(pacotes=PACOTES):
++    """(arquivo, id) de toda regra severity ERROR em <pacote>/rules/ (os testes ficam de fora)."""
++    import glob
++    import yaml
++    regras = []
++    for arquivo in sorted(glob.glob(os.path.join(pacotes, "*", "rules", "**", "*.y*ml"), recursive=True)):
++        if f"{os.sep}tests{os.sep}" in arquivo:
++            continue
++        with open(arquivo, encoding="utf-8") as f:
++            doc = yaml.safe_load(f)
++        if not isinstance(doc, dict):
++            continue
++        for regra in doc.get("rules") or []:
++            if str(regra.get("severity", "")).upper() == "ERROR":
++                regras.append((os.path.relpath(arquivo, pacotes), regra["id"]))
++    return regras
++
++
++def _sem_remediacao(regras, chaves):
++    """Mesma regra do RemediationCatalog.forFinding: há orientação se o id (minúsculo) CONTÉM alguma chave."""
++    return [(arq, rid) for arq, rid in regras if not any(c in rid.lower() for c in chaves)]
++
++
++class RemediacaoDasRegrasError(unittest.TestCase):
++    """L-043: toda regra ERROR dos pacotes precisa de orientação de correção no RemediationCatalog."""
++
++    def test_toda_regra_error_tem_remediacao(self):
++        regras = _regras_error()
++        self.assertTrue(regras, "nenhuma regra ERROR encontrada: caminho dos pacotes errado?")
++        faltando = _sem_remediacao(regras, _chaves_de_remediacao())
++        self.assertEqual([], faltando, "regras ERROR sem chave em remediation/*.yml (RemediationCatalog casa por contains)")
++
++    def test_casamento_por_contains_como_no_catalogo(self):
++        regras = [("a.yml", "Sentinel-JDBC-Senha-Fixa"), ("a.yml", "sentinel-outra")]
++        self.assertEqual([("a.yml", "sentinel-outra")], _sem_remediacao(regras, {"sentinel-jdbc-senha-fixa"}))
++
++    def test_entradas_novas_tem_summary_before_after_e_refs_owasp_e_cwe(self):
++        import yaml
++        arquivo = os.path.join(PACOTES, "core-security", "remediation", "remediation.yml")
++        with open(arquivo, encoding="utf-8") as f:
++            por_chave = {str(i["key"]).lower(): i for i in yaml.safe_load(f)}
++        esperado = {
++            "sentinel-jdbc-senha-fixa": "CWE-798",
++            "sentinel-spring-oauth-segredo-fixo": "CWE-798",
++            "sentinel-spring-usuario-memoria-senha-fixa": "CWE-798",
++            "sentinel-node-node-serialize-unserialize": "CWE-502",
++        }
++        for chave, cwe in esperado.items():
++            with self.subTest(chave=chave):
++                item = por_chave.get(chave)
++                self.assertIsNotNone(item, f"falta a chave {chave}")
++                for campo in ("summary", "before", "after"):
++                    self.assertTrue(str(item.get(campo) or "").strip(), f"{chave}: '{campo}' vazio")
++                refs = item.get("refs") or []
++                self.assertTrue(any("cheatsheetseries.owasp.org" in r for r in refs), f"{chave}: sem Cheat Sheet OWASP")
++                numero = cwe.split("-")[1]
++                self.assertIn(f"https://cwe.mitre.org/data/definitions/{numero}.html", refs, f"{chave}: sem {cwe}")
++
++
+ if __name__ == "__main__":
+     unittest.main()

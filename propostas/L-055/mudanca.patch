@@ -1,0 +1,245 @@
+diff --git a/audit-dashboard/src/hooks/usePendingClaude.test.ts b/audit-dashboard/src/hooks/usePendingClaude.test.ts
+new file mode 100644
+index 0000000..c266fb6
+--- /dev/null
++++ b/audit-dashboard/src/hooks/usePendingClaude.test.ts
+@@ -0,0 +1,45 @@
++import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
++import { renderHook, waitFor } from '@testing-library/react';
++import { createElement, type ReactNode } from 'react';
++import { afterEach, describe, expect, it, vi } from 'vitest';
++import { usePendingClaude } from './usePendingClaude';
++
++const systems = [
++  { id: 1, name: 'conta', stack: 'JAVA', team: 'T', lastAuditScore: 90, lastAuditDate: null, openCritical: 0, openHigh: 0 },
++  { id: 2, name: 'portal', stack: 'JAVA', team: 'T', lastAuditScore: 90, lastAuditDate: null, openCritical: 0, openHigh: 0 },
++];
++const pending = { id: 1, kind: 'START_AUDIT', summary: 's', status: 'PENDING', createdAt: '', expiresAt: '', decidedAt: null, resultNote: null, auditRunId: null };
++
++function stub(pendingFor: (url: string) => Response) {
++  vi.stubGlobal(
++    'fetch',
++    vi.fn(async (url: string) => {
++      const u = String(url);
++      if (u.includes('/pending-actions/')) return pendingFor(u);
++      return new Response(JSON.stringify(systems), { status: 200 });
++    }),
++  );
++}
++
++const wrapper = ({ children }: { children: ReactNode }) =>
++  createElement(QueryClientProvider, { client: new QueryClient({ defaultOptions: { queries: { retry: false } } }) }, children);
++
++afterEach(() => vi.unstubAllGlobals());
++
++describe('usePendingClaude', () => {
++  it('soma os pendentes e não aponta falha quando todas as consultas respondem', async () => {
++    stub(() => new Response(JSON.stringify([pending]), { status: 200 }));
++    const { result } = renderHook(() => usePendingClaude(), { wrapper });
++    await waitFor(() => expect(result.current.total).toBe(2));
++    expect(result.current.bySystem.map((r) => r.system.name)).toEqual(['conta', 'portal']);
++    expect(result.current.failed).toEqual([]);
++  });
++
++  it('separa os sistemas cuja consulta falhou em vez de contá-los como zero', async () => {
++    stub((u) => (u.endsWith('/pending-actions/2') ? new Response('{}', { status: 500 }) : new Response(JSON.stringify([pending]), { status: 200 })));
++    const { result } = renderHook(() => usePendingClaude(), { wrapper });
++    await waitFor(() => expect(result.current.failed).toHaveLength(1));
++    expect(result.current.failed[0].name).toBe('portal');
++    expect(result.current.total).toBe(1);
++  });
++});
+diff --git a/audit-dashboard/src/hooks/usePendingClaude.ts b/audit-dashboard/src/hooks/usePendingClaude.ts
+index eb0d912..33cb147 100644
+--- a/audit-dashboard/src/hooks/usePendingClaude.ts
++++ b/audit-dashboard/src/hooks/usePendingClaude.ts
+@@ -12,6 +12,7 @@ interface IPendingBySystem {
+ /**
+  * Pedidos do Claude (via MCP) que esperam decisão de uma pessoa, somados de todos os sistemas.
+  * Compartilha a chave com o painel do sistema, então aprovar lá atualiza aqui.
++ * `failed` lista os sistemas cuja consulta falhou sem dado anterior: eles não entram no total como zero.
+  */
+ export function usePendingClaude() {
+   const { data: systems } = useSystems();
+@@ -23,6 +24,7 @@ export function usePendingClaude() {
+       refetchInterval: 60_000,
+     })),
+   });
++  const failed = list.filter((_, i) => results[i]?.isError && !Array.isArray(results[i]?.data));
+   const bySystem: IPendingBySystem[] = list
+     .map((system, i) => {
+       const data = results[i]?.data;
+@@ -31,5 +33,5 @@ export function usePendingClaude() {
+     })
+     .filter((r) => r.count > 0);
+   const total = bySystem.reduce((acc, r) => acc + r.count, 0);
+-  return { total, bySystem };
++  return { total, bySystem, failed };
+ }
+diff --git a/audit-dashboard/src/pages/Overview/OverviewPage.test.tsx b/audit-dashboard/src/pages/Overview/OverviewPage.test.tsx
+index 91f6169..893bdb4 100644
+--- a/audit-dashboard/src/pages/Overview/OverviewPage.test.tsx
++++ b/audit-dashboard/src/pages/Overview/OverviewPage.test.tsx
+@@ -11,6 +11,8 @@ const system = (over: Partial<ISystemSummaryResponse>): ISystemSummaryResponse =
+ });
+ 
+ let pendingFor: (requestUrl: string) => unknown[] = () => [];
++let auditsStatus = 200;
++let pendingStatus = 200;
+ 
+ function renderPage(systems: ISystemSummaryResponse[], onCall?: (url: string, init?: RequestInit) => void) {
+   vi.stubGlobal(
+@@ -22,6 +24,7 @@ function renderPage(systems: ISystemSummaryResponse[], onCall?: (url: string, in
+         return new Response(JSON.stringify({ id: 77, systemId: 5, systemName: 'conta', branch: 'develop', status: 'PENDING', riskScore: null, findingsSummary: {}, startedAt: daysAgo(0), completedAt: null }), { status: 202 });
+       }
+       if (requestUrl.startsWith('/api/v1/audits')) {
++        if (auditsStatus !== 200) return new Response(JSON.stringify({ message: 'falha no servidor' }), { status: auditsStatus });
+         return new Response(
+           JSON.stringify([
+             { id: 9, systemId: 2, systemName: 'portal', branch: 'main', status: 'PENDING', riskScore: null, findingsSummary: {}, startedAt: daysAgo(0), completedAt: null },
+@@ -31,6 +34,7 @@ function renderPage(systems: ISystemSummaryResponse[], onCall?: (url: string, in
+         );
+       }
+       if (requestUrl.includes('/pending-actions/')) {
++        if (pendingStatus !== 200) return new Response(JSON.stringify({ message: 'falha no servidor' }), { status: pendingStatus });
+         return new Response(JSON.stringify(pendingFor(requestUrl)), { status: 200 });
+       }
+       return new Response(JSON.stringify(systems), { status: 200 });
+@@ -48,6 +52,8 @@ function renderPage(systems: ISystemSummaryResponse[], onCall?: (url: string, in
+ afterEach(() => {
+   vi.unstubAllGlobals();
+   pendingFor = () => [];
++  auditsStatus = 200;
++  pendingStatus = 200;
+ });
+ 
+ describe('OverviewPage', () => {
+@@ -111,4 +117,29 @@ describe('OverviewPage', () => {
+     expect(await screen.findByText('+2 desde a auditoria anterior')).toBeInTheDocument();
+     expect(screen.getByText('nota subiu 2 pontos', { exact: false })).toBeInTheDocument();
+   });
++
++  it('com /api/v1/audits devolvendo 500, o KPI de execução fica indisponível em vez de mostrar 0', async () => {
++    auditsStatus = 500;
++    renderPage([system({ id: 2, name: 'portal' })]);
++    const kpi = (await screen.findByText('Em execução agora')).parentElement as HTMLElement;
++    expect(await within(kpi).findByText('indisponível')).toBeInTheDocument();
++    expect(within(kpi).getByText('-')).toBeInTheDocument();
++    expect(within(kpi).queryByText('0')).not.toBeInTheDocument();
++    expect(within(kpi).queryByText('nenhuma auditoria')).not.toBeInTheDocument();
++  });
++
++  it('sem pedidos e sem erro, o aviso do Claude não aparece', async () => {
++    renderPage([system({ id: 5, name: 'conta' })]);
++    expect(await screen.findByText('Precisam de atenção')).toBeInTheDocument();
++    expect(screen.queryByText(/pedidos? do Claude/)).not.toBeInTheDocument();
++    expect(screen.queryByText(/Não foi possível verificar os pedidos do Claude/)).not.toBeInTheDocument();
++  });
++
++  it('com a consulta de pedidos do Claude falhando, o aviso indica erro em vez de sumir', async () => {
++    pendingStatus = 500;
++    renderPage([system({ id: 5, name: 'conta' })]);
++    const alert = await screen.findByText('Não foi possível verificar os pedidos do Claude de 1 sistema');
++    expect(alert.closest('[role="alert"]')).not.toBeNull();
++    expect(screen.getByText(/conta/, { selector: '[role="alert"] *' })).toBeInTheDocument();
++  });
+ });
+diff --git a/audit-dashboard/src/pages/Overview/OverviewPage.tsx b/audit-dashboard/src/pages/Overview/OverviewPage.tsx
+index 755b916..37fd9d4 100644
+--- a/audit-dashboard/src/pages/Overview/OverviewPage.tsx
++++ b/audit-dashboard/src/pages/Overview/OverviewPage.tsx
+@@ -52,23 +52,30 @@ function criticalKpi(list: ISystemSummaryResponse[]): IKpi {
+ 
+ interface IKpiInput {
+   list: ISystemSummaryResponse[];
+-  recent: IAuditRunResponse[];
++  /** null quando a consulta das auditorias falhou e não há dado anterior. */
++  recent: IAuditRunResponse[] | null;
+   now: number;
+ }
+ 
++function runningKpi(recent: IAuditRunResponse[] | null): IKpi {
++  const label = 'Em execução agora';
++  if (recent === null) return { label, value: '-', color: 'var(--s-text-3)', note: 'indisponível' };
++  const runningRuns = recent.filter(isActiveRun);
++  return {
++    label,
++    value: runningRuns.length,
++    color: 'var(--s-link)',
++    note: runningRuns.length > 0 ? names([...new Set(runningRuns.map((r) => r.systemName))]) : 'nenhuma auditoria',
++  };
++}
++
+ function buildKpis({ list, recent, now }: IKpiInput): IKpi[] {
+   const avg = averageScore(list);
+-  const runningRuns = recent.filter(isActiveRun);
+   const staleSystems = list.filter((s) => isStale(s, now));
+   return [
+     { label: 'Nota média', value: avg ?? '-', color: scoreColor(avg), note: averageNote(averageDelta(list), list.length) },
+     criticalKpi(list),
+-    {
+-      label: 'Em execução agora',
+-      value: runningRuns.length,
+-      color: 'var(--s-link)',
+-      note: runningRuns.length > 0 ? names([...new Set(runningRuns.map((r) => r.systemName))]) : 'nenhuma auditoria',
+-    },
++    runningKpi(recent),
+     {
+       label: `Sem auditar há mais de ${STALE_DAYS} dias`,
+       value: staleSystems.length,
+@@ -132,8 +139,18 @@ function StartedNotice({ run }: { run: IAuditRunResponse }) {
+   );
+ }
+ 
+-function PendingClaudeNotice({ pending }: { pending: ReturnType<typeof usePendingClaude> }) {
+-  if (pending.total === 0) return null;
++function PendingClaudeError({ failed }: { failed: ISystemSummaryResponse[] }) {
++  return (
++    <div role="alert" style={{ ...noticeBox, borderLeft: '4px solid var(--s-danger-text)', display: 'flex', flexDirection: 'column', gap: 6 }}>
++      <strong style={{ fontWeight: 600 }}>
++        Não foi possível verificar os pedidos do Claude de {failed.length} {plural(failed.length, systemsWord)}
++      </strong>
++      <span style={{ fontSize: 13, color: 'var(--s-text-3)' }}>{names(failed.map((s) => s.name))}. Pode haver pedidos esperando sua decisão.</span>
++    </div>
++  );
++}
++
++function PendingClaudeList({ pending }: { pending: ReturnType<typeof usePendingClaude> }) {
+   return (
+     <div role="status" style={{ ...noticeBox, display: 'flex', flexDirection: 'column', gap: 6 }}>
+       <strong style={{ fontWeight: 600 }}>
+@@ -150,6 +167,16 @@ function PendingClaudeNotice({ pending }: { pending: ReturnType<typeof usePendin
+   );
+ }
+ 
++/** Pedidos do Claude: a lista quando há pendentes e um alerta quando a consulta falhou, para não sumir em silêncio. */
++function PendingClaudeNotice({ pending }: { pending: ReturnType<typeof usePendingClaude> }) {
++  return (
++    <>
++      {pending.failed.length > 0 && <PendingClaudeError failed={pending.failed} />}
++      {pending.total > 0 && <PendingClaudeList pending={pending} />}
++    </>
++  );
++}
++
+ function KpiGrid({ kpis }: { kpis: IKpi[] }) {
+   return (
+     <section aria-label="Indicadores" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(220px, 100%), 1fr))', gap: 1, background: 'var(--s-border)', border: '1px solid var(--s-border)' }}>
+@@ -217,7 +244,7 @@ function OverviewError({ error }: { error: unknown }) {
+ /** Visão geral: quatro números, quem precisa de atenção e as últimas auditorias; daqui se inicia uma auditoria. */
+ export function OverviewPage() {
+   const { data: systems, isLoading, error } = useSystems();
+-  const { data: recent } = useRecentAudits(20);
++  const { data: recent, error: recentError } = useRecentAudits(20);
+   const [pickedId, setPickedId] = useState('');
+   const [started, setStarted] = useStartedNotice();
+   const pendingClaude = usePendingClaude();
+@@ -235,7 +262,7 @@ export function OverviewPage() {
+       <OverviewHeader list={list} picked={picked} onPick={setPickedId} onStart={() => picked && setStartTarget(picked)} />
+       {started && <StartedNotice run={started} />}
+       <PendingClaudeNotice pending={pendingClaude} />
+-      <KpiGrid kpis={buildKpis({ list, recent: recent ?? [], now })} />
++      <KpiGrid kpis={buildKpis({ list, recent: recent ?? (recentError ? null : []), now })} />
+       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(380px, 100%), 1fr))', gap: 24, alignItems: 'start' }}>
+         <AttentionList rows={attentionRows(list, now)} />
+         <RecentAudits />

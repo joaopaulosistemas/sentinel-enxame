@@ -1,0 +1,59 @@
+diff --git a/audit-api/src/main/java/com/sentinel/audit/service/RunText.java b/audit-api/src/main/java/com/sentinel/audit/service/RunText.java
+index 21f06b1..fa13390 100644
+--- a/audit-api/src/main/java/com/sentinel/audit/service/RunText.java
++++ b/audit-api/src/main/java/com/sentinel/audit/service/RunText.java
+@@ -22,6 +22,8 @@ final class RunText {
+     private static final int MAX_TOOL_SOURCE  = 100;
+     private static final int MAX_CVE_ID       = 50;
+     private static final int MAX_ERROR_MESSAGE = 1000;
++    private static final int MAX_CONFIDENCE_REASON = 300;
++    private static final int MAX_AI_RECOMMENDATION = 2000;
+ 
+     private RunText() {
+     }
+@@ -58,6 +60,8 @@ final class RunText {
+         f.setRuleId(truncate(f.getRuleId(), MAX_RULE_ID));
+         f.setToolSource(truncate(f.getToolSource(), MAX_TOOL_SOURCE));
+         f.setCveId(truncate(f.getCveId(), MAX_CVE_ID));
++        f.setConfidenceReason(truncate(f.getConfidenceReason(), MAX_CONFIDENCE_REASON));
++        f.setAiRecommendation(truncate(f.getAiRecommendation(), MAX_AI_RECOMMENDATION));
+     }
+ 
+     static String truncate(String value, int max) {
+diff --git a/audit-api/src/test/java/com/sentinel/audit/service/RunTextTest.java b/audit-api/src/test/java/com/sentinel/audit/service/RunTextTest.java
+index 348ab03..43de17f 100644
+--- a/audit-api/src/test/java/com/sentinel/audit/service/RunTextTest.java
++++ b/audit-api/src/test/java/com/sentinel/audit/service/RunTextTest.java
+@@ -97,6 +97,32 @@ class RunTextTest {
+         assertEquals(50, f.getCveId().length());
+     }
+ 
++    @Test
++    void motivoDaConfiancaERecomendacaoDaIaCabemNaColuna() {
++        // confidence_reason varchar(300) e ai_recommendation varchar(2000): V1__baseline.sql e Finding.
++        Finding f = new Finding();
++        f.setConfidenceReason("m".repeat(400));
++        f.setAiRecommendation("a".repeat(2500));
++
++        RunText.fitColumns(f);
++
++        assertEquals(300, f.getConfidenceReason().length());
++        assertTrue(f.getConfidenceReason().endsWith("..."));
++        assertEquals(2000, f.getAiRecommendation().length());
++        assertTrue(f.getAiRecommendation().endsWith("..."));
++    }
++
++    @Test
++    void motivoDaConfiancaCurtoOuNuloFicaComoEsta() {
++        Finding f = new Finding();
++        f.setConfidenceReason("arquivo de teste");
++
++        RunText.fitColumns(f);
++
++        assertEquals("arquivo de teste", f.getConfidenceReason());
++        assertNull(f.getAiRecommendation());
++    }
++
+     @Test
+     void achadoCurtoENuloFicamComoEstao() {
+         Finding f = new Finding();

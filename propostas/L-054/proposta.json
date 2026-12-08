@@ -1,0 +1,52 @@
+{
+  "lacuna": "L-054",
+  "titulo": "arq-angular-nx ui-sem-acesso-a-dados conta a mesma violação várias vezes e casa em comentário: o forbid (architecture.yml:29, @angular/common/http|\\bHttpClient\\b|@ngrx/) não é preso ao import, e ArchConventions.java:60-67 gera um finding por casamento (até 20 por arquivo); medido: comentário + import + parâmetro de construtor dão 4 findings para 1 violação; o teste atual esconde isso porque ruleIds usa distinct() (ArchitecturePolicyAnalyzerTest.java:575). Pronto quando um caso novo em arq-angular-nx/tests/ com esperado de 1 achado (a linha do import) e ok: no comentário, rodado pelo ArchitecturePackCasesTest sem editá-lo, falhar antes e passar depois. Risco médio: muda contagem e score. Fonte: caçador arquitetura-dashboard 08/12",
+  "area": "arquitetura-dashboard",
+  "agente": "trabalhador-arquitetura-dashboard-1",
+  "onda": 6,
+  "base": "7f51d3e42c8fc1a9725095b45f2822f06c6dead9",
+  "versao": "045a670760fd",
+  "arquivos": [
+    "audit-rules/packs/arq-angular-nx/architecture.yml",
+    "audit-rules/packs/arq-angular-nx/tests/ui-com-http-contado-uma-vez/.gitignore",
+    "audit-rules/packs/arq-angular-nx/tests/ui-com-http-contado-uma-vez/README.md",
+    "audit-rules/packs/arq-angular-nx/tests/ui-com-http-contado-uma-vez/esperado.txt",
+    "audit-rules/packs/arq-angular-nx/tests/ui-com-http-contado-uma-vez/libs/loja/ui-lista/src/lista.ts",
+    "audit-rules/packs/arq-angular-nx/tests/ui-sem-acesso-a-dados-so-em-comentario/.gitignore",
+    "audit-rules/packs/arq-angular-nx/tests/ui-sem-acesso-a-dados-so-em-comentario/README.md",
+    "audit-rules/packs/arq-angular-nx/tests/ui-sem-acesso-a-dados-so-em-comentario/esperado.txt",
+    "audit-rules/packs/arq-angular-nx/tests/ui-sem-acesso-a-dados-so-em-comentario/libs/loja/ui-lista/src/lista.ts"
+  ],
+  "testes": [
+    {
+      "comando": "java /home/claude/sentinel-enxame/propostas/L-054/ConferirL054.java /home/claude/sentinel-enxame/trabalho/L-054/audit-rules/packs/arq-angular-nx/architecture.yml /home/claude/sentinel-enxame/trabalho/L-054/audit-rules/packs/arq-angular-nx/tests",
+      "passou": true,
+      "codigo_saida": 0,
+      "saida_final": "forbid = ^[ \\t]*import\\b[^;'\"]*?(\\bHttpClient\\b|['\"](@angular/common/http|@ngrx/))\nui-com-http-contado-uma-vez: 1 achado(s) [linha 4] OK\nui-sem-acesso-a-dados-so-em-comentario: 0 achado(s) [] OK\nPicked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Djavax.net.ssl.trustStoreType=JKS -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=34347 -Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local -Djdk.http.auth.tunneling.disabledSchemes= -Djdk.http.auth.proxying.disabledSchemes=\nPicked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock"
+    }
+  ],
+  "metricas_antes": {
+    "recall_validacao": null,
+    "falso_positivo": null,
+    "regras_sem_teste": null,
+    "duplicacao_pct": null
+  },
+  "metricas_depois": {
+    "recall_validacao": null,
+    "falso_positivo": null,
+    "regras_sem_teste": null,
+    "duplicacao_pct": null
+  },
+  "nao_verificado": [
+    "Maven NAO rodou: Maven Central bloqueado pela politica do proxy desta sessao (403 'no rule allows this host'; offline sem cache). ArchitecturePackCasesTest e ArchitecturePolicyAnalyzerTest nao foram executados; a evidencia e o conferidor propostas/L-054/ConferirL054.java, que reproduz ArchConventions.forbidCheck (java.util.regex, MULTILINE) e as conferencias do ArchitecturePackCasesTest (esperado.txt exato, ruleid/ok) so para ui-sem-acesso-a-dados. Rodar na CI: cd /home/claude/sentinel-enxame/trabalho/L-054/audit-api && mvn -q test -Dtest=ArchitecturePackCasesTest,ArchitecturePolicyAnalyzerTest",
+    "Criar tests/ no arq-angular-nx faz o pacote entrar em pacotesComCasos: todoAchadoDosCasosRecebeARemediacaoDoProprioPacote passa a cobri-lo (a remediacao sentinel-arch-conv-ui-sem-acesso-a-dados existe so no proprio pacote, conferido por grep, nao executado).",
+    "Risco medio: muda contagem e score. Antes 4 achados para 1 violacao (comentario + import casando 2x + parametro do construtor); depois 1 (linha do import). Deixa de acusar: HttpClient so em comentario/parametro, re-export 'export { HttpClient } from' e import dentro de comentario de bloco que comece a linha com import continua acusado. Caso positivo existente (pacoteNx..., HttpClient importado na linha 1) segue acusado na simulacao.",
+    "Sem metricas-enxame.json: recall/FP do benchmark OWASP nao mudam (pacote de arquitetura, nao e regra Semgrep) e o script exige Semgrep/jscpd; nao medido. docs/licoes-aprendidas.md nao existe."
+  ],
+  "excecoes": {},
+  "prova_vermelha": true,
+  "prova_vermelha_comandos": [
+    "bash -c 'f=$(mktemp) && git -C /home/claude/sentinel-enxame/trabalho/L-054 show HEAD:audit-rules/packs/arq-angular-nx/architecture.yml > $f && java /home/claude/sentinel-enxame/propostas/L-054/ConferirL054.java $f /home/claude/sentinel-enxame/trabalho/L-054/audit-rules/packs/arq-angular-nx/tests'"
+  ],
+  "criada_em": "2026-12-08T06:09:33.199512+00:00"
+}

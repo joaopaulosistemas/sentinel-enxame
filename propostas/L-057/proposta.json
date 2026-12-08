@@ -1,0 +1,44 @@
+{
+  "lacuna": "L-057",
+  "titulo": "RunText.fitColumns (service/RunText.java:52-61) corta 8 campos mas não confidenceReason (coluna confidence_reason varchar 300, V1__baseline.sql:158) nem aiRecommendation (2000, Finding.java:77), embora o javadoc (:49) prometa que nenhum campo estoura; FindingConfidence.java:103 monta o motivo com parte fixa de 149 a 172 caracteres mais nomes de classe/arquivo, então um nome com mais de ~128 caracteres derruba a transação inteira (AuditRunStore.java:202-207). Pronto quando RunTextTest com confidenceReason de 400 caracteres e aiRecommendation de 2500 exigir <=300 e <=2000 terminando em reticências após fitColumns (hoje ficam 400 e 2500). Fonte: caçador backend-qualidade 08/12",
+  "area": "backend-qualidade",
+  "agente": "trabalhador-backend-qualidade-1",
+  "onda": 6,
+  "base": "7f51d3e42c8fc1a9725095b45f2822f06c6dead9",
+  "versao": "3c6a16e6d032",
+  "arquivos": [
+    "audit-api/src/main/java/com/sentinel/audit/service/RunText.java",
+    "audit-api/src/test/java/com/sentinel/audit/service/RunTextTest.java"
+  ],
+  "testes": [
+    {
+      "comando": "bash /tmp/claude-0/-home-claude/560ccc59-9421-583f-9ed3-3409b2657915/scratchpad/harness/rodar.sh",
+      "passou": true,
+      "codigo_saida": 0,
+      "saida_final": "confidenceReason=300 aiRecommendation=2000\nOK\nPicked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Djavax.net.ssl.trustStoreType=JKS -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=34347 -Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local -Djdk.http.auth.tunneling.disabledSchemes= -Djdk.http.auth.proxying.disabledSchemes=\nPicked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock\nPicked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Djavax.net.ssl.trustStoreType=JKS -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=34347 -Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local -Djdk.http.auth.tunneling.disabledSchemes= -Djdk.http.auth.proxying.disabledSchemes=\nPicked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock"
+    }
+  ],
+  "metricas_antes": {
+    "recall_validacao": null,
+    "falso_positivo": null,
+    "regras_sem_teste": null,
+    "duplicacao_pct": null
+  },
+  "metricas_depois": {
+    "recall_validacao": null,
+    "falso_positivo": null,
+    "regras_sem_teste": null,
+    "duplicacao_pct": null
+  },
+  "nao_verificado": [
+    "mvn -q test -Dtest=RunTextTest NAO rodou: o proxy recusa repo1.maven.org (403, política, não 429) e não há ~/.m2 local. Verificação substituta: javac/java compilando o RunText.java e o Finding.java reais da cópia com stubs das anotações jakarta.persistence e um main (HarnessL057) que replica as asserções dos dois testes JUnit novos; vermelho antes (400/2500), verde depois (300/2000, reticências). O RunTextTest em si (JUnit 5) não foi compilado nem executado.",
+    "Métricas (metricas-enxame.py, benchmark-owasp.py) não rodadas: mudança de backend sem efeito em regras; recall/FP não se aplicam.",
+    "docs/licoes-aprendidas.md não existe no sentinel-enxame; nenhuma lição aplicada."
+  ],
+  "excecoes": {},
+  "prova_vermelha": true,
+  "prova_vermelha_comandos": [
+    "bash -c 'cd /home/claude/sentinel-enxame/trabalho/L-057 && git diff HEAD -- audit-api/src/main/java/com/sentinel/audit/service/RunText.java > /tmp/claude-0/-home-claude/560ccc59-9421-583f-9ed3-3409b2657915/scratchpad/l057-fix.patch && test -s /tmp/claude-0/-home-claude/560ccc59-9421-583f-9ed3-3409b2657915/scratchpad/l057-fix.patch && git checkout HEAD -- audit-api/src/main/java/com/sentinel/audit/service/RunText.java && bash /tmp/claude-0/-home-claude/560ccc59-9421-583f-9ed3-3409b2657915/scratchpad/harness/rodar.sh; r=$?; git apply /tmp/claude-0/-home-claude/560ccc59-9421-583f-9ed3-3409b2657915/scratchpad/l057-fix.patch && git add audit-api/src/main/java/com/sentinel/audit/service/RunText.java; exit $r'"
+  ],
+  "criada_em": "2026-12-08T06:09:24.400581+00:00"
+}

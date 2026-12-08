@@ -1,0 +1,43 @@
+{
+  "lacuna": "L-058",
+  "titulo": "Falso positivo em sentinel-cert-wait-fora-de-loop: a regra (java-cert-sonar/rules/sentinel-cert-sonar-java.yml:105-113) só aceita while e do-while como laço; medido com Semgrep 1.188, 'for (;;) { synchronized(lock){ lock.wait(); } }' é acusado, embora a CERT THI03-J citada pela própria regra só exija que wait() fique dentro de um laço, de qualquer tipo. Pronto quando ok: para wait() dentro de for(;;) e de for(...) em tests/sentinel-cert-sonar-java.java (mantendo o ruleid: do if, linha 65) fizer scripts/testar-pacote.py audit-rules/packs/java-cert-sonar falhar antes e passar depois. Fonte: caçador regras-precisao 08/12, medição com Semgrep",
+  "area": "regras-precisao",
+  "agente": "trabalhador-regras-precisao-1",
+  "onda": 6,
+  "base": "7f51d3e42c8fc1a9725095b45f2822f06c6dead9",
+  "versao": "bd1ae4a6fd70",
+  "arquivos": [
+    "audit-rules/packs/java-cert-sonar/remediation/remediation.yml",
+    "audit-rules/packs/java-cert-sonar/rules/sentinel-cert-sonar-java.yml",
+    "audit-rules/packs/java-cert-sonar/tests/sentinel-cert-sonar-java.java"
+  ],
+  "testes": [
+    {
+      "comando": "cd /home/claude/sentinel-enxame/trabalho/L-058 && python3 /home/claude/sentinel-enxame/trabalho/L-058/scripts/testar-pacote.py /home/claude/sentinel-enxame/trabalho/L-058/audit-rules/packs/java-cert-sonar",
+      "passou": true,
+      "codigo_saida": 0,
+      "saida_final": "/home/claude/sentinel-enxame/trabalho/L-058/audit-rules/packs/java-cert-sonar: 0 problema(s)\naviso: Opengrep não encontrado; rodando `semgrep --test` SEM --taint-intrafile (a CI usa o Opengrep: instale com scripts/instalar-opengrep.sh)"
+    }
+  ],
+  "metricas_antes": {
+    "recall_validacao": null,
+    "falso_positivo": null,
+    "regras_sem_teste": null,
+    "duplicacao_pct": null
+  },
+  "metricas_depois": {
+    "recall_validacao": null,
+    "falso_positivo": null,
+    "regras_sem_teste": null,
+    "duplicacao_pct": null
+  },
+  "nao_verificado": [
+    "Rodado com Semgrep 1.188.0 OSS sem --taint-intrafile: Opengrep não instalado (não executei scripts/instalar-opengrep.sh do clone), então o motor da CI não foi exercitado. Sem números de recall/FP: benchmark-owasp --conjunto validacao não rodado (regra de qualidade CERT, fora do benchmark OWASP). Remediação (remediation.yml:37) ajustada só no texto: dizia 'só while'. Efeito colateral aceito: for (...) que não reteste a condição (ex.: for-each sobre itens) também deixa de ser acusado, como while(true); o Semgrep não verifica se o laço retesta a condição. docs/licoes-aprendidas.md não existe."
+  ],
+  "excecoes": {},
+  "prova_vermelha": true,
+  "prova_vermelha_comandos": [
+    "bash -c 'd=$(mktemp -d) && cp -r /home/claude/sentinel-enxame/trabalho/L-058/audit-rules/packs/java-cert-sonar $d/ && git -C /home/claude/sentinel-enxame/trabalho/L-058 show HEAD:audit-rules/packs/java-cert-sonar/rules/sentinel-cert-sonar-java.yml > $d/java-cert-sonar/rules/sentinel-cert-sonar-java.yml && cd /home/claude/sentinel-enxame/trabalho/L-058 && python3 /home/claude/sentinel-enxame/trabalho/L-058/scripts/testar-pacote.py $d/java-cert-sonar'"
+  ],
+  "criada_em": "2026-12-08T06:25:13.367062+00:00"
+}

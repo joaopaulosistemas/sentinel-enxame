@@ -1,0 +1,128 @@
+diff --git a/audit-api/src/main/java/com/sentinel/audit/analyzer/evidence/CoverageChecks.java b/audit-api/src/main/java/com/sentinel/audit/analyzer/evidence/CoverageChecks.java
+index 7581ea3..ff48045 100644
+--- a/audit-api/src/main/java/com/sentinel/audit/analyzer/evidence/CoverageChecks.java
++++ b/audit-api/src/main/java/com/sentinel/audit/analyzer/evidence/CoverageChecks.java
+@@ -44,7 +44,17 @@ final class CoverageChecks {
+ 
+     // ------------------------------------------------------------------ leitura
+ 
++    /** Versão tolerante: XML inválido (ou com DOCTYPE) vira lista vazia. Quem precisa saber da falha usa {@link #parseJacocoXml}. */
+     static List<Unit> jacocoXml(String xml) {
++        try {
++            return parseJacocoXml(xml);
++        } catch (IllegalArgumentException e) {
++            return List.of();
++        }
++    }
++
++    /** Lê o relatório JaCoCo; XML inválido lança {@link IllegalArgumentException} para o arquivo não constar como lido. */
++    static List<Unit> parseJacocoXml(String xml) {
+         List<Unit> units = new ArrayList<>();
+         try {
+             DocumentBuilderFactory f = DocumentBuilderFactory.newInstance();
+@@ -72,7 +82,7 @@ final class CoverageChecks {
+                 units.add(new Unit(name.replace('/', '.'), "src/main/java/" + name + ".java", missed, covered));
+             }
+         } catch (Exception e) {
+-            return List.of();
++            throw new IllegalArgumentException("relatório JaCoCo XML inválido: " + e.getMessage(), e);
+         }
+         return units;
+     }
+diff --git a/audit-api/src/main/java/com/sentinel/audit/analyzer/evidence/EvidenceAnalyzer.java b/audit-api/src/main/java/com/sentinel/audit/analyzer/evidence/EvidenceAnalyzer.java
+index eeeffdd..52aae94 100644
+--- a/audit-api/src/main/java/com/sentinel/audit/analyzer/evidence/EvidenceAnalyzer.java
++++ b/audit-api/src/main/java/com/sentinel/audit/analyzer/evidence/EvidenceAnalyzer.java
+@@ -133,8 +133,9 @@ public class EvidenceAnalyzer implements CodeAnalyzer {
+         return switch (EvidenceKind.of(name)) {
+             case SQL -> SchemaChecks.run(text, rel, auditRun);
+             case CSV -> csv(text, rel, auditRun);
+-            case PLAN -> PlanChecks.run(text, rel, auditRun);
+-            case JACOCO -> CoverageChecks.run(CoverageChecks.jacocoXml(text), rel, minLineCoverage, auditRun);
++            // parse/parseJacocoXml lançam com conteúdo inválido: o catch de analyze() registra o arquivo como ignorado
++            case PLAN -> PlanChecks.run(PlanChecks.parse(text), rel, auditRun);
++            case JACOCO -> CoverageChecks.run(CoverageChecks.parseJacocoXml(text), rel, minLineCoverage, auditRun);
+             case LCOV -> CoverageChecks.run(CoverageChecks.lcov(text), rel, minLineCoverage, auditRun);
+             case HEAP -> HeapChecks.run(HeapChecks.parse(text), packages.get(), rel, auditRun);
+             case OTHER -> List.of();
+diff --git a/audit-api/src/main/java/com/sentinel/audit/analyzer/evidence/PlanChecks.java b/audit-api/src/main/java/com/sentinel/audit/analyzer/evidence/PlanChecks.java
+index e0cef77..fbbd35b 100644
+--- a/audit-api/src/main/java/com/sentinel/audit/analyzer/evidence/PlanChecks.java
++++ b/audit-api/src/main/java/com/sentinel/audit/analyzer/evidence/PlanChecks.java
+@@ -29,14 +29,28 @@ final class PlanChecks {
+     private PlanChecks() {
+     }
+ 
++    /** Versão tolerante: JSON inválido não gera achado. Quem precisa saber da falha usa {@link #parse} e a outra {@code run}. */
+     static List<Finding> run(String json, String file, AuditRun run) {
+-        List<Finding> out = new ArrayList<>();
+         JsonNode root;
+         try {
+-            root = MAPPER.readTree(json);
++            root = parse(json);
++        } catch (IllegalArgumentException e) {
++            return new ArrayList<>();
++        }
++        return run(root, file, run);
++    }
++
++    /** Lê o plano; JSON inválido lança {@link IllegalArgumentException} para o arquivo não constar como lido. */
++    static JsonNode parse(String json) {
++        try {
++            return MAPPER.readTree(json);
+         } catch (Exception e) {
+-            return out;
++            throw new IllegalArgumentException("plano JSON inválido: " + e.getMessage(), e);
+         }
++    }
++
++    static List<Finding> run(JsonNode root, String file, AuditRun run) {
++        List<Finding> out = new ArrayList<>();
+         JsonNode first = root.isArray() && !root.isEmpty() ? root.get(0) : root;
+         JsonNode plan = first.path("Plan");
+         if (plan.isMissingNode()) {
+diff --git a/audit-api/src/test/java/com/sentinel/audit/analyzer/evidence/EvidenceTest.java b/audit-api/src/test/java/com/sentinel/audit/analyzer/evidence/EvidenceTest.java
+index 284b33f..7dbce49 100644
+--- a/audit-api/src/test/java/com/sentinel/audit/analyzer/evidence/EvidenceTest.java
++++ b/audit-api/src/test/java/com/sentinel/audit/analyzer/evidence/EvidenceTest.java
+@@ -313,6 +313,40 @@ class EvidenceTest {
+         assertEquals("leu 1: schema.sql", new EvidenceAnalyzer().analyze(dir, RUN).infoNote());
+     }
+ 
++    @Test
++    void planoJsonCorrompidoApareceComoIgnoradoENaoComoLido() throws Exception {
++        Path ev = Files.createDirectories(dir.resolve(".sentinel/evidence"));
++        Files.writeString(ev.resolve("plano.json"), "{quebrado");
++
++        AnalyzerResult r = new EvidenceAnalyzer().analyze(dir, RUN);
++
++        assertEquals("ignorou 1: plano.json (não foi possível ler)", r.infoNote());
++        assertTrue(r.findings().isEmpty());
++    }
++
++    @Test
++    void jacocoXmlCorrompidoApareceComoIgnoradoENaoComoLido() throws Exception {
++        Path ev = Files.createDirectories(dir.resolve(".sentinel/evidence"));
++        Files.writeString(ev.resolve("jacoco.xml"), "<report><class name=\"a/B\"");
++
++        AnalyzerResult r = new EvidenceAnalyzer().analyze(dir, RUN);
++
++        assertEquals("ignorou 1: jacoco.xml (não foi possível ler)", r.infoNote());
++        assertTrue(r.findings().isEmpty());
++    }
++
++    @Test
++    void planoEJacocoValidosSemAchadoContinuamComoLidos() throws Exception {
++        Path ev = Files.createDirectories(dir.resolve(".sentinel/evidence"));
++        Files.writeString(ev.resolve("plano.json"), "{\"a\": 1}");
++        Files.writeString(ev.resolve("jacoco.xml"), "<report name=\"x\"></report>");
++
++        AnalyzerResult r = new EvidenceAnalyzer().analyze(dir, RUN);
++
++        assertEquals("leu 2: jacoco.xml, plano.json", r.infoNote());
++        assertTrue(r.findings().isEmpty());
++    }
++
+     @Test
+     void semPastaDeEvidenciasNaoHaNada() throws Exception {
+         Path vazio = Files.createDirectories(dir.resolve("vazio"));

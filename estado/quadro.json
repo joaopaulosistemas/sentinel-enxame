@@ -2341,10 +2341,10 @@
       "area": "regras-precisao",
       "eixo": "6",
       "prioridade": 2,
-      "status": "backlog",
-      "onda": null,
-      "agente": null,
-      "versao": null,
+      "status": "aguardando-aprovacao",
+      "onda": 6,
+      "agente": "trabalhador-regras-precisao-1",
+      "versao": "b89609fbe52e",
       "versao_vetada": null,
       "historico": [
         {
@@ -2364,6 +2364,30 @@
           "de": "planejada",
           "para": "backlog",
           "motivo": "planejada sem reivindicação no prazo"
+        },
+        {
+          "em": "2026-12-08T06:14:24.487344+00:00",
+          "de": "backlog",
+          "para": "planejada",
+          "motivo": "onda 6"
+        },
+        {
+          "em": "2026-12-08T06:16:03.303533+00:00",
+          "de": "planejada",
+          "para": "em-andamento",
+          "motivo": "reivindicação R-L043-1"
+        },
+        {
+          "em": "2026-12-08T06:22:29.851507+00:00",
+          "de": "em-andamento",
+          "para": "na-peneira",
+          "motivo": "proposta b89609fbe52e passou nos portões"
+        },
+        {
+          "em": "2026-12-08T06:22:29.851507+00:00",
+          "de": "na-peneira",
+          "para": "aguardando-aprovacao",
+          "motivo": "melhor da peneira (nota 44)"
         }
       ],
       "depende_de": [],
@@ -2371,7 +2395,7 @@
         "audit-rules/packs/core-security/remediation/remediation.yml,audit-api/src/test/java/com/sentinel/audit/pack/"
       ],
       "disputa": null,
-      "merito": null,
+      "merito": 44.0,
       "devolucoes": 0
     },
     {
@@ -2716,7 +2740,7 @@
       "area": "integracao-operacao",
       "eixo": "5 Integração",
       "prioridade": 2,
-      "status": "na-peneira",
+      "status": "aguardando-aprovacao",
       "onda": 5,
       "agente": "trabalhador-integracao-operacao-1",
       "versao": "c884f5d69add",
@@ -2745,6 +2769,12 @@
           "de": "em-andamento",
           "para": "na-peneira",
           "motivo": "proposta c884f5d69add passou nos portões"
+        },
+        {
+          "em": "2026-12-08T06:06:45.997754+00:00",
+          "de": "na-peneira",
+          "para": "aguardando-aprovacao",
+          "motivo": "melhor da peneira (nota 52)"
         }
       ],
       "depende_de": [],
@@ -2790,10 +2820,10 @@
       "area": "regras-precisao",
       "eixo": "2",
       "prioridade": 1,
-      "status": "backlog",
-      "onda": null,
-      "agente": null,
-      "versao": null,
+      "status": "aguardando-aprovacao",
+      "onda": 6,
+      "agente": "trabalhador-regras-precisao-1",
+      "versao": "90c3437cd115",
       "versao_vetada": null,
       "historico": [
         {
@@ -2801,6 +2831,30 @@
           "de": null,
           "para": "backlog",
           "motivo": "criada"
+        },
+        {
+          "em": "2026-12-08T06:06:45.997754+00:00",
+          "de": "backlog",
+          "para": "planejada",
+          "motivo": "onda 6"
+        },
+        {
+          "em": "2026-12-08T06:07:30.967013+00:00",
+          "de": "planejada",
+          "para": "em-andamento",
+          "motivo": "reivindicação R-L052-1"
+        },
+        {
+          "em": "2026-12-08T06:14:24.487344+00:00",
+          "de": "em-andamento",
+          "para": "na-peneira",
+          "motivo": "proposta 90c3437cd115 passou nos portões"
+        },
+        {
+          "em": "2026-12-08T06:14:24.487344+00:00",
+          "de": "na-peneira",
+          "para": "aguardando-aprovacao",
+          "motivo": "melhor da peneira (nota 59)"
         }
       ],
       "depende_de": [],
@@ -2809,7 +2863,7 @@
         "audit-rules/packs/core-spring/tests/sentinel-spring-codigo.java"
       ],
       "disputa": null,
-      "merito": null,
+      "merito": 59.0,
       "devolucoes": 0
     },
     {
@@ -2846,10 +2900,10 @@
       "area": "arquitetura-dashboard",
       "eixo": "2",
       "prioridade": 1,
-      "status": "backlog",
-      "onda": null,
-      "agente": null,
-      "versao": null,
+      "status": "aguardando-aprovacao",
+      "onda": 6,
+      "agente": "trabalhador-arquitetura-dashboard-1",
+      "versao": "045a670760fd",
       "versao_vetada": null,
       "historico": [
         {
@@ -2857,6 +2911,30 @@
           "de": null,
           "para": "backlog",
           "motivo": "criada"
+        },
+        {
+          "em": "2026-12-08T06:06:45.997754+00:00",
+          "de": "backlog",
+          "para": "planejada",
+          "motivo": "onda 6"
+        },
+        {
+          "em": "2026-12-08T06:07:31.064571+00:00",
+          "de": "planejada",
+          "para": "em-andamento",
+          "motivo": "reivindicação R-L054-1"
+        },
+        {
+          "em": "2026-12-08T06:14:24.487344+00:00",
+          "de": "em-andamento",
+          "para": "na-peneira",
+          "motivo": "proposta 045a670760fd passou nos portões"
+        },
+        {
+          "em": "2026-12-08T06:14:24.487344+00:00",
+          "de": "na-peneira",
+          "para": "aguardando-aprovacao",
+          "motivo": "melhor da peneira (nota 50)"
         }
       ],
       "depende_de": [],
@@ -2865,7 +2943,7 @@
         "audit-rules/packs/arq-angular-nx/tests"
       ],
       "disputa": null,
-      "merito": null,
+      "merito": 50.0,
       "devolucoes": 0
     },
     {
@@ -2874,10 +2952,10 @@
       "area": "arquitetura-dashboard",
       "eixo": "7",
       "prioridade": 2,
-      "status": "backlog",
-      "onda": null,
-      "agente": null,
-      "versao": null,
+      "status": "aguardando-aprovacao",
+      "onda": 6,
+      "agente": "trabalhador-arquitetura-dashboard-1",
+      "versao": "7d527eea15e4",
       "versao_vetada": null,
       "historico": [
         {
@@ -2885,6 +2963,30 @@
           "de": null,
           "para": "backlog",
           "motivo": "criada"
+        },
+        {
+          "em": "2026-12-08T06:14:24.487344+00:00",
+          "de": "backlog",
+          "para": "planejada",
+          "motivo": "onda 6"
+        },
+        {
+          "em": "2026-12-08T06:15:28.287093+00:00",
+          "de": "planejada",
+          "para": "em-andamento",
+          "motivo": "reivindicação R-L055-1"
+        },
+        {
+          "em": "2026-12-08T06:22:29.851507+00:00",
+          "de": "em-andamento",
+          "para": "na-peneira",
+          "motivo": "proposta 7d527eea15e4 passou nos portões"
+        },
+        {
+          "em": "2026-12-08T06:22:29.851507+00:00",
+          "de": "na-peneira",
+          "para": "aguardando-aprovacao",
+          "motivo": "melhor da peneira (nota 52)"
         }
       ],
       "depende_de": [],
@@ -2894,7 +2996,7 @@
         "audit-dashboard/src/hooks/usePendingClaude.ts"
       ],
       "disputa": null,
-      "merito": null,
+      "merito": 52.0,
       "devolucoes": 0
     },
     {
@@ -2903,17 +3005,35 @@
       "area": "profundidade",
       "eixo": "10",
       "prioridade": 2,
-      "status": "backlog",
-      "onda": null,
-      "agente": null,
-      "versao": null,
-      "versao_vetada": null,
+      "status": "devolvida",
+      "onda": 6,
+      "agente": "trabalhador-profundidade-1",
+      "versao": "4ccb30e65f8a",
+      "versao_vetada": "4ccb30e65f8a",
       "historico": [
         {
           "em": "2026-12-08T00:22:42.024771+00:00",
           "de": null,
           "para": "backlog",
           "motivo": "criada"
+        },
+        {
+          "em": "2026-12-08T06:06:45.997754+00:00",
+          "de": "backlog",
+          "para": "planejada",
+          "motivo": "onda 6"
+        },
+        {
+          "em": "2026-12-08T06:07:51.441656+00:00",
+          "de": "planejada",
+          "para": "em-andamento",
+          "motivo": "reivindicação R-L056-1"
+        },
+        {
+          "em": "2026-12-08T06:14:24.487344+00:00",
+          "de": "em-andamento",
+          "para": "devolvida",
+          "motivo": "testes-falharam"
         }
       ],
       "depende_de": [],
@@ -2924,7 +3044,7 @@
       ],
       "disputa": null,
       "merito": null,
-      "devolucoes": 0
+      "devolucoes": 1
     },
     {
       "id": "L-057",
@@ -2932,10 +3052,10 @@
       "area": "backend-qualidade",
       "eixo": "9",
       "prioridade": 2,
-      "status": "backlog",
-      "onda": null,
-      "agente": null,
-      "versao": null,
+      "status": "aguardando-aprovacao",
+      "onda": 6,
+      "agente": "trabalhador-backend-qualidade-1",
+      "versao": "3c6a16e6d032",
       "versao_vetada": null,
       "historico": [
         {
@@ -2943,6 +3063,30 @@
           "de": null,
           "para": "backlog",
           "motivo": "criada"
+        },
+        {
+          "em": "2026-12-08T06:06:45.997754+00:00",
+          "de": "backlog",
+          "para": "planejada",
+          "motivo": "onda 6"
+        },
+        {
+          "em": "2026-12-08T06:07:35.938648+00:00",
+          "de": "planejada",
+          "para": "em-andamento",
+          "motivo": "reivindicação R-L057-1"
+        },
+        {
+          "em": "2026-12-08T06:14:24.487344+00:00",
+          "de": "em-andamento",
+          "para": "na-peneira",
+          "motivo": "proposta 3c6a16e6d032 passou nos portões"
+        },
+        {
+          "em": "2026-12-08T06:14:24.487344+00:00",
+          "de": "na-peneira",
+          "para": "aguardando-aprovacao",
+          "motivo": "melhor da peneira (nota 48)"
         }
       ],
       "depende_de": [],
@@ -2951,7 +3095,259 @@
         "audit-api/src/test/java/com/sentinel/audit/service/RunTextTest.java"
       ],
       "disputa": null,
+      "merito": 48.0,
+      "devolucoes": 0
+    },
+    {
+      "id": "L-058",
+      "titulo": "Falso positivo em sentinel-cert-wait-fora-de-loop: a regra (java-cert-sonar/rules/sentinel-cert-sonar-java.yml:105-113) só aceita while e do-while como laço; medido com Semgrep 1.188, 'for (;;) { synchronized(lock){ lock.wait(); } }' é acusado, embora a CERT THI03-J citada pela própria regra só exija que wait() fique dentro de um laço, de qualquer tipo. Pronto quando ok: para wait() dentro de for(;;) e de for(...) em tests/sentinel-cert-sonar-java.java (mantendo o ruleid: do if, linha 65) fizer scripts/testar-pacote.py audit-rules/packs/java-cert-sonar falhar antes e passar depois. Fonte: caçador regras-precisao 08/12, medição com Semgrep",
+      "area": "regras-precisao",
+      "eixo": "2",
+      "prioridade": 1,
+      "status": "aguardando-aprovacao",
+      "onda": 6,
+      "agente": "trabalhador-regras-precisao-1",
+      "versao": "bd1ae4a6fd70",
+      "versao_vetada": null,
+      "historico": [
+        {
+          "em": "2026-12-08T06:22:16.733852+00:00",
+          "de": null,
+          "para": "backlog",
+          "motivo": "criada"
+        },
+        {
+          "em": "2026-12-08T06:22:29.851507+00:00",
+          "de": "backlog",
+          "para": "planejada",
+          "motivo": "onda 6"
+        },
+        {
+          "em": "2026-12-08T06:22:57.910802+00:00",
+          "de": "planejada",
+          "para": "em-andamento",
+          "motivo": "reivindicação R-L058"
+        },
+        {
+          "em": "2026-12-08T06:25:35.812112+00:00",
+          "de": "em-andamento",
+          "para": "na-peneira",
+          "motivo": "proposta bd1ae4a6fd70 passou nos portões"
+        },
+        {
+          "em": "2026-12-08T06:25:35.812112+00:00",
+          "de": "na-peneira",
+          "para": "aguardando-aprovacao",
+          "motivo": "melhor da peneira (nota 56)"
+        }
+      ],
+      "depende_de": [],
+      "arquivos_previstos": [
+        "audit-rules/packs/java-cert-sonar/rules/sentinel-cert-sonar-java.yml",
+        "audit-rules/packs/java-cert-sonar/tests/sentinel-cert-sonar-java.java"
+      ],
+      "disputa": null,
+      "merito": 56.0,
+      "devolucoes": 0
+    },
+    {
+      "id": "L-059",
+      "titulo": "Falso negativo de SQL injection (CWE-89) na regra MyBatis de anotação: o regex (core-persistencia/rules/sentinel-mybatis-anotacao.yml:21) só aceita string simples ou concatenada; medido com Semgrep 1.188, só 1 de 5 formas com ${} casou: não casam @Select({\"...\", \"WHERE x='${n}'\"}) (array), @Select(value = \"...${col}\"), text block \"\"\"...${n}\"\"\" e @Update(value={...${id}}); o teste (tests/sentinel-mybatis-anotacao.java) só cobre string simples e concatenada. Pronto quando 4 ruleid: novos (array, value=, text block, @Update com array) e 1 ok: (array só com #{}) fizerem scripts/testar-pacote.py audit-rules/packs/core-persistencia falhar antes e passar depois. Fonte: caçador regras-precisao 08/12, medição com Semgrep",
+      "area": "regras-precisao",
+      "eixo": "1",
+      "prioridade": 1,
+      "status": "aguardando-aprovacao",
+      "onda": 6,
+      "agente": "trabalhador-regras-precisao-1",
+      "versao": "3b4b90f72ee7",
+      "versao_vetada": null,
+      "historico": [
+        {
+          "em": "2026-12-08T06:22:16.799093+00:00",
+          "de": null,
+          "para": "backlog",
+          "motivo": "criada"
+        },
+        {
+          "em": "2026-12-08T06:25:35.812112+00:00",
+          "de": "backlog",
+          "para": "planejada",
+          "motivo": "onda 6"
+        },
+        {
+          "em": "2026-12-08T06:26:10.432707+00:00",
+          "de": "planejada",
+          "para": "em-andamento",
+          "motivo": "reivindicação R-L059"
+        },
+        {
+          "em": "2026-12-08T06:32:40.277193+00:00",
+          "de": "em-andamento",
+          "para": "na-peneira",
+          "motivo": "proposta 3b4b90f72ee7 passou nos portões"
+        },
+        {
+          "em": "2026-12-08T06:32:40.277193+00:00",
+          "de": "na-peneira",
+          "para": "aguardando-aprovacao",
+          "motivo": "melhor da peneira (nota 56)"
+        }
+      ],
+      "depende_de": [],
+      "arquivos_previstos": [
+        "audit-rules/packs/core-persistencia/rules/sentinel-mybatis-anotacao.yml",
+        "audit-rules/packs/core-persistencia/tests/sentinel-mybatis-anotacao.java"
+      ],
+      "disputa": null,
+      "merito": 56.0,
+      "devolucoes": 0
+    },
+    {
+      "id": "L-060",
+      "titulo": "Regras K8s de sentinel-compose-k8s.yml perdem o YAML inline: os regex ancorados em ^[ \\t]*chave: só aceitam chave no começo da linha; medido com Semgrep 1.188 num pod.yaml com 6 configurações perigosas, só 1 achado saiu (hostPath em bloco). Não casam securityContext: {privileged: true, allowPrivilegeEscalation: true}, runAsUser: \"0\" com aspas, '- hostPath:' como item de lista, hostPath: {path: /etc} e image: registry.local:5000/app:latest (o [\\w./\\-]+ não aceita a porta do registro). Pronto quando ~6 ruleid: novos em tests/sentinel-compose-k8s.yml e ok: em tests/sentinel-compose-k8s.negativos.yml ({privileged: false}, registry:5000/app:1.2) fizerem scripts/testar-pacote.py audit-rules/packs/core-iac falhar antes e passar depois. Risco médio (regex mais largo). Fonte: caçador regras-precisao 08/12, medição com Semgrep",
+      "area": "regras-precisao",
+      "eixo": "1",
+      "prioridade": 2,
+      "status": "backlog",
+      "onda": null,
+      "agente": null,
+      "versao": null,
+      "versao_vetada": null,
+      "historico": [
+        {
+          "em": "2026-12-08T06:22:16.863477+00:00",
+          "de": null,
+          "para": "backlog",
+          "motivo": "criada"
+        }
+      ],
+      "depende_de": [],
+      "arquivos_previstos": [
+        "audit-rules/packs/core-iac/rules/sentinel-compose-k8s.yml",
+        "audit-rules/packs/core-iac/tests/sentinel-compose-k8s.yml",
+        "audit-rules/packs/core-iac/tests/sentinel-compose-k8s.negativos.yml"
+      ],
+      "disputa": null,
       "merito": null,
+      "devolucoes": 0
+    },
+    {
+      "id": "L-061",
+      "titulo": "SarifAnalyzer perde a regra em tool.extensions, ignora ruleIndex e não decodifica a URI: o mapa de regras (analyzer/SarifAnalyzer.java:310) só lê tool.driver.rules e a busca (:379-380) só usa ruleId/rule.id, ignorando ruleIndex e rule.toolComponent.index (SARIF 2.1.0 OASIS 3.27.6-3.27.7; o GitHub documenta tool.extensions[] com rules[]), então CWE, security-severity e helpUri vêm nulos e resultado só com ruleIndex é descartado; relativeUri (:564-578) não faz percent-decoding de artifactLocation.uri (SARIF 3.4.3). Pronto quando SarifAnalyzerTest provar: regra em extensions[0].rules com CWE-89 e security-severity 9.8 referenciada por rule.toolComponent.index sai com cveId=CWE-89 e CRITICAL; resultado só com ruleIndex:0 vira achado; uri src/main/java/Caf%C3%A9.java vira filePath com Café.java (os três falham hoje). Exige JUnit. Fonte: caçador profundidade 08/12; https://docs.github.com/en/code-security/reference/code-scanning/sarif-files/sarif-support",
+      "area": "profundidade",
+      "eixo": "1",
+      "prioridade": 2,
+      "status": "backlog",
+      "onda": null,
+      "agente": null,
+      "versao": null,
+      "versao_vetada": null,
+      "historico": [
+        {
+          "em": "2026-12-08T06:22:16.928637+00:00",
+          "de": null,
+          "para": "backlog",
+          "motivo": "criada"
+        }
+      ],
+      "depende_de": [],
+      "arquivos_previstos": [
+        "audit-api/src/main/java/com/sentinel/audit/analyzer/SarifAnalyzer.java",
+        "audit-api/src/test/java/com/sentinel/audit/analyzer/SarifAnalyzerTest.java"
+      ],
+      "disputa": null,
+      "merito": null,
+      "devolucoes": 0
+    },
+    {
+      "id": "L-062",
+      "titulo": "SARIF do audit-cli não atende o GitHub Code Scanning (eixo 3: SARIF aceito em execução real): SarifWriter.java:55 grava security-severity mas não properties.tags com 'security', e o GitHub só usa a nota em regras com essa tag; achados sem filePath (:67-75) saem sem locations e o GitHub não os exibe; não há corte em 25.000 resultados por run, acima disso o arquivo inteiro é rejeitado; ReportWritersTest.java:29-57 não confere tags. Pronto quando ReportWritersTest provar (falhando hoje): regra de categoria segurança sai com tags contendo security; achado sem arquivo ganha localização de reserva ou fica de fora com aviso; 25.001 achados viram no máximo 25.000 resultados por ordem de severidade. Exige JUnit. Fonte: caçador integracao-operacao 08/12; https://docs.github.com/en/code-security/reference/code-scanning/sarif-files/sarif-support",
+      "area": "integracao-operacao",
+      "eixo": "3",
+      "prioridade": 2,
+      "status": "na-peneira",
+      "onda": 6,
+      "agente": "trabalhador-integracao-operacao-1",
+      "versao": "a048739cee64",
+      "versao_vetada": null,
+      "historico": [
+        {
+          "em": "2026-12-08T06:22:16.993331+00:00",
+          "de": null,
+          "para": "backlog",
+          "motivo": "criada"
+        },
+        {
+          "em": "2026-12-08T06:22:29.851507+00:00",
+          "de": "backlog",
+          "para": "planejada",
+          "motivo": "onda 6"
+        },
+        {
+          "em": "2026-12-08T06:22:56.923873+00:00",
+          "de": "planejada",
+          "para": "em-andamento",
+          "motivo": "reivindicação R-L062"
+        },
+        {
+          "em": "2026-12-08T06:25:35.812112+00:00",
+          "de": "em-andamento",
+          "para": "na-peneira",
+          "motivo": "proposta a048739cee64 passou nos portões"
+        }
+      ],
+      "depende_de": [],
+      "arquivos_previstos": [
+        "audit-cli/src/main/java/com/sentinel/audit/cli/SarifWriter.java",
+        "audit-cli/src/test/java/com/sentinel/audit/cli/ReportWritersTest.java"
+      ],
+      "disputa": null,
+      "merito": 37.0,
+      "devolucoes": 0
+    },
+    {
+      "id": "L-063",
+      "titulo": "WebhookResource (porta pública, sem chave de API) não tem teste de rota: resource/WebhookResource.java:91-118 decide 400, 401, 200 (ping ou evento ignorado) e 202, e nenhum teste referencia a classe (service/AutomationTest.java:123-129 só testa a função de assinatura). Pronto quando WebhookResourceTest com WebhookService substituído (Mockito já em audit-api/pom.xml:125) cobrir: JSON inválido dá 400; assinatura errada dá 401 sem disparar auditoria; ping responde pong; evento diferente de push dá 200 com triggered=0; push válido dá 202. Só teste novo, salvo defeito que o teste revele. Exige JUnit. Fonte: caçador integracao-operacao 08/12",
+      "area": "integracao-operacao",
+      "eixo": "5",
+      "prioridade": 2,
+      "status": "na-peneira",
+      "onda": 6,
+      "agente": "trabalhador-integracao-operacao-1",
+      "versao": "9cef84ce1e3c",
+      "versao_vetada": null,
+      "historico": [
+        {
+          "em": "2026-12-08T06:22:17.060206+00:00",
+          "de": null,
+          "para": "backlog",
+          "motivo": "criada"
+        },
+        {
+          "em": "2026-12-08T06:25:35.812112+00:00",
+          "de": "backlog",
+          "para": "planejada",
+          "motivo": "onda 6"
+        },
+        {
+          "em": "2026-12-08T06:26:40.957239+00:00",
+          "de": "planejada",
+          "para": "em-andamento",
+          "motivo": "reivindicação R-L063"
+        },
+        {
+          "em": "2026-12-08T06:32:40.277193+00:00",
+          "de": "em-andamento",
+          "para": "na-peneira",
+          "motivo": "proposta 9cef84ce1e3c passou nos portões"
+        }
+      ],
+      "depende_de": [],
+      "arquivos_previstos": [
+        "audit-api/src/test/java/com/sentinel/audit/resource/WebhookResourceTest.java"
+      ],
+      "disputa": null,
+      "merito": 52.0,
       "devolucoes": 0
     }
   ]

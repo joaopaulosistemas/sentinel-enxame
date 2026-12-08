@@ -1,0 +1,60 @@
+{
+  "lacuna": "L-052",
+  "titulo": "Falso positivo em sentinel-spring-requestbody-sem-valid: o regex (core-spring/rules/sentinel-spring-codigo.yml:23) só aceita '@Valid ' com um espaço antes de @RequestBody; medido com Semgrep 1.188, disparou em 8 de 9 casos válidos (comentário, dois espaços, @Valid na linha anterior, @jakarta.validation.Valid, @Validated(Grupo.class), @RequestBody @jakarta.validation.Valid, @RequestBody(required = false) @Valid, texto em string); o teste (tests/sentinel-spring-codigo.java:25-35) só cobre a forma com um espaço. Pronto quando esses casos entrarem como ok: em tests/sentinel-spring-codigo.java e scripts/testar-pacote.py audit-rules/packs/core-spring falhar antes e passar depois, sem perder o ruleid: da linha 26. Fonte: caçador regras-precisao 08/12, medição com Semgrep sobre arquivo de prova",
+  "area": "regras-precisao",
+  "agente": "trabalhador-regras-precisao-1",
+  "onda": 6,
+  "base": "7f51d3e42c8fc1a9725095b45f2822f06c6dead9",
+  "versao": "90c3437cd115",
+  "arquivos": [
+    "audit-rules/packs/core-spring/rules/sentinel-spring-codigo.yml",
+    "audit-rules/packs/core-spring/tests/sentinel-spring-codigo.java"
+  ],
+  "testes": [
+    {
+      "comando": "cd /home/claude/sentinel-enxame/trabalho/L-052 && PATH=/tmp/claude-0/-home-claude/560ccc59-9421-583f-9ed3-3409b2657915/scratchpad/bin:$PATH python3 /home/claude/sentinel-enxame/trabalho/L-052/scripts/testar-pacote.py /home/claude/sentinel-enxame/trabalho/L-052/audit-rules/packs/core-spring",
+      "passou": true,
+      "codigo_saida": 0,
+      "saida_final": "/home/claude/sentinel-enxame/trabalho/L-052/audit-rules/packs/core-spring: 0 problema(s)"
+    },
+    {
+      "comando": "cd /home/claude/sentinel-enxame/trabalho/L-052 && TESTAR_PACOTE_MOTOR=semgrep python3 /home/claude/sentinel-enxame/trabalho/L-052/scripts/testar-pacote.py /home/claude/sentinel-enxame/trabalho/L-052/audit-rules/packs/core-spring",
+      "passou": true,
+      "codigo_saida": 0,
+      "saida_final": "/home/claude/sentinel-enxame/trabalho/L-052/audit-rules/packs/core-spring: 0 problema(s)"
+    },
+    {
+      "comando": "cd /home/claude/sentinel-enxame/trabalho/L-052 && PATH=/tmp/claude-0/-home-claude/560ccc59-9421-583f-9ed3-3409b2657915/scratchpad/bin:$PATH python3 /home/claude/sentinel-enxame/trabalho/L-052/scripts/paridade-motores.py",
+      "passou": true,
+      "codigo_saida": 0,
+      "saida_final": "Opengrep: 1257 achados, 0 erro(s) de regra | Semgrep: 1257 achados, 0 erro(s) de regra\nOs dois motores concordam em todos os achados."
+    },
+    {
+      "comando": "cd /home/claude/sentinel-enxame/trabalho/L-052 && python3 /home/claude/sentinel-enxame/trabalho/L-052/scripts/verificar-regras.py",
+      "passou": true,
+      "codigo_saida": 0,
+      "saida_final": "359 regras, 0 problema(s)"
+    }
+  ],
+  "metricas_antes": {
+    "recall_validacao": null,
+    "falso_positivo": null,
+    "regras_sem_teste": null,
+    "duplicacao_pct": null
+  },
+  "metricas_depois": {
+    "recall_validacao": null,
+    "falso_positivo": null,
+    "regras_sem_teste": [],
+    "duplicacao_pct": null
+  },
+  "nao_verificado": [
+    "docs/licoes-aprendidas.md não existe nesta rodada. Motores: Opengrep 1.30.0 (fixado em scripts/instalar-opengrep.sh, com --taint-intrafile, como a CI) e Semgrep 1.188.0; os dois passam e concordam (paridade-motores.py). recall_validacao e falso_positivo do OWASP Benchmark não medidos (sem clone do BenchmarkJava; a regra é de @RequestBody do Spring, que o Benchmark servlet não usa, então o impacto esperado é nulo). duplicacao_pct não medido (sem jscpd). Sem Maven/Docker: a mudança é só de regra e teste. Na auto-auditoria do próprio Sentinel a regra não acusa nada nem antes nem depois. A regra passou de languages:[regex] para [java]: arquivo Java que não parseia deixa de ser analisado por ela; @Valid de outro pacote com nome simples (ex.: import próprio chamado Valid) também silencia, como antes."
+  ],
+  "excecoes": {},
+  "prova_vermelha": true,
+  "prova_vermelha_comandos": [
+    "T=$(mktemp -d -p /tmp/claude-0/-home-claude/560ccc59-9421-583f-9ed3-3409b2657915/scratchpad) && cp -r /home/claude/sentinel-enxame/trabalho/L-052/audit-rules/packs/core-spring $T/ && git -C /home/claude/sentinel-enxame/trabalho/L-052 show HEAD:audit-rules/packs/core-spring/rules/sentinel-spring-codigo.yml > $T/core-spring/rules/sentinel-spring-codigo.yml && cd /home/claude/sentinel-enxame/trabalho/L-052 && PATH=/tmp/claude-0/-home-claude/560ccc59-9421-583f-9ed3-3409b2657915/scratchpad/bin:$PATH python3 /home/claude/sentinel-enxame/trabalho/L-052/scripts/testar-pacote.py $T/core-spring"
+  ],
+  "criada_em": "2026-12-08T06:13:13.662078+00:00"
+}

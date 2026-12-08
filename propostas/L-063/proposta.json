@@ -1,0 +1,41 @@
+{
+  "lacuna": "L-063",
+  "titulo": "WebhookResource (porta pública, sem chave de API) não tem teste de rota: resource/WebhookResource.java:91-118 decide 400, 401, 200 (ping ou evento ignorado) e 202, e nenhum teste referencia a classe (service/AutomationTest.java:123-129 só testa a função de assinatura). Pronto quando WebhookResourceTest com WebhookService substituído (Mockito já em audit-api/pom.xml:125) cobrir: JSON inválido dá 400; assinatura errada dá 401 sem disparar auditoria; ping responde pong; evento diferente de push dá 200 com triggered=0; push válido dá 202. Só teste novo, salvo defeito que o teste revele. Exige JUnit. Fonte: caçador integracao-operacao 08/12",
+  "area": "integracao-operacao",
+  "agente": "trabalhador-integracao-operacao-1",
+  "onda": 6,
+  "base": "7f51d3e42c8fc1a9725095b45f2822f06c6dead9",
+  "versao": "9cef84ce1e3c",
+  "arquivos": [
+    "audit-api/src/test/java/com/sentinel/audit/resource/WebhookResourceTest.java"
+  ],
+  "testes": [
+    {
+      "comando": "bash /home/claude/sentinel-enxame/propostas/L-063/harness/run.sh",
+      "passou": true,
+      "codigo_saida": 0,
+      "saida_final": "OK    assinaturaErrada_respondeUnauthorizedSemDispararAuditoria\nOK    eventoQueNaoEPush_respondeOkComZeroDisparos\nOK    gitlabComTokenCerto_respondeAccepted\nOK    gitlabComTokenErrado_respondeUnauthorizedSemDisparar\nOK    jsonInvalido_respondeBadRequestSemDisparar\nOK    ping_respondePong\nOK    pushEmTag_respondeOkComZeroDisparos\nOK    pushValido_respondeAcceptedEDisparaSoOsSistemasAutenticados\nOK    repositorioSemSistemaComSegredo_respondeUnauthorized\nOK    semAssinatura_respondeUnauthorizedSemDisparar\n10 ok, 0 falha(s)\nPicked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Djavax.net.ssl.trustStoreType=JKS -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=34347 -Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local -Djdk.http.auth.tunneling.disabledSchemes= -Djdk.http.auth.proxying.disabledSchemes=\nPicked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock\nPicked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Djavax.net.ssl.trustStoreType=JKS -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=34347 -Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local -Djdk.http.auth.tunneling.disabledSchemes= -Djdk.http.auth.proxying.disabledSchemes=\nPicked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock"
+    }
+  ],
+  "metricas_antes": {
+    "recall_validacao": null,
+    "falso_positivo": null,
+    "regras_sem_teste": null,
+    "duplicacao_pct": null
+  },
+  "metricas_depois": {
+    "recall_validacao": null,
+    "falso_positivo": null,
+    "regras_sem_teste": null,
+    "duplicacao_pct": null
+  },
+  "nao_verificado": [
+    "Só rodou com javac/java puro (harness em propostas/L-063/harness/): Maven Central bloqueado (403), então mvn test, JUnit 5 real e o Response do RESTEasy/Quarkus real não foram verificados. WebhookResource, WebhookService e JsonMappers compilados são os reais; JAX-RS, anotações OpenAPI/CDI, jboss Logger, JUnit, o Jackson 3 (stub sobre Jackson 2.16 de /opt/gradle) e a entidade AuditedSystem (reduzida aos acessores usados, pois a real arrasta JPA/AuditRun) são stubs. WebhookService foi substituído por subclasse falsa (padrão do HumanVerdictResourceTest), não Mockito. Prova vermelha é por mutação (401 trocado por 200 numa cópia temporária do resource), pois a lacuna é só teste. Nenhum defeito revelado; produção intocada. Métricas (recall, FP, duplicação) não medidas: sem Semgrep/jscpd; mudança só de teste. docs/licoes-aprendidas.md não existe."
+  ],
+  "excecoes": {},
+  "prova_vermelha": true,
+  "prova_vermelha_comandos": [
+    "bash /home/claude/sentinel-enxame/propostas/L-063/harness/run.sh mutante"
+  ],
+  "criada_em": "2026-12-08T06:28:01.023233+00:00"
+}

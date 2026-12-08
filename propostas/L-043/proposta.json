@@ -1,0 +1,52 @@
+{
+  "lacuna": "L-043",
+  "titulo": "Quatro regras ERROR de segurança saem sem remediação porque RemediationCatalog casa por ruleId.contains(chave) (pack/RemediationCatalog.java:41) e nenhuma chave de core-security/remediation/remediation.yml casa: sentinel-jdbc-senha-fixa (rules/sentinel-java-extras.yml:329), sentinel-spring-oauth-segredo-fixo (:347), sentinel-spring-usuario-memoria-senha-fixa (:367) e sentinel-node-node-serialize-unserialize (rules/sentinel-node.yml:935). Pronto quando um teste novo percorrer todas as regras severity ERROR dos packs e exigir RemediationCatalog.find(ruleId) != null (falha hoje para esses 4 ids) e as 4 entradas tiverem summary, before, after e refs revisados contra OWASP/CWE. Eixo 6 do PLACAR. Fonte: caçador regras-precisao, 07/12",
+  "area": "regras-precisao",
+  "agente": "trabalhador-regras-precisao-1",
+  "onda": 6,
+  "base": "7f51d3e42c8fc1a9725095b45f2822f06c6dead9",
+  "versao": "b89609fbe52e",
+  "arquivos": [
+    "audit-rules/packs/core-security/remediation/remediation.yml",
+    "scripts/test_testar_pacote.py"
+  ],
+  "testes": [
+    {
+      "comando": "cd /home/claude/sentinel-enxame/trabalho/L-043 && python3 -m unittest /home/claude/sentinel-enxame/trabalho/L-043/scripts/test_testar_pacote.py",
+      "passou": true,
+      "codigo_saida": 0,
+      "saida_final": "ResourceWarning: Enable tracemalloc to get the object allocation traceback\n/home/claude/sentinel-enxame/trabalho/L-043/scripts/testar-pacote.py:81: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp_uaq5bm0/pacote/tests/a.java' mode='r' encoding='utf-8'>\n  positivos, oks = anotacoes(open(origem, encoding=\"utf-8\", errors=\"ignore\").read())\nResourceWarning: Enable tracemalloc to get the object allocation traceback\naviso: Opengrep não encontrado; rodando `semgrep --test` SEM --taint-intrafile (a CI usa o Opengrep: instale com scripts/instalar-opengrep.sh)\n./home/claude/sentinel-enxame/trabalho/L-043/scripts/testar-pacote.py:55: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp5k4saltt/pacote/rules/a.yml' mode='r' encoding='utf-8'>\n  return [r[\"id\"] for r in (yaml.safe_load(open(caminho, encoding=\"utf-8\")) or {}).get(\"rules\", []) or []]\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n/home/claude/sentinel-enxame/trabalho/L-043/scripts/testar-pacote.py:74: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp5k4saltt/pacote/rules/a.yml' mode='r' encoding='utf-8'>\n  todas += (yaml.safe_load(open(f, encoding=\"utf-8\")) or {}).get(\"rules\", []) or []\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n/home/claude/sentinel-enxame/trabalho/L-043/scripts/testar-pacote.py:81: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp5k4saltt/pacote/tests/outra.java' mode='r' encoding='utf-8'>\n  positivos, oks = anotacoes(open(origem, encoding=\"utf-8\", errors=\"ignore\").read())\nResourceWarning: Enable tracemalloc to get the object allocation traceback\naviso: Opengrep não encontrado; rodando `semgrep --test` SEM --taint-intrafile (a CI usa o Opengrep: instale com scripts/instalar-opengrep.sh)\n./home/claude/sentinel-enxame/trabalho/L-043/scripts/testar-pacote.py:55: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpzo6m3lcm/pacote/rules/a.yml' mode='r' encoding='utf-8'>\n  return [r[\"id\"] for r in (yaml.safe_load(open(caminho, encoding=\"utf-8\")) or {}).get(\"rules\", []) or []]\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n/home/claude/sentinel-enxame/trabalho/L-043/scripts/testar-pacote.py:74: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpzo6m3lcm/pacote/rules/a.yml' mode='r' encoding='utf-8'>\n  todas += (yaml.safe_load(open(f, encoding=\"utf-8\")) or {}).get(\"rules\", []) or []\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n/home/claude/sentinel-enxame/trabalho/L-043/scripts/testar-pacote.py:81: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpzo6m3lcm/pacote/tests/orfao.java' mode='r' encoding='utf-8'>\n  positivos, oks = anotacoes(open(origem, encoding=\"utf-8\", errors=\"ignore\").read())\nResourceWarning: Enable tracemalloc to get the object allocation traceback\naviso: Opengrep não encontrado; rodando `semgrep --test` SEM --taint-intrafile (a CI usa o Opengrep: instale com scripts/instalar-opengrep.sh)\n./home/claude/sentinel-enxame/trabalho/L-043/scripts/testar-pacote.py:55: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp1sp71plu/pacote/rules/a.yml' mode='r' encoding='utf-8'>\n  return [r[\"id\"] for r in (yaml.safe_load(open(caminho, encoding=\"utf-8\")) or {}).get(\"rules\", []) or []]\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n/home/claude/sentinel-enxame/trabalho/L-043/scripts/testar-pacote.py:74: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp1sp71plu/pacote/rules/a.yml' mode='r' encoding='utf-8'>\n  todas += (yaml.safe_load(open(f, encoding=\"utf-8\")) or {}).get(\"rules\", []) or []\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n/home/claude/sentinel-enxame/trabalho/L-043/scripts/testar-pacote.py:81: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp1sp71plu/pacote/tests/orfao.java' mode='r' encoding='utf-8'>\n  positivos, oks = anotacoes(open(origem, encoding=\"utf-8\", errors=\"ignore\").read())\nResourceWarning: Enable tracemalloc to get the object allocation traceback\naviso: Opengrep não encontrado; rodando `semgrep --test` SEM --taint-intrafile (a CI usa o Opengrep: instale com scripts/instalar-opengrep.sh)\n.sss\n----------------------------------------------------------------------\nRan 19 tests in 22.547s\n\nOK (skipped=3)"
+    },
+    {
+      "comando": "cd /home/claude/sentinel-enxame/trabalho/L-043 && python3 -m unittest -v scripts.test_testar_pacote.RemediacaoDasRegrasError",
+      "passou": true,
+      "codigo_saida": 0,
+      "saida_final": "test_casamento_por_contains_como_no_catalogo (scripts.test_testar_pacote.RemediacaoDasRegrasError.test_casamento_por_contains_como_no_catalogo) ... ok\ntest_entradas_novas_tem_summary_before_after_e_refs_owasp_e_cwe (scripts.test_testar_pacote.RemediacaoDasRegrasError.test_entradas_novas_tem_summary_before_after_e_refs_owasp_e_cwe) ... ok\ntest_toda_regra_error_tem_remediacao (scripts.test_testar_pacote.RemediacaoDasRegrasError.test_toda_regra_error_tem_remediacao) ... ok\n\n----------------------------------------------------------------------\nRan 3 tests in 0.504s\n\nOK"
+    }
+  ],
+  "metricas_antes": {
+    "recall_validacao": null,
+    "falso_positivo": null,
+    "regras_sem_teste": null,
+    "duplicacao_pct": null
+  },
+  "metricas_depois": {
+    "recall_validacao": null,
+    "falso_positivo": null,
+    "regras_sem_teste": null,
+    "duplicacao_pct": null
+  },
+  "nao_verificado": [
+    "mvn test não rodou (proxy bloqueia repo1.maven.org): PackLoader/RemediationCatalog reais não carregaram o YAML novo; o teste Python reproduz a regra contains de RemediationCatalog.forFinding:41 e o lowercase de PackLoader:434, mas não é o Java",
+    "O critério pedia RemediationCatalog.find(ruleId); esse método não existe (o público é forFinding). O teste é Python em scripts/test_testar_pacote.py (área regras-precisao), já listado no passo de CI ci.yml:129; não há JUnit novo porque RemediationCatalog*Test fica fora da área",
+    "Métricas (recall/FP) não medidas: mudança só acrescenta texto de remediação, não muda detecção; benchmark-owasp não rodou",
+    "O teste usa o id cru da regra; na varredura real o id do Semgrep vem prefixado pelo caminho, o que só pode casar mais chaves, nunca menos",
+    "docs/licoes-aprendidas.md não existe nesta sessão"
+  ],
+  "excecoes": {},
+  "prova_vermelha": true,
+  "prova_vermelha_comandos": [
+    "d=$(mktemp -d) && cp -r /home/claude/sentinel-enxame/trabalho/L-043/audit-rules /home/claude/sentinel-enxame/trabalho/L-043/scripts $d/ && git -C /home/claude/sentinel-enxame/trabalho/L-043 show HEAD:audit-rules/packs/core-security/remediation/remediation.yml > $d/audit-rules/packs/core-security/remediation/remediation.yml && cd $d && python3 -m unittest scripts.test_testar_pacote.RemediacaoDasRegrasError.test_toda_regra_error_tem_remediacao"
+  ],
+  "criada_em": "2026-12-08T06:17:16.520662+00:00"
+}

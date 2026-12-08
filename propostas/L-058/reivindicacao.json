@@ -1,0 +1,9 @@
+{
+  "id": "R-L058",
+  "agente": "trabalhador-regras-precisao-1",
+  "area": "regras-precisao",
+  "lacuna_id": "L-058",
+  "lacuna": "Falso positivo em sentinel-cert-wait-fora-de-loop: wait() dentro de for/for-each",
+  "caminhos": ["audit-rules/packs/java-cert-sonar/rules/sentinel-cert-sonar-java.yml", "audit-rules/packs/java-cert-sonar/tests/sentinel-cert-sonar-java.java", "audit-rules/packs/java-cert-sonar/remediation/remediation.yml"],
+  "criada_em": "2026-12-08T07:00:00+00:00"
+}

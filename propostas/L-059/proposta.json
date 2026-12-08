@@ -1,0 +1,42 @@
+{
+  "lacuna": "L-059",
+  "titulo": "Falso negativo de SQL injection (CWE-89) na regra MyBatis de anotação: o regex (core-persistencia/rules/sentinel-mybatis-anotacao.yml:21) só aceita string simples ou concatenada; medido com Semgrep 1.188, só 1 de 5 formas com ${} casou: não casam @Select({\"...\", \"WHERE x='${n}'\"}) (array), @Select(value = \"...${col}\"), text block \"\"\"...${n}\"\"\" e @Update(value={...${id}}); o teste (tests/sentinel-mybatis-anotacao.java) só cobre string simples e concatenada. Pronto quando 4 ruleid: novos (array, value=, text block, @Update com array) e 1 ok: (array só com #{}) fizerem scripts/testar-pacote.py audit-rules/packs/core-persistencia falhar antes e passar depois. Fonte: caçador regras-precisao 08/12, medição com Semgrep",
+  "area": "regras-precisao",
+  "agente": "trabalhador-regras-precisao-1",
+  "onda": 6,
+  "base": "7f51d3e42c8fc1a9725095b45f2822f06c6dead9",
+  "versao": "3b4b90f72ee7",
+  "arquivos": [
+    "audit-rules/packs/core-persistencia/rules/sentinel-mybatis-anotacao.yml",
+    "audit-rules/packs/core-persistencia/tests/sentinel-mybatis-anotacao.java"
+  ],
+  "testes": [
+    {
+      "comando": "cd /home/claude/sentinel-enxame/trabalho/L-059 && python3 /home/claude/sentinel-enxame/trabalho/L-059/scripts/testar-pacote.py /home/claude/sentinel-enxame/trabalho/L-059/audit-rules/packs/core-persistencia",
+      "passou": true,
+      "codigo_saida": 0,
+      "saida_final": "/home/claude/sentinel-enxame/trabalho/L-059/audit-rules/packs/core-persistencia: 0 problema(s)\naviso: Opengrep não encontrado; rodando `semgrep --test` SEM --taint-intrafile (a CI usa o Opengrep: instale com scripts/instalar-opengrep.sh)"
+    }
+  ],
+  "metricas_antes": {
+    "recall_validacao": null,
+    "falso_positivo": null,
+    "regras_sem_teste": null,
+    "duplicacao_pct": null
+  },
+  "metricas_depois": {
+    "recall_validacao": null,
+    "falso_positivo": null,
+    "regras_sem_teste": null,
+    "duplicacao_pct": null
+  },
+  "nao_verificado": [
+    "Opengrep ausente: testar-pacote rodou com Semgrep 1.188 sem --taint-intrafile (regra é só de padrão, sem taint). Benchmark OWASP não usa MyBatis: recall/FP do benchmark não mudam e não foram medidos (metricas-enxame sem número). Text block: parser Java do Semgrep 1.188 entendeu; não testado no parser do Opengrep da CI. Formas não cobertas de propósito: concatenação com constante não literal (\"a\" + X + \"${y}\") e array cujo elemento seguinte é text block. docs/licoes-aprendidas.md não existe nesta rodada."
+  ],
+  "excecoes": {},
+  "prova_vermelha": true,
+  "prova_vermelha_comandos": [
+    "bash -c 'd=$(mktemp -d) && cp -r /home/claude/sentinel-enxame/trabalho/L-059/audit-rules/packs/core-persistencia $d/ && git -C /home/claude/sentinel-enxame/trabalho/L-059 show HEAD:audit-rules/packs/core-persistencia/rules/sentinel-mybatis-anotacao.yml > $d/core-persistencia/rules/sentinel-mybatis-anotacao.yml && cd /home/claude/sentinel-enxame/trabalho/L-059 && python3 /home/claude/sentinel-enxame/trabalho/L-059/scripts/testar-pacote.py $d/core-persistencia'"
+  ],
+  "criada_em": "2026-12-08T06:32:15.559812+00:00"
+}

@@ -1,0 +1,106 @@
+diff --git a/audit-rules/packs/core-spring/rules/sentinel-spring-codigo.yml b/audit-rules/packs/core-spring/rules/sentinel-spring-codigo.yml
+index 3858f92..ca584e2 100644
+--- a/audit-rules/packs/core-spring/rules/sentinel-spring-codigo.yml
++++ b/audit-rules/packs/core-spring/rules/sentinel-spring-codigo.yml
+@@ -20,14 +20,32 @@ rules:
+       owasp: A01:2021 - Broken Access Control
+ 
+   - id: sentinel-spring-requestbody-sem-valid
+-    pattern-regex: '(?<!@Valid )(?<!@Validated )@RequestBody\b(?!\s+@Valid)(?!\s+@Validated)'
++    # Padrão estrutural em vez de regex: o regex antigo só aceitava "@Valid @RequestBody" com UM espaço e acusava
++    # comentário entre as anotações, quebra de linha, nome qualificado, @Validated(Grupo.class),
++    # @RequestBody(required = false) @Valid e até texto dentro de string.
++    patterns:
++      - pattern-either:
++          - pattern: $RET $M(..., @RequestBody $T $P, ...) { ... }
++          - pattern: $RET $M(..., @RequestBody $T $P, ...);
++          - pattern: $RET $M(..., @RequestBody(...) $T $P, ...) { ... }
++          - pattern: $RET $M(..., @RequestBody(...) $T $P, ...);
++      - focus-metavariable: $P
++      - pattern-not-inside: $RET $M(..., @Valid $T $P, ...) { ... }
++      - pattern-not-inside: $RET $M(..., @Valid $T $P, ...);
++      - pattern-not-inside: $RET $M(..., @jakarta.validation.Valid $T $P, ...) { ... }
++      - pattern-not-inside: $RET $M(..., @jakarta.validation.Valid $T $P, ...);
++      - pattern-not-inside: $RET $M(..., @javax.validation.Valid $T $P, ...) { ... }
++      - pattern-not-inside: $RET $M(..., @javax.validation.Valid $T $P, ...);
++      - pattern-not-inside: $RET $M(..., @Validated $T $P, ...) { ... }
++      - pattern-not-inside: $RET $M(..., @Validated $T $P, ...);
++      - pattern-not-inside: $RET $M(..., @Validated(...) $T $P, ...) { ... }
++      - pattern-not-inside: $RET $M(..., @Validated(...) $T $P, ...);
+     message: >
+       Corpo da requisição recebido sem validação. Acrescente @Valid (ou @Validated) ao parâmetro e declare as
+       restrições (@NotNull, @Size, @Email...) no DTO; sem isso entrada inválida chega à regra de negócio.
+     severity: WARNING
+-    languages: [regex]
++    languages: [java]
+     paths:
+-      include: ["*.java"]
+       exclude: ["**/test/**", "**/target/**"]
+     metadata:
+       category: security
+diff --git a/audit-rules/packs/core-spring/tests/sentinel-spring-codigo.java b/audit-rules/packs/core-spring/tests/sentinel-spring-codigo.java
+index b73ec8f..a294392 100644
+--- a/audit-rules/packs/core-spring/tests/sentinel-spring-codigo.java
++++ b/audit-rules/packs/core-spring/tests/sentinel-spring-codigo.java
+@@ -34,6 +34,49 @@ class Exemplos {
+     public void criarValido2(@RequestBody @Valid ContaDto dto) {
+     }
+ 
++    // ok: sentinel-spring-requestbody-sem-valid
++    public void criarComComentario(@Valid /* corpo validado */ @RequestBody ContaDto dto) {
++    }
++
++    // ok: sentinel-spring-requestbody-sem-valid
++    public void criarDoisEspacos(@Valid  @RequestBody ContaDto dto) {
++    }
++
++    public void criarLinhaAnterior(
++            @Valid
++            // ok: sentinel-spring-requestbody-sem-valid
++            @RequestBody ContaDto dto) {
++    }
++
++    // ok: sentinel-spring-requestbody-sem-valid
++    public void criarQualificado(@jakarta.validation.Valid @RequestBody ContaDto dto) {
++    }
++
++    // ok: sentinel-spring-requestbody-sem-valid
++    public void criarGrupo(@Validated(Grupo.class) @RequestBody ContaDto dto) {
++    }
++
++    // ok: sentinel-spring-requestbody-sem-valid
++    public void criarQualificadoDepois(@RequestBody @jakarta.validation.Valid ContaDto dto) {
++    }
++
++    // ok: sentinel-spring-requestbody-sem-valid
++    public void criarOpcional(@RequestBody(required = false) @Valid ContaDto dto) {
++    }
++
++    void documentar() {
++        // ok: sentinel-spring-requestbody-sem-valid
++        String dica = "anote o parâmetro com @RequestBody e @Valid";
++    }
++
++    // ruleid: sentinel-spring-requestbody-sem-valid
++    public void criarValidaOutro(@RequestBody ContaDto dto, @Valid @PathVariable Long id) {
++    }
++
++    // ruleid: sentinel-spring-requestbody-sem-valid
++    public void criarSoNotNull(@RequestBody @NotNull ContaDto dto) {
++    }
++
+     void regras(HttpSecurity http) throws Exception {
+         // ruleid: sentinel-spring-permitall-geral
+         http.authorizeHttpRequests(a -> a.anyRequest().permitAll());
+@@ -126,3 +169,11 @@ class ValueComSegredoPadrao {
+     @Value("${app.token.ttl:3600}")
+     private int ttl;
+ }
++
++interface ContaApi {
++    // ruleid: sentinel-spring-requestbody-sem-valid
++    void criar(@RequestBody ContaDto dto);
++
++    // ok: sentinel-spring-requestbody-sem-valid
++    void criarValido(@Valid @RequestBody ContaDto dto);
++}

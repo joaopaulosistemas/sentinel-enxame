@@ -1,0 +1,62 @@
+diff --git a/audit-rules/packs/java-cert-sonar/remediation/remediation.yml b/audit-rules/packs/java-cert-sonar/remediation/remediation.yml
+index e6758e6..e420f01 100644
+--- a/audit-rules/packs/java-cert-sonar/remediation/remediation.yml
++++ b/audit-rules/packs/java-cert-sonar/remediation/remediation.yml
+@@ -34,7 +34,7 @@
+   regression-risk: MEDIUM
+ 
+ - key: "sentinel-cert-wait-fora-de-loop"
+-  summary: "Coloque o wait() dentro de um while que reteste a condição; trate acordos espúrios e notificações perdidas."
++  summary: "Coloque o wait() dentro de um laço (while, do-while ou for) que reteste a condição; trate acordos espúrios e notificações perdidas."
+   before: "synchronized (lock) { lock.wait(); }"
+   after: "synchronized (lock) { while (!pronto) { lock.wait(); } }"
+   effort: S
+diff --git a/audit-rules/packs/java-cert-sonar/rules/sentinel-cert-sonar-java.yml b/audit-rules/packs/java-cert-sonar/rules/sentinel-cert-sonar-java.yml
+index 9000467..4b24e79 100644
+--- a/audit-rules/packs/java-cert-sonar/rules/sentinel-cert-sonar-java.yml
++++ b/audit-rules/packs/java-cert-sonar/rules/sentinel-cert-sonar-java.yml
+@@ -111,8 +111,11 @@ rules:
+           while (...) { ... }
+       - pattern-not-inside: |
+           do { ... } while (...);
++      # THI03-J exige só que wait() fique dentro de um laço que reteste a condição, de qualquer tipo.
++      - pattern-not-inside: |
++          for (...) { ... }
+     message: >
+-      wait() precisa ficar dentro de um while que reteste a condição: a thread pode acordar sem notify (acordo
++      wait() precisa ficar dentro de um laço que reteste a condição: a thread pode acordar sem notify (acordo
+       espúrio) ou depois que outra thread já consumiu a condição. Use while (!condicao) { lock.wait(); }.
+     severity: WARNING
+     languages: [java]
+diff --git a/audit-rules/packs/java-cert-sonar/tests/sentinel-cert-sonar-java.java b/audit-rules/packs/java-cert-sonar/tests/sentinel-cert-sonar-java.java
+index 450e4de..8cacc32 100644
+--- a/audit-rules/packs/java-cert-sonar/tests/sentinel-cert-sonar-java.java
++++ b/audit-rules/packs/java-cert-sonar/tests/sentinel-cert-sonar-java.java
+@@ -71,6 +71,27 @@ class Exemplo {
+                 lock.wait();
+             }
+         }
++        for (;;) {
++            synchronized (lock) {
++                if (pronto) {
++                    break;
++                }
++                // ok: sentinel-cert-wait-fora-de-loop
++                lock.wait();
++            }
++        }
++        for (int tentativa = 0; tentativa < 3 && !pronto; tentativa++) {
++            synchronized (lock) {
++                // ok: sentinel-cert-wait-fora-de-loop
++                lock.wait(100);
++            }
++        }
++        for (Object item : new Object[] {lock}) {
++            synchronized (item) {
++                // ok: sentinel-cert-wait-fora-de-loop
++                item.wait(100);
++            }
++        }
+     }
+ 
+     void travas(String nome, Integer numero) {

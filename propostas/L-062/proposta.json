@@ -1,0 +1,44 @@
+{
+  "lacuna": "L-062",
+  "titulo": "SARIF do audit-cli não atende o GitHub Code Scanning (eixo 3: SARIF aceito em execução real): SarifWriter.java:55 grava security-severity mas não properties.tags com 'security', e o GitHub só usa a nota em regras com essa tag; achados sem filePath (:67-75) saem sem locations e o GitHub não os exibe; não há corte em 25.000 resultados por run, acima disso o arquivo inteiro é rejeitado; ReportWritersTest.java:29-57 não confere tags. Pronto quando ReportWritersTest provar (falhando hoje): regra de categoria segurança sai com tags contendo security; achado sem arquivo ganha localização de reserva ou fica de fora com aviso; 25.001 achados viram no máximo 25.000 resultados por ordem de severidade. Exige JUnit. Fonte: caçador integracao-operacao 08/12; https://docs.github.com/en/code-security/reference/code-scanning/sarif-files/sarif-support",
+  "area": "integracao-operacao",
+  "agente": "trabalhador-integracao-operacao-1",
+  "onda": 6,
+  "base": "7f51d3e42c8fc1a9725095b45f2822f06c6dead9",
+  "versao": "a048739cee64",
+  "arquivos": [
+    "audit-cli/src/main/java/com/sentinel/audit/cli/SarifWriter.java",
+    "audit-cli/src/test/java/com/sentinel/audit/cli/ReportWritersTest.java"
+  ],
+  "testes": [
+    {
+      "comando": "bash /home/claude/sentinel-enxame/propostas/L-062/harness/run.sh",
+      "passou": true,
+      "codigo_saida": 0,
+      "saida_final": "OK    achadoSemArquivoFicaForaComAvisoESemCaminhoInventado\nOK    acimaDe25milResultadosCortaMantendoOsMaisGraves\nOK    ateOLimiteNaoHaCorteNemAviso\nOK    baseRefEPrCommentSaoLidosNaLinhaDeComando\nOK    junitGeraXmlBemFormadoComEscape\nOK    junitRemoveCaracteresDeControleInvalidos\nOK    markdownDoPrMostraSoOQueContaEEscapaTextoDoRepositorio\nOK    markdownSemProblemasEmUmaLinha\nOK    regraDeSegurancaLevaTagSecurityParaOGithubUsarANota\nOK    sarifNormalizaCaminhos\nOK    sarifTemEstruturaValidaParaCodeScanning\nOK    shadowESuprimidosNaoDerrubamOPipeline\nOK    vereditoDoGateNoRodapeDoComentario\nOK    vereditoEscapaMotivosVindosDeForaELimitaALista\n14 ok, 0 falha(s)\nPicked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Djavax.net.ssl.trustStoreType=JKS -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=34347 -Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local -Djdk.http.auth.tunneling.disabledSchemes= -Djdk.http.auth.proxying.disabledSchemes=\nPicked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock\nPicked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Djavax.net.ssl.trustStoreType=JKS -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=34347 -Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local -Djdk.http.auth.tunneling.disabledSchemes= -Djdk.http.auth.proxying.disabledSchemes=\nPicked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock"
+    }
+  ],
+  "metricas_antes": {
+    "recall_validacao": null,
+    "falso_positivo": null,
+    "regras_sem_teste": null,
+    "duplicacao_pct": null
+  },
+  "metricas_depois": {
+    "recall_validacao": null,
+    "falso_positivo": null,
+    "regras_sem_teste": null,
+    "duplicacao_pct": null
+  },
+  "nao_verificado": [
+    "JUnit/Maven NÃO rodou: o proxy recusa repo1.maven.org (403) e não há ~/.m2. Prova feita por harness só com JDK 21 (propostas/L-062/harness/run.sh) que compila TODO o audit-cli/src/main real + o ReportWritersTest real contra um stub mínimo do JUnit 5 (@Test e Assertions) e Jackson 2.16.1 de /opt/gradle-8.14.3/lib (o pom pode usar outra versão; em outra sessão ajuste JACKSON_LIB). Os outros testes do audit-cli (AuditCliTest, CodeQualityWriterTest, ExitCodesTest) não rodaram. Upload real no GitHub Code Scanning não testado. Decisões: (b) achado sem arquivo fica FORA dos results com aviso em invocations[0].toolExecutionNotifications e run.properties.sentinelOmittedWithoutLocation (nenhum caminho inventado; a regra continua em driver.rules); consumidores que exibiam resultado sem localização (VS Code, Azure) deixam de ver esses achados como resultado. Tag security só para category SECURITY (DEPENDENCY não marcada: pode ser licença/obsolescência). Limite de 25.000 regras por run não tratado. Métricas: metricas-enxame.py rodou mas não mediu nada (sem Semgrep/benchmark); mudança não toca regras. Sem docs/licoes-aprendidas.md no repositório."
+  ],
+  "excecoes": {
+    "teste-existente-alterado": "sarifTemEstruturaValidaParaCodeScanning afirmava o comportamento que a lacuna manda corrigir (achado sem arquivo saía como resultado sem locations, que o GitHub não exibe). Mudaram só 3 asserções: 3->2 resultados, e o id sintético/nível do achado sem arquivo passam a ser conferidos na regra e em level(LOW); o resto do teste ficou intacto e o novo teste achadoSemArquivoFicaForaComAvisoESemCaminhoInventado cobre o caso."
+  },
+  "prova_vermelha": true,
+  "prova_vermelha_comandos": [
+    "bash /home/claude/sentinel-enxame/propostas/L-062/harness/run.sh head"
+  ],
+  "criada_em": "2026-12-08T06:25:10.667157+00:00"
+}

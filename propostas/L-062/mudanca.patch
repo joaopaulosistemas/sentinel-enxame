@@ -1,0 +1,264 @@
+diff --git a/audit-cli/src/main/java/com/sentinel/audit/cli/SarifWriter.java b/audit-cli/src/main/java/com/sentinel/audit/cli/SarifWriter.java
+index 61caa05..06ba85d 100644
+--- a/audit-cli/src/main/java/com/sentinel/audit/cli/SarifWriter.java
++++ b/audit-cli/src/main/java/com/sentinel/audit/cli/SarifWriter.java
+@@ -5,7 +5,11 @@ import com.fasterxml.jackson.databind.ObjectMapper;
+ import com.fasterxml.jackson.databind.node.ArrayNode;
+ import com.fasterxml.jackson.databind.node.ObjectNode;
+ 
++import java.util.ArrayList;
++import java.util.Comparator;
+ import java.util.LinkedHashMap;
++import java.util.List;
++import java.util.Locale;
+ import java.util.Map;
+ 
+ /**
+@@ -16,6 +20,9 @@ final class SarifWriter {
+ 
+     private static final ObjectMapper MAPPER = new ObjectMapper();
+ 
++    /** Acima disso o GitHub Code Scanning rejeita o arquivo inteiro (limite de resultados por run). */
++    static final int MAX_RESULTS_PER_RUN = 25_000;
++
+     private SarifWriter() {}
+ 
+     static String write(JsonNode findings, String toolVersion) throws Exception {
+@@ -32,18 +39,90 @@ final class SarifWriter {
+         Map<String, ObjectNode> rules = new LinkedHashMap<>();
+         ArrayNode results = run.putArray("results");
+ 
++        // O GitHub não exibe resultado sem localização; em vez de inventar um caminho, o achado
++        // sai dos resultados e vira aviso em invocations (a regra continua registrada).
++        List<JsonNode> located = new ArrayList<>();
++        int withoutLocation = 0;
+         for (JsonNode f : findings) {
+-            String ruleId = text(f, "ruleId", "sentinel-audit-" + text(f, "category", "finding").toLowerCase(java.util.Locale.ROOT));
+             String severity = text(f, "severity", "MEDIUM");
+-            rules.computeIfAbsent(ruleId, id -> ruleOf(f, id, severity));
+-            addResult(results, f, ruleId, severity);
++            rules.computeIfAbsent(ruleIdOf(f), id -> ruleOf(f, id, severity));
++            if (normalizePath(text(f, "filePath", "")).isEmpty()) {
++                withoutLocation++;
++            } else {
++                located.add(f);
++            }
++        }
++
++        List<JsonNode> kept = keepMostSevere(located, MAX_RESULTS_PER_RUN);
++        int overLimit = located.size() - kept.size();
++        for (JsonNode f : kept) {
++            addResult(results, f, ruleIdOf(f), text(f, "severity", "MEDIUM"));
+         }
+ 
+         ArrayNode ruleArray = driver.putArray("rules");
+         rules.values().forEach(ruleArray::add);
++        addOmissionNotices(run, withoutLocation, overLimit);
+         return MAPPER.writerWithDefaultPrettyPrinter().writeValueAsString(root);
+     }
+ 
++    private static String ruleIdOf(JsonNode f) {
++        return text(f, "ruleId", "sentinel-audit-" + text(f, "category", "finding").toLowerCase(Locale.ROOT));
++    }
++
++    /**
++     * Mantém no máximo {@code max} achados, os de maior severidade (empate: o que veio antes),
++     * e devolve na ordem original. Abaixo do limite devolve a lista como está.
++     */
++    static List<JsonNode> keepMostSevere(List<JsonNode> findings, int max) {
++        if (findings.size() <= max) {
++            return findings;
++        }
++        List<Integer> order = new ArrayList<>();
++        for (int i = 0; i < findings.size(); i++) {
++            order.add(i);
++        }
++        order.sort(Comparator.comparingInt((Integer i) -> -severityRank(text(findings.get(i), "severity", "MEDIUM")))
++                .thenComparingInt(i -> i));
++        List<Integer> chosen = new ArrayList<>(order.subList(0, max));
++        chosen.sort(Comparator.naturalOrder());
++        List<JsonNode> kept = new ArrayList<>(max);
++        chosen.forEach(i -> kept.add(findings.get(i)));
++        return kept;
++    }
++
++    static int severityRank(String severity) {
++        return switch (severity) {
++            case "CRITICAL" -> 4;
++            case "HIGH" -> 3;
++            case "MEDIUM" -> 2;
++            case "LOW" -> 1;
++            default -> 0;
++        };
++    }
++
++    /** Só aparece quando algo foi omitido: a saída normal não muda. */
++    private static void addOmissionNotices(ObjectNode run, int withoutLocation, int overLimit) {
++        if (withoutLocation == 0 && overLimit == 0) {
++            return;
++        }
++        ObjectNode invocation = run.putArray("invocations").addObject();
++        invocation.put("executionSuccessful", true);
++        ArrayNode notices = invocation.putArray("toolExecutionNotifications");
++        ObjectNode props = run.putObject("properties");
++        if (withoutLocation > 0) {
++            notices.addObject().put("level", "warning").putObject("message").put("text",
++                    withoutLocation + " achado(s) sem arquivo ficaram fora dos resultados: o GitHub Code Scanning "
++                            + "não exibe resultado sem localização. Veja o relatório completo do Sentinel.");
++            props.put("sentinelOmittedWithoutLocation", withoutLocation);
++        }
++        if (overLimit > 0) {
++            notices.addObject().put("level", "warning").putObject("message").put("text",
++                    overLimit + " achado(s) de menor severidade ficaram fora: o GitHub Code Scanning aceita no máximo "
++                            + MAX_RESULTS_PER_RUN + " resultados por run.");
++            props.put("sentinelOmittedOverLimit", overLimit);
++        }
++    }
++
+     private static ObjectNode ruleOf(JsonNode f, String id, String severity) {
+         ObjectNode rule = MAPPER.createObjectNode();
+         rule.put("id", id);
+@@ -52,7 +131,12 @@ final class SarifWriter {
+         if (ref != null) {
+             rule.put("helpUri", ref);
+         }
+-        rule.putObject("properties").put("security-severity", securitySeverity(severity));
++        ObjectNode props = rule.putObject("properties");
++        // O GitHub só usa security-severity em regra com a tag "security".
++        if ("SECURITY".equalsIgnoreCase(text(f, "category", ""))) {
++            props.putArray("tags").add("security");
++        }
++        props.put("security-severity", securitySeverity(severity));
+         return rule;
+     }
+ 
+@@ -64,14 +148,11 @@ final class SarifWriter {
+         String description = text(f, "description", "");
+         result.putObject("message").put("text", description.isBlank() ? message : message + " — " + description);
+ 
+-        String path = normalizePath(text(f, "filePath", ""));
+-        if (!path.isEmpty()) {
+-            ObjectNode physical = result.putArray("locations").addObject().putObject("physicalLocation");
+-            physical.putObject("artifactLocation").put("uri", path);
+-            int line = f.path("lineNumber").asInt(0);
+-            if (line > 0) {
+-                physical.putObject("region").put("startLine", line);
+-            }
++        ObjectNode physical = result.putArray("locations").addObject().putObject("physicalLocation");
++        physical.putObject("artifactLocation").put("uri", normalizePath(text(f, "filePath", "")));
++        int line = f.path("lineNumber").asInt(0);
++        if (line > 0) {
++            physical.putObject("region").put("startLine", line);
+         }
+         String fingerprint = text(f, "fingerprint", "");
+         if (!fingerprint.isEmpty()) {
+diff --git a/audit-cli/src/test/java/com/sentinel/audit/cli/ReportWritersTest.java b/audit-cli/src/test/java/com/sentinel/audit/cli/ReportWritersTest.java
+index b6ed1fd..6a7e528 100644
+--- a/audit-cli/src/test/java/com/sentinel/audit/cli/ReportWritersTest.java
++++ b/audit-cli/src/test/java/com/sentinel/audit/cli/ReportWritersTest.java
+@@ -33,8 +33,8 @@ class ReportWritersTest {
+         JsonNode run = sarif.path("runs").get(0);
+         assertEquals("Sentinel Audit Tool", run.path("tool").path("driver").path("name").asText());
+ 
+-        // 3 resultados, mas só 2 regras distintas (a repetida não duplica)
+-        assertEquals(3, run.path("results").size());
++        // 2 resultados (o achado sem arquivo fica fora, com aviso), 2 regras distintas (a repetida não duplica)
++        assertEquals(2, run.path("results").size());
+         assertEquals(2, run.path("tool").path("driver").path("rules").size());
+ 
+         JsonNode first = run.path("results").get(0);
+@@ -48,11 +48,90 @@ class ReportWritersTest {
+         assertEquals("8.0", rule.path("properties").path("security-severity").asText());
+         assertEquals("https://cwe.mitre.org/data/definitions/89.html", rule.path("helpUri").asText());
+ 
+-        // sem linha => sem region; sem arquivo => sem locations; sem ruleId => id sintético
++        // sem linha => sem region; sem arquivo => fora dos resultados (ver teste próprio); sem ruleId => id sintético
+         assertTrue(run.path("results").get(1).path("locations").get(0).path("physicalLocation").path("region").isMissingNode());
+-        assertTrue(run.path("results").get(2).path("locations").isMissingNode());
+-        assertEquals("sentinel-audit-quality", run.path("results").get(2).path("ruleId").asText());
+-        assertEquals("note", run.path("results").get(2).path("level").asText());
++        assertEquals("sentinel-audit-quality", run.path("tool").path("driver").path("rules").get(1).path("id").asText());
++        assertEquals("note", SarifWriter.level("LOW"));
++    }
++
++    // ---------------------------------------------------------------- GitHub Code Scanning
++
++    @Test
++    void regraDeSegurancaLevaTagSecurityParaOGithubUsarANota() throws Exception {
++        JsonNode rules = M.readTree(SarifWriter.write(M.readTree(FINDINGS), "1.0.0"))
++                .path("runs").get(0).path("tool").path("driver").path("rules");
++
++        JsonNode seguranca = rules.get(0);
++        assertEquals("sentinel-sql-injection", seguranca.path("id").asText());
++        JsonNode tags = seguranca.path("properties").path("tags");
++        assertTrue(tags.isArray(), "regra de segurança sem properties.tags: " + seguranca);
++        boolean temSecurity = false;
++        for (JsonNode t : tags) {
++            temSecurity |= "security".equals(t.asText());
++        }
++        assertTrue(temSecurity, "o GitHub só usa security-severity em regra com a tag security: " + tags);
++        assertEquals("8.0", seguranca.path("properties").path("security-severity").asText());
++
++        JsonNode qualidade = rules.get(1);
++        assertFalse(qualidade.path("properties").path("tags").toString().contains("security"),
++                "regra de qualidade não pode virar alerta de segurança: " + qualidade);
++    }
++
++    @Test
++    void achadoSemArquivoFicaForaComAvisoESemCaminhoInventado() throws Exception {
++        JsonNode run = M.readTree(SarifWriter.write(M.readTree(FINDINGS), "1.0.0")).path("runs").get(0);
++
++        for (JsonNode r : run.path("results")) {
++            assertFalse(r.path("locations").isMissingNode() || r.path("locations").isEmpty(),
++                    "o GitHub não exibe resultado sem localização: " + r);
++            assertNotEquals("Sem regra", r.path("message").path("text").asText());
++        }
++        assertFalse(run.toString().contains("\"uri\":\"\""), "nenhum caminho vazio ou inventado");
++
++        JsonNode invocation = run.path("invocations").get(0);
++        assertNotNull(invocation, "sem invocations para carregar o aviso: " + run);
++        assertTrue(invocation.path("executionSuccessful").asBoolean());
++        JsonNode aviso = invocation.path("toolExecutionNotifications").get(0);
++        assertEquals("warning", aviso.path("level").asText());
++        assertTrue(aviso.path("message").path("text").asText().contains("1 achado(s) sem arquivo"), aviso.toString());
++        assertEquals(1, run.path("properties").path("sentinelOmittedWithoutLocation").asInt());
++    }
++
++    @Test
++    void acimaDe25milResultadosCortaMantendoOsMaisGraves() throws Exception {
++        com.fasterxml.jackson.databind.node.ArrayNode muitos = M.createArrayNode();
++        for (int i = 0; i < 25_000; i++) {
++            muitos.addObject().put("ruleId", "r-low").put("severity", "LOW").put("category", "QUALITY")
++                    .put("title", "baixo " + i).put("filePath", "src/A.java").put("lineNumber", i + 1);
++        }
++        // o achado mais grave vem por último: o corte não pode ser "os primeiros 25.000"
++        muitos.addObject().put("ruleId", "r-crit").put("severity", "CRITICAL").put("category", "SECURITY")
++                .put("title", "crítico").put("filePath", "src/B.java").put("lineNumber", 9);
++
++        JsonNode run = M.readTree(SarifWriter.write(muitos, "1.0.0")).path("runs").get(0);
++        JsonNode results = run.path("results");
++
++        assertTrue(results.size() <= 25_000, "o GitHub rejeita o arquivo inteiro acima de 25.000: " + results.size());
++        assertEquals(25_000, results.size());
++        boolean temCritico = false;
++        for (JsonNode r : results) {
++            temCritico |= "r-crit".equals(r.path("ruleId").asText());
++        }
++        assertTrue(temCritico, "o corte tem de manter o achado de maior severidade");
++        assertEquals("baixo 0", results.get(0).path("message").path("text").asText(), "ordem original preservada");
++        assertEquals(1, run.path("properties").path("sentinelOmittedOverLimit").asInt());
++        assertTrue(run.path("invocations").get(0).path("toolExecutionNotifications").get(0)
++                .path("message").path("text").asText().contains("25000"), run.path("invocations").toString());
++    }
++
++    @Test
++    void ateOLimiteNaoHaCorteNemAviso() throws Exception {
++        JsonNode run = M.readTree(SarifWriter.write(M.readTree("""
++                [{"ruleId":"r","severity":"LOW","category":"QUALITY","title":"t","filePath":"a/B.java","lineNumber":3}]
++                """), "1.0.0")).path("runs").get(0);
++        assertEquals(1, run.path("results").size());
++        assertTrue(run.path("invocations").isMissingNode(), "sem aviso quando nada foi omitido: " + run);
++        assertTrue(run.path("properties").isMissingNode(), run.toString());
+     }
+ 
+     @Test

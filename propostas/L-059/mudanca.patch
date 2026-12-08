@@ -1,0 +1,87 @@
+diff --git a/audit-rules/packs/core-persistencia/rules/sentinel-mybatis-anotacao.yml b/audit-rules/packs/core-persistencia/rules/sentinel-mybatis-anotacao.yml
+index 353a7a1..9c1b7ff 100644
+--- a/audit-rules/packs/core-persistencia/rules/sentinel-mybatis-anotacao.yml
++++ b/audit-rules/packs/core-persistencia/rules/sentinel-mybatis-anotacao.yml
+@@ -1,5 +1,6 @@
+ # MyBatis com SQL em anotação (@Select, @Update, @Delete, @Insert): ${x} é colado no texto do SQL sem parâmetro.
+-# O mesmo problema da regra de mapeamento XML (sentinel-mybatis-cifrao-sql). Casos de teste: tests/sentinel-mybatis-anotacao.java
++# O mesmo problema da regra de mapeamento XML (sentinel-mybatis-cifrao-sql). Cobre @X("..."), @X(value = ...),
++# array {"...", "..."} e text block. Casos de teste: tests/sentinel-mybatis-anotacao.java
+ rules:
+   - id: sentinel-mybatis-anotacao-cifrao
+     patterns:
+@@ -7,18 +8,31 @@ rules:
+           - pattern: |
+               @Select($SQL)
+               $RET $M(...);
++          - pattern: |
++              @Select(value = $SQL)
++              $RET $M(...);
+           - pattern: |
+               @Update($SQL)
+               $RET $M(...);
++          - pattern: |
++              @Update(value = $SQL)
++              $RET $M(...);
+           - pattern: |
+               @Delete($SQL)
+               $RET $M(...);
++          - pattern: |
++              @Delete(value = $SQL)
++              $RET $M(...);
+           - pattern: |
+               @Insert($SQL)
+               $RET $M(...);
++          - pattern: |
++              @Insert(value = $SQL)
++              $RET $M(...);
+       - metavariable-regex:
+           metavariable: $SQL
+-          regex: '(?s)^"(?:[^"]|"\s*\+\s*")*\$\{[^}]+\}'
++          # Aceita string simples, concatenada com +, array {"...", "..."} e text block (Java 15+).
++          regex: '(?s)^\{?\s*(?:"""(?:(?!""").)*|"(?:[^"]|"\s*[+,]\s*")*)\$\{[^}]+\}'
+     message: >
+       Em anotação MyBatis, ${...} é colado no texto do SQL sem parâmetro (injeção de SQL se o valor puder vir de
+       fora). Use #{...} para valores; para coluna, tabela ou ORDER BY, valide contra uma lista fixa antes.
+diff --git a/audit-rules/packs/core-persistencia/tests/sentinel-mybatis-anotacao.java b/audit-rules/packs/core-persistencia/tests/sentinel-mybatis-anotacao.java
+index 9c8fc99..accf4e2 100644
+--- a/audit-rules/packs/core-persistencia/tests/sentinel-mybatis-anotacao.java
++++ b/audit-rules/packs/core-persistencia/tests/sentinel-mybatis-anotacao.java
+@@ -1,5 +1,6 @@
+ // Casos de teste de sentinel-mybatis-anotacao-cifrao
+ import org.apache.ibatis.annotations.Select;
++import org.apache.ibatis.annotations.Update;
+ import org.apache.ibatis.annotations.Param;
+ import java.util.List;
+ 
+@@ -23,4 +24,30 @@ interface UsuarioMapperAnotado {
+             "from admin a " +
+             "where a.username like CONCAT('%', #{keyword}, '%')")
+     List<Object> buscaEmVariasLinhasSegura(@Param("keyword") String keyword);
++
++    // ruleid: sentinel-mybatis-anotacao-cifrao
++    @Select({"select * from users",
++             "where name = '${nome}'"})
++    List<Object> buscaEmArray(@Param("nome") String nome);
++
++    // ok: sentinel-mybatis-anotacao-cifrao
++    @Select({"select * from users",
++             "where name = #{nome}"})
++    List<Object> buscaEmArraySegura(@Param("nome") String nome);
++
++    // ruleid: sentinel-mybatis-anotacao-cifrao
++    @Select(value = "select * from users order by ${coluna}")
++    List<Object> buscaComValue(@Param("coluna") String coluna);
++
++    // ruleid: sentinel-mybatis-anotacao-cifrao
++    @Select("""
++            select * from users
++            where name = '${nome}'
++            """)
++    List<Object> buscaEmTextBlock(@Param("nome") String nome);
++
++    // ruleid: sentinel-mybatis-anotacao-cifrao
++    @Update(value = {"update users set ativo = 0",
++                     "where id = ${id}"})
++    int desativaEmArray(@Param("id") String id);
+ }

@@ -1,0 +1,50 @@
+{
+  "lacuna": "L-055",
+  "titulo": "Visão geral mostra '0 em execução' e esconde os pedidos do Claude quando a API falha: OverviewPage.tsx:220 lê só {data} de useRecentAudits(20), a linha 238 usa recent ?? [] e as linhas 67-70 exibem 0/nenhuma auditoria; usePendingClaude.ts:28-29 conta consulta com erro como 0 e o PendingClaudeNotice (OverviewPage.tsx:136) some; só useSystems tem tela de erro (:231). Pronto quando OverviewPage.test.tsx com /api/v1/audits devolvendo 500 esperar KPI 'indisponível' (ou '-') e não '0' (falha hoje), e o aviso do Claude indicar erro em vez de sumir. Reaproveitar o padrão de erro da L-049 se couber. Fonte: caçador arquitetura-dashboard 08/12",
+  "area": "arquitetura-dashboard",
+  "agente": "trabalhador-arquitetura-dashboard-1",
+  "onda": 6,
+  "base": "7f51d3e42c8fc1a9725095b45f2822f06c6dead9",
+  "versao": "7d527eea15e4",
+  "arquivos": [
+    "audit-dashboard/src/hooks/usePendingClaude.test.ts",
+    "audit-dashboard/src/hooks/usePendingClaude.ts",
+    "audit-dashboard/src/pages/Overview/OverviewPage.test.tsx",
+    "audit-dashboard/src/pages/Overview/OverviewPage.tsx"
+  ],
+  "testes": [
+    {
+      "comando": "bash -c 'cd /home/claude/sentinel-enxame/trabalho/L-055/audit-dashboard && npx vitest run src/pages/Overview/OverviewPage.test.tsx src/hooks/usePendingClaude.test.ts'",
+      "passou": true,
+      "codigo_saida": 0,
+      "saida_final": "\n RUN  v5.1.2 /home/claude/sentinel-enxame/trabalho/L-055/audit-dashboard\n\n\n Test Files  2 passed (2)\n      Tests  10 passed (10)\n   Start at  06:20:01\n   Duration  2.05s (environment 37%, tests 37%, import 17%, setup 8%, transform 1%)\n\n    Isolate  2 workers spawned · ~428ms startup each (spawn + environment, per file)\n             at least ~428ms faster with isolate: false — reuses workers across files instead of one per file\n\n(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:\n  - ESM syntax in a file loaded as CommonJS (vite.config.ts:1:1). Use a `.mjs` extension or set `\"type\": \"module\"` in the closest package.json\nSet `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning."
+    },
+    {
+      "comando": "bash -c 'cd /home/claude/sentinel-enxame/trabalho/L-055/audit-dashboard && npx tsc --noEmit -p . && npx eslint src --max-warnings 0'",
+      "passou": true,
+      "codigo_saida": 0,
+      "saida_final": ""
+    }
+  ],
+  "metricas_antes": {
+    "recall_validacao": null,
+    "falso_positivo": null,
+    "regras_sem_teste": null,
+    "duplicacao_pct": null
+  },
+  "metricas_depois": {
+    "recall_validacao": null,
+    "falso_positivo": null,
+    "regras_sem_teste": null,
+    "duplicacao_pct": null
+  },
+  "nao_verificado": [
+    "Metricas de recall/falso positivo/regras sem teste nao se aplicam (so dashboard; sem Semgrep). Suite vitest completa (95 arquivos, 649 testes), tsc --noEmit e eslint --max-warnings 0 passaram na copia. Build Vite (vite build), Playwright e navegador real nao verificados. usePendingClaude ganhou o campo 'failed' (aditivo): AppShell.tsx:207 usa so .total e nao mudou. docs/licoes-aprendidas.md nao existe."
+  ],
+  "excecoes": {},
+  "prova_vermelha": true,
+  "prova_vermelha_comandos": [
+    "bash /tmp/claude-0/-home-claude/560ccc59-9421-583f-9ed3-3409b2657915/scratchpad/vermelha-L-055.sh"
+  ],
+  "criada_em": "2026-12-08T06:19:56.954515+00:00"
+}
