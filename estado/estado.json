@@ -1,47 +1,47 @@
 {
   "versao": 1,
-  "atualizado_em": "2026-12-08T14:06:38.959777+00:00",
-  "onda": 6,
+  "atualizado_em": "2026-12-08T16:06:44.737054+00:00",
+  "onda": 7,
   "agentes": [
     {
       "id": "trabalhador-regras-precisao-1",
       "nome": "Regras e precisão",
       "area": "regras-precisao",
       "vaga": 1,
-      "status": "aguardando-aprovacao",
-      "lacuna": "Falso negativo de SQL injection (CWE-89) na regra MyBatis de anotação: o regex (core-persistencia/rules/sentinel-mybatis-anotacao.yml:21) só aceita string simples ou concatenada; medido com Semgrep 1.188, só 1 de 5 formas com ${} casou: não casam @Select({\"...\", \"WHERE x='${n}'\"}) (array), @Select(value = \"...${col}\"), text block \"\"\"...${n}\"\"\" e @Update(value={...${id}}); o teste (tests/sentinel-mybatis-anotacao.java) só cobre string simples e concatenada. Pronto quando 4 ruleid: novos (array, value=, text block, @Update com array) e 1 ok: (array só com #{}) fizerem scripts/testar-pacote.py audit-rules/packs/core-persistencia falhar antes e passar depois. Fonte: caçador regras-precisao 08/12, medição com Semgrep",
-      "lacuna_id": "L-059",
-      "proposta": "propostas/L-059"
+      "status": "aguardando-vaga",
+      "lacuna": null,
+      "lacuna_id": null,
+      "proposta": null
     },
     {
       "id": "trabalhador-profundidade-1",
       "nome": "Profundidade",
       "area": "profundidade",
       "vaga": 1,
-      "status": "vetado",
-      "lacuna": "Evidência corrompida aparece como lida: PlanChecks.java:36-38 devolve lista vazia com JSON inválido e CoverageChecks.java:74-75 faz o mesmo com XML JaCoCo inválido; depois EvidenceAnalyzer.java:91 faz read.add(fileName) e a nota diz 'leu 1: plano.json' sem achado, como se o plano estivesse saudável (o catch da linha 92 já sabe registrar como ignorado). Pronto quando EvidenceTest com .sentinel/evidence/plano.json contendo '{quebrado' (e um jacoco.xml inválido) exigir a nota 'ignorou 1: plano.json (não foi possível ler)' em vez de 'leu' (falha hoje). Fonte: caçador profundidade 08/12",
-      "lacuna_id": "L-056",
-      "proposta": "propostas/L-056"
+      "status": "aguardando-vaga",
+      "lacuna": null,
+      "lacuna_id": null,
+      "proposta": null
     },
     {
       "id": "trabalhador-arquitetura-dashboard-1",
       "nome": "Arquitetura e dashboard",
       "area": "arquitetura-dashboard",
       "vaga": 1,
-      "status": "aguardando-aprovacao",
-      "lacuna": "Visão geral mostra '0 em execução' e esconde os pedidos do Claude quando a API falha: OverviewPage.tsx:220 lê só {data} de useRecentAudits(20), a linha 238 usa recent ?? [] e as linhas 67-70 exibem 0/nenhuma auditoria; usePendingClaude.ts:28-29 conta consulta com erro como 0 e o PendingClaudeNotice (OverviewPage.tsx:136) some; só useSystems tem tela de erro (:231). Pronto quando OverviewPage.test.tsx com /api/v1/audits devolvendo 500 esperar KPI 'indisponível' (ou '-') e não '0' (falha hoje), e o aviso do Claude indicar erro em vez de sumir. Reaproveitar o padrão de erro da L-049 se couber. Fonte: caçador arquitetura-dashboard 08/12",
-      "lacuna_id": "L-055",
-      "proposta": "propostas/L-055"
+      "status": "aguardando-vaga",
+      "lacuna": null,
+      "lacuna_id": null,
+      "proposta": null
     },
     {
       "id": "trabalhador-backend-qualidade-1",
       "nome": "Backend e qualidade",
       "area": "backend-qualidade",
       "vaga": 1,
-      "status": "aguardando-aprovacao",
-      "lacuna": "RunText.fitColumns (service/RunText.java:52-61) corta 8 campos mas não confidenceReason (coluna confidence_reason varchar 300, V1__baseline.sql:158) nem aiRecommendation (2000, Finding.java:77), embora o javadoc (:49) prometa que nenhum campo estoura; FindingConfidence.java:103 monta o motivo com parte fixa de 149 a 172 caracteres mais nomes de classe/arquivo, então um nome com mais de ~128 caracteres derruba a transação inteira (AuditRunStore.java:202-207). Pronto quando RunTextTest com confidenceReason de 400 caracteres e aiRecommendation de 2500 exigir <=300 e <=2000 terminando em reticências após fitColumns (hoje ficam 400 e 2500). Fonte: caçador backend-qualidade 08/12",
-      "lacuna_id": "L-057",
-      "proposta": "propostas/L-057"
+      "status": "aguardando-vaga",
+      "lacuna": null,
+      "lacuna_id": null,
+      "proposta": null
     },
     {
       "id": "trabalhador-integracao-operacao-1",
@@ -49,9 +49,9 @@
       "area": "integracao-operacao",
       "vaga": 1,
       "status": "aguardando-vaga",
-      "lacuna": "WebhookResource (porta pública, sem chave de API) não tem teste de rota: resource/WebhookResource.java:91-118 decide 400, 401, 200 (ping ou evento ignorado) e 202, e nenhum teste referencia a classe (service/AutomationTest.java:123-129 só testa a função de assinatura). Pronto quando WebhookResourceTest com WebhookService substituído (Mockito já em audit-api/pom.xml:125) cobrir: JSON inválido dá 400; assinatura errada dá 401 sem disparar auditoria; ping responde pong; evento diferente de push dá 200 com triggered=0; push válido dá 202. Só teste novo, salvo defeito que o teste revele. Exige JUnit. Fonte: caçador integracao-operacao 08/12",
-      "lacuna_id": "L-063",
-      "proposta": "propostas/L-063"
+      "lacuna": null,
+      "lacuna_id": null,
+      "proposta": null
     }
   ],
   "stage": [
@@ -356,32 +356,12 @@
   "metricas": {
     "aprovadas": 0,
     "no_stage": 8,
-    "backlog": 4,
+    "backlog": 5,
     "na_peneira": 3,
     "descartadas": 0,
-    "em_andamento": 1
+    "em_andamento": 0
   },
   "eventos": [
-    {
-      "em": "2026-12-08T00:22:51.066295+00:00",
-      "tipo": "aguardando-aprovacao",
-      "mensagem": "Proposta L-047 passou na peneira (nota 52) e entrou no stage: espera o CEO."
-    },
-    {
-      "em": "2026-12-08T00:22:51.066295+00:00",
-      "tipo": "aguardando-aprovacao",
-      "mensagem": "Proposta L-048 passou na peneira (nota 52) e entrou no stage: espera o CEO."
-    },
-    {
-      "em": "2026-12-08T00:22:51.066295+00:00",
-      "tipo": "fila-cheia",
-      "mensagem": "Nenhuma lacuna nova despachada: 8 proposta(s) esperam o João (limite 8)."
-    },
-    {
-      "em": "2026-12-08T02:06:45.672251+00:00",
-      "tipo": "recolhida",
-      "mensagem": "L-043 voltou ao backlog: ninguém reivindicou em 8h."
-    },
     {
       "em": "2026-12-08T02:06:45.672251+00:00",
       "tipo": "onda-fechada",
@@ -611,11 +591,31 @@
       "em": "2026-12-08T14:06:38.959777+00:00",
       "tipo": "fila-cheia",
       "mensagem": "Nenhuma lacuna nova despachada: 8 proposta(s) esperam o João (limite 8)."
+    },
+    {
+      "em": "2026-12-08T16:06:44.737054+00:00",
+      "tipo": "recolhida",
+      "mensagem": "Reivindicação R-L056-1 de trabalhador-profundidade-1 recolhida: sem sinal de vida há mais de 8h."
+    },
+    {
+      "em": "2026-12-08T16:06:44.737054+00:00",
+      "tipo": "onda-fechada",
+      "mensagem": "Onda 6 fechada: 0 aprovada(s), 7 no stage do CEO."
+    },
+    {
+      "em": "2026-12-08T16:06:44.737054+00:00",
+      "tipo": "onda-aberta",
+      "mensagem": "Onda 7 aberta (só no quadro: o Sentinel não é tocado)."
+    },
+    {
+      "em": "2026-12-08T16:06:44.737054+00:00",
+      "tipo": "fila-cheia",
+      "mensagem": "Nenhuma lacuna nova despachada: 8 proposta(s) esperam o João (limite 8)."
     }
   ],
   "proxima_rodada": {
     "em": null,
-    "motivo": "quando um trabalhador entregar a proposta"
+    "motivo": "quando o CEO aprovar ou rejeitar uma proposta do stage"
   },
   "verificador": {
     "conferidas": 8,

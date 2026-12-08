@@ -32,8 +32,14 @@
     },
     {
       "numero": 6,
-      "status": "aberta",
+      "status": "fechada",
       "aberta_em": "2026-12-08T02:06:45.672251+00:00",
+      "fechada_em": "2026-12-08T16:06:44.737054+00:00"
+    },
+    {
+      "numero": 7,
+      "status": "aberta",
+      "aberta_em": "2026-12-08T16:06:44.737054+00:00",
       "fechada_em": null
     }
   ],
@@ -3005,11 +3011,11 @@
       "area": "profundidade",
       "eixo": "10",
       "prioridade": 2,
-      "status": "devolvida",
-      "onda": 6,
-      "agente": "trabalhador-profundidade-1",
-      "versao": "4ccb30e65f8a",
-      "versao_vetada": "4ccb30e65f8a",
+      "status": "backlog",
+      "onda": null,
+      "agente": null,
+      "versao": null,
+      "versao_vetada": null,
       "historico": [
         {
           "em": "2026-12-08T00:22:42.024771+00:00",
@@ -3034,6 +3040,12 @@
           "de": "em-andamento",
           "para": "devolvida",
           "motivo": "testes-falharam"
+        },
+        {
+          "em": "2026-12-08T16:06:44.737054+00:00",
+          "de": "devolvida",
+          "para": "backlog",
+          "motivo": "reivindicação R-L056-1 sem sinal de vida"
         }
       ],
       "depende_de": [],
