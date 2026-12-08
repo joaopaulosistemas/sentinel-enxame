@@ -2170,7 +2170,7 @@
       "area": "backend-qualidade",
       "eixo": "9",
       "prioridade": 1,
-      "status": "aguardando-aprovacao",
+      "status": "feito",
       "onda": 5,
       "agente": "trabalhador-backend-qualidade-1",
       "versao": "5b8c3fef0a11",
@@ -2205,6 +2205,12 @@
           "de": "na-peneira",
           "para": "aguardando-aprovacao",
           "motivo": "melhor da peneira (nota 56)"
+        },
+        {
+          "em": "2026-12-08T04:21:49.460748+00:00",
+          "de": "aguardando-aprovacao",
+          "para": "feito",
+          "motivo": "João: 'aprovar e subir' (08/12)"
         }
       ],
       "depende_de": [],
@@ -2221,7 +2227,7 @@
       "area": "backend-qualidade",
       "eixo": "9",
       "prioridade": 2,
-      "status": "aguardando-aprovacao",
+      "status": "feito",
       "onda": 5,
       "agente": "trabalhador-backend-qualidade-2",
       "versao": "3def914a368f",
@@ -2256,6 +2262,12 @@
           "de": "na-peneira",
           "para": "aguardando-aprovacao",
           "motivo": "melhor da peneira (nota 52)"
+        },
+        {
+          "em": "2026-12-08T04:21:49.532321+00:00",
+          "de": "aguardando-aprovacao",
+          "para": "feito",
+          "motivo": "João: 'aprovar e subir' (08/12)"
         }
       ],
       "depende_de": [],
@@ -2272,7 +2284,7 @@
       "area": "profundidade",
       "eixo": "9",
       "prioridade": 2,
-      "status": "aguardando-aprovacao",
+      "status": "feito",
       "onda": 5,
       "agente": "trabalhador-profundidade-1",
       "versao": "fbf032ba7204",
@@ -2307,6 +2319,12 @@
           "de": "na-peneira",
           "para": "aguardando-aprovacao",
           "motivo": "melhor da peneira (nota 52)"
+        },
+        {
+          "em": "2026-12-08T04:21:49.598199+00:00",
+          "de": "aguardando-aprovacao",
+          "para": "feito",
+          "motivo": "João: 'aprovar e subir' (08/12)"
         }
       ],
       "depende_de": [],
@@ -2362,7 +2380,7 @@
       "area": "regras-precisao",
       "eixo": "2",
       "prioridade": 2,
-      "status": "aguardando-aprovacao",
+      "status": "feito",
       "onda": 5,
       "agente": "trabalhador-regras-precisao-2",
       "versao": "506874cf3622",
@@ -2397,6 +2415,12 @@
           "de": "na-peneira",
           "para": "aguardando-aprovacao",
           "motivo": "melhor da peneira (nota 52)"
+        },
+        {
+          "em": "2026-12-08T04:21:49.665149+00:00",
+          "de": "aguardando-aprovacao",
+          "para": "feito",
+          "motivo": "João: 'aprovar e subir' (08/12)"
         }
       ],
       "depende_de": [],
@@ -2413,7 +2437,7 @@
       "area": "arquitetura-dashboard",
       "eixo": "2",
       "prioridade": 2,
-      "status": "aguardando-aprovacao",
+      "status": "feito",
       "onda": 5,
       "agente": "trabalhador-arquitetura-dashboard-1",
       "versao": "8eec16a10ae0",
@@ -2448,6 +2472,12 @@
           "de": "na-peneira",
           "para": "aguardando-aprovacao",
           "motivo": "melhor da peneira (nota 52)"
+        },
+        {
+          "em": "2026-12-08T04:21:49.734131+00:00",
+          "de": "aguardando-aprovacao",
+          "para": "feito",
+          "motivo": "João: 'aprovar e subir' (08/12)"
         }
       ],
       "depende_de": [],
@@ -2509,7 +2539,7 @@
       "area": "backend-qualidade",
       "eixo": "9 Qualidade interna",
       "prioridade": 2,
-      "status": "aguardando-aprovacao",
+      "status": "feito",
       "onda": 5,
       "agente": "trabalhador-backend-qualidade-1",
       "versao": "c258c1534e62",
@@ -2544,6 +2574,12 @@
           "de": "na-peneira",
           "para": "aguardando-aprovacao",
           "motivo": "melhor da peneira (nota 52)"
+        },
+        {
+          "em": "2026-12-08T04:21:49.799187+00:00",
+          "de": "aguardando-aprovacao",
+          "para": "feito",
+          "motivo": "João: 'aprovar e subir' (08/12)"
         }
       ],
       "depende_de": [],
@@ -2560,7 +2596,7 @@
       "area": "profundidade",
       "eixo": "2 Precisão",
       "prioridade": 2,
-      "status": "aguardando-aprovacao",
+      "status": "feito",
       "onda": 5,
       "agente": "trabalhador-profundidade-1",
       "versao": "866238344445",
@@ -2601,6 +2637,12 @@
           "de": "na-peneira",
           "para": "aguardando-aprovacao",
           "motivo": "melhor da peneira (nota 52)"
+        },
+        {
+          "em": "2026-12-08T04:21:49.865313+00:00",
+          "de": "aguardando-aprovacao",
+          "para": "feito",
+          "motivo": "João: 'aprovar e subir' (08/12)"
         }
       ],
       "depende_de": [],
@@ -2617,7 +2659,7 @@
       "area": "arquitetura-dashboard",
       "eixo": "7 Dashboard",
       "prioridade": 2,
-      "status": "aguardando-aprovacao",
+      "status": "feito",
       "onda": 5,
       "agente": "trabalhador-arquitetura-dashboard-1",
       "versao": "437c8931f2d2",
@@ -2652,6 +2694,12 @@
           "de": "na-peneira",
           "para": "aguardando-aprovacao",
           "motivo": "melhor da peneira (nota 52)"
+        },
+        {
+          "em": "2026-12-08T04:21:49.930324+00:00",
+          "de": "aguardando-aprovacao",
+          "para": "feito",
+          "motivo": "João: 'aprovar e subir' (08/12)"
         }
       ],
       "depende_de": [],

@@ -258,3 +258,19 @@
 - Pesquisa não disparada: backlog com 8 lacunas abertas (L-043, L-051..L-057) e stage cheio; a condição (backlog < 3 e stage < 8) não se cumpriu.
 - Subidas: nenhum veredito aguardando. Testes: 248 OK.
 | 2026-12-08 04:06 | 6 | Nenhuma lacuna nova despachada: 8 proposta(s) esperam o João (limite 8). | — |
+| 2026-12-08 04:21 | 6 | CEO aprovou a proposta L-040 (versão 5b8c3fef0a11). Sobe ao Sentinel só quando ele mandar. | João: 'aprovar e subir' (08/12) |
+| 2026-12-08 04:21 | 6 | CEO aprovou a proposta L-041 (versão 3def914a368f). Sobe ao Sentinel só quando ele mandar. | João: 'aprovar e subir' (08/12) |
+| 2026-12-08 04:21 | 6 | CEO aprovou a proposta L-042 (versão fbf032ba7204). Sobe ao Sentinel só quando ele mandar. | João: 'aprovar e subir' (08/12) |
+| 2026-12-08 04:21 | 6 | CEO aprovou a proposta L-044 (versão 506874cf3622). Sobe ao Sentinel só quando ele mandar. | João: 'aprovar e subir' (08/12) |
+| 2026-12-08 04:21 | 6 | CEO aprovou a proposta L-045 (versão 8eec16a10ae0). Sobe ao Sentinel só quando ele mandar. | João: 'aprovar e subir' (08/12) |
+| 2026-12-08 04:21 | 6 | CEO aprovou a proposta L-047 (versão c258c1534e62). Sobe ao Sentinel só quando ele mandar. | João: 'aprovar e subir' (08/12) |
+| 2026-12-08 04:21 | 6 | CEO aprovou a proposta L-048 (versão 866238344445). Sobe ao Sentinel só quando ele mandar. | João: 'aprovar e subir' (08/12) |
+| 2026-12-08 04:21 | 6 | CEO aprovou a proposta L-049 (versão 437c8931f2d2). Sobe ao Sentinel só quando ele mandar. | João: 'aprovar e subir' (08/12) |
+| 2026-12-08 04:21 | — | L-040 subiu ao Sentinel: PR #464 em rascunho. | https://github.com/joaopaulosistemas/sentinel/pull/464 |
+| 2026-12-08 04:22 | — | L-041 subiu ao Sentinel: PR #465 em rascunho. | https://github.com/joaopaulosistemas/sentinel/pull/465 |
+| 2026-12-08 04:22 | — | L-042 subiu ao Sentinel: PR #466 em rascunho. | https://github.com/joaopaulosistemas/sentinel/pull/466 |
+| 2026-12-08 04:22 | — | L-044 subiu ao Sentinel: PR #467 em rascunho. | https://github.com/joaopaulosistemas/sentinel/pull/467 |
+| 2026-12-08 04:22 | — | L-045 subiu ao Sentinel: PR #468 em rascunho. | https://github.com/joaopaulosistemas/sentinel/pull/468 |
+| 2026-12-08 04:22 | — | L-047 subiu ao Sentinel: PR #469 em rascunho. | https://github.com/joaopaulosistemas/sentinel/pull/469 |
+| 2026-12-08 04:22 | — | L-048 subiu ao Sentinel: PR #470 em rascunho. | https://github.com/joaopaulosistemas/sentinel/pull/470 |
+| 2026-12-08 04:22 | — | L-049 subiu ao Sentinel: PR #471 em rascunho. | https://github.com/joaopaulosistemas/sentinel/pull/471 |

@@ -1,6 +1,6 @@
 {
   "versao": 1,
-  "atualizado_em": "2026-12-08T04:06:36.625648+00:00",
+  "atualizado_em": "2026-12-08T04:21:49.930324+00:00",
   "onda": 6,
   "agentes": [
     {
@@ -54,351 +54,16 @@
       "proposta": null
     }
   ],
-  "stage": [
-    {
-      "lacuna": "L-040",
-      "titulo": "PUT /settings devolve 500 em vez de 400 para texto longo: AppSetting.setting_value tem 2000 (settings/AppSetting.java:21, V1__baseline.sql:32), mas SettingsCatalog.validateText (:87-98) só limita o default a 1000; OSV_URL, TRIVY_SCANNERS, PACKS_DISABLED e PACKS_TRUSTED_TOOL_PACKS passam com mais de 2000 e estouram no banco (SettingsResource:58 só captura IllegalArgumentException). Pronto quando SettingsCatalogTest provar que validate(OSV_URL, 'https://x/'+'a'*2100) devolve mensagem de erro (hoje null) e o PUT devolve 400. Fonte: caçador backend-qualidade, 07/12",
-      "area": "backend-qualidade",
-      "agente": "trabalhador-backend-qualidade-1",
-      "onda": 5,
-      "versao": "5b8c3fef0a11",
-      "entrou_em": "2026-12-07T17:26:57.630404+00:00",
-      "arquivos": [
-        "audit-api/src/main/java/com/sentinel/audit/settings/SettingsCatalog.java",
-        "audit-api/src/test/java/com/sentinel/audit/settings/SettingsCatalogTest.java"
-      ],
-      "testes": "1/1",
-      "metricas_depois": {
-        "recall_validacao": null,
-        "falso_positivo": null,
-        "regras_sem_teste": null,
-        "duplicacao_pct": null
-      },
-      "pendencias": [
-        "recall_validacao_antes",
-        "recall_validacao_depois",
-        "falso_positivo_antes",
-        "falso_positivo_depois",
-        "regras_sem_teste",
-        "duplicacao_pct"
-      ],
-      "nao_verificado": [
-        "Maven/Quarkus nao rodou (pom sem BOM resolvivel offline, sem JUnit no ambiente): SettingsCatalogTest (2 testes novos) NAO foi executado; a verificacao foi um harness javac equivalente (original falha, corrigido passa). PUT 400 end-to-end nao testado; baseia-se em SettingsService.save lancar IllegalArgumentException com a mensagem de validate (SettingsService:107-122) e SettingsResource:58 converter em 400. Sem metricas do Semgrep."
-      ],
-      "conflitos": [],
-      "avisos": [],
-      "posicao": 1,
-      "segunda_leitura": "nao-precisa"
-    },
-    {
-      "lacuna": "L-044",
-      "titulo": "Falso positivo e variante perdida em sentinel-compose-docker-sock: o regex /var/run/docker\\.sock roda em qualquer *.yml/*.yaml e casa comentários e DOCKER_HOST: unix:///var/run/docker.sock de .gitlab-ci.yml (só .github/** é excluído), mas não casa o mount /run/docker.sock (audit-rules/packs/core-iac/rules/sentinel-compose-k8s.yml:21,28); os testes só têm 1 positivo (tests/sentinel-compose-k8s.yml:9) e 1 negativo sem socket (negativos.yml:7). Pronto quando scripts/testar-pacote.py audit-rules/packs/core-iac falhar antes e passar depois com ruleid: '- /run/docker.sock:/var/run/docker.sock' e dois ok: (linha comentada com # e DOCKER_HOST em .gitlab-ci). Fonte: caçador regras-precisao, 07/12",
-      "area": "regras-precisao",
-      "agente": "trabalhador-regras-precisao-2",
-      "onda": 5,
-      "versao": "506874cf3622",
-      "entrou_em": "2026-12-07T17:26:57.630404+00:00",
-      "arquivos": [
-        "audit-rules/packs/core-iac/rules/sentinel-compose-k8s.yml",
-        "audit-rules/packs/core-iac/tests/sentinel-compose-k8s.negativos.yml",
-        "audit-rules/packs/core-iac/tests/sentinel-compose-k8s.yml"
-      ],
-      "testes": "1/1",
-      "metricas_depois": {
-        "recall_validacao": null,
-        "falso_positivo": null,
-        "regras_sem_teste": null,
-        "duplicacao_pct": null
-      },
-      "pendencias": [
-        "recall_validacao_antes",
-        "recall_validacao_depois",
-        "falso_positivo_antes",
-        "falso_positivo_depois",
-        "regras_sem_teste",
-        "duplicacao_pct"
-      ],
-      "nao_verificado": [
-        "scripts/testar-pacote.py nao rodou: semgrep/opengrep ausentes no ambiente (pip bloqueado); validei a regex com re do Python (PCRE equivalente para lookahead), comando de teste e prova vermelha sao um verificador substituto em scratchpad, nao o Semgrep real. Sem metricas de recall/FP."
-      ],
-      "conflitos": [],
-      "avisos": [],
-      "posicao": 2,
-      "segunda_leitura": "nao-precisa"
-    },
-    {
-      "lacuna": "L-045",
-      "titulo": "Falso positivo em arq-frontend-fsd shared-sem-regra-de-negocio: o forbid (architecture.yml:39) usa (?i)\\b(?:class|function|const)\\s+\\w*(?:...|Order|...)\\w*, que casa const borderRadius, const sortOrder e function reorderItems em src/shared (UI base e tokens), e não há caso de teste (grep em ArchitecturePackCasesTest.java vazio). Pronto quando ArchitecturePackCasesTest tiver negativo (const borderRadius = 4; function sortOrder() em src/shared sem achado) e positivos (class Pedido, const Order, PedidoService com achado), falhando antes e passando depois. Fonte: caçador arquitetura-dashboard, 07/12",
-      "area": "arquitetura-dashboard",
-      "agente": "trabalhador-arquitetura-dashboard-1",
-      "onda": 5,
-      "versao": "8eec16a10ae0",
-      "entrou_em": "2026-12-07T17:26:57.630404+00:00",
-      "arquivos": [
-        "audit-api/src/test/java/com/sentinel/audit/analyzer/ArchitecturePackCasesTest.java",
-        "audit-rules/packs/arq-frontend-fsd/architecture.yml",
-        "audit-rules/packs/arq-frontend-fsd/tests/shared-com-regra-de-negocio/.gitignore",
-        "audit-rules/packs/arq-frontend-fsd/tests/shared-com-regra-de-negocio/README.md",
-        "audit-rules/packs/arq-frontend-fsd/tests/shared-com-regra-de-negocio/esperado.txt",
-        "audit-rules/packs/arq-frontend-fsd/tests/shared-com-regra-de-negocio/src/shared/lib/negocio.ts",
-        "audit-rules/packs/arq-frontend-fsd/tests/shared-sem-regra-de-negocio-falso-positivo/.gitignore",
-        "audit-rules/packs/arq-frontend-fsd/tests/shared-sem-regra-de-negocio-falso-positivo/README.md",
-        "audit-rules/packs/arq-frontend-fsd/tests/shared-sem-regra-de-negocio-falso-positivo/esperado.txt",
-        "audit-rules/packs/arq-frontend-fsd/tests/shared-sem-regra-de-negocio-falso-positivo/src/shared/lib/tokens.ts"
-      ],
-      "testes": "1/1",
-      "metricas_depois": {
-        "recall_validacao": null,
-        "falso_positivo": null,
-        "regras_sem_teste": null,
-        "duplicacao_pct": null
-      },
-      "pendencias": [
-        "recall_validacao_antes",
-        "recall_validacao_depois",
-        "falso_positivo_antes",
-        "falso_positivo_depois",
-        "regras_sem_teste",
-        "duplicacao_pct"
-      ],
-      "nao_verificado": [
-        "mvn indisponível (sem acesso a repo1.maven.org): ArchitecturePackCasesTest não rodou; a verificação foi por emulação da regex em Python (re, mesma sintaxe usada) sobre os casos novos. Os números de linha do esperado.txt e as anotações ruleid/ok foram conferidos à mão; falta confirmar na CI. Sem métricas de recall/FP (sem Semgrep/benchmark). Sem bump de versão do pack. Limitação: nomes ingleses com Order no meio (createOrder, getOrderTotal) deixam de casar; Customer/Invoice/Payment e termos em português seguem casando em qualquer posição."
-      ],
-      "conflitos": [],
-      "avisos": [],
-      "posicao": 3,
-      "segunda_leitura": "nao-precisa"
-    },
-    {
-      "lacuna": "L-041",
-      "titulo": "N+1 em RuleQualityService.compute: o laço por sistema (service/RuleQualityService.java:76-84) chama suppressionRepository.findBySystemId a cada volta, e o repositório só tem a versão por um sistema (FindingSuppressionRepository.java:14-15), enquanto os findings já vêm em lote. Criar findBySystemIds. Pronto quando um teste com repositório contador e 50 sistemas exigir 1 consulta de supressões (hoje 50) e compute() devolver resultado idêntico ao atual. Item do PLACAR eixo 9 (o N+1 do AuditScheduler foi refutado: já usa findLastStartedBySystem em lote, AuditScheduler.java:104). Fonte: caçador backend-qualidade, 07/12",
-      "area": "backend-qualidade",
-      "agente": "trabalhador-backend-qualidade-2",
-      "onda": 5,
-      "versao": "3def914a368f",
-      "entrou_em": "2026-12-07T17:29:07.865243+00:00",
-      "arquivos": [
-        "audit-api/src/main/java/com/sentinel/audit/repository/FindingSuppressionRepository.java",
-        "audit-api/src/main/java/com/sentinel/audit/service/RuleQualityService.java",
-        "audit-api/src/test/java/com/sentinel/audit/service/RuleQualityServiceTest.java"
-      ],
-      "testes": "1/1",
-      "metricas_depois": {
-        "recall_validacao": null,
-        "falso_positivo": null,
-        "regras_sem_teste": null,
-        "duplicacao_pct": null
-      },
-      "pendencias": [
-        "recall_validacao_antes",
-        "recall_validacao_depois",
-        "falso_positivo_antes",
-        "falso_positivo_depois",
-        "regras_sem_teste",
-        "duplicacao_pct"
-      ],
-      "nao_verificado": [
-        "Maven/Quarkus não rodaram: o JUnit novo (RuleQualityServiceTest.computeConsultaSupressoesUmaVezParaVariosSistemas) e os 5 existentes não foram compilados nem executados. A prova é um harness javac com stubs mínimos (Panache, modelos, anotações) que compila o RuleQualityService e o FindingSuppressionRepository reais: antigo = 50 consultas por sistema (falha), novo = 1 em lote com resultado idêntico. A HQL 'system.id IN ?1 ORDER BY createdAt DESC' do Panache com Collection não foi executada contra Hibernate real (se não aceitar, usar IN :ids com Parameters); no harness o findBySystemIds real só é compilado, a execução usa subclasse que o sobrescreve. docs/licoes-aprendidas.md não existe."
-      ],
-      "conflitos": [],
-      "avisos": [],
-      "posicao": 4,
-      "segunda_leitura": "nao-precisa"
-    },
-    {
-      "lacuna": "L-042",
-      "titulo": "Snippet e descrição sem limite estouram a coluna de 2000 (Finding.java:48,57): SemgrepMapper.toFinding grava description=message (:41) e codeSnippet=extra.lines (:46) sem cortar, e SarifAnalyzer grava snippet.text sem cortar (:400-402); o setter não trunca (Finding.java:162,186). Linha minificada ou mensagem longa pode derrubar o persist do lote. Pronto quando testes em SemgrepAnalyzerTest e SarifAnalyzerTest com lines/snippet.text de 5000 caracteres exigirem getCodeSnippet().length() <= 2000 terminando em reticências (hoje 5000). Fonte: caçador profundidade, 07/12",
-      "area": "profundidade",
-      "agente": "trabalhador-profundidade-1",
-      "onda": 5,
-      "versao": "fbf032ba7204",
-      "entrou_em": "2026-12-07T17:29:07.865243+00:00",
-      "arquivos": [
-        "audit-api/src/main/java/com/sentinel/audit/analyzer/SarifAnalyzer.java",
-        "audit-api/src/main/java/com/sentinel/audit/analyzer/SemgrepMapper.java",
-        "audit-api/src/test/java/com/sentinel/audit/analyzer/SarifAnalyzerTest.java",
-        "audit-api/src/test/java/com/sentinel/audit/analyzer/SemgrepAnalyzerTest.java"
-      ],
-      "testes": "1/1",
-      "metricas_depois": {
-        "recall_validacao": null,
-        "falso_positivo": null,
-        "regras_sem_teste": null,
-        "duplicacao_pct": null
-      },
-      "pendencias": [
-        "recall_validacao_antes",
-        "recall_validacao_depois",
-        "falso_positivo_antes",
-        "falso_positivo_depois",
-        "regras_sem_teste",
-        "duplicacao_pct"
-      ],
-      "nao_verificado": [
-        "Maven/Quarkus nao rodou (BOMs inacessiveis): SemgrepAnalyzerTest e SarifAnalyzerTest (2 testes novos) NAO foram executados; verificacao por harness javac textual (original falha, corrigido passa), que checa a presenca e a logica do corte, nao executa os mappers reais. Sem metricas do Semgrep."
-      ],
-      "conflitos": [],
-      "avisos": [],
-      "posicao": 5,
-      "segunda_leitura": "nao-precisa"
-    },
-    {
-      "lacuna": "L-049",
-      "titulo": "Estado de erro mostra vazio falso no dashboard: RecentAudits.tsx:74 lê só {data,isLoading} de useRecentAudits e, com a API fora, exibe 'Nenhuma auditoria ainda' (linha 67); TrendChart.tsx:98 faz o mesmo com useTrend e exibe 'Nenhuma auditoria concluída ainda' (linha 114); nenhum dos dois tem teste. Pronto quando RecentAudits.test.tsx e TrendChart.test.tsx provarem que com a consulta rejeitando aparece alerta de erro e NÃO o texto de vazio (falha hoje), mais os casos vazio, 1 ponto e 2+ pontos. Reaproveitar LoadError (EngineRulesParts.tsx:25). Fonte: caçador arquitetura-dashboard 07/12",
-      "area": "arquitetura-dashboard",
-      "agente": "trabalhador-arquitetura-dashboard-1",
-      "onda": 5,
-      "versao": "437c8931f2d2",
-      "entrou_em": "2026-12-07T18:14:55.711144+00:00",
-      "arquivos": [
-        "audit-dashboard/src/components/RecentAudits.test.tsx",
-        "audit-dashboard/src/components/RecentAudits.tsx",
-        "audit-dashboard/src/components/TrendChart.test.tsx",
-        "audit-dashboard/src/components/TrendChart.tsx"
-      ],
-      "testes": "1/1",
-      "metricas_depois": {
-        "recall_validacao": null,
-        "falso_positivo": null,
-        "regras_sem_teste": null,
-        "duplicacao_pct": null
-      },
-      "pendencias": [
-        "recall_validacao_antes",
-        "recall_validacao_depois",
-        "falso_positivo_antes",
-        "falso_positivo_depois",
-        "regras_sem_teste",
-        "duplicacao_pct"
-      ],
-      "nao_verificado": [
-        "Metricas de recall/falso positivo nao se aplicam (so dashboard). Suite vitest completa (87 arquivos, 579 testes), tsc --noEmit e eslint passaram na copia; build Vite e navegador real nao verificados."
-      ],
-      "conflitos": [],
-      "avisos": [],
-      "posicao": 6,
-      "segunda_leitura": "nao-precisa"
-    },
-    {
-      "lacuna": "L-047",
-      "titulo": "FindingRefinement (service/FindingRefinement.java, 88 linhas, regra de segurança em onlyChangedFiles) e AuditExtras (54 linhas, falha de SBOM/mapa não derruba a auditoria) não têm teste: busca por nome em audit-api/src/test não acha nenhuma referência. Pronto quando FindingRefinementTest provar baseRef vazio devolve a lista igual, changed.files()==null mantém todos e filtra só os alterados, e AuditExtrasTest provar com store que lança exceção que saveSbom/saveContext não propagam e a completude é gravada mesmo se o mapa falhar. Só testes novos. Fonte: caçador backend-qualidade 07/12",
-      "area": "backend-qualidade",
-      "agente": "trabalhador-backend-qualidade-1",
-      "onda": 5,
-      "versao": "c258c1534e62",
-      "entrou_em": "2026-12-08T00:22:51.066295+00:00",
-      "arquivos": [
-        "audit-api/src/test/java/com/sentinel/audit/service/AuditExtrasTest.java",
-        "audit-api/src/test/java/com/sentinel/audit/service/FindingRefinementTest.java"
-      ],
-      "testes": "1/1",
-      "metricas_depois": {
-        "recall_validacao": null,
-        "falso_positivo": null,
-        "regras_sem_teste": null,
-        "duplicacao_pct": null
-      },
-      "pendencias": [
-        "recall_validacao_antes",
-        "recall_validacao_depois",
-        "falso_positivo_antes",
-        "falso_positivo_depois",
-        "regras_sem_teste",
-        "duplicacao_pct"
-      ],
-      "nao_verificado": [
-        "JUnit/Maven NAO rodou (Maven Central bloqueado: CONNECT 403). So rodou um harness javac/java puro (trabalho/L-047-harness/rodar.sh) que compila FindingRefinement.java e AuditExtras.java REAIS e os dois testes JUnit sem alteracao, com stubs de JUnit (Test/BeforeEach/TempDir/Assertions + runner por reflexao), de bibliotecas externas (jboss-logging, jakarta.persistence/inject/transaction, microprofile, snakeyaml, ObjectMapper do Jackson 3) e SOMBRAS de colaboradores ligados a banco/Jackson (AuditRunStore, IngestionService, AuditProgressTracker, AnalyzerRunner.Analysis, AuditOrchestrationService.AuditContext, FindingLifecycleService, RuleQualityService, SbomWriter, DependencyExtractor, ProjectProfiler, JsonMappers). Com Maven real, FindingLifecycleService.apply, FindingConfidence, ProjectConfig, SbomWriter, DependencyExtractor e ProjectProfiler rodam de verdade: os testes nao dependem do resultado deles, mas isso nao foi executado. Prova vermelha = 7 mutantes da producao (tirar isBlank do baseRef, esvaziar a lista quando files()==null, ignorar snapshot TREE, estreitar os 3 catch, remover storeCompleteness), todos pegos; o teste novo passa na main limpa porque e so cobertura (sem defeito achado). Metricas (recall/FP/duplicacao) nao medidas: so testes novos, sem efeito em regra; benchmark-owasp e Semgrep nao rodaram. docs/licoes-aprendidas.md nao existe."
-      ],
-      "conflitos": [],
-      "avisos": [],
-      "posicao": 7,
-      "segunda_leitura": "nao-precisa"
-    },
-    {
-      "lacuna": "L-048",
-      "titulo": "SourceFiles.read corta em maxFiles antes de ordenar: structure/SourceFiles.java:75 interrompe o walk em out.size()>=maxFiles e o sort só vem na linha 39, então com mais de 20.000 arquivos o subconjunto analisado depende da ordem do disco (a própria nota da linha 39 diz que o relatório não pode variar) e o corte é silencioso; nenhum teste chama SourceFiles.read. Pronto quando SourceFilesTest, com 5 arquivos e maxFiles=3, devolver nas duas execuções os 3 primeiros por caminho (falha antes) e cobrir arquivo >1 MB, symlink e .d.ts excluídos. Fonte: caçador profundidade 07/12",
-      "area": "profundidade",
-      "agente": "trabalhador-profundidade-1",
-      "onda": 5,
-      "versao": "866238344445",
-      "entrou_em": "2026-12-08T00:22:51.066295+00:00",
-      "arquivos": [
-        "audit-api/src/main/java/com/sentinel/audit/analyzer/structure/SourceFiles.java",
-        "audit-api/src/test/java/com/sentinel/audit/analyzer/structure/SourceFilesTest.java"
-      ],
-      "testes": "1/1",
-      "metricas_depois": {
-        "recall_validacao": null,
-        "falso_positivo": null,
-        "regras_sem_teste": null,
-        "duplicacao_pct": null
-      },
-      "pendencias": [
-        "recall_validacao_antes",
-        "recall_validacao_depois",
-        "falso_positivo_antes",
-        "falso_positivo_depois",
-        "regras_sem_teste",
-        "duplicacao_pct"
-      ],
-      "nao_verificado": [
-        "JUnit/Maven nao rodou: Maven Central bloqueado neste ambiente (quarkus-bom 4.0.1 nao resolve). SourceFilesTest.java (JUnit) nao foi executado; as mesmas assercoes rodaram num harness javac/java puro fora do patch (/home/claude/sentinel-enxame/trabalho/L-048-harness/rodar.sh), que compila o SourceFiles da copia + PathRole real. Na main: corte devolve b,c,e (3 falhas); com o patch: a,b,c nas duas execucoes e o texto lido e o do proprio arquivo; >1MB, symlink, .d.ts/.min.js e nao-producao cobertos. Metricas (recall, FP, regras_sem_teste, duplicacao) nao medidas: sem Semgrep/Maven. Corte agora registra WARNING via System.Logger. Versao nova so acrescenta assercao de conteudo ao teste (o SourceFiles.java e o da versao 0cbdb0f5f82f)."
-      ],
-      "conflitos": [],
-      "avisos": [],
-      "posicao": 8,
-      "segunda_leitura": "nao-precisa"
-    }
-  ],
+  "stage": [],
   "metricas": {
     "aprovadas": 0,
-    "no_stage": 8,
+    "no_stage": 0,
     "backlog": 8,
     "na_peneira": 2,
     "descartadas": 0,
     "em_andamento": 0
   },
   "eventos": [
-    {
-      "em": "2026-12-06T22:44:14.634414+00:00",
-      "tipo": "planejada",
-      "mensagem": "L-032 (arquitetura-dashboard) despachada para trabalhador-arquitetura-dashboard-1."
-    },
-    {
-      "em": "2026-12-06T22:44:14.634414+00:00",
-      "tipo": "planejada",
-      "mensagem": "L-039 (arquitetura-dashboard) despachada para trabalhador-arquitetura-dashboard-2."
-    },
-    {
-      "em": "2026-12-06T22:50:29.019115+00:00",
-      "tipo": "aguardando-aprovacao",
-      "mensagem": "Proposta L-032 entrou no stage: espera o CEO."
-    },
-    {
-      "em": "2026-12-06T22:52:16.337817+00:00",
-      "tipo": "aguardando-aprovacao",
-      "mensagem": "Proposta L-039 entrou no stage: espera o CEO."
-    },
-    {
-      "em": "2026-12-06T22:52:16.337817+00:00",
-      "tipo": "onda-fechada",
-      "mensagem": "Onda 4 fechada: 0 aprovada(s), 2 no stage do CEO."
-    },
-    {
-      "em": "2026-12-06T23:09:29.234549+00:00",
-      "tipo": "aprovada",
-      "mensagem": "CEO aprovou a proposta L-032 (versão 76c1209b6c45). Sobe ao Sentinel só quando ele mandar."
-    },
-    {
-      "em": "2026-12-06T23:09:29.300702+00:00",
-      "tipo": "aprovada",
-      "mensagem": "CEO aprovou a proposta L-039 (versão 9d2a2af178cc). Sobe ao Sentinel só quando ele mandar."
-    },
-    {
-      "em": "2026-12-07T17:25:04.093346+00:00",
-      "tipo": "onda-aberta",
-      "mensagem": "Onda 5 aberta (só no quadro: o Sentinel não é tocado)."
-    },
     {
       "em": "2026-12-07T17:25:04.093346+00:00",
       "tipo": "planejada",
@@ -608,15 +273,55 @@
       "em": "2026-12-08T04:06:36.625648+00:00",
       "tipo": "fila-cheia",
       "mensagem": "Nenhuma lacuna nova despachada: 8 proposta(s) esperam o João (limite 8)."
+    },
+    {
+      "em": "2026-12-08T04:21:49.460748+00:00",
+      "tipo": "aprovada",
+      "mensagem": "CEO aprovou a proposta L-040 (versão 5b8c3fef0a11). Sobe ao Sentinel só quando ele mandar."
+    },
+    {
+      "em": "2026-12-08T04:21:49.532321+00:00",
+      "tipo": "aprovada",
+      "mensagem": "CEO aprovou a proposta L-041 (versão 3def914a368f). Sobe ao Sentinel só quando ele mandar."
+    },
+    {
+      "em": "2026-12-08T04:21:49.598199+00:00",
+      "tipo": "aprovada",
+      "mensagem": "CEO aprovou a proposta L-042 (versão fbf032ba7204). Sobe ao Sentinel só quando ele mandar."
+    },
+    {
+      "em": "2026-12-08T04:21:49.665149+00:00",
+      "tipo": "aprovada",
+      "mensagem": "CEO aprovou a proposta L-044 (versão 506874cf3622). Sobe ao Sentinel só quando ele mandar."
+    },
+    {
+      "em": "2026-12-08T04:21:49.734131+00:00",
+      "tipo": "aprovada",
+      "mensagem": "CEO aprovou a proposta L-045 (versão 8eec16a10ae0). Sobe ao Sentinel só quando ele mandar."
+    },
+    {
+      "em": "2026-12-08T04:21:49.799187+00:00",
+      "tipo": "aprovada",
+      "mensagem": "CEO aprovou a proposta L-047 (versão c258c1534e62). Sobe ao Sentinel só quando ele mandar."
+    },
+    {
+      "em": "2026-12-08T04:21:49.865313+00:00",
+      "tipo": "aprovada",
+      "mensagem": "CEO aprovou a proposta L-048 (versão 866238344445). Sobe ao Sentinel só quando ele mandar."
+    },
+    {
+      "em": "2026-12-08T04:21:49.930324+00:00",
+      "tipo": "aprovada",
+      "mensagem": "CEO aprovou a proposta L-049 (versão 437c8931f2d2). Sobe ao Sentinel só quando ele mandar."
     }
   ],
   "proxima_rodada": {
     "em": null,
-    "motivo": "quando o CEO aprovar ou rejeitar uma proposta do stage"
+    "motivo": "quando a Cabeça for acionada para planejar o backlog"
   },
   "verificador": {
-    "conferidas": 8,
-    "sem_numero": 8,
+    "conferidas": 0,
+    "sem_numero": 0,
     "pendentes": [],
     "ok": [],
     "incertas": [],
@@ -644,16 +349,8 @@
       "L-057"
     ],
     "abertas": [
-      "L-040",
-      "L-041",
-      "L-042",
       "L-043",
-      "L-044",
-      "L-045",
       "L-046",
-      "L-047",
-      "L-048",
-      "L-049",
       "L-050",
       "L-051",
       "L-052",
