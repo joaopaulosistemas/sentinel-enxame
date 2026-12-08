@@ -1,6 +1,6 @@
 {
   "versao": 1,
-  "atualizado_em": "2026-12-08T06:32:40.277193+00:00",
+  "atualizado_em": "2026-12-08T08:06:46.919441+00:00",
   "onda": 6,
   "agentes": [
     {
@@ -363,11 +363,6 @@
   },
   "eventos": [
     {
-      "em": "2026-12-08T00:06:43.014546+00:00",
-      "tipo": "recolhida",
-      "mensagem": "Reivindicação R-L046 de trabalhador-backend-qualidade-1 recolhida: sem sinal de vida há mais de 8h."
-    },
-    {
       "em": "2026-12-08T00:22:51.066295+00:00",
       "tipo": "na-peneira",
       "mensagem": "Proposta L-047 passou nos portões e entrou na peneira."
@@ -609,6 +604,11 @@
     },
     {
       "em": "2026-12-08T06:32:40.277193+00:00",
+      "tipo": "fila-cheia",
+      "mensagem": "Nenhuma lacuna nova despachada: 8 proposta(s) esperam o João (limite 8)."
+    },
+    {
+      "em": "2026-12-08T08:06:46.919441+00:00",
       "tipo": "fila-cheia",
       "mensagem": "Nenhuma lacuna nova despachada: 8 proposta(s) esperam o João (limite 8)."
     }

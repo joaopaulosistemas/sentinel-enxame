@@ -309,3 +309,4 @@ Infra: o proxy desta sessão recusa repo1.maven.org (403 por política): JUnit/M
 | 2026-12-08 06:32 | 6 | Proposta L-063 passou nos portões e entrou na peneira. | propostas/L-063/ (versão 9cef84ce1e3c); sem número: recall_validacao_antes, recall_validacao_depois, falso_positivo_antes, falso_positivo_depois, regras_sem_teste, duplicacao_pct |
 | 2026-12-08 06:32 | 6 | Proposta L-059 passou na peneira (nota 56) e entrou no stage: espera o CEO. | propostas/L-059/ (versão 3b4b90f72ee7) |
 | 2026-12-08 06:32 | 6 | Nenhuma lacuna nova despachada: 8 proposta(s) esperam o João (limite 8). | — |
+| 2026-12-08 08:06 | 6 | Nenhuma lacuna nova despachada: 8 proposta(s) esperam o João (limite 8). | — |
