@@ -1,6 +1,6 @@
 # Stage: propostas esperando o CEO
 
-Atualizado em 2026-12-10T12:02:54.275866+00:00. 3 proposta(s) na pilha, da mais antiga para a mais nova.
+Atualizado em 2026-12-10T14:02:37.859043+00:00. 3 proposta(s) na pilha, da mais antiga para a mais nova.
 
 Aprovar não muda o Sentinel: o patch só é aplicado quando o CEO pedir.
 
