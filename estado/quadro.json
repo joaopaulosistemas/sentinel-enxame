@@ -38,8 +38,14 @@
     },
     {
       "numero": 7,
-      "status": "aberta",
+      "status": "fechada",
       "aberta_em": "2026-12-08T16:06:44.737054+00:00",
+      "fechada_em": "2026-12-10T16:02:39.898842+00:00"
+    },
+    {
+      "numero": 8,
+      "status": "aberta",
+      "aberta_em": "2026-12-10T16:02:39.898842+00:00",
       "fechada_em": null
     }
   ],
@@ -3066,7 +3072,7 @@
       "eixo": "10",
       "prioridade": 2,
       "status": "planejada",
-      "onda": 7,
+      "onda": 8,
       "agente": "trabalhador-profundidade-1",
       "versao": null,
       "versao_vetada": null,
@@ -3106,6 +3112,18 @@
           "de": "backlog",
           "para": "planejada",
           "motivo": "onda 7"
+        },
+        {
+          "em": "2026-12-10T16:02:39.898842+00:00",
+          "de": "planejada",
+          "para": "backlog",
+          "motivo": "planejada sem reivindicação no prazo"
+        },
+        {
+          "em": "2026-12-10T16:02:39.898842+00:00",
+          "de": "backlog",
+          "para": "planejada",
+          "motivo": "onda 8"
         }
       ],
       "depende_de": [],

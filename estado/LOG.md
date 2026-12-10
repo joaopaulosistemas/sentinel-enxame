@@ -345,3 +345,8 @@ L-056 (profundidade) foi despachada e o trabalhador devolveu sem proposta nova: 
 | 2026-12-10 10:02 | 7 | Rodada agendada: nada a despachar (L-051 e L-061 esperam área livre; L-056 segue aguardando o João, Maven). Stage inalterado: L-063, L-053, L-060. Peneira: L-062 (37) e L-046 (29) abaixo do mínimo 40. 248 testes ok. | — |
 | 2026-12-10 12:03 | 7 | Rodada agendada: nada a despachar (L-051 e L-061 esperam área livre; L-056 segue aguardando o João, Maven). Stage inalterado: L-063, L-053, L-060. 248 testes ok. | — |
 | 2026-12-10 14:03 | 7 | Rodada agendada: nada a despachar (L-051 e L-061 esperam área livre; L-056 segue aguardando o João, Maven). Stage inalterado: L-063, L-053, L-060. 248 testes ok. | — |
+| 2026-12-10 16:02 | 7 | L-056 voltou ao backlog: ninguém reivindicou em 8h. | — |
+| 2026-12-10 16:02 | — | Onda 7 fechada: 0 aprovada(s), 2 no stage do CEO. | L-053, L-060 |
+| 2026-12-10 16:02 | 8 | Onda 8 aberta (só no quadro: o Sentinel não é tocado). | — |
+| 2026-12-10 16:02 | 8 | L-056 (profundidade) despachada para trabalhador-profundidade-1. | — |
+| 2026-12-10 16:03 | 8 | Rodada agendada: onda 7 fechada e onda 8 aberta; L-056 replanejada mas não despachada ao trabalhador: Maven segue 403 no proxy (repo1.maven.org), sem como provar vermelho/verde. Segue aguardando o João (liberar Maven, testar fora da rodada ou prova pela CI). Stage inalterado: L-063, L-053, L-060. 248 testes ok. | curl repo1.maven.org → 403 connect_rejected |

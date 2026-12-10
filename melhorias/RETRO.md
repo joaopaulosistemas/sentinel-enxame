@@ -1,17 +1,17 @@
-# Retrospectiva do enxame (onda 6)
+# Retrospectiva do enxame (onda 7)
 
-Em 2026-12-08T16:06:44.737054+00:00.
+Em 2026-12-10T16:02:39.898842+00:00.
 
 ## O que medimos
 
-- Lacunas: 63 (59 começadas) · tempo de ciclo médio 4.0 h (amostra 58)
-- O João decide em média em 6.5 h (máx 15.2 h); 8 no stage, 3 na peneira, 0 descartadas
-- Retrabalho: 15.3% das lacunas começadas voltaram; causas: {'rejeicao-do-joao': 2, 'ci-do-pr': 3, 'portao': 4}
+- Lacunas: 63 (61 começadas) · tempo de ciclo médio 3.9 h (amostra 60)
+- O João decide em média em 11.8 h (máx 46.2 h); 3 no stage, 2 na peneira, 0 descartadas
+- Retrabalho: 14.8% das lacunas começadas voltaram; causas: {'rejeicao-do-joao': 2, 'ci-do-pr': 3, 'portao': 4}
 - Vetos por código: {'testes-falharam': 4}
-- O João aprovou 96.2% das propostas que decidiu (50 aprovada(s), 2 rejeitada(s)): a distância entre passar nos portões e ser aceita (a METR mediu cerca de 24 pontos entre corretor automático e mantenedor)
-- Reivindicações recolhidas: 9 de 68 despachos
+- O João aprovou 96.7% das propostas que decidiu (58 aprovada(s), 2 rejeitada(s)): a distância entre passar nos portões e ser aceita (a METR mediu cerca de 24 pontos entre corretor automático e mantenedor)
+- Reivindicações recolhidas: 10 de 71 despachos
 - Vereditos da CI: nenhum (neutro sem amostra, não vale sem amostra)
-- Métricas sem número nas propostas (78 entregas): {'recall_validacao_antes': 52, 'falso_positivo_antes': 52, 'recall_validacao_depois': 54, 'falso_positivo_depois': 54, 'regras_sem_teste': 45, 'duplicacao_pct': 55, 'prova_vermelha': 3}
+- Métricas sem número nas propostas (83 entregas): {'recall_validacao_antes': 52, 'falso_positivo_antes': 52, 'recall_validacao_depois': 56, 'falso_positivo_depois': 56, 'regras_sem_teste': 46, 'duplicacao_pct': 57, 'prova_vermelha': 3}
 
 ## Melhorias novas (esperam o João)
 

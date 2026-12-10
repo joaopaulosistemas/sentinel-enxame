@@ -1,17 +1,17 @@
 {
   "versao": 1,
-  "atualizado_em": "2026-12-10T14:02:37.859043+00:00",
-  "onda": 7,
+  "atualizado_em": "2026-12-10T16:02:39.898842+00:00",
+  "onda": 8,
   "agentes": [
     {
       "id": "trabalhador-regras-precisao-1",
       "nome": "Regras e precisão",
       "area": "regras-precisao",
       "vaga": 1,
-      "status": "aguardando-aprovacao",
-      "lacuna": "Regras K8s de sentinel-compose-k8s.yml perdem o YAML inline: os regex ancorados em ^[ \\t]*chave: só aceitam chave no começo da linha; medido com Semgrep 1.188 num pod.yaml com 6 configurações perigosas, só 1 achado saiu (hostPath em bloco). Não casam securityContext: {privileged: true, allowPrivilegeEscalation: true}, runAsUser: \"0\" com aspas, '- hostPath:' como item de lista, hostPath: {path: /etc} e image: registry.local:5000/app:latest (o [\\w./\\-]+ não aceita a porta do registro). Pronto quando ~6 ruleid: novos em tests/sentinel-compose-k8s.yml e ok: em tests/sentinel-compose-k8s.negativos.yml ({privileged: false}, registry:5000/app:1.2) fizerem scripts/testar-pacote.py audit-rules/packs/core-iac falhar antes e passar depois. Risco médio (regex mais largo). Fonte: caçador regras-precisao 08/12, medição com Semgrep",
-      "lacuna_id": "L-060",
-      "proposta": "propostas/L-060"
+      "status": "aguardando-vaga",
+      "lacuna": null,
+      "lacuna_id": null,
+      "proposta": null
     },
     {
       "id": "trabalhador-profundidade-1",
@@ -165,26 +165,6 @@
     "em_andamento": 1
   },
   "eventos": [
-    {
-      "em": "2026-12-08T06:06:45.997754+00:00",
-      "tipo": "planejada",
-      "mensagem": "L-057 (backend-qualidade) despachada para trabalhador-backend-qualidade-1."
-    },
-    {
-      "em": "2026-12-08T06:14:24.487344+00:00",
-      "tipo": "na-peneira",
-      "mensagem": "Proposta L-052 passou nos portões e entrou na peneira."
-    },
-    {
-      "em": "2026-12-08T06:14:24.487344+00:00",
-      "tipo": "na-peneira",
-      "mensagem": "Proposta L-054 passou nos portões e entrou na peneira."
-    },
-    {
-      "em": "2026-12-08T06:14:24.487344+00:00",
-      "tipo": "vetado",
-      "mensagem": "Proposta L-056 (versão 4ccb30e65f8a) devolvida a trabalhador-profundidade-1."
-    },
     {
       "em": "2026-12-08T06:14:24.487344+00:00",
       "tipo": "na-peneira",
@@ -414,6 +394,26 @@
       "em": "2026-12-10T06:14:05.034255+00:00",
       "tipo": "aguardando-aprovacao",
       "mensagem": "Proposta L-060 passou na peneira (nota 58) e entrou no stage: espera o CEO."
+    },
+    {
+      "em": "2026-12-10T16:02:39.898842+00:00",
+      "tipo": "recolhida",
+      "mensagem": "L-056 voltou ao backlog: ninguém reivindicou em 8h."
+    },
+    {
+      "em": "2026-12-10T16:02:39.898842+00:00",
+      "tipo": "onda-fechada",
+      "mensagem": "Onda 7 fechada: 0 aprovada(s), 2 no stage do CEO."
+    },
+    {
+      "em": "2026-12-10T16:02:39.898842+00:00",
+      "tipo": "onda-aberta",
+      "mensagem": "Onda 8 aberta (só no quadro: o Sentinel não é tocado)."
+    },
+    {
+      "em": "2026-12-10T16:02:39.898842+00:00",
+      "tipo": "planejada",
+      "mensagem": "L-056 (profundidade) despachada para trabalhador-profundidade-1."
     }
   ],
   "proxima_rodada": {
