@@ -1,6 +1,6 @@
 {
   "versao": 1,
-  "atualizado_em": "2026-12-10T04:02:32.301521+00:00",
+  "atualizado_em": "2026-12-10T04:18:26.510278+00:00",
   "onda": 7,
   "agentes": [
     {
@@ -54,354 +54,16 @@
       "proposta": null
     }
   ],
-  "stage": [
-    {
-      "lacuna": "L-050",
-      "titulo": "RoleAuthorizationFilter (security/RoleAuthorizationFilter.java:30-46, 5 ramos: OIDC desligado, OPTIONS, rota PUBLIC, anônimo 401, papel insuficiente 403) não tem teste unitário: grep em audit-api/src/test não acha a classe; os ramos 401 e 403 só rodam ponta a ponta em .github/workflows/login-keycloak.yml. Pronto quando RoleAuthorizationFilterTest cobrir: OIDC desligado, OPTIONS e PUBLIC não abortam; anônimo gera 401; papel de leitura em rota ADMIN gera 403 mencionando sentinel-admin; executor em rota de executor passa. Só teste novo (eixo 5, controle de acesso). Fonte: caçador integracao-operacao 07/12",
-      "area": "integracao-operacao",
-      "agente": "trabalhador-integracao-operacao-1",
-      "onda": 5,
-      "versao": "c884f5d69add",
-      "entrou_em": "2026-12-08T06:06:45.997754+00:00",
-      "arquivos": [
-        "audit-api/src/test/java/com/sentinel/audit/security/RoleAuthorizationFilterTest.java"
-      ],
-      "testes": "1/1",
-      "metricas_depois": {
-        "recall_validacao": null,
-        "falso_positivo": null,
-        "regras_sem_teste": null,
-        "duplicacao_pct": null
-      },
-      "pendencias": [
-        "recall_validacao_antes",
-        "recall_validacao_depois",
-        "falso_positivo_antes",
-        "falso_positivo_depois",
-        "regras_sem_teste",
-        "duplicacao_pct"
-      ],
-      "nao_verificado": [
-        "Só rodou com javac/java puro e stubs mínimos de JAX-RS, CDI Instance, SecurityIdentity, MicroProfile Config e JUnit (harness em trabalho/L-050-harness/, fora do patch): Maven Central bloqueado (CONNECT 403), então mvn test, JUnit real e o RuntimeDelegate do RESTEasy (Response.status/getEntity) do Quarkus real não foram verificados. Prova vermelha é por mutação (remove o abortWith FORBIDDEN numa cópia), não por ausência de mudança de produção, pois a lacuna é só teste. Métricas (recall, FP, duplicação) não medidas: sem Semgrep/jscpd; mudança só de teste. docs/licoes-aprendidas.md não existe."
-      ],
-      "conflitos": [],
-      "avisos": [],
-      "posicao": 1,
-      "segunda_leitura": "nao-precisa"
-    },
-    {
-      "lacuna": "L-052",
-      "titulo": "Falso positivo em sentinel-spring-requestbody-sem-valid: o regex (core-spring/rules/sentinel-spring-codigo.yml:23) só aceita '@Valid ' com um espaço antes de @RequestBody; medido com Semgrep 1.188, disparou em 8 de 9 casos válidos (comentário, dois espaços, @Valid na linha anterior, @jakarta.validation.Valid, @Validated(Grupo.class), @RequestBody @jakarta.validation.Valid, @RequestBody(required = false) @Valid, texto em string); o teste (tests/sentinel-spring-codigo.java:25-35) só cobre a forma com um espaço. Pronto quando esses casos entrarem como ok: em tests/sentinel-spring-codigo.java e scripts/testar-pacote.py audit-rules/packs/core-spring falhar antes e passar depois, sem perder o ruleid: da linha 26. Fonte: caçador regras-precisao 08/12, medição com Semgrep sobre arquivo de prova",
-      "area": "regras-precisao",
-      "agente": "trabalhador-regras-precisao-1",
-      "onda": 6,
-      "versao": "90c3437cd115",
-      "entrou_em": "2026-12-08T06:14:24.487344+00:00",
-      "arquivos": [
-        "audit-rules/packs/core-spring/rules/sentinel-spring-codigo.yml",
-        "audit-rules/packs/core-spring/tests/sentinel-spring-codigo.java"
-      ],
-      "testes": "4/4",
-      "metricas_depois": {
-        "recall_validacao": null,
-        "falso_positivo": null,
-        "regras_sem_teste": [],
-        "duplicacao_pct": null
-      },
-      "pendencias": [
-        "recall_validacao_antes",
-        "recall_validacao_depois",
-        "falso_positivo_antes",
-        "falso_positivo_depois",
-        "duplicacao_pct"
-      ],
-      "nao_verificado": [
-        "docs/licoes-aprendidas.md não existe nesta rodada. Motores: Opengrep 1.30.0 (fixado em scripts/instalar-opengrep.sh, com --taint-intrafile, como a CI) e Semgrep 1.188.0; os dois passam e concordam (paridade-motores.py). recall_validacao e falso_positivo do OWASP Benchmark não medidos (sem clone do BenchmarkJava; a regra é de @RequestBody do Spring, que o Benchmark servlet não usa, então o impacto esperado é nulo). duplicacao_pct não medido (sem jscpd). Sem Maven/Docker: a mudança é só de regra e teste. Na auto-auditoria do próprio Sentinel a regra não acusa nada nem antes nem depois. A regra passou de languages:[regex] para [java]: arquivo Java que não parseia deixa de ser analisado por ela; @Valid de outro pacote com nome simples (ex.: import próprio chamado Valid) também silencia, como antes."
-      ],
-      "conflitos": [],
-      "avisos": [],
-      "posicao": 2,
-      "segunda_leitura": "nao-precisa"
-    },
-    {
-      "lacuna": "L-054",
-      "titulo": "arq-angular-nx ui-sem-acesso-a-dados conta a mesma violação várias vezes e casa em comentário: o forbid (architecture.yml:29, @angular/common/http|\\bHttpClient\\b|@ngrx/) não é preso ao import, e ArchConventions.java:60-67 gera um finding por casamento (até 20 por arquivo); medido: comentário + import + parâmetro de construtor dão 4 findings para 1 violação; o teste atual esconde isso porque ruleIds usa distinct() (ArchitecturePolicyAnalyzerTest.java:575). Pronto quando um caso novo em arq-angular-nx/tests/ com esperado de 1 achado (a linha do import) e ok: no comentário, rodado pelo ArchitecturePackCasesTest sem editá-lo, falhar antes e passar depois. Risco médio: muda contagem e score. Fonte: caçador arquitetura-dashboard 08/12",
-      "area": "arquitetura-dashboard",
-      "agente": "trabalhador-arquitetura-dashboard-1",
-      "onda": 6,
-      "versao": "045a670760fd",
-      "entrou_em": "2026-12-08T06:14:24.487344+00:00",
-      "arquivos": [
-        "audit-rules/packs/arq-angular-nx/architecture.yml",
-        "audit-rules/packs/arq-angular-nx/tests/ui-com-http-contado-uma-vez/.gitignore",
-        "audit-rules/packs/arq-angular-nx/tests/ui-com-http-contado-uma-vez/README.md",
-        "audit-rules/packs/arq-angular-nx/tests/ui-com-http-contado-uma-vez/esperado.txt",
-        "audit-rules/packs/arq-angular-nx/tests/ui-com-http-contado-uma-vez/libs/loja/ui-lista/src/lista.ts",
-        "audit-rules/packs/arq-angular-nx/tests/ui-sem-acesso-a-dados-so-em-comentario/.gitignore",
-        "audit-rules/packs/arq-angular-nx/tests/ui-sem-acesso-a-dados-so-em-comentario/README.md",
-        "audit-rules/packs/arq-angular-nx/tests/ui-sem-acesso-a-dados-so-em-comentario/esperado.txt",
-        "audit-rules/packs/arq-angular-nx/tests/ui-sem-acesso-a-dados-so-em-comentario/libs/loja/ui-lista/src/lista.ts"
-      ],
-      "testes": "1/1",
-      "metricas_depois": {
-        "recall_validacao": null,
-        "falso_positivo": null,
-        "regras_sem_teste": null,
-        "duplicacao_pct": null
-      },
-      "pendencias": [
-        "recall_validacao_antes",
-        "recall_validacao_depois",
-        "falso_positivo_antes",
-        "falso_positivo_depois",
-        "regras_sem_teste",
-        "duplicacao_pct"
-      ],
-      "nao_verificado": [
-        "Maven NAO rodou: Maven Central bloqueado pela politica do proxy desta sessao (403 'no rule allows this host'; offline sem cache). ArchitecturePackCasesTest e ArchitecturePolicyAnalyzerTest nao foram executados; a evidencia e o conferidor propostas/L-054/ConferirL054.java, que reproduz ArchConventions.forbidCheck (java.util.regex, MULTILINE) e as conferencias do ArchitecturePackCasesTest (esperado.txt exato, ruleid/ok) so para ui-sem-acesso-a-dados. Rodar na CI: cd /home/claude/sentinel-enxame/trabalho/L-054/audit-api && mvn -q test -Dtest=ArchitecturePackCasesTest,ArchitecturePolicyAnalyzerTest",
-        "Criar tests/ no arq-angular-nx faz o pacote entrar em pacotesComCasos: todoAchadoDosCasosRecebeARemediacaoDoProprioPacote passa a cobri-lo (a remediacao sentinel-arch-conv-ui-sem-acesso-a-dados existe so no proprio pacote, conferido por grep, nao executado).",
-        "Risco medio: muda contagem e score. Antes 4 achados para 1 violacao (comentario + import casando 2x + parametro do construtor); depois 1 (linha do import). Deixa de acusar: HttpClient so em comentario/parametro, re-export 'export { HttpClient } from' e import dentro de comentario de bloco que comece a linha com import continua acusado. Caso positivo existente (pacoteNx..., HttpClient importado na linha 1) segue acusado na simulacao.",
-        "Sem metricas-enxame.json: recall/FP do benchmark OWASP nao mudam (pacote de arquitetura, nao e regra Semgrep) e o script exige Semgrep/jscpd; nao medido. docs/licoes-aprendidas.md nao existe."
-      ],
-      "conflitos": [],
-      "avisos": [],
-      "posicao": 3,
-      "segunda_leitura": "nao-precisa"
-    },
-    {
-      "lacuna": "L-057",
-      "titulo": "RunText.fitColumns (service/RunText.java:52-61) corta 8 campos mas não confidenceReason (coluna confidence_reason varchar 300, V1__baseline.sql:158) nem aiRecommendation (2000, Finding.java:77), embora o javadoc (:49) prometa que nenhum campo estoura; FindingConfidence.java:103 monta o motivo com parte fixa de 149 a 172 caracteres mais nomes de classe/arquivo, então um nome com mais de ~128 caracteres derruba a transação inteira (AuditRunStore.java:202-207). Pronto quando RunTextTest com confidenceReason de 400 caracteres e aiRecommendation de 2500 exigir <=300 e <=2000 terminando em reticências após fitColumns (hoje ficam 400 e 2500). Fonte: caçador backend-qualidade 08/12",
-      "area": "backend-qualidade",
-      "agente": "trabalhador-backend-qualidade-1",
-      "onda": 6,
-      "versao": "3c6a16e6d032",
-      "entrou_em": "2026-12-08T06:14:24.487344+00:00",
-      "arquivos": [
-        "audit-api/src/main/java/com/sentinel/audit/service/RunText.java",
-        "audit-api/src/test/java/com/sentinel/audit/service/RunTextTest.java"
-      ],
-      "testes": "1/1",
-      "metricas_depois": {
-        "recall_validacao": null,
-        "falso_positivo": null,
-        "regras_sem_teste": null,
-        "duplicacao_pct": null
-      },
-      "pendencias": [
-        "recall_validacao_antes",
-        "recall_validacao_depois",
-        "falso_positivo_antes",
-        "falso_positivo_depois",
-        "regras_sem_teste",
-        "duplicacao_pct"
-      ],
-      "nao_verificado": [
-        "mvn -q test -Dtest=RunTextTest NAO rodou: o proxy recusa repo1.maven.org (403, política, não 429) e não há ~/.m2 local. Verificação substituta: javac/java compilando o RunText.java e o Finding.java reais da cópia com stubs das anotações jakarta.persistence e um main (HarnessL057) que replica as asserções dos dois testes JUnit novos; vermelho antes (400/2500), verde depois (300/2000, reticências). O RunTextTest em si (JUnit 5) não foi compilado nem executado.",
-        "Métricas (metricas-enxame.py, benchmark-owasp.py) não rodadas: mudança de backend sem efeito em regras; recall/FP não se aplicam.",
-        "docs/licoes-aprendidas.md não existe no sentinel-enxame; nenhuma lição aplicada."
-      ],
-      "conflitos": [],
-      "avisos": [],
-      "posicao": 4,
-      "segunda_leitura": "nao-precisa"
-    },
-    {
-      "lacuna": "L-043",
-      "titulo": "Quatro regras ERROR de segurança saem sem remediação porque RemediationCatalog casa por ruleId.contains(chave) (pack/RemediationCatalog.java:41) e nenhuma chave de core-security/remediation/remediation.yml casa: sentinel-jdbc-senha-fixa (rules/sentinel-java-extras.yml:329), sentinel-spring-oauth-segredo-fixo (:347), sentinel-spring-usuario-memoria-senha-fixa (:367) e sentinel-node-node-serialize-unserialize (rules/sentinel-node.yml:935). Pronto quando um teste novo percorrer todas as regras severity ERROR dos packs e exigir RemediationCatalog.find(ruleId) != null (falha hoje para esses 4 ids) e as 4 entradas tiverem summary, before, after e refs revisados contra OWASP/CWE. Eixo 6 do PLACAR. Fonte: caçador regras-precisao, 07/12",
-      "area": "regras-precisao",
-      "agente": "trabalhador-regras-precisao-1",
-      "onda": 6,
-      "versao": "b89609fbe52e",
-      "entrou_em": "2026-12-08T06:22:29.851507+00:00",
-      "arquivos": [
-        "audit-rules/packs/core-security/remediation/remediation.yml",
-        "scripts/test_testar_pacote.py"
-      ],
-      "testes": "2/2",
-      "metricas_depois": {
-        "recall_validacao": null,
-        "falso_positivo": null,
-        "regras_sem_teste": null,
-        "duplicacao_pct": null
-      },
-      "pendencias": [
-        "recall_validacao_antes",
-        "recall_validacao_depois",
-        "falso_positivo_antes",
-        "falso_positivo_depois",
-        "regras_sem_teste",
-        "duplicacao_pct"
-      ],
-      "nao_verificado": [
-        "mvn test não rodou (proxy bloqueia repo1.maven.org): PackLoader/RemediationCatalog reais não carregaram o YAML novo; o teste Python reproduz a regra contains de RemediationCatalog.forFinding:41 e o lowercase de PackLoader:434, mas não é o Java",
-        "O critério pedia RemediationCatalog.find(ruleId); esse método não existe (o público é forFinding). O teste é Python em scripts/test_testar_pacote.py (área regras-precisao), já listado no passo de CI ci.yml:129; não há JUnit novo porque RemediationCatalog*Test fica fora da área",
-        "Métricas (recall/FP) não medidas: mudança só acrescenta texto de remediação, não muda detecção; benchmark-owasp não rodou",
-        "O teste usa o id cru da regra; na varredura real o id do Semgrep vem prefixado pelo caminho, o que só pode casar mais chaves, nunca menos",
-        "docs/licoes-aprendidas.md não existe nesta sessão"
-      ],
-      "conflitos": [],
-      "avisos": [],
-      "posicao": 5,
-      "segunda_leitura": "nao-precisa"
-    },
-    {
-      "lacuna": "L-055",
-      "titulo": "Visão geral mostra '0 em execução' e esconde os pedidos do Claude quando a API falha: OverviewPage.tsx:220 lê só {data} de useRecentAudits(20), a linha 238 usa recent ?? [] e as linhas 67-70 exibem 0/nenhuma auditoria; usePendingClaude.ts:28-29 conta consulta com erro como 0 e o PendingClaudeNotice (OverviewPage.tsx:136) some; só useSystems tem tela de erro (:231). Pronto quando OverviewPage.test.tsx com /api/v1/audits devolvendo 500 esperar KPI 'indisponível' (ou '-') e não '0' (falha hoje), e o aviso do Claude indicar erro em vez de sumir. Reaproveitar o padrão de erro da L-049 se couber. Fonte: caçador arquitetura-dashboard 08/12",
-      "area": "arquitetura-dashboard",
-      "agente": "trabalhador-arquitetura-dashboard-1",
-      "onda": 6,
-      "versao": "7d527eea15e4",
-      "entrou_em": "2026-12-08T06:22:29.851507+00:00",
-      "arquivos": [
-        "audit-dashboard/src/hooks/usePendingClaude.test.ts",
-        "audit-dashboard/src/hooks/usePendingClaude.ts",
-        "audit-dashboard/src/pages/Overview/OverviewPage.test.tsx",
-        "audit-dashboard/src/pages/Overview/OverviewPage.tsx"
-      ],
-      "testes": "2/2",
-      "metricas_depois": {
-        "recall_validacao": null,
-        "falso_positivo": null,
-        "regras_sem_teste": null,
-        "duplicacao_pct": null
-      },
-      "pendencias": [
-        "recall_validacao_antes",
-        "recall_validacao_depois",
-        "falso_positivo_antes",
-        "falso_positivo_depois",
-        "regras_sem_teste",
-        "duplicacao_pct"
-      ],
-      "nao_verificado": [
-        "Metricas de recall/falso positivo/regras sem teste nao se aplicam (so dashboard; sem Semgrep). Suite vitest completa (95 arquivos, 649 testes), tsc --noEmit e eslint --max-warnings 0 passaram na copia. Build Vite (vite build), Playwright e navegador real nao verificados. usePendingClaude ganhou o campo 'failed' (aditivo): AppShell.tsx:207 usa so .total e nao mudou. docs/licoes-aprendidas.md nao existe."
-      ],
-      "conflitos": [],
-      "avisos": [],
-      "posicao": 6,
-      "segunda_leitura": "nao-precisa"
-    },
-    {
-      "lacuna": "L-058",
-      "titulo": "Falso positivo em sentinel-cert-wait-fora-de-loop: a regra (java-cert-sonar/rules/sentinel-cert-sonar-java.yml:105-113) só aceita while e do-while como laço; medido com Semgrep 1.188, 'for (;;) { synchronized(lock){ lock.wait(); } }' é acusado, embora a CERT THI03-J citada pela própria regra só exija que wait() fique dentro de um laço, de qualquer tipo. Pronto quando ok: para wait() dentro de for(;;) e de for(...) em tests/sentinel-cert-sonar-java.java (mantendo o ruleid: do if, linha 65) fizer scripts/testar-pacote.py audit-rules/packs/java-cert-sonar falhar antes e passar depois. Fonte: caçador regras-precisao 08/12, medição com Semgrep",
-      "area": "regras-precisao",
-      "agente": "trabalhador-regras-precisao-1",
-      "onda": 6,
-      "versao": "bd1ae4a6fd70",
-      "entrou_em": "2026-12-08T06:25:35.812112+00:00",
-      "arquivos": [
-        "audit-rules/packs/java-cert-sonar/remediation/remediation.yml",
-        "audit-rules/packs/java-cert-sonar/rules/sentinel-cert-sonar-java.yml",
-        "audit-rules/packs/java-cert-sonar/tests/sentinel-cert-sonar-java.java"
-      ],
-      "testes": "1/1",
-      "metricas_depois": {
-        "recall_validacao": null,
-        "falso_positivo": null,
-        "regras_sem_teste": null,
-        "duplicacao_pct": null
-      },
-      "pendencias": [
-        "recall_validacao_antes",
-        "recall_validacao_depois",
-        "falso_positivo_antes",
-        "falso_positivo_depois",
-        "regras_sem_teste",
-        "duplicacao_pct"
-      ],
-      "nao_verificado": [
-        "Rodado com Semgrep 1.188.0 OSS sem --taint-intrafile: Opengrep não instalado (não executei scripts/instalar-opengrep.sh do clone), então o motor da CI não foi exercitado. Sem números de recall/FP: benchmark-owasp --conjunto validacao não rodado (regra de qualidade CERT, fora do benchmark OWASP). Remediação (remediation.yml:37) ajustada só no texto: dizia 'só while'. Efeito colateral aceito: for (...) que não reteste a condição (ex.: for-each sobre itens) também deixa de ser acusado, como while(true); o Semgrep não verifica se o laço retesta a condição. docs/licoes-aprendidas.md não existe."
-      ],
-      "conflitos": [],
-      "avisos": [],
-      "posicao": 7,
-      "segunda_leitura": "nao-precisa"
-    },
-    {
-      "lacuna": "L-059",
-      "titulo": "Falso negativo de SQL injection (CWE-89) na regra MyBatis de anotação: o regex (core-persistencia/rules/sentinel-mybatis-anotacao.yml:21) só aceita string simples ou concatenada; medido com Semgrep 1.188, só 1 de 5 formas com ${} casou: não casam @Select({\"...\", \"WHERE x='${n}'\"}) (array), @Select(value = \"...${col}\"), text block \"\"\"...${n}\"\"\" e @Update(value={...${id}}); o teste (tests/sentinel-mybatis-anotacao.java) só cobre string simples e concatenada. Pronto quando 4 ruleid: novos (array, value=, text block, @Update com array) e 1 ok: (array só com #{}) fizerem scripts/testar-pacote.py audit-rules/packs/core-persistencia falhar antes e passar depois. Fonte: caçador regras-precisao 08/12, medição com Semgrep",
-      "area": "regras-precisao",
-      "agente": "trabalhador-regras-precisao-1",
-      "onda": 6,
-      "versao": "3b4b90f72ee7",
-      "entrou_em": "2026-12-08T06:32:40.277193+00:00",
-      "arquivos": [
-        "audit-rules/packs/core-persistencia/rules/sentinel-mybatis-anotacao.yml",
-        "audit-rules/packs/core-persistencia/tests/sentinel-mybatis-anotacao.java"
-      ],
-      "testes": "1/1",
-      "metricas_depois": {
-        "recall_validacao": null,
-        "falso_positivo": null,
-        "regras_sem_teste": null,
-        "duplicacao_pct": null
-      },
-      "pendencias": [
-        "recall_validacao_antes",
-        "recall_validacao_depois",
-        "falso_positivo_antes",
-        "falso_positivo_depois",
-        "regras_sem_teste",
-        "duplicacao_pct"
-      ],
-      "nao_verificado": [
-        "Opengrep ausente: testar-pacote rodou com Semgrep 1.188 sem --taint-intrafile (regra é só de padrão, sem taint). Benchmark OWASP não usa MyBatis: recall/FP do benchmark não mudam e não foram medidos (metricas-enxame sem número). Text block: parser Java do Semgrep 1.188 entendeu; não testado no parser do Opengrep da CI. Formas não cobertas de propósito: concatenação com constante não literal (\"a\" + X + \"${y}\") e array cujo elemento seguinte é text block. docs/licoes-aprendidas.md não existe nesta rodada."
-      ],
-      "conflitos": [],
-      "avisos": [],
-      "posicao": 8,
-      "segunda_leitura": "nao-precisa"
-    }
-  ],
+  "stage": [],
   "metricas": {
     "aprovadas": 0,
-    "no_stage": 8,
+    "no_stage": 0,
     "backlog": 5,
     "na_peneira": 3,
     "descartadas": 0,
     "em_andamento": 0
   },
   "eventos": [
-    {
-      "em": "2026-12-08T02:06:45.672251+00:00",
-      "tipo": "retro",
-      "mensagem": "Retrospectiva da onda 5: 1 melhoria(s) nova(s) esperam o João."
-    },
-    {
-      "em": "2026-12-08T02:06:45.672251+00:00",
-      "tipo": "onda-aberta",
-      "mensagem": "Onda 6 aberta (só no quadro: o Sentinel não é tocado)."
-    },
-    {
-      "em": "2026-12-08T02:06:45.672251+00:00",
-      "tipo": "fila-cheia",
-      "mensagem": "Nenhuma lacuna nova despachada: 8 proposta(s) esperam o João (limite 8)."
-    },
-    {
-      "em": "2026-12-08T04:06:36.625648+00:00",
-      "tipo": "fila-cheia",
-      "mensagem": "Nenhuma lacuna nova despachada: 8 proposta(s) esperam o João (limite 8)."
-    },
-    {
-      "em": "2026-12-08T04:21:49.460748+00:00",
-      "tipo": "aprovada",
-      "mensagem": "CEO aprovou a proposta L-040 (versão 5b8c3fef0a11). Sobe ao Sentinel só quando ele mandar."
-    },
-    {
-      "em": "2026-12-08T04:21:49.532321+00:00",
-      "tipo": "aprovada",
-      "mensagem": "CEO aprovou a proposta L-041 (versão 3def914a368f). Sobe ao Sentinel só quando ele mandar."
-    },
-    {
-      "em": "2026-12-08T04:21:49.598199+00:00",
-      "tipo": "aprovada",
-      "mensagem": "CEO aprovou a proposta L-042 (versão fbf032ba7204). Sobe ao Sentinel só quando ele mandar."
-    },
-    {
-      "em": "2026-12-08T04:21:49.665149+00:00",
-      "tipo": "aprovada",
-      "mensagem": "CEO aprovou a proposta L-044 (versão 506874cf3622). Sobe ao Sentinel só quando ele mandar."
-    },
     {
       "em": "2026-12-08T04:21:49.734131+00:00",
       "tipo": "aprovada",
@@ -611,15 +273,55 @@
       "em": "2026-12-10T04:02:32.301521+00:00",
       "tipo": "fila-cheia",
       "mensagem": "Nenhuma lacuna nova despachada: 8 proposta(s) esperam o João (limite 8)."
+    },
+    {
+      "em": "2026-12-10T04:18:25.818268+00:00",
+      "tipo": "aprovada",
+      "mensagem": "CEO aprovou a proposta L-050 (versão c884f5d69add). Sobe ao Sentinel só quando ele mandar."
+    },
+    {
+      "em": "2026-12-10T04:18:25.982640+00:00",
+      "tipo": "aprovada",
+      "mensagem": "CEO aprovou a proposta L-052 (versão 90c3437cd115). Sobe ao Sentinel só quando ele mandar."
+    },
+    {
+      "em": "2026-12-10T04:18:26.065070+00:00",
+      "tipo": "aprovada",
+      "mensagem": "CEO aprovou a proposta L-054 (versão 045a670760fd). Sobe ao Sentinel só quando ele mandar."
+    },
+    {
+      "em": "2026-12-10T04:18:26.157292+00:00",
+      "tipo": "aprovada",
+      "mensagem": "CEO aprovou a proposta L-057 (versão 3c6a16e6d032). Sobe ao Sentinel só quando ele mandar."
+    },
+    {
+      "em": "2026-12-10T04:18:26.251765+00:00",
+      "tipo": "aprovada",
+      "mensagem": "CEO aprovou a proposta L-043 (versão b89609fbe52e). Sobe ao Sentinel só quando ele mandar."
+    },
+    {
+      "em": "2026-12-10T04:18:26.347784+00:00",
+      "tipo": "aprovada",
+      "mensagem": "CEO aprovou a proposta L-055 (versão 7d527eea15e4). Sobe ao Sentinel só quando ele mandar."
+    },
+    {
+      "em": "2026-12-10T04:18:26.430031+00:00",
+      "tipo": "aprovada",
+      "mensagem": "CEO aprovou a proposta L-058 (versão bd1ae4a6fd70). Sobe ao Sentinel só quando ele mandar."
+    },
+    {
+      "em": "2026-12-10T04:18:26.510278+00:00",
+      "tipo": "aprovada",
+      "mensagem": "CEO aprovou a proposta L-059 (versão 3b4b90f72ee7). Sobe ao Sentinel só quando ele mandar."
     }
   ],
   "proxima_rodada": {
     "em": null,
-    "motivo": "quando o CEO aprovar ou rejeitar uma proposta do stage"
+    "motivo": "quando a Cabeça for acionada para planejar o backlog"
   },
   "verificador": {
-    "conferidas": 8,
-    "sem_numero": 8,
+    "conferidas": 0,
+    "sem_numero": 0,
     "pendentes": [],
     "ok": [],
     "incertas": [],
@@ -653,18 +355,10 @@
       "L-063"
     ],
     "abertas": [
-      "L-043",
       "L-046",
-      "L-050",
       "L-051",
-      "L-052",
       "L-053",
-      "L-054",
-      "L-055",
       "L-056",
-      "L-057",
-      "L-058",
-      "L-059",
       "L-060",
       "L-061",
       "L-062",

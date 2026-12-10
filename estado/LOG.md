@@ -318,3 +318,15 @@ Infra: o proxy desta sessão recusa repo1.maven.org (403 por política): JUnit/M
 | 2026-12-08 16:06 | 7 | Onda 7 aberta (só no quadro: o Sentinel não é tocado). | — |
 | 2026-12-08 16:06 | 7 | Nenhuma lacuna nova despachada: 8 proposta(s) esperam o João (limite 8). | — |
 | 2026-12-10 04:02 | 7 | Nenhuma lacuna nova despachada: 8 proposta(s) esperam o João (limite 8). | — |
+| 2026-12-10 04:18 | 7 | CEO aprovou a proposta L-050 (versão c884f5d69add). Sobe ao Sentinel só quando ele mandar. | Aprovada pelo João na conversa (10/12): 'Aprova e sobe' |
+| 2026-12-10 04:18 | 7 | CEO aprovou a proposta L-052 (versão 90c3437cd115). Sobe ao Sentinel só quando ele mandar. | Aprovada pelo João na conversa (10/12): 'Aprova e sobe' |
+| 2026-12-10 04:18 | 7 | CEO aprovou a proposta L-054 (versão 045a670760fd). Sobe ao Sentinel só quando ele mandar. | Aprovada pelo João na conversa (10/12): 'Aprova e sobe' |
+| 2026-12-10 04:18 | 7 | CEO aprovou a proposta L-057 (versão 3c6a16e6d032). Sobe ao Sentinel só quando ele mandar. | Aprovada pelo João na conversa (10/12): 'Aprova e sobe' |
+| 2026-12-10 04:18 | 7 | CEO aprovou a proposta L-043 (versão b89609fbe52e). Sobe ao Sentinel só quando ele mandar. | Aprovada pelo João na conversa (10/12): 'Aprova e sobe' |
+| 2026-12-10 04:18 | 7 | CEO aprovou a proposta L-055 (versão 7d527eea15e4). Sobe ao Sentinel só quando ele mandar. | Aprovada pelo João na conversa (10/12): 'Aprova e sobe' |
+| 2026-12-10 04:18 | 7 | CEO aprovou a proposta L-058 (versão bd1ae4a6fd70). Sobe ao Sentinel só quando ele mandar. | Aprovada pelo João na conversa (10/12): 'Aprova e sobe' |
+| 2026-12-10 04:18 | 7 | CEO aprovou a proposta L-059 (versão 3b4b90f72ee7). Sobe ao Sentinel só quando ele mandar. | Aprovada pelo João na conversa (10/12): 'Aprova e sobe' |
+
+## 2026-12-10: João: "Aprova e sobe"
+Aprovadas pelo João: L-043, L-050, L-052, L-054, L-055, L-057, L-058, L-059.
+Subida: nenhum branch nem PR criado. `subir --executar` respondeu "a main já tem a mudança" para as 8; conferido num clone da main (e9603fc): os 8 patches aplicam ao contrário (`git apply --reverse --check`). Já foram mescladas pelos PRs #475 (L-043), #476 (L-050), #477 (L-052), #478 (L-054), #479 (L-055), #480 (L-057), #481 (L-058) e #482 (L-059). Stage livre: a próxima rodada pode despachar lacunas novas.

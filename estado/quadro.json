@@ -2347,7 +2347,7 @@
       "area": "regras-precisao",
       "eixo": "6",
       "prioridade": 2,
-      "status": "aguardando-aprovacao",
+      "status": "feito",
       "onda": 6,
       "agente": "trabalhador-regras-precisao-1",
       "versao": "b89609fbe52e",
@@ -2394,6 +2394,12 @@
           "de": "na-peneira",
           "para": "aguardando-aprovacao",
           "motivo": "melhor da peneira (nota 44)"
+        },
+        {
+          "em": "2026-12-10T04:18:26.251765+00:00",
+          "de": "aguardando-aprovacao",
+          "para": "feito",
+          "motivo": "Aprovada pelo João na conversa (10/12): 'Aprova e sobe'"
         }
       ],
       "depende_de": [],
@@ -2746,7 +2752,7 @@
       "area": "integracao-operacao",
       "eixo": "5 Integração",
       "prioridade": 2,
-      "status": "aguardando-aprovacao",
+      "status": "feito",
       "onda": 5,
       "agente": "trabalhador-integracao-operacao-1",
       "versao": "c884f5d69add",
@@ -2781,6 +2787,12 @@
           "de": "na-peneira",
           "para": "aguardando-aprovacao",
           "motivo": "melhor da peneira (nota 52)"
+        },
+        {
+          "em": "2026-12-10T04:18:25.818268+00:00",
+          "de": "aguardando-aprovacao",
+          "para": "feito",
+          "motivo": "Aprovada pelo João na conversa (10/12): 'Aprova e sobe'"
         }
       ],
       "depende_de": [],
@@ -2826,7 +2838,7 @@
       "area": "regras-precisao",
       "eixo": "2",
       "prioridade": 1,
-      "status": "aguardando-aprovacao",
+      "status": "feito",
       "onda": 6,
       "agente": "trabalhador-regras-precisao-1",
       "versao": "90c3437cd115",
@@ -2861,6 +2873,12 @@
           "de": "na-peneira",
           "para": "aguardando-aprovacao",
           "motivo": "melhor da peneira (nota 59)"
+        },
+        {
+          "em": "2026-12-10T04:18:25.982640+00:00",
+          "de": "aguardando-aprovacao",
+          "para": "feito",
+          "motivo": "Aprovada pelo João na conversa (10/12): 'Aprova e sobe'"
         }
       ],
       "depende_de": [],
@@ -2906,7 +2924,7 @@
       "area": "arquitetura-dashboard",
       "eixo": "2",
       "prioridade": 1,
-      "status": "aguardando-aprovacao",
+      "status": "feito",
       "onda": 6,
       "agente": "trabalhador-arquitetura-dashboard-1",
       "versao": "045a670760fd",
@@ -2941,6 +2959,12 @@
           "de": "na-peneira",
           "para": "aguardando-aprovacao",
           "motivo": "melhor da peneira (nota 50)"
+        },
+        {
+          "em": "2026-12-10T04:18:26.065070+00:00",
+          "de": "aguardando-aprovacao",
+          "para": "feito",
+          "motivo": "Aprovada pelo João na conversa (10/12): 'Aprova e sobe'"
         }
       ],
       "depende_de": [],
@@ -2958,7 +2982,7 @@
       "area": "arquitetura-dashboard",
       "eixo": "7",
       "prioridade": 2,
-      "status": "aguardando-aprovacao",
+      "status": "feito",
       "onda": 6,
       "agente": "trabalhador-arquitetura-dashboard-1",
       "versao": "7d527eea15e4",
@@ -2993,6 +3017,12 @@
           "de": "na-peneira",
           "para": "aguardando-aprovacao",
           "motivo": "melhor da peneira (nota 52)"
+        },
+        {
+          "em": "2026-12-10T04:18:26.347784+00:00",
+          "de": "aguardando-aprovacao",
+          "para": "feito",
+          "motivo": "Aprovada pelo João na conversa (10/12): 'Aprova e sobe'"
         }
       ],
       "depende_de": [],
@@ -3064,7 +3094,7 @@
       "area": "backend-qualidade",
       "eixo": "9",
       "prioridade": 2,
-      "status": "aguardando-aprovacao",
+      "status": "feito",
       "onda": 6,
       "agente": "trabalhador-backend-qualidade-1",
       "versao": "3c6a16e6d032",
@@ -3099,6 +3129,12 @@
           "de": "na-peneira",
           "para": "aguardando-aprovacao",
           "motivo": "melhor da peneira (nota 48)"
+        },
+        {
+          "em": "2026-12-10T04:18:26.157292+00:00",
+          "de": "aguardando-aprovacao",
+          "para": "feito",
+          "motivo": "Aprovada pelo João na conversa (10/12): 'Aprova e sobe'"
         }
       ],
       "depende_de": [],
@@ -3116,7 +3152,7 @@
       "area": "regras-precisao",
       "eixo": "2",
       "prioridade": 1,
-      "status": "aguardando-aprovacao",
+      "status": "feito",
       "onda": 6,
       "agente": "trabalhador-regras-precisao-1",
       "versao": "bd1ae4a6fd70",
@@ -3151,6 +3187,12 @@
           "de": "na-peneira",
           "para": "aguardando-aprovacao",
           "motivo": "melhor da peneira (nota 56)"
+        },
+        {
+          "em": "2026-12-10T04:18:26.430031+00:00",
+          "de": "aguardando-aprovacao",
+          "para": "feito",
+          "motivo": "Aprovada pelo João na conversa (10/12): 'Aprova e sobe'"
         }
       ],
       "depende_de": [],
@@ -3168,7 +3210,7 @@
       "area": "regras-precisao",
       "eixo": "1",
       "prioridade": 1,
-      "status": "aguardando-aprovacao",
+      "status": "feito",
       "onda": 6,
       "agente": "trabalhador-regras-precisao-1",
       "versao": "3b4b90f72ee7",
@@ -3203,6 +3245,12 @@
           "de": "na-peneira",
           "para": "aguardando-aprovacao",
           "motivo": "melhor da peneira (nota 56)"
+        },
+        {
+          "em": "2026-12-10T04:18:26.510278+00:00",
+          "de": "aguardando-aprovacao",
+          "para": "feito",
+          "motivo": "Aprovada pelo João na conversa (10/12): 'Aprova e sobe'"
         }
       ],
       "depende_de": [],
