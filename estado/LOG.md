@@ -330,3 +330,14 @@ Infra: o proxy desta sessão recusa repo1.maven.org (403 por política): JUnit/M
 ## 2026-12-10: João: "Aprova e sobe"
 Aprovadas pelo João: L-043, L-050, L-052, L-054, L-055, L-057, L-058, L-059.
 Subida: nenhum branch nem PR criado. `subir --executar` respondeu "a main já tem a mudança" para as 8; conferido num clone da main (e9603fc): os 8 patches aplicam ao contrário (`git apply --reverse --check`). Já foram mescladas pelos PRs #475 (L-043), #476 (L-050), #477 (L-052), #478 (L-054), #479 (L-055), #480 (L-057), #481 (L-058) e #482 (L-059). Stage livre: a próxima rodada pode despachar lacunas novas.
+| 2026-12-10 06:02 | 7 | Proposta L-063 passou na peneira (nota 52) e entrou no stage: espera o CEO. | propostas/L-063/ (versão 9cef84ce1e3c) |
+| 2026-12-10 06:02 | 7 | L-053 (regras-precisao) despachada para trabalhador-regras-precisao-1. | — |
+| 2026-12-10 06:02 | 7 | L-056 (profundidade) despachada para trabalhador-profundidade-1. | — |
+| 2026-12-10 06:10 | 7 | Proposta L-053 passou nos portões e entrou na peneira. | propostas/L-053/ (versão a3fcb08f5a5b); sem número: recall_validacao_depois, falso_positivo_depois, duplicacao_pct |
+| 2026-12-10 06:10 | 7 | Proposta L-053 passou na peneira (nota 61) e entrou no stage: espera o CEO. | propostas/L-053/ (versão a3fcb08f5a5b) |
+| 2026-12-10 06:10 | 7 | L-060 (regras-precisao) despachada para trabalhador-regras-precisao-1. | — |
+| 2026-12-10 06:14 | 7 | Proposta L-060 passou nos portões e entrou na peneira. | propostas/L-060/ (versão 90a25dec7a18); sem número: recall_validacao_depois, falso_positivo_depois, regras_sem_teste, duplicacao_pct |
+| 2026-12-10 06:14 | 7 | Proposta L-060 passou na peneira (nota 58) e entrou no stage: espera o CEO. | propostas/L-060/ (versão 90a25dec7a18) |
+
+## 2026-12-10 (rodada agendada): L-056 aguardando o João
+L-056 (profundidade) foi despachada e o trabalhador devolveu sem proposta nova: a sessão agendada não alcança os repositórios do Maven (repo1.maven.org e repo.maven.apache.org respondem 403 no proxy) e não há ~/.m2, então o EvidenceTest não compila nem roda; nem a prova vermelha nem a verde dão para provar. O patch anterior (propostas/L-056/mudanca.patch, base 7f51d3e) segue guardado. Aguardando o João: liberar o Maven no acesso de rede das sessões, rodar o teste fora da rodada agendada, ou aceitar a prova pela CI de um PR em rascunho (só se ele mandar subir). Enquanto isso, lacunas que exigem Maven/JUnit não têm como rodar teste nas rodadas agendadas.

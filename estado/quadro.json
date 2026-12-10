@@ -2896,10 +2896,10 @@
       "area": "regras-precisao",
       "eixo": "2",
       "prioridade": 2,
-      "status": "backlog",
-      "onda": null,
-      "agente": null,
-      "versao": null,
+      "status": "aguardando-aprovacao",
+      "onda": 7,
+      "agente": "trabalhador-regras-precisao-1",
+      "versao": "a3fcb08f5a5b",
       "versao_vetada": null,
       "historico": [
         {
@@ -2907,6 +2907,30 @@
           "de": null,
           "para": "backlog",
           "motivo": "criada"
+        },
+        {
+          "em": "2026-12-10T06:02:49.258294+00:00",
+          "de": "backlog",
+          "para": "planejada",
+          "motivo": "onda 7"
+        },
+        {
+          "em": "2026-12-10T06:03:29.137621+00:00",
+          "de": "planejada",
+          "para": "em-andamento",
+          "motivo": "reivindicação R-L053-1"
+        },
+        {
+          "em": "2026-12-10T06:10:20.935451+00:00",
+          "de": "em-andamento",
+          "para": "na-peneira",
+          "motivo": "proposta a3fcb08f5a5b passou nos portões"
+        },
+        {
+          "em": "2026-12-10T06:10:20.935451+00:00",
+          "de": "na-peneira",
+          "para": "aguardando-aprovacao",
+          "motivo": "melhor da peneira (nota 61)"
         }
       ],
       "depende_de": [],
@@ -2915,7 +2939,7 @@
         "audit-rules/packs/core-security/tests/sentinel-java-extras.java"
       ],
       "disputa": null,
-      "merito": null,
+      "merito": 61.0,
       "devolucoes": 0
     },
     {
@@ -3041,9 +3065,9 @@
       "area": "profundidade",
       "eixo": "10",
       "prioridade": 2,
-      "status": "backlog",
-      "onda": null,
-      "agente": null,
+      "status": "planejada",
+      "onda": 7,
+      "agente": "trabalhador-profundidade-1",
       "versao": null,
       "versao_vetada": null,
       "historico": [
@@ -3076,6 +3100,12 @@
           "de": "devolvida",
           "para": "backlog",
           "motivo": "reivindicação R-L056-1 sem sinal de vida"
+        },
+        {
+          "em": "2026-12-10T06:02:49.258294+00:00",
+          "de": "backlog",
+          "para": "planejada",
+          "motivo": "onda 7"
         }
       ],
       "depende_de": [],
@@ -3268,10 +3298,10 @@
       "area": "regras-precisao",
       "eixo": "1",
       "prioridade": 2,
-      "status": "backlog",
-      "onda": null,
-      "agente": null,
-      "versao": null,
+      "status": "aguardando-aprovacao",
+      "onda": 7,
+      "agente": "trabalhador-regras-precisao-1",
+      "versao": "90a25dec7a18",
       "versao_vetada": null,
       "historico": [
         {
@@ -3279,6 +3309,30 @@
           "de": null,
           "para": "backlog",
           "motivo": "criada"
+        },
+        {
+          "em": "2026-12-10T06:10:20.935451+00:00",
+          "de": "backlog",
+          "para": "planejada",
+          "motivo": "onda 7"
+        },
+        {
+          "em": "2026-12-10T06:10:44.827683+00:00",
+          "de": "planejada",
+          "para": "em-andamento",
+          "motivo": "reivindicação R-L060-1"
+        },
+        {
+          "em": "2026-12-10T06:14:05.034255+00:00",
+          "de": "em-andamento",
+          "para": "na-peneira",
+          "motivo": "proposta 90a25dec7a18 passou nos portões"
+        },
+        {
+          "em": "2026-12-10T06:14:05.034255+00:00",
+          "de": "na-peneira",
+          "para": "aguardando-aprovacao",
+          "motivo": "melhor da peneira (nota 58)"
         }
       ],
       "depende_de": [],
@@ -3288,7 +3342,7 @@
         "audit-rules/packs/core-iac/tests/sentinel-compose-k8s.negativos.yml"
       ],
       "disputa": null,
-      "merito": null,
+      "merito": 58.0,
       "devolucoes": 0
     },
     {
@@ -3371,7 +3425,7 @@
       "area": "integracao-operacao",
       "eixo": "5",
       "prioridade": 2,
-      "status": "na-peneira",
+      "status": "aguardando-aprovacao",
       "onda": 6,
       "agente": "trabalhador-integracao-operacao-1",
       "versao": "9cef84ce1e3c",
@@ -3400,6 +3454,12 @@
           "de": "em-andamento",
           "para": "na-peneira",
           "motivo": "proposta 9cef84ce1e3c passou nos portões"
+        },
+        {
+          "em": "2026-12-10T06:02:49.258294+00:00",
+          "de": "na-peneira",
+          "para": "aguardando-aprovacao",
+          "motivo": "melhor da peneira (nota 52)"
         }
       ],
       "depende_de": [],

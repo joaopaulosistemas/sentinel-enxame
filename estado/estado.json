@@ -1,6 +1,6 @@
 {
   "versao": 1,
-  "atualizado_em": "2026-12-10T04:18:26.510278+00:00",
+  "atualizado_em": "2026-12-10T06:14:05.034255+00:00",
   "onda": 7,
   "agentes": [
     {
@@ -8,19 +8,19 @@
       "nome": "Regras e precisão",
       "area": "regras-precisao",
       "vaga": 1,
-      "status": "aguardando-vaga",
-      "lacuna": null,
-      "lacuna_id": null,
-      "proposta": null
+      "status": "aguardando-aprovacao",
+      "lacuna": "Regras K8s de sentinel-compose-k8s.yml perdem o YAML inline: os regex ancorados em ^[ \\t]*chave: só aceitam chave no começo da linha; medido com Semgrep 1.188 num pod.yaml com 6 configurações perigosas, só 1 achado saiu (hostPath em bloco). Não casam securityContext: {privileged: true, allowPrivilegeEscalation: true}, runAsUser: \"0\" com aspas, '- hostPath:' como item de lista, hostPath: {path: /etc} e image: registry.local:5000/app:latest (o [\\w./\\-]+ não aceita a porta do registro). Pronto quando ~6 ruleid: novos em tests/sentinel-compose-k8s.yml e ok: em tests/sentinel-compose-k8s.negativos.yml ({privileged: false}, registry:5000/app:1.2) fizerem scripts/testar-pacote.py audit-rules/packs/core-iac falhar antes e passar depois. Risco médio (regex mais largo). Fonte: caçador regras-precisao 08/12, medição com Semgrep",
+      "lacuna_id": "L-060",
+      "proposta": "propostas/L-060"
     },
     {
       "id": "trabalhador-profundidade-1",
       "nome": "Profundidade",
       "area": "profundidade",
       "vaga": 1,
-      "status": "aguardando-vaga",
-      "lacuna": null,
-      "lacuna_id": null,
+      "status": "planejando",
+      "lacuna": "Evidência corrompida aparece como lida: PlanChecks.java:36-38 devolve lista vazia com JSON inválido e CoverageChecks.java:74-75 faz o mesmo com XML JaCoCo inválido; depois EvidenceAnalyzer.java:91 faz read.add(fileName) e a nota diz 'leu 1: plano.json' sem achado, como se o plano estivesse saudável (o catch da linha 92 já sabe registrar como ignorado). Pronto quando EvidenceTest com .sentinel/evidence/plano.json contendo '{quebrado' (e um jacoco.xml inválido) exigir a nota 'ignorou 1: plano.json (não foi possível ler)' em vez de 'leu' (falha hoje). Fonte: caçador profundidade 08/12",
+      "lacuna_id": "L-056",
       "proposta": null
     },
     {
@@ -54,56 +54,117 @@
       "proposta": null
     }
   ],
-  "stage": [],
+  "stage": [
+    {
+      "lacuna": "L-063",
+      "titulo": "WebhookResource (porta pública, sem chave de API) não tem teste de rota: resource/WebhookResource.java:91-118 decide 400, 401, 200 (ping ou evento ignorado) e 202, e nenhum teste referencia a classe (service/AutomationTest.java:123-129 só testa a função de assinatura). Pronto quando WebhookResourceTest com WebhookService substituído (Mockito já em audit-api/pom.xml:125) cobrir: JSON inválido dá 400; assinatura errada dá 401 sem disparar auditoria; ping responde pong; evento diferente de push dá 200 com triggered=0; push válido dá 202. Só teste novo, salvo defeito que o teste revele. Exige JUnit. Fonte: caçador integracao-operacao 08/12",
+      "area": "integracao-operacao",
+      "agente": "trabalhador-integracao-operacao-1",
+      "onda": 6,
+      "versao": "9cef84ce1e3c",
+      "entrou_em": "2026-12-10T06:02:49.258294+00:00",
+      "arquivos": [
+        "audit-api/src/test/java/com/sentinel/audit/resource/WebhookResourceTest.java"
+      ],
+      "testes": "1/1",
+      "metricas_depois": {
+        "recall_validacao": null,
+        "falso_positivo": null,
+        "regras_sem_teste": null,
+        "duplicacao_pct": null
+      },
+      "pendencias": [
+        "recall_validacao_antes",
+        "recall_validacao_depois",
+        "falso_positivo_antes",
+        "falso_positivo_depois",
+        "regras_sem_teste",
+        "duplicacao_pct"
+      ],
+      "nao_verificado": [
+        "Só rodou com javac/java puro (harness em propostas/L-063/harness/): Maven Central bloqueado (403), então mvn test, JUnit 5 real e o Response do RESTEasy/Quarkus real não foram verificados. WebhookResource, WebhookService e JsonMappers compilados são os reais; JAX-RS, anotações OpenAPI/CDI, jboss Logger, JUnit, o Jackson 3 (stub sobre Jackson 2.16 de /opt/gradle) e a entidade AuditedSystem (reduzida aos acessores usados, pois a real arrasta JPA/AuditRun) são stubs. WebhookService foi substituído por subclasse falsa (padrão do HumanVerdictResourceTest), não Mockito. Prova vermelha é por mutação (401 trocado por 200 numa cópia temporária do resource), pois a lacuna é só teste. Nenhum defeito revelado; produção intocada. Métricas (recall, FP, duplicação) não medidas: sem Semgrep/jscpd; mudança só de teste. docs/licoes-aprendidas.md não existe."
+      ],
+      "conflitos": [],
+      "avisos": [],
+      "posicao": 1,
+      "segunda_leitura": "nao-precisa"
+    },
+    {
+      "lacuna": "L-053",
+      "titulo": "sentinel-crossorigin-aberto: o regex (core-security/rules/sentinel-java-extras.yml:262, @CrossOrigin(?!\\s*\\()|...\"\\*\") acusa Javadoc que só menciona a anotação e não acusa @CrossOrigin() nem @CrossOrigin(maxAge = 3600), em que a origem fica no padrão que a própria mensagem (:264) chama de qualquer site; testes atuais em tests/sentinel-java-extras.java:90-99. Pronto quando ruleid: para () e (maxAge = 3600) e ok: para Javadoc e origins = \"${...}\" fizerem scripts/testar-pacote.py audit-rules/packs/core-security falhar antes e passar depois; conferir o padrão de origins no Javadoc oficial de @CrossOrigin do Spring e citar na proposta. Não toca remediation.yml (L-043). Fonte: caçador regras-precisao 08/12, medição com Semgrep",
+      "area": "regras-precisao",
+      "agente": "trabalhador-regras-precisao-1",
+      "onda": 7,
+      "versao": "a3fcb08f5a5b",
+      "entrou_em": "2026-12-10T06:10:20.935451+00:00",
+      "arquivos": [
+        "audit-rules/packs/core-security/rules/sentinel-java-extras.yml",
+        "audit-rules/packs/core-security/tests/sentinel-java-extras.java"
+      ],
+      "testes": "2/2",
+      "metricas_depois": {
+        "recall_validacao": null,
+        "falso_positivo": null,
+        "regras_sem_teste": [],
+        "duplicacao_pct": null
+      },
+      "pendencias": [
+        "recall_validacao_depois",
+        "falso_positivo_depois",
+        "duplicacao_pct"
+      ],
+      "nao_verificado": [
+        "Base semântica: no Spring, @CrossOrigin sem origins/originPatterns (nem value) permite todas as origens por padrão (Javadoc oficial de org.springframework.web.bind.annotation.CrossOrigin); o Javadoc NÃO foi conferido online nesta rodada (sem acesso à web). Testes rodaram com Semgrep OSS 1.189.0 (venv no scratchpad), sem Opengrep e sem --taint-intrafile como na CI; a regra é pattern-regex, então o motor não deve mudar o resultado, mas não foi provado com Opengrep. O regex depende de (?m) com ^ (mesmo recurso já usado em sentinel-xss.yml:99). Limites conhecidos e não testados: anotação dentro de bloco /* */ cuja linha não começa com '*' ainda casaria; @CrossOrigin(ORIGENS) com constante posicional não é acusado (tratado como origem definida); valor de atributo com parênteses (ex.: maxAge = calc()) não casa. recall_validacao, falso_positivo e duplicacao_pct sem número: o benchmark OWASP lê audit-rules/calibracao (proibido) e a regra de CORS não está no MAPA_REGRAS. Não há docs/licoes-aprendidas.md no enxame, então nenhuma lição aplicada. Os comandos de teste dependem do venv do Semgrep em /tmp/claude-0/-home-claude/2449c936-5c27-5d01-9125-87e17f2eb8d3/scratchpad/sgvenv; se o scratchpad for limpo, reinstalar semgrep+pyyaml ali."
+      ],
+      "conflitos": [],
+      "avisos": [],
+      "posicao": 2,
+      "segunda_leitura": "nao-precisa"
+    },
+    {
+      "lacuna": "L-060",
+      "titulo": "Regras K8s de sentinel-compose-k8s.yml perdem o YAML inline: os regex ancorados em ^[ \\t]*chave: só aceitam chave no começo da linha; medido com Semgrep 1.188 num pod.yaml com 6 configurações perigosas, só 1 achado saiu (hostPath em bloco). Não casam securityContext: {privileged: true, allowPrivilegeEscalation: true}, runAsUser: \"0\" com aspas, '- hostPath:' como item de lista, hostPath: {path: /etc} e image: registry.local:5000/app:latest (o [\\w./\\-]+ não aceita a porta do registro). Pronto quando ~6 ruleid: novos em tests/sentinel-compose-k8s.yml e ok: em tests/sentinel-compose-k8s.negativos.yml ({privileged: false}, registry:5000/app:1.2) fizerem scripts/testar-pacote.py audit-rules/packs/core-iac falhar antes e passar depois. Risco médio (regex mais largo). Fonte: caçador regras-precisao 08/12, medição com Semgrep",
+      "area": "regras-precisao",
+      "agente": "trabalhador-regras-precisao-1",
+      "onda": 7,
+      "versao": "90a25dec7a18",
+      "entrou_em": "2026-12-10T06:14:05.034255+00:00",
+      "arquivos": [
+        "audit-rules/packs/core-iac/rules/sentinel-compose-k8s.yml",
+        "audit-rules/packs/core-iac/tests/sentinel-compose-k8s.negativos.yml",
+        "audit-rules/packs/core-iac/tests/sentinel-compose-k8s.yml"
+      ],
+      "testes": "2/2",
+      "metricas_depois": {
+        "recall_validacao": null,
+        "falso_positivo": null,
+        "regras_sem_teste": null,
+        "duplicacao_pct": null
+      },
+      "pendencias": [
+        "recall_validacao_depois",
+        "falso_positivo_depois",
+        "regras_sem_teste",
+        "duplicacao_pct"
+      ],
+      "nao_verificado": [
+        "Testes rodados com Semgrep OSS (venv no scratchpad, /tmp/claude-0/-home-claude/2449c936-5c27-5d01-9125-87e17f2eb8d3/scratchpad/sgvenv), sem Opengrep e sem --taint-intrafile como na CI; as regras são pattern-regex, então o motor não deve mudar o resultado, mas não foi provado com Opengrep. Medição direta: num pod.yaml com as 6 formas da lacuna, a regra antiga dá 1 achado e a nova dá 6; varrendo todo o Sentinel (sem audit-rules/calibracao e sem tests/) os achados antes e depois são idênticos (2, ambos no próprio arquivo de regras, já existentes). recall_validacao, falso_positivo e duplicacao_pct sem número: o benchmark OWASP lê audit-rules/calibracao (proibido) e é Java, não cobre IaC; metricas-enxame.py também deixou regras_sem_teste sem número. Limites conhecidos e não testados: chave entre aspas (JSON em .yaml, ex.: {\"privileged\": true}) não casa; booleano entre aspas (privileged: \"true\") não casa; a alternativa inline exige { ou , antes da chave na mesma linha e ignora linhas que começam com # e o que vem depois de # na linha, mas um # dentro de string antes da chave quebraria a detecção (falso negativo, não positivo). Não há docs/licoes-aprendidas.md no enxame, então nenhuma lição aplicada. pack.yml (version 1.0.4) não foi alterado: fora dos arquivos permitidos."
+      ],
+      "conflitos": [],
+      "avisos": [],
+      "posicao": 3,
+      "segunda_leitura": "nao-precisa"
+    }
+  ],
   "metricas": {
     "aprovadas": 0,
-    "no_stage": 0,
-    "backlog": 5,
-    "na_peneira": 3,
+    "no_stage": 3,
+    "backlog": 2,
+    "na_peneira": 2,
     "descartadas": 0,
-    "em_andamento": 0
+    "em_andamento": 1
   },
   "eventos": [
-    {
-      "em": "2026-12-08T04:21:49.734131+00:00",
-      "tipo": "aprovada",
-      "mensagem": "CEO aprovou a proposta L-045 (versão 8eec16a10ae0). Sobe ao Sentinel só quando ele mandar."
-    },
-    {
-      "em": "2026-12-08T04:21:49.799187+00:00",
-      "tipo": "aprovada",
-      "mensagem": "CEO aprovou a proposta L-047 (versão c258c1534e62). Sobe ao Sentinel só quando ele mandar."
-    },
-    {
-      "em": "2026-12-08T04:21:49.865313+00:00",
-      "tipo": "aprovada",
-      "mensagem": "CEO aprovou a proposta L-048 (versão 866238344445). Sobe ao Sentinel só quando ele mandar."
-    },
-    {
-      "em": "2026-12-08T04:21:49.930324+00:00",
-      "tipo": "aprovada",
-      "mensagem": "CEO aprovou a proposta L-049 (versão 437c8931f2d2). Sobe ao Sentinel só quando ele mandar."
-    },
-    {
-      "em": "2026-12-08T06:06:45.997754+00:00",
-      "tipo": "aguardando-aprovacao",
-      "mensagem": "Proposta L-050 passou na peneira (nota 52) e entrou no stage: espera o CEO."
-    },
-    {
-      "em": "2026-12-08T06:06:45.997754+00:00",
-      "tipo": "planejada",
-      "mensagem": "L-052 (regras-precisao) despachada para trabalhador-regras-precisao-1."
-    },
-    {
-      "em": "2026-12-08T06:06:45.997754+00:00",
-      "tipo": "planejada",
-      "mensagem": "L-054 (arquitetura-dashboard) despachada para trabalhador-arquitetura-dashboard-1."
-    },
-    {
-      "em": "2026-12-08T06:06:45.997754+00:00",
-      "tipo": "planejada",
-      "mensagem": "L-056 (profundidade) despachada para trabalhador-profundidade-1."
-    },
     {
       "em": "2026-12-08T06:06:45.997754+00:00",
       "tipo": "planejada",
@@ -313,15 +374,55 @@
       "em": "2026-12-10T04:18:26.510278+00:00",
       "tipo": "aprovada",
       "mensagem": "CEO aprovou a proposta L-059 (versão 3b4b90f72ee7). Sobe ao Sentinel só quando ele mandar."
+    },
+    {
+      "em": "2026-12-10T06:02:49.258294+00:00",
+      "tipo": "aguardando-aprovacao",
+      "mensagem": "Proposta L-063 passou na peneira (nota 52) e entrou no stage: espera o CEO."
+    },
+    {
+      "em": "2026-12-10T06:02:49.258294+00:00",
+      "tipo": "planejada",
+      "mensagem": "L-053 (regras-precisao) despachada para trabalhador-regras-precisao-1."
+    },
+    {
+      "em": "2026-12-10T06:02:49.258294+00:00",
+      "tipo": "planejada",
+      "mensagem": "L-056 (profundidade) despachada para trabalhador-profundidade-1."
+    },
+    {
+      "em": "2026-12-10T06:10:20.935451+00:00",
+      "tipo": "na-peneira",
+      "mensagem": "Proposta L-053 passou nos portões e entrou na peneira."
+    },
+    {
+      "em": "2026-12-10T06:10:20.935451+00:00",
+      "tipo": "aguardando-aprovacao",
+      "mensagem": "Proposta L-053 passou na peneira (nota 61) e entrou no stage: espera o CEO."
+    },
+    {
+      "em": "2026-12-10T06:10:20.935451+00:00",
+      "tipo": "planejada",
+      "mensagem": "L-060 (regras-precisao) despachada para trabalhador-regras-precisao-1."
+    },
+    {
+      "em": "2026-12-10T06:14:05.034255+00:00",
+      "tipo": "na-peneira",
+      "mensagem": "Proposta L-060 passou nos portões e entrou na peneira."
+    },
+    {
+      "em": "2026-12-10T06:14:05.034255+00:00",
+      "tipo": "aguardando-aprovacao",
+      "mensagem": "Proposta L-060 passou na peneira (nota 58) e entrou no stage: espera o CEO."
     }
   ],
   "proxima_rodada": {
     "em": null,
-    "motivo": "quando a Cabeça for acionada para planejar o backlog"
+    "motivo": "quando um trabalhador entregar a proposta"
   },
   "verificador": {
-    "conferidas": 0,
-    "sem_numero": 0,
+    "conferidas": 3,
+    "sem_numero": 3,
     "pendentes": [],
     "ok": [],
     "incertas": [],
@@ -367,13 +468,6 @@
   },
   "peneira": {
     "esperando": [
-      {
-        "lacuna": "L-063",
-        "titulo": "WebhookResource (porta pública, sem chave de API) não tem teste de rota: resource/WebhookResource.java:91-118 decide 400, 401, 200 (ping ou evento ignorado) e 202, e nenhum teste referencia a classe (service/AutomationTest.java:123-129 só testa a função de assinatura). Pronto quando WebhookResourceTest com WebhookService substituído (Mockito já em audit-api/pom.xml:125) cobrir: JSON inválido dá 400; assinatura errada dá 401 sem disparar auditoria; ping responde pong; evento diferente de push dá 200 com triggered=0; push válido dá 202. Só teste novo, salvo defeito que o teste revele. Exige JUnit. Fonte: caçador integracao-operacao 08/12",
-        "area": "integracao-operacao",
-        "nota": 52.0,
-        "disputa": null
-      },
       {
         "lacuna": "L-062",
         "titulo": "SARIF do audit-cli não atende o GitHub Code Scanning (eixo 3: SARIF aceito em execução real): SarifWriter.java:55 grava security-severity mas não properties.tags com 'security', e o GitHub só usa a nota em regras com essa tag; achados sem filePath (:67-75) saem sem locations e o GitHub não os exibe; não há corte em 25.000 resultados por run, acima disso o arquivo inteiro é rejeitado; ReportWritersTest.java:29-57 não confere tags. Pronto quando ReportWritersTest provar (falhando hoje): regra de categoria segurança sai com tags contendo security; achado sem arquivo ganha localização de reserva ou fica de fora com aviso; 25.001 achados viram no máximo 25.000 resultados por ordem de severidade. Exige JUnit. Fonte: caçador integracao-operacao 08/12; https://docs.github.com/en/code-security/reference/code-scanning/sarif-files/sarif-support",

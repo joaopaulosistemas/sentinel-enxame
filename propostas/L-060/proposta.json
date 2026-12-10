@@ -1,0 +1,49 @@
+{
+  "lacuna": "L-060",
+  "titulo": "Regras K8s de sentinel-compose-k8s.yml perdem o YAML inline: os regex ancorados em ^[ \\t]*chave: só aceitam chave no começo da linha; medido com Semgrep 1.188 num pod.yaml com 6 configurações perigosas, só 1 achado saiu (hostPath em bloco). Não casam securityContext: {privileged: true, allowPrivilegeEscalation: true}, runAsUser: \"0\" com aspas, '- hostPath:' como item de lista, hostPath: {path: /etc} e image: registry.local:5000/app:latest (o [\\w./\\-]+ não aceita a porta do registro). Pronto quando ~6 ruleid: novos em tests/sentinel-compose-k8s.yml e ok: em tests/sentinel-compose-k8s.negativos.yml ({privileged: false}, registry:5000/app:1.2) fizerem scripts/testar-pacote.py audit-rules/packs/core-iac falhar antes e passar depois. Risco médio (regex mais largo). Fonte: caçador regras-precisao 08/12, medição com Semgrep",
+  "area": "regras-precisao",
+  "agente": "trabalhador-regras-precisao-1",
+  "onda": 7,
+  "base": "4438a6c666567626548dbd0bf20fce04ba026e86",
+  "versao": "90a25dec7a18",
+  "arquivos": [
+    "audit-rules/packs/core-iac/rules/sentinel-compose-k8s.yml",
+    "audit-rules/packs/core-iac/tests/sentinel-compose-k8s.negativos.yml",
+    "audit-rules/packs/core-iac/tests/sentinel-compose-k8s.yml"
+  ],
+  "testes": [
+    {
+      "comando": "env -i PATH=/tmp/claude-0/-home-claude/2449c936-5c27-5d01-9125-87e17f2eb8d3/scratchpad/sgvenv/bin:/usr/bin:/bin HOME=/tmp/claude-0/-home-claude/2449c936-5c27-5d01-9125-87e17f2eb8d3/scratchpad/home /tmp/claude-0/-home-claude/2449c936-5c27-5d01-9125-87e17f2eb8d3/scratchpad/sgvenv/bin/python3 /home/claude/sentinel-enxame/trabalho/L-060/scripts/testar-pacote.py /home/claude/sentinel-enxame/trabalho/L-060/audit-rules/packs/core-iac",
+      "passou": true,
+      "codigo_saida": 0,
+      "saida_final": "/home/claude/sentinel-enxame/trabalho/L-060/audit-rules/packs/core-iac: 0 problema(s)\naviso: Opengrep não encontrado; rodando `semgrep --test` SEM --taint-intrafile (a CI usa o Opengrep: instale com scripts/instalar-opengrep.sh)"
+    },
+    {
+      "comando": "env -i PATH=/tmp/claude-0/-home-claude/2449c936-5c27-5d01-9125-87e17f2eb8d3/scratchpad/sgvenv/bin:/usr/bin:/bin HOME=/tmp/claude-0/-home-claude/2449c936-5c27-5d01-9125-87e17f2eb8d3/scratchpad/home /tmp/claude-0/-home-claude/2449c936-5c27-5d01-9125-87e17f2eb8d3/scratchpad/sgvenv/bin/python3 /home/claude/sentinel-enxame/trabalho/L-060/scripts/verificar-regras.py",
+      "passou": true,
+      "codigo_saida": 0,
+      "saida_final": "360 regras, 0 problema(s)"
+    }
+  ],
+  "metricas_antes": {
+    "recall_validacao": 90.2,
+    "falso_positivo": 23.9,
+    "regras_sem_teste": [],
+    "duplicacao_pct": 0.0
+  },
+  "metricas_depois": {
+    "recall_validacao": null,
+    "falso_positivo": null,
+    "regras_sem_teste": null,
+    "duplicacao_pct": null
+  },
+  "nao_verificado": [
+    "Testes rodados com Semgrep OSS (venv no scratchpad, /tmp/claude-0/-home-claude/2449c936-5c27-5d01-9125-87e17f2eb8d3/scratchpad/sgvenv), sem Opengrep e sem --taint-intrafile como na CI; as regras são pattern-regex, então o motor não deve mudar o resultado, mas não foi provado com Opengrep. Medição direta: num pod.yaml com as 6 formas da lacuna, a regra antiga dá 1 achado e a nova dá 6; varrendo todo o Sentinel (sem audit-rules/calibracao e sem tests/) os achados antes e depois são idênticos (2, ambos no próprio arquivo de regras, já existentes). recall_validacao, falso_positivo e duplicacao_pct sem número: o benchmark OWASP lê audit-rules/calibracao (proibido) e é Java, não cobre IaC; metricas-enxame.py também deixou regras_sem_teste sem número. Limites conhecidos e não testados: chave entre aspas (JSON em .yaml, ex.: {\"privileged\": true}) não casa; booleano entre aspas (privileged: \"true\") não casa; a alternativa inline exige { ou , antes da chave na mesma linha e ignora linhas que começam com # e o que vem depois de # na linha, mas um # dentro de string antes da chave quebraria a detecção (falso negativo, não positivo). Não há docs/licoes-aprendidas.md no enxame, então nenhuma lição aplicada. pack.yml (version 1.0.4) não foi alterado: fora dos arquivos permitidos."
+  ],
+  "excecoes": {},
+  "prova_vermelha": true,
+  "prova_vermelha_comandos": [
+    "bash -c 'rm -rf /tmp/claude-0/-home-claude/2449c936-5c27-5d01-9125-87e17f2eb8d3/scratchpad/pv-L060 && git clone -q /home/claude/sentinel-enxame/trabalho/L-060 /tmp/claude-0/-home-claude/2449c936-5c27-5d01-9125-87e17f2eb8d3/scratchpad/pv-L060 && cp /home/claude/sentinel-enxame/trabalho/L-060/audit-rules/packs/core-iac/tests/sentinel-compose-k8s.yml /home/claude/sentinel-enxame/trabalho/L-060/audit-rules/packs/core-iac/tests/sentinel-compose-k8s.negativos.yml /tmp/claude-0/-home-claude/2449c936-5c27-5d01-9125-87e17f2eb8d3/scratchpad/pv-L060/audit-rules/packs/core-iac/tests/ && env -i PATH=/tmp/claude-0/-home-claude/2449c936-5c27-5d01-9125-87e17f2eb8d3/scratchpad/sgvenv/bin:/usr/bin:/bin HOME=/tmp/claude-0/-home-claude/2449c936-5c27-5d01-9125-87e17f2eb8d3/scratchpad/home /tmp/claude-0/-home-claude/2449c936-5c27-5d01-9125-87e17f2eb8d3/scratchpad/sgvenv/bin/python3 /tmp/claude-0/-home-claude/2449c936-5c27-5d01-9125-87e17f2eb8d3/scratchpad/pv-L060/scripts/testar-pacote.py /tmp/claude-0/-home-claude/2449c936-5c27-5d01-9125-87e17f2eb8d3/scratchpad/pv-L060/audit-rules/packs/core-iac'"
+  ],
+  "criada_em": "2026-12-10T06:13:23.438541+00:00"
+}

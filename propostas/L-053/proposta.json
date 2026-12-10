@@ -1,0 +1,48 @@
+{
+  "lacuna": "L-053",
+  "titulo": "sentinel-crossorigin-aberto: o regex (core-security/rules/sentinel-java-extras.yml:262, @CrossOrigin(?!\\s*\\()|...\"\\*\") acusa Javadoc que só menciona a anotação e não acusa @CrossOrigin() nem @CrossOrigin(maxAge = 3600), em que a origem fica no padrão que a própria mensagem (:264) chama de qualquer site; testes atuais em tests/sentinel-java-extras.java:90-99. Pronto quando ruleid: para () e (maxAge = 3600) e ok: para Javadoc e origins = \"${...}\" fizerem scripts/testar-pacote.py audit-rules/packs/core-security falhar antes e passar depois; conferir o padrão de origins no Javadoc oficial de @CrossOrigin do Spring e citar na proposta. Não toca remediation.yml (L-043). Fonte: caçador regras-precisao 08/12, medição com Semgrep",
+  "area": "regras-precisao",
+  "agente": "trabalhador-regras-precisao-1",
+  "onda": 7,
+  "base": "4438a6c666567626548dbd0bf20fce04ba026e86",
+  "versao": "a3fcb08f5a5b",
+  "arquivos": [
+    "audit-rules/packs/core-security/rules/sentinel-java-extras.yml",
+    "audit-rules/packs/core-security/tests/sentinel-java-extras.java"
+  ],
+  "testes": [
+    {
+      "comando": "env -i PATH=/tmp/claude-0/-home-claude/2449c936-5c27-5d01-9125-87e17f2eb8d3/scratchpad/sgvenv/bin:/usr/bin:/bin HOME=/tmp/claude-0/-home-claude/2449c936-5c27-5d01-9125-87e17f2eb8d3/scratchpad/home /tmp/claude-0/-home-claude/2449c936-5c27-5d01-9125-87e17f2eb8d3/scratchpad/sgvenv/bin/python3 /home/claude/sentinel-enxame/trabalho/L-053/scripts/testar-pacote.py /home/claude/sentinel-enxame/trabalho/L-053/audit-rules/packs/core-security",
+      "passou": true,
+      "codigo_saida": 0,
+      "saida_final": "/home/claude/sentinel-enxame/trabalho/L-053/audit-rules/packs/core-security: 0 problema(s)\naviso: Opengrep não encontrado; rodando `semgrep --test` SEM --taint-intrafile (a CI usa o Opengrep: instale com scripts/instalar-opengrep.sh)"
+    },
+    {
+      "comando": "env -i PATH=/tmp/claude-0/-home-claude/2449c936-5c27-5d01-9125-87e17f2eb8d3/scratchpad/sgvenv/bin:/usr/bin:/bin HOME=/tmp/claude-0/-home-claude/2449c936-5c27-5d01-9125-87e17f2eb8d3/scratchpad/home /tmp/claude-0/-home-claude/2449c936-5c27-5d01-9125-87e17f2eb8d3/scratchpad/sgvenv/bin/python3 /home/claude/sentinel-enxame/trabalho/L-053/scripts/verificar-regras.py",
+      "passou": true,
+      "codigo_saida": 0,
+      "saida_final": "360 regras, 0 problema(s)"
+    }
+  ],
+  "metricas_antes": {
+    "recall_validacao": 90.2,
+    "falso_positivo": 23.9,
+    "regras_sem_teste": [],
+    "duplicacao_pct": 0.0
+  },
+  "metricas_depois": {
+    "recall_validacao": null,
+    "falso_positivo": null,
+    "regras_sem_teste": [],
+    "duplicacao_pct": null
+  },
+  "nao_verificado": [
+    "Base semântica: no Spring, @CrossOrigin sem origins/originPatterns (nem value) permite todas as origens por padrão (Javadoc oficial de org.springframework.web.bind.annotation.CrossOrigin); o Javadoc NÃO foi conferido online nesta rodada (sem acesso à web). Testes rodaram com Semgrep OSS 1.189.0 (venv no scratchpad), sem Opengrep e sem --taint-intrafile como na CI; a regra é pattern-regex, então o motor não deve mudar o resultado, mas não foi provado com Opengrep. O regex depende de (?m) com ^ (mesmo recurso já usado em sentinel-xss.yml:99). Limites conhecidos e não testados: anotação dentro de bloco /* */ cuja linha não começa com '*' ainda casaria; @CrossOrigin(ORIGENS) com constante posicional não é acusado (tratado como origem definida); valor de atributo com parênteses (ex.: maxAge = calc()) não casa. recall_validacao, falso_positivo e duplicacao_pct sem número: o benchmark OWASP lê audit-rules/calibracao (proibido) e a regra de CORS não está no MAPA_REGRAS. Não há docs/licoes-aprendidas.md no enxame, então nenhuma lição aplicada. Os comandos de teste dependem do venv do Semgrep em /tmp/claude-0/-home-claude/2449c936-5c27-5d01-9125-87e17f2eb8d3/scratchpad/sgvenv; se o scratchpad for limpo, reinstalar semgrep+pyyaml ali."
+  ],
+  "excecoes": {},
+  "prova_vermelha": true,
+  "prova_vermelha_comandos": [
+    "bash -c 'rm -rf /tmp/claude-0/-home-claude/2449c936-5c27-5d01-9125-87e17f2eb8d3/scratchpad/pv-L053 && git clone -q /home/claude/sentinel-enxame/trabalho/L-053 /tmp/claude-0/-home-claude/2449c936-5c27-5d01-9125-87e17f2eb8d3/scratchpad/pv-L053 && cp /home/claude/sentinel-enxame/trabalho/L-053/audit-rules/packs/core-security/tests/sentinel-java-extras.java /tmp/claude-0/-home-claude/2449c936-5c27-5d01-9125-87e17f2eb8d3/scratchpad/pv-L053/audit-rules/packs/core-security/tests/ && env -i PATH=/tmp/claude-0/-home-claude/2449c936-5c27-5d01-9125-87e17f2eb8d3/scratchpad/sgvenv/bin:/usr/bin:/bin HOME=/tmp/claude-0/-home-claude/2449c936-5c27-5d01-9125-87e17f2eb8d3/scratchpad/home /tmp/claude-0/-home-claude/2449c936-5c27-5d01-9125-87e17f2eb8d3/scratchpad/sgvenv/bin/python3 /tmp/claude-0/-home-claude/2449c936-5c27-5d01-9125-87e17f2eb8d3/scratchpad/pv-L053/scripts/testar-pacote.py /tmp/claude-0/-home-claude/2449c936-5c27-5d01-9125-87e17f2eb8d3/scratchpad/pv-L053/audit-rules/packs/core-security'"
+  ],
+  "criada_em": "2026-12-10T06:08:49.385294+00:00"
+}

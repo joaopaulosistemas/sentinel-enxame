@@ -1,0 +1,63 @@
+diff --git a/audit-rules/packs/core-security/rules/sentinel-java-extras.yml b/audit-rules/packs/core-security/rules/sentinel-java-extras.yml
+index 5abf314..0ccbce4 100644
+--- a/audit-rules/packs/core-security/rules/sentinel-java-extras.yml
++++ b/audit-rules/packs/core-security/rules/sentinel-java-extras.yml
+@@ -259,7 +259,10 @@ rules:
+       owasp: A01:2021 - Broken Access Control
+ 
+   - id: sentinel-crossorigin-aberto
+-    pattern-regex: '@CrossOrigin(?!\s*\()|@CrossOrigin\s*\([^)]*"\*"'
++    # Só anotação de verdade: a linha começa com anotações (Javadoc começa com "*", comentário com "//").
++    # Acusa @CrossOrigin sem argumentos, com "()" ou só com atributos que não definem a origem (maxAge, methods...):
++    # sem origins/originPatterns/value o Spring libera todas as origens. Acusa também qualquer "*".
++    pattern-regex: '(?m)^[ \t]*(?:@[\w.]+(?:\([^()\n]*\))?[ \t]+)*@(?:[\w.]+\.)?CrossOrigin\b(?:(?!\s*\()|\s*\(\s*(?:(?!(?:origins|originPatterns|value)\b)\w+\s*=\s*(?:\{[^{}]*\}|"[^"]*"|[^,(){}"])+(?:,\s*(?!(?:origins|originPatterns|value)\b)\w+\s*=\s*(?:\{[^{}]*\}|"[^"]*"|[^,(){}"])+)*)?\)|\s*\([^)]*"\*")'
+     message: >
+       @CrossOrigin sem origem definida (ou com "*") libera qualquer site a chamar esta API pelo navegador do usuário.
+       Liste as origens permitidas (origins = {"https://app.exemplo.com"}).
+diff --git a/audit-rules/packs/core-security/tests/sentinel-java-extras.java b/audit-rules/packs/core-security/tests/sentinel-java-extras.java
+index da0b61b..3716f48 100644
+--- a/audit-rules/packs/core-security/tests/sentinel-java-extras.java
++++ b/audit-rules/packs/core-security/tests/sentinel-java-extras.java
+@@ -98,6 +98,42 @@ class Extras {
+     @CrossOrigin(origins = "https://app.exemplo.com")
+     void c() {}
+ 
++    // Sem origins/originPatterns o Spring libera todas as origens: parênteses vazios ou só maxAge não mudam isso.
++    // ruleid: sentinel-crossorigin-aberto
++    @CrossOrigin()
++    void d() {}
++
++    // ruleid: sentinel-crossorigin-aberto
++    @CrossOrigin(maxAge = 3600)
++    void e() {}
++
++    // ruleid: sentinel-crossorigin-aberto
++    @GetMapping("/x") @CrossOrigin(maxAge = 3600, methods = {RequestMethod.GET, RequestMethod.POST})
++    void f() {}
++
++    /**
++     * Comentário que só cita a anotação não é configuração de CORS.
++     * ok: sentinel-crossorigin-aberto
++     * Não use @CrossOrigin aqui: o CORS fica no filtro global.
++     */
++    void g() {}
++
++    // ok: sentinel-crossorigin-aberto
++    @CrossOrigin(origins = "${app.cors.origins}")
++    void h() {}
++
++    // ok: sentinel-crossorigin-aberto
++    @CrossOrigin(originPatterns = "https://*.exemplo.com", maxAge = 3600)
++    void i() {}
++
++    // ok: sentinel-crossorigin-aberto
++    @CrossOrigin("https://app.exemplo.com")
++    void j() {}
++
++    // ruleid: sentinel-crossorigin-aberto
++    @CrossOrigin(originPatterns = "*")
++    void k() {}
++
+     void logar(Logger log, String senhaUsuario, String nome) {
+         // ruleid: sentinel-log-dado-sensivel
+         log.info("login", senhaUsuario);

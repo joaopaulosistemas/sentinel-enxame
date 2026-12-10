@@ -1,0 +1,145 @@
+diff --git a/audit-rules/packs/core-iac/rules/sentinel-compose-k8s.yml b/audit-rules/packs/core-iac/rules/sentinel-compose-k8s.yml
+index 712049f..899bce4 100644
+--- a/audit-rules/packs/core-iac/rules/sentinel-compose-k8s.yml
++++ b/audit-rules/packs/core-iac/rules/sentinel-compose-k8s.yml
+@@ -2,7 +2,7 @@
+ # Cada regra é restrita por nome de arquivo ou por chaves típicas do formato, para não disparar em outros YAML.
+ rules:
+   - id: sentinel-compose-privileged
+-    pattern-regex: '(?m)^[ \t]*privileged:[ \t]*true\b'
++    pattern-regex: '(?m)(?:^[ \t]*(?:-[ \t]+)?|^(?![ \t]*#)[^\n#]*[{,][ \t]*)privileged:[ \t]*true\b'
+     message: >
+       Contêiner privilegiado: tem quase os mesmos poderes do host. Remova; se precisa de uma capacidade específica,
+       use cap_add só com ela.
+@@ -65,7 +65,7 @@ rules:
+       owasp: A07:2021 - Identification and Authentication Failures
+ 
+   - id: sentinel-k8s-host-network
+-    pattern-regex: '(?m)^[ \t]*host(?:Network|PID|IPC):[ \t]*true\b'
++    pattern-regex: '(?m)(?:^[ \t]*(?:-[ \t]+)?|^(?![ \t]*#)[^\n#]*[{,][ \t]*)host(?:Network|PID|IPC):[ \t]*true\b'
+     message: >
+       O pod compartilha rede, PID ou IPC com o host (hostNetwork/hostPID/hostIPC), quebrando o isolamento. Remova
+       salvo agentes de infraestrutura que realmente precisem.
+@@ -81,7 +81,7 @@ rules:
+       owasp: A05:2021 - Security Misconfiguration
+ 
+   - id: sentinel-k8s-escalada-de-privilegio
+-    pattern-regex: '(?m)^[ \t]*allowPrivilegeEscalation:[ \t]*true\b'
++    pattern-regex: '(?m)(?:^[ \t]*(?:-[ \t]+)?|^(?![ \t]*#)[^\n#]*[{,][ \t]*)allowPrivilegeEscalation:[ \t]*true\b'
+     message: >
+       allowPrivilegeEscalation: true permite que um processo ganhe mais privilégios que o pai. Defina false no
+       securityContext do contêiner.
+@@ -97,7 +97,7 @@ rules:
+       owasp: A01:2021 - Broken Access Control
+ 
+   - id: sentinel-k8s-roda-como-root
+-    pattern-regex: '(?m)^[ \t]*(?:runAsNonRoot:[ \t]*false|runAsUser:[ \t]*0)\b'
++    pattern-regex: '(?m)(?:^[ \t]*(?:-[ \t]+)?|^(?![ \t]*#)[^\n#]*[{,][ \t]*)(?:runAsNonRoot:[ \t]*false|runAsUser:[ \t]*["'']?0)\b'
+     message: >
+       O contêiner roda como root (runAsUser: 0 ou runAsNonRoot: false). Use runAsNonRoot: true e um usuário sem
+       privilégios na imagem.
+@@ -113,7 +113,7 @@ rules:
+       owasp: A05:2021 - Security Misconfiguration
+ 
+   - id: sentinel-k8s-hostpath
+-    pattern-regex: '(?m)^[ \t]*hostPath:[ \t]*$'
++    pattern-regex: '(?m)(?:^[ \t]*(?:-[ \t]+)?|^(?![ \t]*#)[^\n#]*[{,][ \t]*)hostPath:[ \t]*(?:$|\{)'
+     message: >
+       Volume hostPath monta uma pasta do nó dentro do pod: permite ler ou alterar arquivos do host. Prefira
+       PersistentVolumeClaim, emptyDir ou configMap/secret.
+@@ -145,7 +145,7 @@ rules:
+       owasp: A05:2021 - Security Misconfiguration
+ 
+   - id: sentinel-k8s-imagem-latest
+-    pattern-regex: '(?m)^[ \t]*(?:-[ \t]+)?image:[ \t]*["'']?[\w./\-${}]+:latest\b'
++    pattern-regex: '(?m)^[ \t]*(?:-[ \t]+)?image:[ \t]*["'']?[\w./\-${}:]+:latest\b'
+     message: >
+       Imagem com a tag :latest num manifesto: o deploy deixa de ser reprodutível e o rollback não sabe voltar para
+       o que rodava. Fixe a versão (ou o digest).
+diff --git a/audit-rules/packs/core-iac/tests/sentinel-compose-k8s.negativos.yml b/audit-rules/packs/core-iac/tests/sentinel-compose-k8s.negativos.yml
+index ad145aa..9eea5d3 100644
+--- a/audit-rules/packs/core-iac/tests/sentinel-compose-k8s.negativos.yml
++++ b/audit-rules/packs/core-iac/tests/sentinel-compose-k8s.negativos.yml
+@@ -37,3 +37,45 @@ spec:
+         capabilities:
+           add: ["NET_BIND_SERVICE"]
+           drop: ["ALL"]
++---
++# YAML inline seguro: mesmas formas das regras, com valores corretos.
++apiVersion: v1
++kind: Pod
++spec:
++  volumes:
++    # ok: sentinel-k8s-hostpath
++    - {name: cache, emptyDir: {}}
++    # ok: sentinel-k8s-hostpath
++    - name: dados
++      persistentVolumeClaim: {claimName: dados}
++  containers:
++    - name: app
++      # ok: sentinel-k8s-imagem-latest
++      image: registry:5000/app:1.2
++      # ok: sentinel-compose-privileged
++      securityContext: {privileged: false}
++    - name: side
++      # ok: sentinel-k8s-escalada-de-privilegio
++      securityContext: {readOnlyRootFilesystem: true, allowPrivilegeEscalation: false}
++    - name: user
++      securityContext:
++        # ok: sentinel-k8s-roda-como-root
++        runAsUser: "1000"
++        # ok: sentinel-k8s-roda-como-root
++        runAsGroup: 0
++    - name: user2
++      # ok: sentinel-k8s-roda-como-root
++      securityContext: {runAsUser: 1000, runAsNonRoot: true}
++    - name: rede
++      # ok: sentinel-k8s-host-network
++      spec: {hostNetwork: false, hostPID: false}
++    - name: tag
++      # ok: sentinel-k8s-imagem-latest
++      image: "registry.local:5000/app:1.4.2-latest-build"
++  # ok: sentinel-k8s-hostpath
++  hostPathType: Directory
++  # Comentário com exemplo inline não é configuração.
++  # ok: sentinel-compose-privileged
++  # exemplo ruim: securityContext: {privileged: true, allowPrivilegeEscalation: true}
++  # ok: sentinel-k8s-hostpath
++  annotations: {nota: "sem volume"}  # nunca use {hostPath: {path: /}}
+diff --git a/audit-rules/packs/core-iac/tests/sentinel-compose-k8s.yml b/audit-rules/packs/core-iac/tests/sentinel-compose-k8s.yml
+index b7c66f9..9a924b8 100644
+--- a/audit-rules/packs/core-iac/tests/sentinel-compose-k8s.yml
++++ b/audit-rules/packs/core-iac/tests/sentinel-compose-k8s.yml
+@@ -32,3 +32,32 @@ services:
+     - image: ${DOCKER_ACCOUNT}/java-goof:latest
+     # ok: sentinel-k8s-imagem-latest
+     - image: ${DOCKER_ACCOUNT}/java-goof:1.4.2
++---
++# YAML inline (flow mapping), valor entre aspas, item de lista e registro com porta.
++apiVersion: v1
++kind: Pod
++spec:
++  volumes:
++    # ruleid: sentinel-k8s-hostpath
++    - hostPath:
++        path: /var/log
++    # ruleid: sentinel-k8s-hostpath
++    - {name: etc, hostPath: {path: /etc}}
++  containers:
++    - name: app
++      # ruleid: sentinel-k8s-imagem-latest
++      image: registry.local:5000/app:latest
++      # ruleid: sentinel-compose-privileged
++      securityContext: {privileged: true, readOnlyRootFilesystem: true}
++    - name: side
++      # ruleid: sentinel-k8s-escalada-de-privilegio
++      securityContext: {readOnlyRootFilesystem: true, allowPrivilegeEscalation: true}
++    - name: root
++      securityContext:
++        # ruleid: sentinel-k8s-roda-como-root
++        runAsUser: "0"
++    - name: rede
++      # ruleid: sentinel-k8s-host-network
++      spec: {hostNetwork: true}
++  # ruleid: sentinel-k8s-hostpath
++  hostPath: {path: /etc}
