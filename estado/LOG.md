@@ -317,3 +317,4 @@ Infra: o proxy desta sessão recusa repo1.maven.org (403 por política): JUnit/M
 | 2026-12-08 16:06 | — | Onda 6 fechada: 0 aprovada(s), 7 no stage do CEO. | L-043, L-052, L-054, L-055, L-057, L-058, L-059 |
 | 2026-12-08 16:06 | 7 | Onda 7 aberta (só no quadro: o Sentinel não é tocado). | — |
 | 2026-12-08 16:06 | 7 | Nenhuma lacuna nova despachada: 8 proposta(s) esperam o João (limite 8). | — |
+| 2026-12-10 04:02 | 7 | Nenhuma lacuna nova despachada: 8 proposta(s) esperam o João (limite 8). | — |
