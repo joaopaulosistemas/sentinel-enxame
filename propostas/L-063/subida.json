@@ -1,0 +1,16 @@
+{
+  "lacuna": "L-063",
+  "branch": "enxame/L-063",
+  "base": "4438a6c666567626548dbd0bf20fce04ba026e86",
+  "head": "d45f75a8093fd3897fb3368241951ed3b8591e02",
+  "aplicadas": [
+    "L-063"
+  ],
+  "ja_na_main": [],
+  "pr": {
+    "numero": 485,
+    "url": "https://github.com/joaopaulosistemas/sentinel/pull/485"
+  },
+  "em": "2026-12-11T05:19:09.669385+00:00",
+  "veredito": "aguardando"
+}

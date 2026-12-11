@@ -1,24 +1,20 @@
-# Ganho medido pela CI da main do Sentinel (2026-12-11 05:52 UTC)
+# Ganho medido pela CI da main do Sentinel (2026-12-11 06:01 UTC)
 
 Por lote: mesclagens seguidas cancelam a CI dos commits do meio, então o antes é a última CI verde com
 métricas antes da leva e o depois a primeira depois dela. Só leitura no GitHub.
 
-**Vereditos por lote:** 0 vale, 2 neutro, 0 não vale, 0 sem número (2 lote(s), 18 lacuna(s) aprovadas achadas na main).
+**Vereditos por lote:** 0 vale, 3 neutro, 0 não vale, 0 sem número (3 lote(s), 21 lacuna(s) aprovadas achadas na main).
 
 **Acumulado** (antes do primeiro lote medido até depois do último):
 - recall (validação): 90.2 → 90.2 (+0.0 ponto(s))
 - falso positivo: 23.9 → 23.9 (+0.0 ponto(s))
 - duplicação: 0.0 → 0.0 (+0.0 ponto(s))
 
-**No stage, mas já na main** (aguardando o João confirmar com `aprovar`):
-- L-053: PR #486 (65a12ef14e)
-- L-060: PR #487 (d3e07a647f)
-- L-063: PR #485 (bb18a9cc37)
-
 | Lote | Lacunas | Veredito | Δ recall | Δ falso positivo | Nota |
 |---|---|---|---|---|---|
 | lote-1 | L-032, L-039 | neutro | +0.0 | +0.0 | CI verde e nada piorou, mas os números não mostram ganho (inclui 5 commit(s) de fora do enxame) |
 | lote-2 | L-040, L-041, L-042, L-044, L-045, L-047, L-048, L-049, L-043, L-050, L-052, L-054, L-055, L-057, L-058, L-059 | neutro | +0.0 | +0.0 | CI verde e nada piorou, mas os números não mostram ganho (inclui 2 commit(s) de fora do enxame) |
+| lote-3 | L-063, L-053, L-060 | neutro | +0.0 | +0.0 | CI verde e nada piorou, mas os números não mostram ganho |
 
 Commits de fora do enxame dentro dos lotes (o ganho do lote também é deles):
 - lote-1: 3e20cc0517 chore(deps): Bump maven in /audit-api (#449)

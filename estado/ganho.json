@@ -1,5 +1,5 @@
 {
-  "medido_em": "2026-12-11T05:52:13.402469+00:00",
+  "medido_em": "2026-12-11T06:01:32.988886+00:00",
   "lacunas": [
     {
       "lacuna": "L-032",
@@ -144,6 +144,30 @@
       "em": "2026-12-09T18:11:13Z",
       "lote": "lote-2",
       "veredito": "neutro"
+    },
+    {
+      "lacuna": "L-063",
+      "sha": "bb18a9cc370c1da285612dbcc55b2189d13f9a5d",
+      "pr": 485,
+      "em": "2026-12-11T05:25:25Z",
+      "lote": "lote-3",
+      "veredito": "neutro"
+    },
+    {
+      "lacuna": "L-053",
+      "sha": "65a12ef14e011734a18781f8ee64a3ce6882fe2c",
+      "pr": 486,
+      "em": "2026-12-11T05:25:32Z",
+      "lote": "lote-3",
+      "veredito": "neutro"
+    },
+    {
+      "lacuna": "L-060",
+      "sha": "d3e07a647fc96ca32007974c4f1d5773b9826987",
+      "pr": 487,
+      "em": "2026-12-11T05:25:39Z",
+      "lote": "lote-3",
+      "veredito": "neutro"
     }
   ],
   "lotes": [
@@ -243,28 +267,50 @@
       "antes_sha": "888376c18593524037be0c9aedf2765556d99fde",
       "depois_sha": "e9603fcc57522e08c45328a90f28ccdb92491652",
       "isolado": false
+    },
+    {
+      "id": "lote-3",
+      "lacunas": [
+        "L-063",
+        "L-053",
+        "L-060"
+      ],
+      "outros": [],
+      "veredito": "neutro",
+      "ganhos": [],
+      "motivos": [
+        "CI verde e nada piorou, mas os números não mostram ganho"
+      ],
+      "antes": {
+        "commit": "4438a6c666567626548dbd0bf20fce04ba026e86",
+        "duplicacao_pct": 0.0,
+        "falso_positivo": 23.9,
+        "recall_validacao": 90.2,
+        "regras_sem_teste": [],
+        "versao": 1
+      },
+      "depois": {
+        "commit": "d3e07a647fc96ca32007974c4f1d5773b9826987",
+        "duplicacao_pct": 0.0,
+        "falso_positivo": 23.9,
+        "recall_validacao": 90.2,
+        "regras_sem_teste": [],
+        "versao": 1
+      },
+      "delta": {
+        "recall_validacao": 0.0,
+        "falso_positivo": 0.0,
+        "duplicacao_pct": 0.0
+      },
+      "antes_sha": "4438a6c666567626548dbd0bf20fce04ba026e86",
+      "depois_sha": "d3e07a647fc96ca32007974c4f1d5773b9826987",
+      "isolado": false
     }
   ],
   "contagem": {
-    "neutro": 2
+    "neutro": 3
   },
-  "no_stage_ja_na_main": [
-    {
-      "lacuna": "L-053",
-      "sha": "65a12ef14e011734a18781f8ee64a3ce6882fe2c",
-      "pr": 486
-    },
-    {
-      "lacuna": "L-060",
-      "sha": "d3e07a647fc96ca32007974c4f1d5773b9826987",
-      "pr": 487
-    },
-    {
-      "lacuna": "L-063",
-      "sha": "bb18a9cc370c1da285612dbcc55b2189d13f9a5d",
-      "pr": 485
-    }
-  ],
+  "no_stage_ja_na_main": [],
   "acumulado": {
     "recall_validacao": {
       "antes": 90.2,
