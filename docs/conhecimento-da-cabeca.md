@@ -157,3 +157,10 @@ Fonte: `reports/Engenharia de agentes de IA melhores práticas.md` (16 mudanças
 ## 9. O que a Cabeça nunca faz
 
 Merge, push na `main`, fechar PR ou aprovar review no Sentinel. Aprovar, subir ou reabrir por conta própria. Ler calibração. Criar dependência nova (só biblioteca padrão). Inventar métrica. Commitar ou dar push sem o João pedir.
+
+
+## Lições de 11/12/2026 (rodadas vazias e ganho medido)
+- **22h de rodadas vazias (10 e 11/12).** Duas causas, nenhuma era "área ocupada": (1) L-051 tinha `depende_de: [""]`, dependência em branco que nunca fica `feito`; o quadro agora descarta dependência vazia ao carregar e no `quadro adicionar`. (2) L-056 voltava a `planejada` a cada 8h sem trabalhador (Maven 403) e segurava a área de profundidade, prendendo a L-061. Agora existe o status `bloqueada`: não ocupa vaga nem onda e só volta pelo backlog. Evidência: `estado/LOG.md` de 10/12 08:03 a 11/12 04:03; `tests/test_quadro.py::TestTravasDoPlanejador`.
+- **Backlog fino pede caça.** Com menos de `backlog_minimo` lacunas planejáveis, a rodada devolve `cacar` com as áreas livres (no máximo `trabalhadores_ativos`, uma vez a cada `caca_intervalo_horas` por área). `tests/test_rodada.py::TestBacklogFinoPedeCaca`.
+- **Ganho medido na main (`python -m enxame ganho`).** Mesclagens seguidas cancelam a CI dos commits do meio, então o ganho só dá para medir por lote. Primeira medição (11/12): 18 aprovadas em 2 lotes, os dois **neutros** no benchmark OWASP (recall de validação 90,2, falso positivo 23,9, sem mudança). Leitura: as aprovadas corrigem defeitos reais com teste (API, dashboard, regras de pacotes fora das categorias do OWASP Benchmark), mas o número que o enxame acompanha não enxerga esse tipo de ganho. Para a nota da peneira e a retro valerem, falta uma métrica que cubra o que as lacunas mudam (ex.: falso positivo/negativo por pacote nos testes Semgrep, ou contagem de defeitos com teste vermelho→verde).
+- **Stage que já está na main.** L-053, L-060 e L-063 foram mescladas (PRs #485 a #487) e seguiam como "aguardando o João": o `ganho` agora aponta isso, mas aprovar continua sendo só do João.

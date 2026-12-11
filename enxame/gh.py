@@ -103,5 +103,23 @@ class GitHub:
     def metricas_do_commit(self, sha: str) -> dict | None:
         return self._metricas(self._ultima_execucao(["--commit", sha]))
 
+    def execucao_do_sha(self, sha: str) -> dict | None:
+        """Execução da CI no commit, só pela REST (`gh run list --commit` devolve vazio nas sessões do Claude)."""
+        dados = self._api(f"actions/runs?head_sha={sha}&per_page=20") or {}
+        da_ci = [r for r in dados.get("workflow_runs", []) if r.get("name") == self.workflow]
+        da_ci.sort(key=lambda r: r.get("event") != "push")  # o push na main mede o commit como ele ficou
+        return da_ci[0] if da_ci else None
+
+    def metricas_do_sha(self, sha: str) -> tuple[dict | None, dict | None]:
+        """(métricas, {"status", "conclusao"}) da CI do commit; (None, None) se a CI não rodou nele."""
+        execucao = self.execucao_do_sha(sha)
+        if execucao is None:
+            return None, None
+        ci = {"status": execucao.get("status"), "conclusao": execucao.get("conclusion")}
+        try:
+            return self._metricas_da_anotacao(execucao["id"]), ci
+        except ErroGh:
+            return None, ci
+
     def metricas_da_branch(self, branch: str) -> dict | None:
         return self._metricas(self._ultima_execucao(["--branch", branch, "--status", "success"]))

@@ -359,3 +359,23 @@ class TestEscritorioComPeneiraEMelhorias(unittest.TestCase):
         self.assertIn("Lição nova", html)  # o comando atualiza as melhorias sem esperar outra rodada
         self.assertIn('id="peneira"', html)
         self.assertIn('id="melhorias"', html)
+
+
+class TestRetroLeGanho(unittest.TestCase):
+    def test_vereditos_do_ganho_entram_na_retro_sem_duplicar_a_subida(self):
+        import json as _json
+        import tempfile as _tempfile
+        from pathlib import Path as _Path
+        from enxame import retro as _retro
+        from enxame.quadro import Quadro as _Quadro
+        with _tempfile.TemporaryDirectory() as d:
+            raiz = _Path(d)
+            (raiz / "estado").mkdir()
+            (raiz / "subida").mkdir()
+            (raiz / "subida/L-001.json").write_text(_json.dumps({"veredito": "vale"}), encoding="utf-8")
+            (raiz / "estado/ganho.json").write_text(_json.dumps({"lotes": [
+                {"lacunas": ["L-001", "L-009"], "veredito": "neutro"}, {"lacunas": ["L-002", "L-003"], "veredito": "vale"},
+                {"lacunas": ["L-004"], "veredito": "sem-numero"}]}), encoding="utf-8")
+            m = _retro.medir(_Quadro(), raiz)
+            self.assertEqual(m["vereditos"], {"vale": 2})
+            self.assertEqual(m["amostra_vereditos"], 2)

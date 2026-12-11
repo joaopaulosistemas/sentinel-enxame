@@ -99,6 +99,7 @@ def montar_do_quadro(quadro, mapa, eventos_novos: list[dict], anteriores: list[d
         "backlog": len(quadro.por_status("backlog")),
         "na_peneira": len(quadro.por_status("na-peneira")),
         "descartadas": len(quadro.por_status("descartada")),
+        "bloqueadas": len(quadro.por_status("bloqueada")),
         "em_andamento": sum(1 for l in quadro.lacunas if l.status in ("planejada", "em-andamento", "devolvida")),
     }
     eventos = [{"em": e["em"], "tipo": e["tipo"], "mensagem": e["mensagem"]} for e in eventos_novos]

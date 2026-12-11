@@ -11,12 +11,13 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 TRANSICOES = {
-    "backlog": {"planejada"},
-    "planejada": {"em-andamento", "backlog"},
-    "em-andamento": {"aguardando-aprovacao", "na-peneira", "devolvida", "backlog"},
+    "backlog": {"planejada", "bloqueada"},
+    "planejada": {"em-andamento", "backlog", "bloqueada"},
+    "em-andamento": {"aguardando-aprovacao", "na-peneira", "devolvida", "backlog", "bloqueada"},
     "na-peneira": {"aguardando-aprovacao", "descartada", "devolvida"},  # a peneira escolhe quem vai ao CEO
     "aguardando-aprovacao": {"feito", "devolvida"},
-    "devolvida": {"aguardando-aprovacao", "na-peneira", "backlog"},
+    "devolvida": {"aguardando-aprovacao", "na-peneira", "backlog", "bloqueada"},
+    "bloqueada": {"backlog"},  # não dá para rodar (ex.: Maven fora do proxy): não segura área nem onda; volta pelo backlog
     "descartada": {"backlog"},  # a ideia perdeu a peneira; o João pode trazê-la de volta
     "feito": {"devolvida"},  # só pela CI real: `reabrir` exige subida com veredito "não vale"
 }
@@ -61,9 +62,15 @@ class Onda:
     fechada_em: str | None = None
 
 
+def _limpar_dependencias(deps) -> list[str]:
+    """Dependência em branco (`--depende-de ""`) nunca fica `feito` e travava a lacuna para sempre (L-051, 10/12)."""
+    return [d.strip() for d in deps or [] if d and d.strip()]
+
+
 def _migrar_lacuna(l: dict) -> dict:
     """Quadro do tempo dos PRs: `pr` some, `sha_vetado` não vale como versão de patch e `revisao` vira aprovação."""
     l = {k: v for k, v in l.items() if k not in ("pr", "sha_vetado")}
+    l["depende_de"] = _limpar_dependencias(l.get("depende_de"))
     if l.get("status") == "revisao":
         l["status"] = "aguardando-aprovacao"
     return l
@@ -129,10 +136,14 @@ class Quadro:
             raise ErroDeQuadro(f"Status '{para}' não existe.")
         if para not in TRANSICOES[l.status]:
             raise ErroDeQuadro(f"{l.id}: não pode ir de '{l.status}' para '{para}'.")
+        if para == "bloqueada" and not motivo.strip():
+            raise ErroDeQuadro(f"{l.id}: bloquear exige o motivo (o que falta para a lacuna rodar).")
         l.historico.append({"em": quando or _agora(), "de": l.status, "para": para, "motivo": motivo})
         l.status = para
         if para == "backlog":
             l.onda, l.agente, l.versao, l.versao_vetada, l.merito = None, None, None, None, None
+        elif para == "bloqueada":
+            l.onda, l.agente = None, None  # solta a vaga da área e sai da onda
         for chave, valor in campos.items():
             setattr(l, chave, valor)
         return l
@@ -181,7 +192,7 @@ class Quadro:
         ocupadas = self.vagas_ocupadas()
         livres = max(0, vagas - sum(len(v) for v in ocupadas.values()))
         feitas = {l.id for l in self.lacunas if l.status == "feito"}
-        candidatas = sorted((l for l in self.por_status("backlog") if set(l.depende_de) <= feitas),
+        candidatas = sorted((l for l in self.por_status("backlog") if set(_limpar_dependencias(l.depende_de)) <= feitas),
                             key=lambda l: (l.prioridade, l.id))  # quem depende de proposta ainda no stage espera o CEO
         escolhidas: list[dict] = []
         seguros = [a for l in self.lacunas if l.status in SEGURAM_ARQUIVOS for a in l.arquivos_previstos]

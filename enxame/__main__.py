@@ -165,6 +165,9 @@ def main(argv: list[str] | None = None) -> int:
     cm = sub.add_parser("conferir-main", help="só leitura: a proposta ainda aplica na main atual do Sentinel (com as dependências antes)?")
     cm.add_argument("lacuna", nargs="*", help="sem argumento: todas as do stage")
     sub.add_parser("stage", aliases=["propostas"])
+    gn = sub.add_parser("ganho", help="só leitura no GitHub: o ganho de cada aprovada, medido na CI da main (pai × mesclagem)")
+    gn.add_argument("--gravar", action="store_true", help="grava estado/ganho.json e melhorias/GANHO.md")
+    gn.add_argument("--paginas", type=int, default=5, help="páginas de 100 commits da main a ler")
     rt = sub.add_parser("retro", help="retrospectiva: mede o ciclo e propõe melhorias ao João (sem --gravar, só mostra)")
     rt.add_argument("--gravar", action="store_true")
     sub.add_parser("melhorias", help="lista as melhorias propostas pela retrospectiva e o efeito das aplicadas")
@@ -273,7 +276,7 @@ def _executar(args) -> int:
         try:
             if args.acao == "adicionar":
                 l = quadro.adicionar(args.titulo, args.area, mapa.areas, args.eixo, args.prioridade, agora.isoformat())
-                l.depende_de = list(args.depende_de)
+                l.depende_de = [d.strip() for d in args.depende_de if d.strip()]
                 l.arquivos_previstos = list(args.arquivos)
                 l.disputa = args.disputa
                 quadro.salvar(caminho_quadro)
@@ -299,6 +302,16 @@ def _executar(args) -> int:
         except ErroDeQuadro as erro:
             print(f"ERRO {erro}")
             return 2
+        return 0
+
+    if args.comando == "ganho":
+        from . import ganho
+        from .gh import GitHub
+        repo = config["alvo"]["repositorio"]
+        resultado = ganho.medir(GitHub(repo), quadro, config["portoes"], config["alvo"].get("branch_base", "main"), args.paginas)
+        if args.gravar:
+            ganho.gravar(raiz, resultado, agora.isoformat())
+        print(ganho.relatorio(resultado, agora.isoformat()))
         return 0
 
     if args.comando == "planejar":

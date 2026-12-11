@@ -33,5 +33,7 @@
     "ativa": true,
     "amostra_minima": 5
   },
-  "max_devolucoes_por_lacuna": 2
+  "max_devolucoes_por_lacuna": 2,
+  "backlog_minimo": 2,
+  "caca_intervalo_horas": 24
 }

@@ -201,3 +201,61 @@ class TestDependencias(unittest.TestCase):
             c = Path(d) / "q.json"
             c.write_text(json.dumps({"ondas": [], "lacunas": [{"id": "L-001", "titulo": "x", "area": "a"}]}))
             self.assertEqual(Quadro.carregar(c).lacuna("L-001").depende_de, [])
+
+
+class TestTravasDoPlanejador(unittest.TestCase):
+    """Rodadas de 10 e 11/12 ficaram vazias: dependência vazia e lacuna sem como rodar segurando a área."""
+
+    def _onda(self, q):
+        return q.abrir_onda("2026-12-04T10:00:00+00:00")
+
+    def test_dependencia_vazia_nao_trava_o_planejamento(self):
+        q = quadro_com(("carga k6", "profundidade", 1))
+        q.lacuna("L-001").depende_de = [""]
+        escolhidas = q.planejar(4, self._onda(q))
+        self.assertEqual([e["lacuna"] for e in escolhidas], ["L-001"])
+
+    def test_dependencia_de_verdade_continua_esperando(self):
+        q = quadro_com(("a", "profundidade", 1), ("b", "regras-precisao", 1))
+        q.lacuna("L-002").depende_de = ["L-001"]
+        escolhidas = q.planejar(4, self._onda(q))
+        self.assertEqual([e["lacuna"] for e in escolhidas], ["L-001"])
+
+    def test_carregar_limpa_dependencia_vazia(self):
+        with tempfile.TemporaryDirectory() as d:
+            caminho = Path(d) / "quadro.json"
+            q = quadro_com(("a", "profundidade", 1))
+            q.lacuna("L-001").depende_de = ["", " ", "L-009"]
+            q.salvar(caminho)
+            self.assertEqual(Quadro.carregar(caminho).lacuna("L-001").depende_de, ["L-009"])
+
+    def test_bloqueada_solta_a_area(self):
+        q = quadro_com(("maven", "profundidade", 1), ("sarif", "profundidade", 2))
+        onda = self._onda(q)
+        q.mover("L-001", "planejada", "onda 1", onda=1, agente="trabalhador-profundidade-1")
+        self.assertEqual(q.planejar(4, onda), [])  # a área está ocupada pela L-001
+        q.mover("L-001", "bloqueada", "Maven 403 no proxy")
+        l = q.lacuna("L-001")
+        self.assertIsNone(l.agente)
+        self.assertIsNone(l.onda)
+        self.assertEqual([e["lacuna"] for e in q.planejar(4, onda)], ["L-002"])
+
+    def test_bloqueada_exige_motivo(self):
+        q = quadro_com(("a", "profundidade", 1))
+        with self.assertRaises(ErroDeQuadro):
+            q.mover("L-001", "bloqueada", "")
+
+    def test_bloqueada_so_volta_pelo_backlog(self):
+        q = quadro_com(("a", "profundidade", 1))
+        q.mover("L-001", "bloqueada", "sem Maven")
+        with self.assertRaises(ErroDeQuadro):
+            q.mover("L-001", "planejada")
+        q.mover("L-001", "backlog", "Maven liberado")
+        self.assertEqual(q.lacuna("L-001").status, "backlog")
+
+    def test_bloqueada_nao_segura_o_fechamento_da_onda(self):
+        q = quadro_com(("a", "profundidade", 1))
+        onda = self._onda(q)
+        q.mover("L-001", "planejada", "onda 1", onda=1, agente="t")
+        q.mover("L-001", "bloqueada", "sem Maven")
+        self.assertFalse(q.lacunas_da_onda(onda.numero))  # saiu da onda: não segura o fechamento

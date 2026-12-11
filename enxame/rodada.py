@@ -31,6 +31,8 @@ class Rodada:
         self.reivs = [Reivindicacao.de_dict(r) for r in brutas]
         self.eventos: list[dict] = []
         self.despachar: list[dict] = []
+        self.cacar: list[str] = []  # áreas livres sem lacuna planejável: a Cabeça manda caçadores (só leitura)
+        self.caca_pedida: dict[str, str] = {}
         self.pareceres: list[tuple[dict, list, list[str]]] = []
         self.cfg_peneira = peneira.configurar(self.config.get("peneira"))
         self.meritos: dict[str, peneira.Merito] = {}
@@ -214,6 +216,37 @@ class Rodada:
             self.despachar.append(escolha)
             self._evento("planejada", f"{escolha['lacuna']} ({escolha['area']}) despachada para {agente}.")
 
+    def pedir_caca(self) -> None:
+        """Backlog fino não deixa a rodada vazia: as áreas livres sem lacuna planejável recebem um caçador.
+
+        Rodadas de 10 e 11/12 terminaram vazias por 22h. O caçador só lê o Sentinel e devolve achados à Cabeça, que cria
+        as lacunas; o pedido para cada área se repete no máximo a cada `caca_intervalo_horas`.
+        """
+        limite = self.config.get("stage_max_para_despachar")
+        if limite is not None and len(self.quadro.por_status("aguardando-aprovacao")) >= limite:
+            return
+        feitas = {l.id for l in self.quadro.lacunas if l.status == "feito"}
+        planejaveis = [l for l in self.quadro.por_status("backlog") if set(d for d in l.depende_de if d.strip()) <= feitas]
+        if len(planejaveis) >= self.config.get("backlog_minimo", 2):
+            return
+        caminho = self.raiz / "estado/caca.json"
+        anteriores = json.loads(caminho.read_text(encoding="utf-8")) if caminho.exists() else {}
+        intervalo = timedelta(hours=self.config.get("caca_intervalo_horas", 24))
+        ocupadas = self.quadro.areas_ocupadas()
+        com_backlog = {l.area for l in planejaveis}
+        for area in sorted(self.mapa.areas):
+            if len(self.cacar) >= self.config["trabalhadores_ativos"]:
+                break
+            if area in ocupadas or area in com_backlog:
+                continue
+            if area in anteriores and self.agora - datetime.fromisoformat(anteriores[area]) < intervalo:
+                continue
+            self.cacar.append(area)
+        if self.cacar:
+            self.caca_pedida = {**anteriores, **{a: self.quando for a in self.cacar}}
+            self._evento("pedir-caca", f"Backlog fino ({len(planejaveis)} lacuna(s) planejável(is)): caçador pedido para "
+                         f"{', '.join(self.cacar)}.")
+
     # ---------- execução ----------
     def parada_pedida(self) -> bool:
         """Botão de parada: a existência de `estado/STOP` faz a rodada não mexer em nada (nem quadro, nem reivindicações)."""
@@ -225,7 +258,7 @@ class Rodada:
             for e in self.eventos:
                 log.registrar(self.raiz / "estado/LOG.md", e["em"], e["onda"], e["mensagem"], e["evidencia"])
         return {"executado": self.executar, "parada": True, "onda": None, "despachar": [], "stage": [], "devolvidas": [],
-                "verificar": [], "eventos": self.eventos, "estado": {}}
+                "verificar": [], "cacar": [], "eventos": self.eventos, "estado": {}}
 
     def rodar(self) -> dict:
         if self.parada_pedida():
@@ -243,6 +276,7 @@ class Rodada:
                 onda = self.garantir_onda()  # backlog sobrando abre a próxima na mesma rodada
             if onda is not None and onda.status == "aberta":
                 self.planejar(onda)
+        self.pedir_caca()
         self.pilha = stage.itens(self.quadro, self.raiz, self.mapa)
         foto = estado.montar_do_quadro(self.quadro, self.mapa, self.eventos,
                                        estado.eventos_anteriores(self.raiz / "estado/estado.json"), self.agora, self.pilha,
@@ -253,6 +287,7 @@ class Rodada:
             self.gravar(foto)
         atual = self.quadro.onda_atual()
         return {"executado": self.executar, "onda": atual.numero if atual else None, "despachar": self.despachar,
+                "cacar": self.cacar,
                 "stage": [i["lacuna"] for i in self.pilha],
                 "devolvidas": [l.id for l in self.quadro.por_status("devolvida")],
                 "verificar": [i["lacuna"] for i in self.pilha if i["segunda_leitura"] == "pendente"],
@@ -267,6 +302,9 @@ class Rodada:
         (self.raiz / "estado/reivindicacoes.json").write_text(
             json.dumps({"ativas": [r.para_dict() for r in self.reivs]}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         estado.gravar(foto, self.raiz / "estado/estado.json")
+        if self.caca_pedida:
+            (self.raiz / "estado/caca.json").write_text(json.dumps(self.caca_pedida, ensure_ascii=False, indent=2) + "\n",
+                                                        encoding="utf-8")
         stage.escrever(self.pilha, self.raiz / "stage/PILHA.md", self.quando)
         escritorio.gerar(foto, self.raiz / "escritorio/modelo.html", self.raiz / "escritorio/index.html")
         for e in self.eventos:

@@ -136,6 +136,7 @@ def medir(quadro, raiz: Path) -> dict:
     ausentes = Counter(m.strip() for _, evid in entregas if "sem número:" in evid
                        for m in evid.split("sem número:")[1].split(","))
     vereditos = Counter()
+    contadas = set()
     for arq in sorted((raiz / "subida").glob("L-*.json")) if (raiz / "subida").exists() else []:
         try:
             v = json.loads(arq.read_text(encoding="utf-8")).get("veredito")
@@ -143,6 +144,14 @@ def medir(quadro, raiz: Path) -> dict:
             continue
         if v in ("vale", "neutro", "nao-vale", "aguardando", "infra"):
             vereditos[v] += 1
+            contadas.add(arq.stem)
+    try:  # ganho medido na CI da main depois do merge (`python -m enxame ganho --gravar`); a subida tem precedência
+        medidas = json.loads((raiz / "estado/ganho.json").read_text(encoding="utf-8")).get("lotes", [])
+    except (OSError, json.JSONDecodeError):
+        medidas = []
+    for x in medidas:  # um lote conta uma vez; a subida de alguma lacuna dele já contou, o lote não conta de novo
+        if not contadas & set(x.get("lacunas", [])) and x.get("veredito") in ("vale", "neutro", "nao-vale"):
+            vereditos[x["veredito"]] += 1
     medidos = sum(vereditos[k] for k in ("vale", "neutro", "nao-vale"))
     pct = lambda n, d: round(100 * n / d, 1) if d else None
     rejeitadas_joao = causas["rejeicao-do-joao"]

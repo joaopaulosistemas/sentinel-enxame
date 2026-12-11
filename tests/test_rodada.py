@@ -659,3 +659,56 @@ class TestReavaliar(unittest.TestCase):
         codigo, saida = cli(self.raiz, "reavaliar", "L-001")
         self.assertEqual(codigo, 2)
         self.assertIn("só se reavalia devolvida", saida)
+
+
+class TestBacklogFinoPedeCaca(unittest.TestCase):
+    """Com o backlog travado ou vazio, a rodada pede caçadores para as áreas livres em vez de rodar vazia."""
+
+    def setUp(self):
+        self._pasta = tempfile.TemporaryDirectory()
+        self.raiz = projeto_temporario(Path(self._pasta.name), ativos=4)
+
+    def tearDown(self):
+        self._pasta.cleanup()
+
+    def rodar(self, horas=0, executar=True):
+        return Rodada(self.raiz, executar, T0 + timedelta(hours=horas)).rodar()
+
+    def test_backlog_cheio_nao_pede_caca(self):
+        q = Quadro.carregar(self.raiz / "estado/quadro.json")
+        areas = json.loads((RAIZ / "config/areas.json").read_text(encoding="utf-8"))["areas"].keys()
+        for area in areas:
+            q.adicionar(f"extra {area}", area, areas, quando=T0.isoformat())
+        q.salvar(self.raiz / "estado/quadro.json")
+        self.assertEqual(self.rodar()["cacar"], [])
+
+    def test_backlog_vazio_pede_caca_nas_areas_livres(self):
+        rel = self.rodar()  # despacha as 3 lacunas do projeto; sobra backlog vazio
+        self.assertEqual(len(rel["despachar"]), 3)
+        livres = {"backend-qualidade", "integracao-operacao"}
+        self.assertEqual(set(rel["cacar"]), livres)
+        self.assertTrue(any(e["tipo"] == "pedir-caca" for e in rel["eventos"]))
+
+    def test_caca_respeita_intervalo(self):
+        self.rodar()
+        self.assertEqual(self.rodar(horas=2)["cacar"], [])  # pedida há 2h: espera o intervalo
+        self.assertNotEqual(self.rodar(horas=25)["cacar"], [])
+
+    def test_seca_nao_grava_o_pedido(self):
+        self.rodar(executar=False)
+        self.assertFalse((self.raiz / "estado/caca.json").exists())
+
+    def test_lacuna_bloqueada_nao_conta_como_backlog(self):
+        q = Quadro.carregar(self.raiz / "estado/quadro.json")
+        for l in list(q.lacunas):
+            q.mover(l.id, "bloqueada", "sem Maven")
+        q.salvar(self.raiz / "estado/quadro.json")
+        rel = self.rodar()
+        self.assertEqual(rel["despachar"], [])
+        self.assertEqual(len(rel["cacar"]), 4)  # 5 áreas livres, 4 vagas
+
+    def test_fila_cheia_nao_pede_caca(self):
+        config = json.loads((self.raiz / "config/enxame.json").read_text(encoding="utf-8"))
+        config["stage_max_para_despachar"] = 0
+        (self.raiz / "config/enxame.json").write_text(json.dumps(config), encoding="utf-8")
+        self.assertEqual(self.rodar()["cacar"], [])
