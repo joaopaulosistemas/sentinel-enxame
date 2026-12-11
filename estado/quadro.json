@@ -2554,7 +2554,7 @@
       "area": "backend-qualidade",
       "eixo": "9 Qualidade interna",
       "prioridade": 2,
-      "status": "na-peneira",
+      "status": "descartada",
       "onda": 5,
       "agente": "trabalhador-backend-qualidade-1",
       "versao": "963ac9b59848",
@@ -2583,6 +2583,12 @@
           "de": "em-andamento",
           "para": "na-peneira",
           "motivo": "proposta 963ac9b59848 passou nos portões"
+        },
+        {
+          "em": "2026-12-11T19:09:50.649796+00:00",
+          "de": "na-peneira",
+          "para": "descartada",
+          "motivo": "nota 29 abaixo do mínimo 40; passou da validade de 96h na peneira"
         }
       ],
       "depende_de": [],

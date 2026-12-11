@@ -1,6 +1,6 @@
 {
   "versao": 1,
-  "atualizado_em": "2026-12-11T17:30:50.638391+00:00",
+  "atualizado_em": "2026-12-11T19:09:50.649796+00:00",
   "onda": 11,
   "agentes": [
     {
@@ -335,22 +335,12 @@
     "aprovadas": 0,
     "no_stage": 8,
     "backlog": 5,
-    "na_peneira": 2,
-    "descartadas": 0,
+    "na_peneira": 1,
+    "descartadas": 1,
     "bloqueadas": 1,
     "em_andamento": 0
   },
   "eventos": [
-    {
-      "em": "2026-12-10T06:02:49.258294+00:00",
-      "tipo": "planejada",
-      "mensagem": "L-053 (regras-precisao) despachada para trabalhador-regras-precisao-1."
-    },
-    {
-      "em": "2026-12-10T06:02:49.258294+00:00",
-      "tipo": "planejada",
-      "mensagem": "L-056 (profundidade) despachada para trabalhador-profundidade-1."
-    },
     {
       "em": "2026-12-10T06:10:20.935451+00:00",
       "tipo": "na-peneira",
@@ -590,6 +580,16 @@
       "em": "2026-12-11T17:30:50.638391+00:00",
       "tipo": "fila-cheia",
       "mensagem": "Nenhuma lacuna nova despachada: 8 proposta(s) esperam o João (limite 8)."
+    },
+    {
+      "em": "2026-12-11T19:09:50.649796+00:00",
+      "tipo": "descartada",
+      "mensagem": "Proposta L-046 não passou na peneira."
+    },
+    {
+      "em": "2026-12-11T19:09:50.649796+00:00",
+      "tipo": "fila-cheia",
+      "mensagem": "Nenhuma lacuna nova despachada: 8 proposta(s) esperam o João (limite 8)."
     }
   ],
   "proxima_rodada": {
@@ -643,7 +643,6 @@
       "L-074"
     ],
     "abertas": [
-      "L-046",
       "L-051",
       "L-056",
       "L-061",
@@ -669,17 +668,16 @@
         "area": "integracao-operacao",
         "nota": 37.0,
         "disputa": null
-      },
+      }
+    ],
+    "descartadas": [
       {
         "lacuna": "L-046",
         "titulo": "notifyUrl cifrada estoura a coluna: CreateSystemRequest.java:43 aceita @Size(max=800) mas a coluna notify_url_enc tem length 1000 (model/AuditedSystem.java:103) e SecretBox grava 'v2:'+Base64(IV12+texto+tag16): 3+4*ceil((n+28)/3)<=1000 só vale até n=719, então 720-800 caracteres passam no 400 e viram 500 de banco (mesmo risco em gitToken @Size 500 com texto multibyte, linha 39). Pronto quando um teste cifrar com SecretBox a notifyUrl de tamanho máximo permitido e provar que cabe em 1000 (falha hoje), com o @Size reduzido para o que cabe (ou migração V9, se a Cabeça preferir). Fonte: caçador backend-qualidade 07/12, conta feita sobre o código, não executada",
-        "area": "backend-qualidade",
-        "nota": 29.0,
-        "disputa": null
+        "motivo": "nota 29 abaixo do mínimo 40; passou da validade de 96h na peneira"
       }
     ],
-    "descartadas": [],
-    "total_descartadas": 0
+    "total_descartadas": 1
   },
   "melhorias": {
     "propostas": [
