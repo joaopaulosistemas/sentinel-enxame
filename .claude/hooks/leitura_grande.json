@@ -1,0 +1,28 @@
+{
+  "_nota": "Config do hook de leitura direcionada (.claude/hooks/leitura_grande.py). modo: observar (só registra o que teria negado) ou bloquear. Quem muda o modo, o limite e as listas é o João.",
+  "modo": "observar",
+  "limite_linhas": 350,
+  "max_linhas_trecho": 200,
+  "pasta_registro": "estado/leituras",
+  "proibidos": [
+    "*audit-rules/calibracao/*",
+    "package-lock.json",
+    "pnpm-lock.yaml",
+    "yarn.lock"
+  ],
+  "leitura_inteira": [
+    "CLAUDE.md",
+    ".claude/agents/*.md",
+    "*/SKILL.md",
+    "docs/conhecimento-da-cabeca.md",
+    "docs/licoes-aprendidas.md"
+  ],
+  "nao_texto": [".png", ".jpg", ".jpeg", ".gif", ".webp", ".bmp", ".ico", ".pdf", ".ipynb"],
+  "dicas": {
+    "estado/quadro.json": "Para o quadro, prefira `python -m enxame quadro listar` ou `python -m enxame onda status`.",
+    "estado/estado.json": "Prefira `python -m enxame onda status`, `stage` ou `peneira`.",
+    "config/regras_existentes.json": "Procure a regra com o Grep pelo id, pelo CWE ou pela linguagem.",
+    "*mudanca.patch": "Para ver os arquivos do patch, use `git apply --stat` ou o Grep por `diff --git`.",
+    "*docs/evolucao/LOG.md": "O estado recente fica no fim: leia as últimas 200 linhas com offset e limit."
+  }
+}

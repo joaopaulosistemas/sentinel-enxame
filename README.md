@@ -106,3 +106,13 @@ Baseado em `reports/Engenharia de agentes de IA melhores práticas.md`. Mudança
 
 Quando uma onda fecha, a rodada roda a **retrospectiva**: mede o ciclo (`python -m enxame retro` mostra sem gravar), grava `melhorias/RETRO.md` e propõe melhorias em `estado/melhorias.json` (`python -m enxame melhorias`). Nada se aplica sozinho: o João roda `python -m enxame melhoria aprovar M-NNN` (ou `rejeitar M-NNN --motivo "..."`). Configuração só muda nas chaves da lista segura (`enxame/retro.py`); lição aprovada vai para `docs/licoes-aprendidas.md`, que a Cabeça e os trabalhadores leem antes de agir. Duas ondas depois, a retro mede o efeito de cada melhoria e propõe reverter a que piorou.
 
+
+## Leitura direcionada (economia de cota)
+
+Os agentes não leem arquivo grande inteiro. O hook `.claude/hooks/leitura_grande.py`, registrado em `.claude/settings.json`, olha cada Read e cada `cat`/`less`/`head`/`tail`/`sed -n` do Bash: arquivo com mais de 350 linhas só se lê em trecho (`offset` e `limit` até 200 linhas), e `audit-rules/calibracao/` e lockfiles não se leem. A skill `.claude/skills/leitura-direcionada/` explica o caminho (Grep e depois o trecho). Tudo roda no plano Claude, sem API paga.
+
+- `.claude/hooks/leitura_grande.json`: modo (`observar` só registra o que teria negado; `bloquear` nega), limite, caminhos proibidos, arquivos lidos inteiros e dicas por arquivo. Quem muda é o João.
+- `estado/leituras/AAAA-MM.jsonl`: uma linha por leitura (ferramenta, alvo, caracteres devolvidos ao modelo), por decisão do hook e por sessão (tokens somados da transcrição). Do Bash só ficam os nomes dos programas, nunca o comando inteiro.
+- `python -m enxame leituras [--de AAAA-MM-DD] [--ate AAAA-MM-DD] [--json]`: sessões, mediana de tokens por sessão, caracteres por ferramenta, leituras negadas ou que teriam sido negadas, releituras e os arquivos mais lidos.
+- Plano de implantação: uma semana em `observar` (linha de base), uma semana em `bloquear`, comparação. Se a qualidade cair (vetos, mérito, propostas aprovadas), volta para `observar`.
+- Qualquer erro do hook libera a leitura: ele nunca trava uma rodada.

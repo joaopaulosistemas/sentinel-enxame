@@ -20,6 +20,7 @@
     python -m enxame rejeitar L-001 --motivo "..."        só o CEO
     python -m enxame rodada [--executar]
     python -m enxame escritorio
+    python -m enxame leituras [--de AAAA-MM-DD] [--ate AAAA-MM-DD] [--json]   economia do hook de leitura direcionada
 
 O Sentinel é intocável: nenhum comando escreve nele. O resultado de cada lacuna é uma proposta em propostas/L-NNN/
 (patch, testes e métricas) que o João aprova ou rejeita. Aplicar uma proposta aprovada só quando o João pedir.
@@ -36,7 +37,7 @@ from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 
-from . import aplicacao, copia, escritorio, estado, extrair_regras, log, peneira, portoes, proposta, reivindicacoes, retro, stage, subida, verificacao
+from . import aplicacao, copia, escritorio, estado, extrair_regras, leituras, log, peneira, portoes, proposta, reivindicacoes, retro, stage, subida, verificacao
 from .areas import MapaDeAreas
 from .gh import ErroGh, GitHub
 from .quadro import ErroDeQuadro, Quadro
@@ -105,7 +106,7 @@ def _registrar_decisao(raiz: Path, quadro: Quadro, mapa: MapaDeAreas, agora: dat
 
 # Sem trava: só leem o estado, ou só escrevem na pasta da própria lacuna (preparar e propor demoram: rodam clone e
 # testes, e não podem segurar os outros trabalhadores).
-SEM_TRAVA = {"peneira", "melhorias", "conferir-main", "conferir-areas", "planejar", "stage", "propostas", "portoes", "preparar", "propor", "verificar", "subir", "veredito"}
+SEM_TRAVA = {"leituras", "peneira", "melhorias", "conferir-main", "conferir-areas", "planejar", "stage", "propostas", "portoes", "preparar", "propor", "verificar", "subir", "veredito"}
 
 
 @contextmanager
@@ -182,6 +183,8 @@ def main(argv: list[str] | None = None) -> int:
     rj = sub.add_parser("rejeitar"); rj.add_argument("lacuna"); rj.add_argument("--motivo", required=True)
     rd = sub.add_parser("rodada"); rd.add_argument("--executar", action="store_true", help="grava o estado (nunca escreve no Sentinel)")
     sub.add_parser("escritorio")
+    lt = sub.add_parser("leituras", help="só leitura: tokens e leituras registrados pelo hook de leitura direcionada")
+    lt.add_argument("--de"); lt.add_argument("--ate"); lt.add_argument("--json", action="store_true")
     args = p.parse_args(argv)
     if args.comando in SEM_TRAVA:
         return _executar(args)
@@ -192,6 +195,9 @@ def main(argv: list[str] | None = None) -> int:
 def _executar(args) -> int:
 
     raiz: Path = args.raiz
+    if args.comando == "leituras":
+        return leituras.relatorio(raiz, args.de, args.ate, args.json)
+
     if args.comando == "conferir-areas":
         mapa = MapaDeAreas.carregar(raiz / "config/areas.json")
         arquivos = [a.relative_to(args.sentinel).as_posix() for a in Path(args.sentinel).rglob("*")
