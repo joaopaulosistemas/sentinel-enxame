@@ -3075,7 +3075,7 @@
       "area": "profundidade",
       "eixo": "10",
       "prioridade": 2,
-      "status": "bloqueada",
+      "status": "backlog",
       "onda": null,
       "agente": null,
       "versao": null,
@@ -3146,6 +3146,12 @@
           "de": "planejada",
           "para": "bloqueada",
           "motivo": "Maven 403 no proxy das sessões agendadas: EvidenceTest não compila; aguardando o João liberar o Maven"
+        },
+        {
+          "em": "2026-12-11T06:07:36.374293+00:00",
+          "de": "bloqueada",
+          "para": "backlog",
+          "motivo": "Maven liberado pelo João (11/12): repo1.maven.org e repo.maven.apache.org respondem 200"
         }
       ],
       "depende_de": [],
@@ -3397,7 +3403,7 @@
       "area": "profundidade",
       "eixo": "1",
       "prioridade": 2,
-      "status": "bloqueada",
+      "status": "backlog",
       "onda": null,
       "agente": null,
       "versao": null,
@@ -3414,6 +3420,12 @@
           "de": "backlog",
           "para": "bloqueada",
           "motivo": "Exige JUnit/Maven, que dá 403 no proxy das sessões agendadas; aguardando o João liberar o Maven"
+        },
+        {
+          "em": "2026-12-11T06:07:36.456065+00:00",
+          "de": "bloqueada",
+          "para": "backlog",
+          "motivo": "Maven liberado pelo João (11/12): repo1.maven.org e repo.maven.apache.org respondem 200"
         }
       ],
       "depende_de": [],
