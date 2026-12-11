@@ -1,6 +1,6 @@
 {
   "versao": 1,
-  "atualizado_em": "2026-12-11T04:02:42.573587+00:00",
+  "atualizado_em": "2026-12-11T05:19:04.793413+00:00",
   "onda": 8,
   "agentes": [
     {
@@ -54,132 +54,16 @@
       "proposta": null
     }
   ],
-  "stage": [
-    {
-      "lacuna": "L-063",
-      "titulo": "WebhookResource (porta pública, sem chave de API) não tem teste de rota: resource/WebhookResource.java:91-118 decide 400, 401, 200 (ping ou evento ignorado) e 202, e nenhum teste referencia a classe (service/AutomationTest.java:123-129 só testa a função de assinatura). Pronto quando WebhookResourceTest com WebhookService substituído (Mockito já em audit-api/pom.xml:125) cobrir: JSON inválido dá 400; assinatura errada dá 401 sem disparar auditoria; ping responde pong; evento diferente de push dá 200 com triggered=0; push válido dá 202. Só teste novo, salvo defeito que o teste revele. Exige JUnit. Fonte: caçador integracao-operacao 08/12",
-      "area": "integracao-operacao",
-      "agente": "trabalhador-integracao-operacao-1",
-      "onda": 6,
-      "versao": "9cef84ce1e3c",
-      "entrou_em": "2026-12-10T06:02:49.258294+00:00",
-      "arquivos": [
-        "audit-api/src/test/java/com/sentinel/audit/resource/WebhookResourceTest.java"
-      ],
-      "testes": "1/1",
-      "metricas_depois": {
-        "recall_validacao": null,
-        "falso_positivo": null,
-        "regras_sem_teste": null,
-        "duplicacao_pct": null
-      },
-      "pendencias": [
-        "recall_validacao_antes",
-        "recall_validacao_depois",
-        "falso_positivo_antes",
-        "falso_positivo_depois",
-        "regras_sem_teste",
-        "duplicacao_pct"
-      ],
-      "nao_verificado": [
-        "Só rodou com javac/java puro (harness em propostas/L-063/harness/): Maven Central bloqueado (403), então mvn test, JUnit 5 real e o Response do RESTEasy/Quarkus real não foram verificados. WebhookResource, WebhookService e JsonMappers compilados são os reais; JAX-RS, anotações OpenAPI/CDI, jboss Logger, JUnit, o Jackson 3 (stub sobre Jackson 2.16 de /opt/gradle) e a entidade AuditedSystem (reduzida aos acessores usados, pois a real arrasta JPA/AuditRun) são stubs. WebhookService foi substituído por subclasse falsa (padrão do HumanVerdictResourceTest), não Mockito. Prova vermelha é por mutação (401 trocado por 200 numa cópia temporária do resource), pois a lacuna é só teste. Nenhum defeito revelado; produção intocada. Métricas (recall, FP, duplicação) não medidas: sem Semgrep/jscpd; mudança só de teste. docs/licoes-aprendidas.md não existe."
-      ],
-      "conflitos": [],
-      "avisos": [],
-      "posicao": 1,
-      "segunda_leitura": "nao-precisa"
-    },
-    {
-      "lacuna": "L-053",
-      "titulo": "sentinel-crossorigin-aberto: o regex (core-security/rules/sentinel-java-extras.yml:262, @CrossOrigin(?!\\s*\\()|...\"\\*\") acusa Javadoc que só menciona a anotação e não acusa @CrossOrigin() nem @CrossOrigin(maxAge = 3600), em que a origem fica no padrão que a própria mensagem (:264) chama de qualquer site; testes atuais em tests/sentinel-java-extras.java:90-99. Pronto quando ruleid: para () e (maxAge = 3600) e ok: para Javadoc e origins = \"${...}\" fizerem scripts/testar-pacote.py audit-rules/packs/core-security falhar antes e passar depois; conferir o padrão de origins no Javadoc oficial de @CrossOrigin do Spring e citar na proposta. Não toca remediation.yml (L-043). Fonte: caçador regras-precisao 08/12, medição com Semgrep",
-      "area": "regras-precisao",
-      "agente": "trabalhador-regras-precisao-1",
-      "onda": 7,
-      "versao": "a3fcb08f5a5b",
-      "entrou_em": "2026-12-10T06:10:20.935451+00:00",
-      "arquivos": [
-        "audit-rules/packs/core-security/rules/sentinel-java-extras.yml",
-        "audit-rules/packs/core-security/tests/sentinel-java-extras.java"
-      ],
-      "testes": "2/2",
-      "metricas_depois": {
-        "recall_validacao": null,
-        "falso_positivo": null,
-        "regras_sem_teste": [],
-        "duplicacao_pct": null
-      },
-      "pendencias": [
-        "recall_validacao_depois",
-        "falso_positivo_depois",
-        "duplicacao_pct"
-      ],
-      "nao_verificado": [
-        "Base semântica: no Spring, @CrossOrigin sem origins/originPatterns (nem value) permite todas as origens por padrão (Javadoc oficial de org.springframework.web.bind.annotation.CrossOrigin); o Javadoc NÃO foi conferido online nesta rodada (sem acesso à web). Testes rodaram com Semgrep OSS 1.189.0 (venv no scratchpad), sem Opengrep e sem --taint-intrafile como na CI; a regra é pattern-regex, então o motor não deve mudar o resultado, mas não foi provado com Opengrep. O regex depende de (?m) com ^ (mesmo recurso já usado em sentinel-xss.yml:99). Limites conhecidos e não testados: anotação dentro de bloco /* */ cuja linha não começa com '*' ainda casaria; @CrossOrigin(ORIGENS) com constante posicional não é acusado (tratado como origem definida); valor de atributo com parênteses (ex.: maxAge = calc()) não casa. recall_validacao, falso_positivo e duplicacao_pct sem número: o benchmark OWASP lê audit-rules/calibracao (proibido) e a regra de CORS não está no MAPA_REGRAS. Não há docs/licoes-aprendidas.md no enxame, então nenhuma lição aplicada. Os comandos de teste dependem do venv do Semgrep em /tmp/claude-0/-home-claude/2449c936-5c27-5d01-9125-87e17f2eb8d3/scratchpad/sgvenv; se o scratchpad for limpo, reinstalar semgrep+pyyaml ali."
-      ],
-      "conflitos": [],
-      "avisos": [],
-      "posicao": 2,
-      "segunda_leitura": "nao-precisa"
-    },
-    {
-      "lacuna": "L-060",
-      "titulo": "Regras K8s de sentinel-compose-k8s.yml perdem o YAML inline: os regex ancorados em ^[ \\t]*chave: só aceitam chave no começo da linha; medido com Semgrep 1.188 num pod.yaml com 6 configurações perigosas, só 1 achado saiu (hostPath em bloco). Não casam securityContext: {privileged: true, allowPrivilegeEscalation: true}, runAsUser: \"0\" com aspas, '- hostPath:' como item de lista, hostPath: {path: /etc} e image: registry.local:5000/app:latest (o [\\w./\\-]+ não aceita a porta do registro). Pronto quando ~6 ruleid: novos em tests/sentinel-compose-k8s.yml e ok: em tests/sentinel-compose-k8s.negativos.yml ({privileged: false}, registry:5000/app:1.2) fizerem scripts/testar-pacote.py audit-rules/packs/core-iac falhar antes e passar depois. Risco médio (regex mais largo). Fonte: caçador regras-precisao 08/12, medição com Semgrep",
-      "area": "regras-precisao",
-      "agente": "trabalhador-regras-precisao-1",
-      "onda": 7,
-      "versao": "90a25dec7a18",
-      "entrou_em": "2026-12-10T06:14:05.034255+00:00",
-      "arquivos": [
-        "audit-rules/packs/core-iac/rules/sentinel-compose-k8s.yml",
-        "audit-rules/packs/core-iac/tests/sentinel-compose-k8s.negativos.yml",
-        "audit-rules/packs/core-iac/tests/sentinel-compose-k8s.yml"
-      ],
-      "testes": "2/2",
-      "metricas_depois": {
-        "recall_validacao": null,
-        "falso_positivo": null,
-        "regras_sem_teste": null,
-        "duplicacao_pct": null
-      },
-      "pendencias": [
-        "recall_validacao_depois",
-        "falso_positivo_depois",
-        "regras_sem_teste",
-        "duplicacao_pct"
-      ],
-      "nao_verificado": [
-        "Testes rodados com Semgrep OSS (venv no scratchpad, /tmp/claude-0/-home-claude/2449c936-5c27-5d01-9125-87e17f2eb8d3/scratchpad/sgvenv), sem Opengrep e sem --taint-intrafile como na CI; as regras são pattern-regex, então o motor não deve mudar o resultado, mas não foi provado com Opengrep. Medição direta: num pod.yaml com as 6 formas da lacuna, a regra antiga dá 1 achado e a nova dá 6; varrendo todo o Sentinel (sem audit-rules/calibracao e sem tests/) os achados antes e depois são idênticos (2, ambos no próprio arquivo de regras, já existentes). recall_validacao, falso_positivo e duplicacao_pct sem número: o benchmark OWASP lê audit-rules/calibracao (proibido) e é Java, não cobre IaC; metricas-enxame.py também deixou regras_sem_teste sem número. Limites conhecidos e não testados: chave entre aspas (JSON em .yaml, ex.: {\"privileged\": true}) não casa; booleano entre aspas (privileged: \"true\") não casa; a alternativa inline exige { ou , antes da chave na mesma linha e ignora linhas que começam com # e o que vem depois de # na linha, mas um # dentro de string antes da chave quebraria a detecção (falso negativo, não positivo). Não há docs/licoes-aprendidas.md no enxame, então nenhuma lição aplicada. pack.yml (version 1.0.4) não foi alterado: fora dos arquivos permitidos."
-      ],
-      "conflitos": [],
-      "avisos": [],
-      "posicao": 3,
-      "segunda_leitura": "nao-precisa"
-    }
-  ],
+  "stage": [],
   "metricas": {
     "aprovadas": 0,
-    "no_stage": 3,
+    "no_stage": 0,
     "backlog": 2,
     "na_peneira": 2,
     "descartadas": 0,
     "em_andamento": 1
   },
   "eventos": [
-    {
-      "em": "2026-12-08T06:14:24.487344+00:00",
-      "tipo": "aguardando-aprovacao",
-      "mensagem": "Proposta L-054 passou na peneira (nota 50) e entrou no stage: espera o CEO."
-    },
-    {
-      "em": "2026-12-08T06:14:24.487344+00:00",
-      "tipo": "aguardando-aprovacao",
-      "mensagem": "Proposta L-057 passou na peneira (nota 48) e entrou no stage: espera o CEO."
-    },
-    {
-      "em": "2026-12-08T06:14:24.487344+00:00",
-      "tipo": "planejada",
-      "mensagem": "L-043 (regras-precisao) despachada para trabalhador-regras-precisao-1."
-    },
     {
       "em": "2026-12-08T06:14:24.487344+00:00",
       "tipo": "planejada",
@@ -414,6 +298,21 @@
       "em": "2026-12-11T02:02:47.885438+00:00",
       "tipo": "planejada",
       "mensagem": "L-056 (profundidade) despachada para trabalhador-profundidade-1."
+    },
+    {
+      "em": "2026-12-11T05:19:04.636735+00:00",
+      "tipo": "aprovada",
+      "mensagem": "CEO aprovou a proposta L-063 (versão 9cef84ce1e3c). Sobe ao Sentinel só quando ele mandar."
+    },
+    {
+      "em": "2026-12-11T05:19:04.714297+00:00",
+      "tipo": "aprovada",
+      "mensagem": "CEO aprovou a proposta L-053 (versão a3fcb08f5a5b). Sobe ao Sentinel só quando ele mandar."
+    },
+    {
+      "em": "2026-12-11T05:19:04.793413+00:00",
+      "tipo": "aprovada",
+      "mensagem": "CEO aprovou a proposta L-060 (versão 90a25dec7a18). Sobe ao Sentinel só quando ele mandar."
     }
   ],
   "proxima_rodada": {
@@ -421,8 +320,8 @@
     "motivo": "quando um trabalhador entregar a proposta"
   },
   "verificador": {
-    "conferidas": 3,
-    "sem_numero": 3,
+    "conferidas": 0,
+    "sem_numero": 0,
     "pendentes": [],
     "ok": [],
     "incertas": [],
@@ -458,12 +357,9 @@
     "abertas": [
       "L-046",
       "L-051",
-      "L-053",
       "L-056",
-      "L-060",
       "L-061",
-      "L-062",
-      "L-063"
+      "L-062"
     ]
   },
   "peneira": {

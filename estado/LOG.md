@@ -358,3 +358,9 @@ L-056 (profundidade) foi despachada e o trabalhador devolveu sem proposta nova: 
 | 2026-12-11 02:02 | 8 | L-056 (profundidade) despachada para trabalhador-profundidade-1. | — |
 | 2026-12-11 02:03 | 8 | Rodada agendada: L-056 replanejada mas não enviada ao trabalhador: Maven segue 403 no proxy, aguardando o João (liberar Maven, testar fora da rodada ou prova pela CI). Stage inalterado: L-063, L-053, L-060. Peneira: L-062 (37) e L-046 (29) abaixo do mínimo 40. 248 testes ok. Escritório republicado. | curl repo1.maven.org → 403 connect_rejected |
 | 2026-12-11 04:03 | 8 | Rodada agendada: nada a despachar (L-051 e L-061 esperam área livre; L-056 segue aguardando o João, Maven 403 no proxy). Stage inalterado: L-063, L-053, L-060. 248 testes ok. Escritório republicado. | curl repo1.maven.org → 403 connect_rejected |
+| 2026-12-11 05:19 | 8 | CEO aprovou a proposta L-063 (versão 9cef84ce1e3c). Sobe ao Sentinel só quando ele mandar. | aprovada pelo João |
+| 2026-12-11 05:19 | 8 | CEO aprovou a proposta L-053 (versão a3fcb08f5a5b). Sobe ao Sentinel só quando ele mandar. | aprovada pelo João |
+| 2026-12-11 05:19 | 8 | CEO aprovou a proposta L-060 (versão 90a25dec7a18). Sobe ao Sentinel só quando ele mandar. | aprovada pelo João |
+| 2026-12-11 05:19 | — | L-063 subiu ao Sentinel: PR #485 em rascunho. | https://github.com/joaopaulosistemas/sentinel/pull/485 |
+| 2026-12-11 05:19 | — | L-053 subiu ao Sentinel: PR #486 em rascunho. | https://github.com/joaopaulosistemas/sentinel/pull/486 |
+| 2026-12-11 05:19 | — | L-060 subiu ao Sentinel: PR #487 em rascunho. | https://github.com/joaopaulosistemas/sentinel/pull/487 |
