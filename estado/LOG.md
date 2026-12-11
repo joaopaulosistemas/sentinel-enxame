@@ -357,3 +357,4 @@ L-056 (profundidade) foi despachada e o trabalhador devolveu sem proposta nova: 
 | 2026-12-11 02:02 | 8 | L-056 voltou ao backlog: ninguém reivindicou em 8h. | — |
 | 2026-12-11 02:02 | 8 | L-056 (profundidade) despachada para trabalhador-profundidade-1. | — |
 | 2026-12-11 02:03 | 8 | Rodada agendada: L-056 replanejada mas não enviada ao trabalhador: Maven segue 403 no proxy, aguardando o João (liberar Maven, testar fora da rodada ou prova pela CI). Stage inalterado: L-063, L-053, L-060. Peneira: L-062 (37) e L-046 (29) abaixo do mínimo 40. 248 testes ok. Escritório republicado. | curl repo1.maven.org → 403 connect_rejected |
+| 2026-12-11 04:03 | 8 | Rodada agendada: nada a despachar (L-051 e L-061 esperam área livre; L-056 segue aguardando o João, Maven 403 no proxy). Stage inalterado: L-063, L-053, L-060. 248 testes ok. Escritório republicado. | curl repo1.maven.org → 403 connect_rejected |
