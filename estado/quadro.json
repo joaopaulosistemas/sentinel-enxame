@@ -2828,9 +2828,7 @@
           "motivo": "criada"
         }
       ],
-      "depende_de": [
-        ""
-      ],
+      "depende_de": [],
       "arquivos_previstos": [
         "deploy/carga"
       ],
@@ -3071,9 +3069,9 @@
       "area": "profundidade",
       "eixo": "10",
       "prioridade": 2,
-      "status": "planejada",
-      "onda": 8,
-      "agente": "trabalhador-profundidade-1",
+      "status": "bloqueada",
+      "onda": null,
+      "agente": null,
       "versao": null,
       "versao_vetada": null,
       "historico": [
@@ -3136,6 +3134,12 @@
           "de": "backlog",
           "para": "planejada",
           "motivo": "onda 8"
+        },
+        {
+          "em": "2026-12-11T05:53:20.258663+00:00",
+          "de": "planejada",
+          "para": "bloqueada",
+          "motivo": "Maven 403 no proxy das sessões agendadas: EvidenceTest não compila; aguardando o João liberar o Maven"
         }
       ],
       "depende_de": [],
@@ -3381,7 +3385,7 @@
       "area": "profundidade",
       "eixo": "1",
       "prioridade": 2,
-      "status": "backlog",
+      "status": "bloqueada",
       "onda": null,
       "agente": null,
       "versao": null,
@@ -3392,6 +3396,12 @@
           "de": null,
           "para": "backlog",
           "motivo": "criada"
+        },
+        {
+          "em": "2026-12-11T05:53:20.321096+00:00",
+          "de": "backlog",
+          "para": "bloqueada",
+          "motivo": "Exige JUnit/Maven, que dá 403 no proxy das sessões agendadas; aguardando o João liberar o Maven"
         }
       ],
       "depende_de": [],

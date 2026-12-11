@@ -1,0 +1,285 @@
+{
+  "medido_em": "2026-12-11T05:52:13.402469+00:00",
+  "lacunas": [
+    {
+      "lacuna": "L-032",
+      "sha": "fb8d25e8326f4f4a5d70b8de12cf4a22c952a30d",
+      "pr": 447,
+      "em": "2026-12-08T03:01:21Z",
+      "lote": "lote-1",
+      "veredito": "neutro"
+    },
+    {
+      "lacuna": "L-039",
+      "sha": "9633dd0751d2657fb2896e75d67d89d9bfc9f4b1",
+      "pr": 448,
+      "em": "2026-12-08T03:01:27Z",
+      "lote": "lote-1",
+      "veredito": "neutro"
+    },
+    {
+      "lacuna": "L-040",
+      "sha": "57fddb5ab3ce180ac0152eac235bd0f39cfc2a1a",
+      "pr": 464,
+      "em": "2026-12-08T05:09:09Z",
+      "lote": "lote-2",
+      "veredito": "neutro"
+    },
+    {
+      "lacuna": "L-041",
+      "sha": "85e20e4cd51d645f4c6e0d234c41784c9aa04905",
+      "pr": 465,
+      "em": "2026-12-08T05:09:16Z",
+      "lote": "lote-2",
+      "veredito": "neutro"
+    },
+    {
+      "lacuna": "L-042",
+      "sha": "3331c6256730c4734119550bbbdfab58c5cfa9bf",
+      "pr": 466,
+      "em": "2026-12-08T05:09:24Z",
+      "lote": "lote-2",
+      "veredito": "neutro"
+    },
+    {
+      "lacuna": "L-044",
+      "sha": "32d46380a648d6d6e263f98e43e756f9491c04ec",
+      "pr": 467,
+      "em": "2026-12-08T05:09:31Z",
+      "lote": "lote-2",
+      "veredito": "neutro"
+    },
+    {
+      "lacuna": "L-045",
+      "sha": "b077ea39d49c1ccd57b5cc76f0908c75b82f9747",
+      "pr": 468,
+      "em": "2026-12-08T05:09:38Z",
+      "lote": "lote-2",
+      "veredito": "neutro"
+    },
+    {
+      "lacuna": "L-047",
+      "sha": "68109bf7cd3e5141608506a9500859bdf44c35b0",
+      "pr": 469,
+      "em": "2026-12-08T05:09:46Z",
+      "lote": "lote-2",
+      "veredito": "neutro"
+    },
+    {
+      "lacuna": "L-048",
+      "sha": "8063873c13f5ce9ac09c7df9285752c870d1c234",
+      "pr": 470,
+      "em": "2026-12-08T05:09:53Z",
+      "lote": "lote-2",
+      "veredito": "neutro"
+    },
+    {
+      "lacuna": "L-049",
+      "sha": "7f51d3e42c8fc1a9725095b45f2822f06c6dead9",
+      "pr": 471,
+      "em": "2026-12-08T05:10:01Z",
+      "lote": "lote-2",
+      "veredito": "neutro"
+    },
+    {
+      "lacuna": "L-043",
+      "sha": "24ed91cc5fbc13dec9e9ab5c980c7a075855bf87",
+      "pr": 475,
+      "em": "2026-12-09T18:09:17Z",
+      "lote": "lote-2",
+      "veredito": "neutro"
+    },
+    {
+      "lacuna": "L-050",
+      "sha": "7e1c66f55013000ebf34a340ae7c7f796019a486",
+      "pr": 476,
+      "em": "2026-12-09T18:09:33Z",
+      "lote": "lote-2",
+      "veredito": "neutro"
+    },
+    {
+      "lacuna": "L-052",
+      "sha": "762cc140fee8f0b786662b06469352825eb1af93",
+      "pr": 477,
+      "em": "2026-12-09T18:09:50Z",
+      "lote": "lote-2",
+      "veredito": "neutro"
+    },
+    {
+      "lacuna": "L-054",
+      "sha": "a185509f1c05606667f3683382471efcf6a29c47",
+      "pr": 478,
+      "em": "2026-12-09T18:10:06Z",
+      "lote": "lote-2",
+      "veredito": "neutro"
+    },
+    {
+      "lacuna": "L-055",
+      "sha": "e5dcc9284345216fc2cc99acd5b9ab4f17c6b6a5",
+      "pr": 479,
+      "em": "2026-12-09T18:10:24Z",
+      "lote": "lote-2",
+      "veredito": "neutro"
+    },
+    {
+      "lacuna": "L-057",
+      "sha": "c9113e5440835c96b17b498479b7e1a0172743e3",
+      "pr": 480,
+      "em": "2026-12-09T18:10:40Z",
+      "lote": "lote-2",
+      "veredito": "neutro"
+    },
+    {
+      "lacuna": "L-058",
+      "sha": "0676d82874023d8b7b01cd5f744463ffdd38ae6c",
+      "pr": 481,
+      "em": "2026-12-09T18:10:57Z",
+      "lote": "lote-2",
+      "veredito": "neutro"
+    },
+    {
+      "lacuna": "L-059",
+      "sha": "da1ca364b3bf2e3ea96c6ed27893899a1821e029",
+      "pr": 482,
+      "em": "2026-12-09T18:11:13Z",
+      "lote": "lote-2",
+      "veredito": "neutro"
+    }
+  ],
+  "lotes": [
+    {
+      "id": "lote-1",
+      "lacunas": [
+        "L-032",
+        "L-039"
+      ],
+      "outros": [
+        "3e20cc0517 chore(deps): Bump maven in /audit-api (#449)",
+        "9f13f87ad7 chore(deps): Bump the minor-patch group (#454)",
+        "024419e750 chore(deps): Bump @double-great/stylelint-a11y (#451)",
+        "7d10f17ef3 chore(deps): Bump actions/setup-node from 7.1.0 to 7.2.0 (#450)",
+        "7f730911a3 feat(dashboard): Mesa de decisão, fase 8 (aba Vereditos por regra) (#4"
+      ],
+      "veredito": "neutro",
+      "ganhos": [],
+      "motivos": [
+        "CI verde e nada piorou, mas os números não mostram ganho"
+      ],
+      "antes": {
+        "commit": "c7b22f31e92ff9082026f9e49541bc9d41d5aaa0",
+        "duplicacao_pct": 0.0,
+        "falso_positivo": 23.9,
+        "recall_validacao": 90.2,
+        "regras_sem_teste": [],
+        "versao": 1
+      },
+      "depois": {
+        "commit": "3e20cc0517ab524e8d142a78514490f4649dd720",
+        "duplicacao_pct": 0.0,
+        "falso_positivo": 23.9,
+        "recall_validacao": 90.2,
+        "regras_sem_teste": [],
+        "versao": 1
+      },
+      "delta": {
+        "recall_validacao": 0.0,
+        "falso_positivo": 0.0,
+        "duplicacao_pct": 0.0
+      },
+      "antes_sha": "c7b22f31e92ff9082026f9e49541bc9d41d5aaa0",
+      "depois_sha": "3e20cc0517ab524e8d142a78514490f4649dd720",
+      "isolado": false
+    },
+    {
+      "id": "lote-2",
+      "lacunas": [
+        "L-040",
+        "L-041",
+        "L-042",
+        "L-044",
+        "L-045",
+        "L-047",
+        "L-048",
+        "L-049",
+        "L-043",
+        "L-050",
+        "L-052",
+        "L-054",
+        "L-055",
+        "L-057",
+        "L-058",
+        "L-059"
+      ],
+      "outros": [
+        "e9603fcc57 ciclo: volta 60 (snyk-labs/java-goof): XSS por ${param} em JSP, :lates",
+        "fde1da1945 docs(evolucao): registra as oito correções do enxame no LOG (12.134.0)"
+      ],
+      "veredito": "neutro",
+      "ganhos": [],
+      "motivos": [
+        "CI verde e nada piorou, mas os números não mostram ganho"
+      ],
+      "antes": {
+        "commit": "888376c18593524037be0c9aedf2765556d99fde",
+        "duplicacao_pct": 0.0,
+        "falso_positivo": 23.9,
+        "recall_validacao": 90.2,
+        "regras_sem_teste": [],
+        "versao": 1
+      },
+      "depois": {
+        "commit": "e9603fcc57522e08c45328a90f28ccdb92491652",
+        "duplicacao_pct": 0.0,
+        "falso_positivo": 23.9,
+        "recall_validacao": 90.2,
+        "regras_sem_teste": [],
+        "versao": 1
+      },
+      "delta": {
+        "recall_validacao": 0.0,
+        "falso_positivo": 0.0,
+        "duplicacao_pct": 0.0
+      },
+      "antes_sha": "888376c18593524037be0c9aedf2765556d99fde",
+      "depois_sha": "e9603fcc57522e08c45328a90f28ccdb92491652",
+      "isolado": false
+    }
+  ],
+  "contagem": {
+    "neutro": 2
+  },
+  "no_stage_ja_na_main": [
+    {
+      "lacuna": "L-053",
+      "sha": "65a12ef14e011734a18781f8ee64a3ce6882fe2c",
+      "pr": 486
+    },
+    {
+      "lacuna": "L-060",
+      "sha": "d3e07a647fc96ca32007974c4f1d5773b9826987",
+      "pr": 487
+    },
+    {
+      "lacuna": "L-063",
+      "sha": "bb18a9cc370c1da285612dbcc55b2189d13f9a5d",
+      "pr": 485
+    }
+  ],
+  "acumulado": {
+    "recall_validacao": {
+      "antes": 90.2,
+      "depois": 90.2,
+      "delta": 0.0
+    },
+    "falso_positivo": {
+      "antes": 23.9,
+      "depois": 23.9,
+      "delta": 0.0
+    },
+    "duplicacao_pct": {
+      "antes": 0.0,
+      "depois": 0.0,
+      "delta": 0.0
+    }
+  }
+}
