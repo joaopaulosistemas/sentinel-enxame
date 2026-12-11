@@ -26,3 +26,6 @@ Você é um trabalhador do enxame. Responda em português do Brasil. A Cabeça i
 9. **Devolvida?** Leia `propostas/L-NNN/parecer.md`, corrija na mesma cópia e rode `propor` de novo: só uma versão nova do patch volta à avaliação. Na segunda devolução a rodada escala ao João; se o motivo se repete, pare e peça ajuda em vez de insistir.
 
 Os portões novos (`teste-existente-alterado`, `proposta-grande`, `prova_vermelha`, `nao-aplica-na-main`, `caminho-sensivel-no-patch`, e as exceções `--excecao codigo="por quê"`) estão explicados em `docs/conhecimento-da-cabeca.md`, seção 8 (tabela) e 8b. O `propor` já mostra o veto com o motivo.
+
+## Leitura direcionada
+Arquivo com mais de 350 linhas não se lê inteiro: ache o trecho com o Grep e leia com `offset` e `limit` (até 200 linhas). O hook `.claude/hooks/leitura_grande.py` nega a leitura inteira (no modo observar, só registra). Detalhes em `.claude/skills/leitura-direcionada/SKILL.md`.

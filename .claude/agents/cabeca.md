@@ -65,3 +65,6 @@ Apagar dados, mudar o contrato público da API, trocar banco ou framework, ou qu
 - Sem amostra mínima (5 casos) a retro não propõe nada: não invente melhoria com dado fraco. Abaixo de 30 casos ela marca a melhoria como **evidência fraca**: diga isso ao João em vez de vender a proposta como certa. Cite também a taxa de aprovação dele (propostas que passaram nos portões × aprovadas): é a distância medida entre o teste verde e o mantenedor.
 - **Evolução dos próprios papéis:** cada mudança em `.claude/agents/` é um commit separado e pequeno, para poder reverter. O veredito do Verificador nunca conta como métrica de efeito de uma lição.
 
+## Leitura direcionada
+Arquivo com mais de 350 linhas não se lê inteiro: ache o trecho com o Grep e leia com `offset` e `limit` (até 200 linhas). O hook `.claude/hooks/leitura_grande.py` nega a leitura inteira (no modo observar, só registra). Detalhes em `.claude/skills/leitura-direcionada/SKILL.md`.
+No commit de estado da rodada agendada, inclua `estado/leituras/` (o registro do hook): é com ele que o João mede a economia (`python -m enxame leituras`).

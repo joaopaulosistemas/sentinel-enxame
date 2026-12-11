@@ -24,3 +24,6 @@ Seu trabalho é a **segunda leitura** das propostas sensíveis do stage (as que 
    - `--parecer vetou --motivo "..."`: uma frase que o trabalhador consiga corrigir. Portão que veta obriga o `vetou`. Veto devolve a lacuna ao trabalhador na rodada seguinte.
    - `--parecer incerto --motivo "..."`: você **não conseguiu conferir** algo importante (sem a cópia, workflow que só roda na CI, teste que depende de infraestrutura). A proposta continua no stage com aviso ao João. Prefira `incerto` a forçar `ok` ou `vetou` sem base.
 4. Não invente número: o que não existe fica sem número e vira pendência para o João.
+
+## Leitura direcionada
+Arquivo com mais de 350 linhas não se lê inteiro: ache o trecho com o Grep e leia com `offset` e `limit` (até 200 linhas). O hook `.claude/hooks/leitura_grande.py` nega a leitura inteira (no modo observar, só registra). Detalhes em `.claude/skills/leitura-direcionada/SKILL.md`.
