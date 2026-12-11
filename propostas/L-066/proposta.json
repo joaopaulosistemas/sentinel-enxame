@@ -1,0 +1,42 @@
+{
+  "lacuna": "L-066",
+  "titulo": "Veredito humano grava ruleId/filePath sem trim, mas remove e list aplicam trim: HumanVerdictService.java:44-46 usa request.ruleId()/filePath() crus (só reviewer passa por trim, :40); remove (:69) e list (:74) usam trim. Veredito salvo com 'r1 ' não é apagado (DELETE 204 silencioso) e 'r1'/'r1 ' viram duas linhas. Pronto quando HumanVerdictServiceTest (repositório em memória) provar que salvar ' r1 ' e remove('r1',...) não deixa nada e que 'r1' e 'r1 ' deixam uma linha só (falham hoje). Exige JUnit. Fonte: caçador backend-qualidade 11/12",
+  "area": "backend-qualidade",
+  "agente": "trabalhador-backend-qualidade-1",
+  "onda": 9,
+  "base": "8c54784622008886140650fb8b4d1191f54cb6c8",
+  "versao": "9d9f5b6f252b",
+  "arquivos": [
+    "audit-api/src/main/java/com/sentinel/audit/service/HumanVerdictService.java",
+    "audit-api/src/test/java/com/sentinel/audit/service/HumanVerdictServiceTest.java"
+  ],
+  "testes": [
+    {
+      "comando": "cd /home/claude/sentinel-enxame/trabalho/L-066/audit-api && JAVA_HOME=/usr/lib/jvm/java-25-openjdk-amd64 mvn -B -ntp -q test -Dtest=HumanVerdictServiceTest",
+      "passou": true,
+      "codigo_saida": 0,
+      "saida_final": "Picked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Djavax.net.ssl.trustStoreType=JKS -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=34433 -Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local -Djdk.http.auth.tunneling.disabledSchemes= -Djdk.http.auth.proxying.disabledSchemes=\nPicked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock\nWARNING: A terminally deprecated method in sun.misc.Unsafe has been called\nWARNING: sun.misc.Unsafe::staticFieldBase has been called by com.google.inject.internal.aop.HiddenClassDefiner (file:/opt/maven/lib/guice-5.1.0-classes.jar)\nWARNING: Please consider reporting this to the maintainers of class com.google.inject.internal.aop.HiddenClassDefiner\nWARNING: sun.misc.Unsafe::staticFieldBase will be removed in a future release\nPicked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Djavax.net.ssl.trustStoreType=JKS -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=34433 -Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local -Djdk.http.auth.tunneling.disabledSchemes= -Djdk.http.auth.proxying.disabledSchemes=\nPicked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock"
+    }
+  ],
+  "metricas_antes": {
+    "recall_validacao": 90.2,
+    "falso_positivo": 23.9,
+    "regras_sem_teste": [],
+    "duplicacao_pct": 0.0
+  },
+  "metricas_depois": {
+    "recall_validacao": null,
+    "falso_positivo": null,
+    "regras_sem_teste": null,
+    "duplicacao_pct": null
+  },
+  "nao_verificado": [
+    "mvn -B -ntp verify completo (rodado só HumanVerdictServiceTest; AuditOrchestrationServiceTest já falha na main limpa neste ambiente). Fluxo REST real com @QuarkusTest e PostgreSQL. Vereditos já gravados com espaços no banco continuam como estão (sem migração, por decisão). Métricas (duplicacao_pct, falso_positivo, recall_validacao) sem número: a mudança não toca regras e Semgrep não alcança semgrep.dev neste ambiente; lição M-002 não se aplica a esta lacuna de backend. Entrada no docs/evolucao/LOG.md fica para a Cabeça (arquivo quente)."
+  ],
+  "excecoes": {},
+  "prova_vermelha": true,
+  "prova_vermelha_comandos": [
+    "bash /tmp/claude-0/-home-claude/444cec03-899d-5ab6-8d8d-fb774ffc8a0c/scratchpad/prova-vermelha-L-066.sh"
+  ],
+  "criada_em": "2026-12-11T17:18:34.063510+00:00"
+}

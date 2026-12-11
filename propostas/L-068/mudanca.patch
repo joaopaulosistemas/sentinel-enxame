@@ -1,0 +1,55 @@
+diff --git a/audit-rules/packs/core-quarkus/rules/sentinel-quarkus-config.yml b/audit-rules/packs/core-quarkus/rules/sentinel-quarkus-config.yml
+index 5615916..e3b5a38 100644
+--- a/audit-rules/packs/core-quarkus/rules/sentinel-quarkus-config.yml
++++ b/audit-rules/packs/core-quarkus/rules/sentinel-quarkus-config.yml
+@@ -1,7 +1,11 @@
+ # Segredo em application.properties. Caso de teste: tests/sentinel-quarkus-config.properties
++# A chave precisa falar de segredo (password/secret/token/credentials) E o ÚLTIMO segmento precisa ser o valor
++# secreto (…password, …secret, …token, …key, …signature, …credentials ou secret.value/password.value). Assim
++# chaves de configuração do OIDC/JWT como quarkus.oidc.token.issuer, token.lifespan-grace, token.age,
++# credentials.client-secret.method ou token.principal-claim não são acusadas. Valor booleano também não.
+ rules:
+   - id: sentinel-quarkus-segredo-em-properties
+-    pattern-regex: '(?m)^\s*(?:%\w+\.)?quarkus\.[\w.\-]*(?:password|secret|token|credentials)[\w.\-]*(?<!-claim)(?<!-claim-path)\s*[=:]\s*(?!\$\{)(?!\s*$)[^\s#]+'
++    pattern-regex: '(?m)^\s*(?:%\w+\.)?quarkus\.(?=[\w.\-]*(?:password|secret|token|credentials))(?:[\w\-]+\.)*(?:[\w\-]*(?:password|secret|token|key|signature|credentials)|[\w\-]*(?:password|secret)\.value)\s*[=:]\s*(?!\$\{)(?!(?i:true|false)\s*(?:#|$))(?!\s*$)[^\s#]+'
+     message: >
+       Segredo escrito direto no application.properties. Leia do ambiente (quarkus.datasource.password=${DB_PASSWORD}),
+       de um Secret do Kubernetes ou de um cofre; o arquivo vai para o Git.
+diff --git a/audit-rules/packs/core-quarkus/tests/sentinel-quarkus-config.properties b/audit-rules/packs/core-quarkus/tests/sentinel-quarkus-config.properties
+index 70cb783..7158690 100644
+--- a/audit-rules/packs/core-quarkus/tests/sentinel-quarkus-config.properties
++++ b/audit-rules/packs/core-quarkus/tests/sentinel-quarkus-config.properties
+@@ -13,3 +13,33 @@ quarkus.datasource.password=${DB_PASSWORD}
+ quarkus.oidc.token.issuer-claim-path=iss
+ # ruleid: sentinel-quarkus-segredo-em-properties
+ quarkus.oidc.token.signature=abc
++# ok: sentinel-quarkus-segredo-em-properties
++quarkus.oidc.token.lifespan-grace=10
++# ok: sentinel-quarkus-segredo-em-properties
++quarkus.oidc.token.audience=minha-api
++# ok: sentinel-quarkus-segredo-em-properties
++quarkus.oidc.token.issuer=https://sso.exemplo.com/realms/app
++# ok: sentinel-quarkus-segredo-em-properties
++quarkus.oidc.token.refresh-expired=true
++# ok: sentinel-quarkus-segredo-em-properties
++quarkus.oidc.token.age=60
++# ok: sentinel-quarkus-segredo-em-properties
++quarkus.oidc.token-state-manager.split-tokens=true
++# ok: sentinel-quarkus-segredo-em-properties
++quarkus.oidc.credentials.client-secret.method=post
++# ok: sentinel-quarkus-segredo-em-properties
++smallrye.jwt.token.header=Authorization
++# ok: sentinel-quarkus-segredo-em-properties
++quarkus.oidc.authentication.verify-access-token=true
++# ok: sentinel-quarkus-segredo-em-properties
++quarkus.oidc.token.header=Authorization
++# ok: sentinel-quarkus-segredo-em-properties
++quarkus.oidc.credentials.jwt.key-id=chave-1
++# ruleid: sentinel-quarkus-segredo-em-properties
++quarkus.datasource.password=123456
++# ruleid: sentinel-quarkus-segredo-em-properties
++quarkus.oidc.credentials.client-secret.value=s3gr3d0
++# ruleid: sentinel-quarkus-segredo-em-properties
++quarkus.oidc.credentials.jwt.secret=s3gr3d0
++# ruleid: sentinel-quarkus-segredo-em-properties
++quarkus.oidc.token-state-manager.encryption-secret=s3gr3d0

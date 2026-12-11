@@ -1,0 +1,44 @@
+{
+  "lacuna": "L-061",
+  "titulo": "SarifAnalyzer perde a regra em tool.extensions, ignora ruleIndex e não decodifica a URI: o mapa de regras (analyzer/SarifAnalyzer.java:310) só lê tool.driver.rules e a busca (:379-380) só usa ruleId/rule.id, ignorando ruleIndex e rule.toolComponent.index (SARIF 2.1.0 OASIS 3.27.6-3.27.7; o GitHub documenta tool.extensions[] com rules[]), então CWE, security-severity e helpUri vêm nulos e resultado só com ruleIndex é descartado; relativeUri (:564-578) não faz percent-decoding de artifactLocation.uri (SARIF 3.4.3). Pronto quando SarifAnalyzerTest provar: regra em extensions[0].rules com CWE-89 e security-severity 9.8 referenciada por rule.toolComponent.index sai com cveId=CWE-89 e CRITICAL; resultado só com ruleIndex:0 vira achado; uri src/main/java/Caf%C3%A9.java vira filePath com Café.java (os três falham hoje). Exige JUnit. Fonte: caçador profundidade 08/12; https://docs.github.com/en/code-security/reference/code-scanning/sarif-files/sarif-support",
+  "area": "profundidade",
+  "agente": "trabalhador-profundidade-1",
+  "onda": 9,
+  "base": "8c54784622008886140650fb8b4d1191f54cb6c8",
+  "versao": "9d8a8ce36ed8",
+  "arquivos": [
+    "audit-api/src/main/java/com/sentinel/audit/analyzer/SarifAnalyzer.java",
+    "audit-api/src/main/java/com/sentinel/audit/analyzer/SarifFlow.java",
+    "audit-api/src/main/java/com/sentinel/audit/analyzer/SarifRules.java",
+    "audit-api/src/test/java/com/sentinel/audit/analyzer/SarifAnalyzerTest.java"
+  ],
+  "testes": [
+    {
+      "comando": "cd /home/claude/sentinel-enxame/trabalho/L-061/audit-api && JAVA_HOME=/usr/lib/jvm/java-25-openjdk-amd64 mvn -B -ntp -q test -Dtest=SarifAnalyzerTest",
+      "passou": true,
+      "codigo_saida": 0,
+      "saida_final": "Picked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Djavax.net.ssl.trustStoreType=JKS -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=34433 -Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local -Djdk.http.auth.tunneling.disabledSchemes= -Djdk.http.auth.proxying.disabledSchemes=\nPicked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock\nWARNING: A terminally deprecated method in sun.misc.Unsafe has been called\nWARNING: sun.misc.Unsafe::staticFieldBase has been called by com.google.inject.internal.aop.HiddenClassDefiner (file:/opt/maven/lib/guice-5.1.0-classes.jar)\nWARNING: Please consider reporting this to the maintainers of class com.google.inject.internal.aop.HiddenClassDefiner\nWARNING: sun.misc.Unsafe::staticFieldBase will be removed in a future release\nPicked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Djavax.net.ssl.trustStoreType=JKS -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=34433 -Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local -Djdk.http.auth.tunneling.disabledSchemes= -Djdk.http.auth.proxying.disabledSchemes=\nPicked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock"
+    }
+  ],
+  "metricas_antes": {
+    "recall_validacao": 90.2,
+    "falso_positivo": 23.9,
+    "regras_sem_teste": [],
+    "duplicacao_pct": 0.0
+  },
+  "metricas_depois": {
+    "recall_validacao": null,
+    "falso_positivo": null,
+    "regras_sem_teste": null,
+    "duplicacao_pct": null
+  },
+  "nao_verificado": [
+    "Métricas (recall, falso positivo, duplicação, regras sem teste) sem número: Semgrep/Opengrep não instalados e semgrep.dev dá 403 no proxy; scripts/metricas-enxame.py sem benchmark devolveu tudo nulo, então não passei --metricas-depois. Suíte completa do audit-api (mvn test): 1342 testes, só falham AuditOrchestrationServiceTest (7, conhecido), RulePlaygroundServiceTest (6) e PackToolTest (2), os três com as mesmas falhas na main limpa 8c54784 (Semgrep ausente no PATH). Não rodei mvn verify completo (audit-cli, empacotamento), nem o dashboard, nem SARIF real de CodeQL ponta a ponta (só SARIF montado no teste conforme a spec 2.1.0). toolComponent referenciado só por name/guid (sem index) não é resolvido: cai na busca por id no driver e nas extensões. docs/evolucao/LOG.md fica para a Cabeça (arquivo quente). Mudei também SarifFlow.java: o relativeUri que a lacuna cita (~564-578) foi movido para lá na main de hoje; declarado na reivindicação R-L061-1. Lição M-002 (métricas) aplicada só como declaração aqui: não deu para medir."
+  ],
+  "excecoes": {},
+  "prova_vermelha": true,
+  "prova_vermelha_comandos": [
+    "bash -c 'set -e; D=/tmp/claude-0/-home-claude/444cec03-899d-5ab6-8d8d-fb774ffc8a0c/scratchpad/prova-L061; rm -rf $D; mkdir -p $D; git -C /home/claude/sentinel-enxame/trabalho/L-061 archive HEAD | tar -x -C $D; cp /home/claude/sentinel-enxame/trabalho/L-061/audit-api/src/test/java/com/sentinel/audit/analyzer/SarifAnalyzerTest.java $D/audit-api/src/test/java/com/sentinel/audit/analyzer/; cd $D/audit-api && JAVA_HOME=/usr/lib/jvm/java-25-openjdk-amd64 mvn -B -ntp -q test -Dtest=SarifAnalyzerTest'"
+  ],
+  "criada_em": "2026-12-11T17:23:05.061027+00:00"
+}

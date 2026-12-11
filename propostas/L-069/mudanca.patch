@@ -1,0 +1,34 @@
+diff --git a/audit-rules/packs/core-iac/rules/sentinel-dockerfile.yml b/audit-rules/packs/core-iac/rules/sentinel-dockerfile.yml
+index e6e9d7e..ac4d41f 100644
+--- a/audit-rules/packs/core-iac/rules/sentinel-dockerfile.yml
++++ b/audit-rules/packs/core-iac/rules/sentinel-dockerfile.yml
+@@ -49,10 +49,11 @@ rules:
+       owasp: A08:2021 - Software and Data Integrity Failures
+ 
+   - id: sentinel-docker-segredo-em-env
+-    pattern-regex: (?i)^\s*(ENV|ARG)\s+\w*(PASSWORD|SECRET|TOKEN|API_?KEY)\w*(\s*=\s*|\s+)["']?[^\s$"'][^\s"']{3,}
++    pattern-regex: (?i)^\s*ENV\s+\w*(PASSWORD|SECRET|TOKEN|API_?KEY)\w*(\s*=\s*|\s+)["']?[^\s$"'][^\s"']{3,}
+     message: >
+-      Segredo definido em ENV/ARG com valor fixo: fica gravado nas camadas da imagem. Injete em tempo de execução
+-      (secrets do orquestrador) ou use BuildKit --mount=type=secret.
++      Segredo definido em ENV com valor fixo: fica gravado nas camadas da imagem. Injete em tempo de execução
++      (secrets do orquestrador) ou use BuildKit --mount=type=secret. (ARG com segredo é da
++      sentinel-docker-segredo-em-arg.)
+     severity: ERROR
+     languages: [regex]
+     paths:
+diff --git a/audit-rules/packs/core-iac/tests/sentinel-dockerfile.dockerfile b/audit-rules/packs/core-iac/tests/sentinel-dockerfile.dockerfile
+index 48443dc..c6d4569 100644
+--- a/audit-rules/packs/core-iac/tests/sentinel-dockerfile.dockerfile
++++ b/audit-rules/packs/core-iac/tests/sentinel-dockerfile.dockerfile
+@@ -25,3 +25,10 @@ RUN curl -fsSL -o /tmp/install.sh https://exemplo.com/install.sh && sha256sum -c
+ ENV DB_PASSWORD=SuperSecreta123
+ # ok: sentinel-docker-segredo-em-env
+ ENV NODE_ENV=production
++# ruleid: sentinel-docker-segredo-em-env
++ENV API_TOKEN abc123456
++# ARG com segredo é da sentinel-docker-segredo-em-arg (sentinel-dockerfile-extras.yml): aqui não pode repetir o achado.
++# ok: sentinel-docker-segredo-em-env
++ARG DB_PASSWORD=admin123
++# ok: sentinel-docker-segredo-em-env
++ARG API_TOKEN=abc123456

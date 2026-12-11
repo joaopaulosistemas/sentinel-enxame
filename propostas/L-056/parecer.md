@@ -1,25 +1,20 @@
 # Parecer da Cabeça: L-056 (versão 4ccb30e65f8a)
 
-Em 2026-12-08T06:14:24.487344+00:00.
+Em 2026-12-11T17:15:44.969247+00:00.
 
-**Devolvida ao trabalhador.** Vetos:
-
-- [testes-falharam] L-056: os testes da proposta falharam ou não foram rodados.
+**Passou nos portões e entrou na peneira.** Só sobe ao stage se estiver entre as melhores: a nota e as razões ficam em `propostas/L-056/merito.md` e o ranking em `stage/PENEIRA.md`.
 
 ## Testes rodados na cópia
 
-- FALHOU: `cd /home/claude/sentinel-enxame/trabalho/L-056/audit-api && mvn -q test -Dtest='EvidenceTest'`
+- passou: `cd /home/claude/sentinel-enxame/trabalho/L-056/audit-api && JAVA_HOME=/usr/lib/jvm/java-25-openjdk-amd64 mvn -B -ntp -q test -Dtest=EvidenceTest`
 
 ## Métricas sem número (não medidas nesta sessão)
 
-- recall_validacao_antes
 - recall_validacao_depois
-- falso_positivo_antes
 - falso_positivo_depois
 - regras_sem_teste
 - duplicacao_pct
-- prova_vermelha
 
 ## O que o trabalhador declarou não ter verificado
 
-- Maven NÃO rodou: repo1.maven.org é bloqueado pela política do proxy desta sessão (403 'no rule allows this host'), ~/.m2 vazio; não há jars de Jackson 3 (tools.jackson) nem JUnit locais. Portanto: compilação, EvidenceTest (3 testes novos e os antigos) e a prova vermelha não foram executados. Não declarei --prova-vermelha porque o comando Maven falharia por infraestrutura, o que seria prova falsa. Verificado só com o JDK: DocumentBuilder com as mesmas features lança SAXParseException para '<report><class name="a/B"' e aceita '<report name="x"></report>'. Raciocínio da prova vermelha: hoje PlanChecks.run/jacocoXml devolvem vazio e EvidenceAnalyzer:91 faz read.add, logo a nota seria 'leu 1: plano.json' e os dois testes novos falham. Testes antigos (EvidenceTest:212-213 e :249) não foram alterados: run(String) e jacocoXml(String) continuam tolerantes; só o EvidenceAnalyzer usa parse/parseJacocoXml. Métricas (metricas-enxame.py/benchmark) não medidas: a mudança não toca regras. Lições aprendidas: docs/licoes-aprendidas.md não existe.
+- Ambiente: o audit-api compila em Java 25 (OpenPDF 4) e a sessão só tinha JDK 21 ('invalid target release: 25'); instalei openjdk-25-jdk-headless pelo apt do Ubuntu e os comandos usam JAVA_HOME=/usr/lib/jvm/java-25-openjdk-amd64. Quem reexecutar precisa desse JDK. Rodado: EvidenceTest 20/20 verde com a correção; prova vermelha (main 8c54784 limpa + só o EvidenceTest novo) falha em 2 testes pelo motivo esperado ('leu 1: plano.json' e 'leu 1: jacoco.xml' em vez de 'ignorou 1: ... (não foi possível ler)'). NÃO verificado: mvn -B -ntp verify completo (API e CLI) e testes @QuarkusTest. AuditOrchestrationServiceTest falha com 6 failures + 1 error tanto com a correção quanto na main limpa 8c54784 (mesmas asserções, ex.: :178 expected 4 but was 3; :361 cancelar), logo é pré-existente ou do ambiente e não desta mudança; não investiguei a causa (fora da área). docs/evolucao/LOG.md do Sentinel não foi atualizado (arquivo compartilhado, fora dos caminhos reivindicados): a entrada fica para a subida. Métricas (metricas-enxame.py, benchmark-owasp com Semgrep) não medidas: a mudança não toca regras e semgrep.dev é bloqueado pelo proxy. Lições aprendidas (M-002, métricas sem número): não se aplicam a esta lacuna, que não mexe em regras.

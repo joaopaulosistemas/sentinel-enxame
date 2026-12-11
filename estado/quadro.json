@@ -44,8 +44,26 @@
     },
     {
       "numero": 8,
-      "status": "aberta",
+      "status": "fechada",
       "aberta_em": "2026-12-10T16:02:39.898842+00:00",
+      "fechada_em": "2026-12-11T17:15:44.969247+00:00"
+    },
+    {
+      "numero": 9,
+      "status": "fechada",
+      "aberta_em": "2026-12-11T17:15:44.969247+00:00",
+      "fechada_em": "2026-12-11T17:24:32.701666+00:00"
+    },
+    {
+      "numero": 10,
+      "status": "fechada",
+      "aberta_em": "2026-12-11T17:24:32.701666+00:00",
+      "fechada_em": "2026-12-11T17:30:50.638391+00:00"
+    },
+    {
+      "numero": 11,
+      "status": "aberta",
+      "aberta_em": "2026-12-11T17:30:50.638391+00:00",
       "fechada_em": null
     }
   ],
@@ -2815,10 +2833,10 @@
       "area": "integracao-operacao",
       "eixo": "8 Operação",
       "prioridade": 1,
-      "status": "backlog",
-      "onda": null,
-      "agente": null,
-      "versao": null,
+      "status": "aguardando-aprovacao",
+      "onda": 8,
+      "agente": "trabalhador-integracao-operacao-1",
+      "versao": "c728c28e3f4f",
       "versao_vetada": null,
       "historico": [
         {
@@ -2826,6 +2844,30 @@
           "de": null,
           "para": "backlog",
           "motivo": "criada"
+        },
+        {
+          "em": "2026-12-11T17:09:47.314124+00:00",
+          "de": "backlog",
+          "para": "planejada",
+          "motivo": "onda 8"
+        },
+        {
+          "em": "2026-12-11T17:10:33.286968+00:00",
+          "de": "planejada",
+          "para": "em-andamento",
+          "motivo": "reivindicação R-L051-1"
+        },
+        {
+          "em": "2026-12-11T17:15:44.969247+00:00",
+          "de": "em-andamento",
+          "para": "na-peneira",
+          "motivo": "proposta c728c28e3f4f passou nos portões"
+        },
+        {
+          "em": "2026-12-11T17:15:44.969247+00:00",
+          "de": "na-peneira",
+          "para": "aguardando-aprovacao",
+          "motivo": "melhor da peneira (nota 57)"
         }
       ],
       "depende_de": [],
@@ -2833,7 +2875,7 @@
         "deploy/carga"
       ],
       "disputa": null,
-      "merito": null,
+      "merito": 57.0,
       "devolucoes": 0
     },
     {
@@ -3075,10 +3117,10 @@
       "area": "profundidade",
       "eixo": "10",
       "prioridade": 2,
-      "status": "backlog",
-      "onda": null,
-      "agente": null,
-      "versao": null,
+      "status": "aguardando-aprovacao",
+      "onda": 8,
+      "agente": "trabalhador-profundidade-1",
+      "versao": "4ccb30e65f8a",
       "versao_vetada": null,
       "historico": [
         {
@@ -3152,6 +3194,30 @@
           "de": "bloqueada",
           "para": "backlog",
           "motivo": "Maven liberado pelo João (11/12): repo1.maven.org e repo.maven.apache.org respondem 200"
+        },
+        {
+          "em": "2026-12-11T17:09:47.314124+00:00",
+          "de": "backlog",
+          "para": "planejada",
+          "motivo": "onda 8"
+        },
+        {
+          "em": "2026-12-11T17:10:33.023146+00:00",
+          "de": "planejada",
+          "para": "em-andamento",
+          "motivo": "reivindicação R-L056-2"
+        },
+        {
+          "em": "2026-12-11T17:15:44.969247+00:00",
+          "de": "em-andamento",
+          "para": "na-peneira",
+          "motivo": "proposta 4ccb30e65f8a passou nos portões"
+        },
+        {
+          "em": "2026-12-11T17:15:44.969247+00:00",
+          "de": "na-peneira",
+          "para": "aguardando-aprovacao",
+          "motivo": "melhor da peneira (nota 58)"
         }
       ],
       "depende_de": [],
@@ -3161,7 +3227,7 @@
         "audit-api/src/test/java/com/sentinel/audit/analyzer/evidence/EvidenceTest.java"
       ],
       "disputa": null,
-      "merito": null,
+      "merito": 58.0,
       "devolucoes": 1
     },
     {
@@ -3403,10 +3469,10 @@
       "area": "profundidade",
       "eixo": "1",
       "prioridade": 2,
-      "status": "backlog",
-      "onda": null,
-      "agente": null,
-      "versao": null,
+      "status": "aguardando-aprovacao",
+      "onda": 9,
+      "agente": "trabalhador-profundidade-1",
+      "versao": "9d8a8ce36ed8",
       "versao_vetada": null,
       "historico": [
         {
@@ -3426,6 +3492,30 @@
           "de": "bloqueada",
           "para": "backlog",
           "motivo": "Maven liberado pelo João (11/12): repo1.maven.org e repo.maven.apache.org respondem 200"
+        },
+        {
+          "em": "2026-12-11T17:15:44.969247+00:00",
+          "de": "backlog",
+          "para": "planejada",
+          "motivo": "onda 9"
+        },
+        {
+          "em": "2026-12-11T17:16:55.432722+00:00",
+          "de": "planejada",
+          "para": "em-andamento",
+          "motivo": "reivindicação R-L061-1"
+        },
+        {
+          "em": "2026-12-11T17:24:32.701666+00:00",
+          "de": "em-andamento",
+          "para": "na-peneira",
+          "motivo": "proposta 9d8a8ce36ed8 passou nos portões"
+        },
+        {
+          "em": "2026-12-11T17:30:50.638391+00:00",
+          "de": "na-peneira",
+          "para": "aguardando-aprovacao",
+          "motivo": "melhor da peneira (nota 53)"
         }
       ],
       "depende_de": [],
@@ -3434,7 +3524,7 @@
         "audit-api/src/test/java/com/sentinel/audit/analyzer/SarifAnalyzerTest.java"
       ],
       "disputa": null,
-      "merito": null,
+      "merito": 53.0,
       "devolucoes": 0
     },
     {
@@ -3538,6 +3628,450 @@
       ],
       "disputa": null,
       "merito": 52.0,
+      "devolucoes": 0
+    },
+    {
+      "id": "L-064",
+      "titulo": "Detalhe do sistema mostra 'Nenhuma auditoria encontrada' quando a API falha: SystemDetailPage.tsx:371 lê só {data,isLoading} de useAuditRuns; com 500 runs vira [] (:390), RunsBody diz 'Nenhuma auditoria encontrada.' (:177) e 'Atualizado agora' (:193). Pronto quando SystemDetailPage.test.tsx com /audits devolvendo 500 exigir alerta de erro e ausência dos dois textos (falha hoje). Pode reaproveitar LoadError (components/EngineRulesParts.tsx:25). Exige npm/Vitest. Fonte: caçador arquitetura-dashboard 11/12",
+      "area": "arquitetura-dashboard",
+      "eixo": "7",
+      "prioridade": 2,
+      "status": "aguardando-aprovacao",
+      "onda": 9,
+      "agente": "trabalhador-arquitetura-dashboard-1",
+      "versao": "a5984e7d25a6",
+      "versao_vetada": null,
+      "historico": [
+        {
+          "em": "2026-12-11T17:15:37.143249+00:00",
+          "de": null,
+          "para": "backlog",
+          "motivo": "criada"
+        },
+        {
+          "em": "2026-12-11T17:15:44.969247+00:00",
+          "de": "backlog",
+          "para": "planejada",
+          "motivo": "onda 9"
+        },
+        {
+          "em": "2026-12-11T17:16:34.985572+00:00",
+          "de": "planejada",
+          "para": "em-andamento",
+          "motivo": "reivindicação R-L064-1"
+        },
+        {
+          "em": "2026-12-11T17:24:32.701666+00:00",
+          "de": "em-andamento",
+          "para": "na-peneira",
+          "motivo": "proposta a5984e7d25a6 passou nos portões"
+        },
+        {
+          "em": "2026-12-11T17:24:32.701666+00:00",
+          "de": "na-peneira",
+          "para": "aguardando-aprovacao",
+          "motivo": "melhor da peneira (nota 58)"
+        }
+      ],
+      "depende_de": [],
+      "arquivos_previstos": [
+        "audit-dashboard/src/pages/SystemDetail/SystemDetailPage.tsx",
+        "audit-dashboard/src/pages/SystemDetail/SystemDetailPage.test.tsx"
+      ],
+      "disputa": null,
+      "merito": 58.0,
+      "devolucoes": 0
+    },
+    {
+      "id": "L-065",
+      "titulo": "DiffSummary fica carregando para sempre, SuppressionsList some e AuditHistoryChart diz 'primeira auditoria' quando a consulta falha: DiffSummary.tsx:26,31-32 ignora error; SuppressionsList.tsx:51,55 devolve null; AuditHistoryChart.tsx:169,190 mostra texto falso. Pronto quando DiffSummary.test.tsx e SuppressionsList.test.tsx (novos) e AuditHistoryChart.test.tsx, com a consulta rejeitando, exigirem role=alert e ausência do esqueleto/contêiner vazio/texto 'primeira auditoria' (falham hoje); incluir casos sem baseline e lista vazia. Exige npm/Vitest. Fonte: caçador arquitetura-dashboard 11/12",
+      "area": "arquitetura-dashboard",
+      "eixo": "7",
+      "prioridade": 3,
+      "status": "aguardando-aprovacao",
+      "onda": 10,
+      "agente": "trabalhador-arquitetura-dashboard-1",
+      "versao": "f85e99525c5d",
+      "versao_vetada": null,
+      "historico": [
+        {
+          "em": "2026-12-11T17:15:37.201856+00:00",
+          "de": null,
+          "para": "backlog",
+          "motivo": "criada"
+        },
+        {
+          "em": "2026-12-11T17:24:32.701666+00:00",
+          "de": "backlog",
+          "para": "planejada",
+          "motivo": "onda 10"
+        },
+        {
+          "em": "2026-12-11T17:25:21.891603+00:00",
+          "de": "planejada",
+          "para": "em-andamento",
+          "motivo": "reivindicação R-L065-1"
+        },
+        {
+          "em": "2026-12-11T17:30:50.638391+00:00",
+          "de": "em-andamento",
+          "para": "na-peneira",
+          "motivo": "proposta f85e99525c5d passou nos portões"
+        },
+        {
+          "em": "2026-12-11T17:30:50.638391+00:00",
+          "de": "na-peneira",
+          "para": "aguardando-aprovacao",
+          "motivo": "melhor da peneira (nota 54)"
+        }
+      ],
+      "depende_de": [],
+      "arquivos_previstos": [
+        "audit-dashboard/src/components/DiffSummary.tsx",
+        "audit-dashboard/src/components/SuppressionsList.tsx",
+        "audit-dashboard/src/components/AuditHistoryChart.tsx",
+        "audit-dashboard/src/components/DiffSummary.test.tsx",
+        "audit-dashboard/src/components/SuppressionsList.test.tsx",
+        "audit-dashboard/src/components/AuditHistoryChart.test.tsx"
+      ],
+      "disputa": null,
+      "merito": 54.0,
+      "devolucoes": 0
+    },
+    {
+      "id": "L-066",
+      "titulo": "Veredito humano grava ruleId/filePath sem trim, mas remove e list aplicam trim: HumanVerdictService.java:44-46 usa request.ruleId()/filePath() crus (só reviewer passa por trim, :40); remove (:69) e list (:74) usam trim. Veredito salvo com 'r1 ' não é apagado (DELETE 204 silencioso) e 'r1'/'r1 ' viram duas linhas. Pronto quando HumanVerdictServiceTest (repositório em memória) provar que salvar ' r1 ' e remove('r1',...) não deixa nada e que 'r1' e 'r1 ' deixam uma linha só (falham hoje). Exige JUnit. Fonte: caçador backend-qualidade 11/12",
+      "area": "backend-qualidade",
+      "eixo": "9",
+      "prioridade": 2,
+      "status": "aguardando-aprovacao",
+      "onda": 9,
+      "agente": "trabalhador-backend-qualidade-1",
+      "versao": "9d9f5b6f252b",
+      "versao_vetada": null,
+      "historico": [
+        {
+          "em": "2026-12-11T17:15:37.259586+00:00",
+          "de": null,
+          "para": "backlog",
+          "motivo": "criada"
+        },
+        {
+          "em": "2026-12-11T17:15:44.969247+00:00",
+          "de": "backlog",
+          "para": "planejada",
+          "motivo": "onda 9"
+        },
+        {
+          "em": "2026-12-11T17:16:34.043852+00:00",
+          "de": "planejada",
+          "para": "em-andamento",
+          "motivo": "reivindicação R-L066-1"
+        },
+        {
+          "em": "2026-12-11T17:24:32.701666+00:00",
+          "de": "em-andamento",
+          "para": "na-peneira",
+          "motivo": "proposta 9d9f5b6f252b passou nos portões"
+        },
+        {
+          "em": "2026-12-11T17:24:32.701666+00:00",
+          "de": "na-peneira",
+          "para": "aguardando-aprovacao",
+          "motivo": "melhor da peneira (nota 58)"
+        }
+      ],
+      "depende_de": [],
+      "arquivos_previstos": [
+        "audit-api/src/main/java/com/sentinel/audit/service/HumanVerdictService.java",
+        "audit-api/src/test/java/com/sentinel/audit/service/HumanVerdictServiceTest.java"
+      ],
+      "disputa": null,
+      "merito": 58.0,
+      "devolucoes": 0
+    },
+    {
+      "id": "L-067",
+      "titulo": "Tendência ISO lê o banco duas vezes por ponto (N+1, até 60 pontos): SystemViews.java:64-67 chama runCatalog.require e findingCatalog.byRun a cada ponto (teto ISO_TREND_MAX_POINTS=60, :59); FindingCatalog.byRuns (:24) já faz em lote. Pronto quando SystemViewsTest com catálogos falsos que contam chamadas mostrar 3 pontos com byRun 0 vezes e byRuns 1 vez e notas iguais às de hoje (falha hoje: byRun 3 vezes). Exige JUnit. Fonte: caçador backend-qualidade 11/12",
+      "area": "backend-qualidade",
+      "eixo": "9",
+      "prioridade": 3,
+      "status": "bloqueada",
+      "onda": null,
+      "agente": null,
+      "versao": null,
+      "versao_vetada": null,
+      "historico": [
+        {
+          "em": "2026-12-11T17:15:37.317841+00:00",
+          "de": null,
+          "para": "backlog",
+          "motivo": "criada"
+        },
+        {
+          "em": "2026-12-11T17:24:32.701666+00:00",
+          "de": "backlog",
+          "para": "planejada",
+          "motivo": "onda 10"
+        },
+        {
+          "em": "2026-12-11T17:30:45.988617+00:00",
+          "de": "planejada",
+          "para": "bloqueada",
+          "motivo": "área errada: resource/** é de integracao-operacao (veto fora-da-area); recriada como L-070 na área certa. Não reabrir."
+        }
+      ],
+      "depende_de": [],
+      "arquivos_previstos": [
+        "audit-api/src/main/java/com/sentinel/audit/resource/SystemViews.java",
+        "audit-api/src/test/java/com/sentinel/audit/resource/SystemViewsTest.java"
+      ],
+      "disputa": null,
+      "merito": null,
+      "devolucoes": 0
+    },
+    {
+      "id": "L-068",
+      "titulo": "sentinel-quarkus-segredo-em-properties (ERROR, CWE-798) acusa toda chave com token/secret/credentials: o regex em core-quarkus/rules/sentinel-quarkus-config.yml:4 só exclui -claim; medido com Semgrep 1.189: 9 chaves sem segredo do Quarkus OIDC (ex.: quarkus.oidc.token.lifespan-grace=10, token.issuer=https://..., credentials.client-secret.method=post, authentication.verify-access-token=true) são acusadas. Pronto quando essas linhas entrarem como ok: em tests/sentinel-quarkus-config.properties (conferir as chaves no guia oficial OIDC do Quarkus) e as linhas 3, 9 e 15 continuarem ruleid: (falha hoje). Exige Semgrep. Fonte: caçador regras-precisao 11/12",
+      "area": "regras-precisao",
+      "eixo": "2",
+      "prioridade": 2,
+      "status": "aguardando-aprovacao",
+      "onda": 9,
+      "agente": "trabalhador-regras-precisao-1",
+      "versao": "39253f4db1ba",
+      "versao_vetada": null,
+      "historico": [
+        {
+          "em": "2026-12-11T17:15:37.375621+00:00",
+          "de": null,
+          "para": "backlog",
+          "motivo": "criada"
+        },
+        {
+          "em": "2026-12-11T17:15:44.969247+00:00",
+          "de": "backlog",
+          "para": "planejada",
+          "motivo": "onda 9"
+        },
+        {
+          "em": "2026-12-11T17:16:43.849286+00:00",
+          "de": "planejada",
+          "para": "em-andamento",
+          "motivo": "reivindicação R-L068-1"
+        },
+        {
+          "em": "2026-12-11T17:24:32.701666+00:00",
+          "de": "em-andamento",
+          "para": "na-peneira",
+          "motivo": "proposta 39253f4db1ba passou nos portões"
+        },
+        {
+          "em": "2026-12-11T17:24:32.701666+00:00",
+          "de": "na-peneira",
+          "para": "aguardando-aprovacao",
+          "motivo": "melhor da peneira (nota 55)"
+        }
+      ],
+      "depende_de": [],
+      "arquivos_previstos": [
+        "audit-rules/core-quarkus/rules/sentinel-quarkus-config.yml",
+        "audit-rules/core-quarkus/tests/sentinel-quarkus-config.properties"
+      ],
+      "disputa": null,
+      "merito": 55.0,
+      "devolucoes": 0
+    },
+    {
+      "id": "L-069",
+      "titulo": "ARG com segredo no Dockerfile sai como dois achados ERROR: core-iac/rules/sentinel-dockerfile-extras.yml:32 (segredo-em-arg) e sentinel-dockerfile.yml:52 (segredo-em-env, regex (ENV|ARG)) casam a mesma linha; medido: ARG API_TOKEN=abc123456 gera os dois; core-iac/dedup.yml não tem tópico para eles. Pronto quando tests/sentinel-dockerfile-extras.dockerfile tiver '# ok: sentinel-docker-segredo-em-env' sobre o ARG DB_PASSWORD=admin123 (linha 11) e passar (falha hoje), tirando ARG da regra de ENV ou criando tópico no dedup.yml coberto por scripts/test_dedup.py. Exige Semgrep. Fonte: caçador regras-precisao 11/12",
+      "area": "regras-precisao",
+      "eixo": "2",
+      "prioridade": 3,
+      "status": "aguardando-aprovacao",
+      "onda": 10,
+      "agente": "trabalhador-regras-precisao-1",
+      "versao": "dcf2bc0c1739",
+      "versao_vetada": null,
+      "historico": [
+        {
+          "em": "2026-12-11T17:15:37.437635+00:00",
+          "de": null,
+          "para": "backlog",
+          "motivo": "criada"
+        },
+        {
+          "em": "2026-12-11T17:24:32.701666+00:00",
+          "de": "backlog",
+          "para": "planejada",
+          "motivo": "onda 10"
+        },
+        {
+          "em": "2026-12-11T17:25:24.456395+00:00",
+          "de": "planejada",
+          "para": "em-andamento",
+          "motivo": "reivindicação R-L069-1"
+        },
+        {
+          "em": "2026-12-11T17:30:50.638391+00:00",
+          "de": "em-andamento",
+          "para": "na-peneira",
+          "motivo": "proposta dcf2bc0c1739 passou nos portões"
+        },
+        {
+          "em": "2026-12-11T17:30:50.638391+00:00",
+          "de": "na-peneira",
+          "para": "aguardando-aprovacao",
+          "motivo": "melhor da peneira (nota 51)"
+        }
+      ],
+      "depende_de": [],
+      "arquivos_previstos": [
+        "audit-rules/core-iac/rules/sentinel-dockerfile.yml",
+        "audit-rules/core-iac/rules/sentinel-dockerfile-extras.yml",
+        "audit-rules/core-iac/tests/sentinel-dockerfile-extras.dockerfile"
+      ],
+      "disputa": null,
+      "merito": 51.0,
+      "devolucoes": 0
+    },
+    {
+      "id": "L-070",
+      "titulo": "Tendência ISO lê o banco duas vezes por ponto (N+1, até 60 pontos) [recria L-067 na área certa]: SystemViews.java:65,67 chama runCatalog.require e findingCatalog.byRun a cada ponto (ISO_TREND_MAX_POINTS=60, :59; comentário :58); FindingCatalog.byRuns (:24) já faz em lote (auditoria sem achados não aparece no mapa: usar getOrDefault). RunCatalog não tem busca por lista: manter require por ponto. Pronto quando SystemViewsTest com catálogos falsos que contam chamadas mostrar 3 pontos com byRun 0 vezes e byRuns 1 vez e notas iguais às de hoje (falha hoje). Exige JUnit. Fonte: caçador backend-qualidade 11/12",
+      "area": "integracao-operacao",
+      "eixo": "9",
+      "prioridade": 3,
+      "status": "backlog",
+      "onda": null,
+      "agente": null,
+      "versao": null,
+      "versao_vetada": null,
+      "historico": [
+        {
+          "em": "2026-12-11T17:30:46.057127+00:00",
+          "de": null,
+          "para": "backlog",
+          "motivo": "criada"
+        }
+      ],
+      "depende_de": [],
+      "arquivos_previstos": [
+        "audit-api/src/main/java/com/sentinel/audit/resource/SystemViews.java",
+        "audit-api/src/test/java/com/sentinel/audit/resource/SystemViewsTest.java"
+      ],
+      "disputa": null,
+      "merito": null,
+      "devolucoes": 0
+    },
+    {
+      "id": "L-071",
+      "titulo": "audit-cli sem timeout de requisição: AuditCli.java:72-74 só define connectTimeout e os HttpRequest.newBuilder() (:340, :351, :386, :408) não chamam .timeout(...); com API que aceita a conexão e não responde, send bloqueia para sempre (o limite de 15 min, :62, só conta entre consultas). CLAUDE.md do Sentinel exige timeout em toda chamada remota. Pronto quando AuditCliTest com HttpServer que não responde em /api/v1/audits/{id} e timeout configurável baixo fizer run devolver erro (2 ou 3) em poucos segundos (hoje trava / estoura @Timeout). Exige JUnit. Fonte: caçador integracao-operacao 11/12",
+      "area": "integracao-operacao",
+      "eixo": "5",
+      "prioridade": 2,
+      "status": "backlog",
+      "onda": null,
+      "agente": null,
+      "versao": null,
+      "versao_vetada": null,
+      "historico": [
+        {
+          "em": "2026-12-11T17:30:46.128966+00:00",
+          "de": null,
+          "para": "backlog",
+          "motivo": "criada"
+        }
+      ],
+      "depende_de": [],
+      "arquivos_previstos": [
+        "audit-cli/src/main/java",
+        "audit-cli/src/test/java"
+      ],
+      "disputa": null,
+      "merito": null,
+      "devolucoes": 0
+    },
+    {
+      "id": "L-072",
+      "titulo": "Rota MCP pública sem teste de rota: mcp/McpResource.java:98-132 decide 429/401/413/202/200 numa rota @PermitAll (:37) que o ApiKeyFilter deixa passar (:42,:148); o javadoc (:33-34) promete 401 idêntico exista o sistema ou não; não há McpResourceTest. Pronto quando McpResourceTest (Mockito, molde da L-063) cobrir: sistema inexistente e chave errada com 401 de corpo e cabeçalhos idênticos; acesso desligado 401; corpo >64k 413; notificação sem id 202; initialize válido 200; limite estourado 429 com Retry-After. Exige JUnit. Fonte: caçador integracao-operacao 11/12",
+      "area": "integracao-operacao",
+      "eixo": "5",
+      "prioridade": 3,
+      "status": "backlog",
+      "onda": null,
+      "agente": null,
+      "versao": null,
+      "versao_vetada": null,
+      "historico": [
+        {
+          "em": "2026-12-11T17:30:46.190511+00:00",
+          "de": null,
+          "para": "backlog",
+          "motivo": "criada"
+        }
+      ],
+      "depende_de": [],
+      "arquivos_previstos": [
+        "audit-api/src/test/java/com/sentinel/audit/mcp/McpResourceTest.java"
+      ],
+      "disputa": null,
+      "merito": null,
+      "devolucoes": 0
+    },
+    {
+      "id": "L-073",
+      "titulo": "fixedIn do OSV vem da primeira faixa, não da faixa da versão instalada: deps/OsvClient.java:198-213 devolve o primeiro evento fixed do primeiro affected e ignora introduced e dep.version(); com faixas [0,2.12.6.1) e [2.13.0,2.13.2.1) e dependência 2.13.1 a remediação diz 'Atualize para 2.12.6.1' (rebaixamento; OWASPDependencyAnalyzer.java:169). Pronto quando OsvClientTest exigir 2.13.2.1 nesse caso (hoje 2.12.6.1) e o teste existente (:56/:62) seguir verde. Exige JUnit. Fonte: caçador profundidade 11/12",
+      "area": "profundidade",
+      "eixo": "1",
+      "prioridade": 2,
+      "status": "backlog",
+      "onda": null,
+      "agente": null,
+      "versao": null,
+      "versao_vetada": null,
+      "historico": [
+        {
+          "em": "2026-12-11T17:30:46.253802+00:00",
+          "de": null,
+          "para": "backlog",
+          "motivo": "criada"
+        }
+      ],
+      "depende_de": [],
+      "arquivos_previstos": [
+        "audit-api/src/main/java/com/sentinel/audit/analyzer/deps/OsvClient.java",
+        "audit-api/src/test/java/com/sentinel/audit/analyzer/deps/OsvClientTest.java"
+      ],
+      "disputa": null,
+      "merito": null,
+      "devolucoes": 0
+    },
+    {
+      "id": "L-074",
+      "titulo": "yarn.lock e pnpm-lock.yaml ignorados: deps/DependencyExtractor.java:116-131 não lê esses lockfiles e cai em fromPackageJson (só diretas, com o limite inferior da faixa, :65), enquanto HygieneAnalyzer.java:82 os considera lockfiles válidos; OSV, política de componentes e SBOM perdem as transitivas. Pronto quando DependencyExtractorTest com package.json (lodash ^4.0.0) e yarn.lock v1 resolvendo lodash 4.17.20 e minimist 1.2.5 devolver as duas com versões exatas (hoje só lodash 4.0.0); idem pnpm-lock.yaml v9 se houver leitor YAML já no pom (sem dependência nova). Exige JUnit. Fonte: caçador profundidade 11/12",
+      "area": "profundidade",
+      "eixo": "1",
+      "prioridade": 3,
+      "status": "backlog",
+      "onda": null,
+      "agente": null,
+      "versao": null,
+      "versao_vetada": null,
+      "historico": [
+        {
+          "em": "2026-12-11T17:30:46.317898+00:00",
+          "de": null,
+          "para": "backlog",
+          "motivo": "criada"
+        }
+      ],
+      "depende_de": [],
+      "arquivos_previstos": [
+        "audit-api/src/main/java/com/sentinel/audit/analyzer/deps/DependencyExtractor.java",
+        "audit-api/src/test/java/com/sentinel/audit/analyzer/deps/DependencyExtractorTest.java"
+      ],
+      "disputa": null,
+      "merito": null,
       "devolucoes": 0
     }
   ]

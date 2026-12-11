@@ -369,3 +369,38 @@ L-056 (profundidade) foi despachada e o trabalhador devolveu sem proposta nova: 
 Destravado: dependência em branco da L-051 (nunca ficava `feito`) agora é ignorada; novo status `bloqueada` (não ocupa vaga nem onda). L-056 e L-061 movidas para `bloqueada`: exigem Maven/JUnit, 403 no proxy das sessões (aguardando o João liberar o Maven). Backlog fino passa a pedir caçadores (`cacar` no relatório da rodada). Novo `python -m enxame ganho`: primeira medição na CI da main deu 2 lotes (18 aprovadas), ambos neutros no OWASP Benchmark (recall 90,2, falso positivo 23,9). L-053, L-060 e L-063 já estavam aprovadas pelo João (05:19) e mescladas na main (PRs #486, #487, #485). Rodada agendada passou de 2 h para 4 h. 270 testes ok.
 | 2026-12-11 06:07 | 8 | João liberou o Maven: repo1.maven.org e repo.maven.apache.org respondem 200. L-056 e L-061 saíram de 'bloqueada' e voltaram ao backlog. | curl → 200 |
 | 2026-12-11 06:10 | — | João aprovou a melhoria M-002: lição gravada em docs/licoes-aprendidas.md. | — |
+| 2026-12-11 17:09 | 8 | L-051 (integracao-operacao) despachada para trabalhador-integracao-operacao-1. | — |
+| 2026-12-11 17:09 | 8 | L-056 (profundidade) despachada para trabalhador-profundidade-1. | — |
+| 2026-12-11 17:09 | 8 | Backlog fino (1 lacuna(s) planejável(is)): caçador pedido para arquitetura-dashboard, backend-qualidade, regras-precisao. | — |
+| 2026-12-11 17:15 | 8 | Proposta L-051 passou nos portões e entrou na peneira. | propostas/L-051/ (versão c728c28e3f4f); sem número: recall_validacao_depois, falso_positivo_depois, regras_sem_teste, duplicacao_pct |
+| 2026-12-11 17:15 | 8 | Proposta L-056 passou nos portões e entrou na peneira. | propostas/L-056/ (versão 4ccb30e65f8a); sem número: recall_validacao_depois, falso_positivo_depois, regras_sem_teste, duplicacao_pct |
+| 2026-12-11 17:15 | 8 | Proposta L-056 passou na peneira (nota 58) e entrou no stage: espera o CEO. | propostas/L-056/ (versão 4ccb30e65f8a) |
+| 2026-12-11 17:15 | 8 | Proposta L-051 passou na peneira (nota 57) e entrou no stage: espera o CEO. | propostas/L-051/ (versão c728c28e3f4f) |
+| 2026-12-11 17:15 | — | Onda 8 fechada: 0 aprovada(s), 2 no stage do CEO. | L-051, L-056 |
+| 2026-12-11 17:15 | 9 | Onda 9 aberta (só no quadro: o Sentinel não é tocado). | — |
+| 2026-12-11 17:15 | 9 | L-061 (profundidade) despachada para trabalhador-profundidade-1. | — |
+| 2026-12-11 17:15 | 9 | L-064 (arquitetura-dashboard) despachada para trabalhador-arquitetura-dashboard-1. | — |
+| 2026-12-11 17:15 | 9 | L-066 (backend-qualidade) despachada para trabalhador-backend-qualidade-1. | — |
+| 2026-12-11 17:15 | 9 | L-068 (regras-precisao) despachada para trabalhador-regras-precisao-1. | — |
+| 2026-12-11 17:24 | 9 | Proposta L-061 passou nos portões e entrou na peneira. | propostas/L-061/ (versão 9d8a8ce36ed8); sem número: recall_validacao_depois, falso_positivo_depois, regras_sem_teste, duplicacao_pct |
+| 2026-12-11 17:24 | 9 | Proposta L-064 passou nos portões e entrou na peneira. | propostas/L-064/ (versão a5984e7d25a6); sem número: recall_validacao_depois, falso_positivo_depois, regras_sem_teste, duplicacao_pct |
+| 2026-12-11 17:24 | 9 | Proposta L-066 passou nos portões e entrou na peneira. | propostas/L-066/ (versão 9d9f5b6f252b); sem número: recall_validacao_depois, falso_positivo_depois, regras_sem_teste, duplicacao_pct |
+| 2026-12-11 17:24 | 9 | Proposta L-068 passou nos portões e entrou na peneira. | propostas/L-068/ (versão 39253f4db1ba); sem número: recall_validacao_antes, recall_validacao_depois, falso_positivo_antes, falso_positivo_depois, duplicacao_pct |
+| 2026-12-11 17:24 | 9 | Proposta L-064 passou na peneira (nota 58) e entrou no stage: espera o CEO. | propostas/L-064/ (versão a5984e7d25a6) |
+| 2026-12-11 17:24 | 9 | Proposta L-066 passou na peneira (nota 58) e entrou no stage: espera o CEO. | propostas/L-066/ (versão 9d9f5b6f252b) |
+| 2026-12-11 17:24 | 9 | Proposta L-068 passou na peneira (nota 55) e entrou no stage: espera o CEO. | propostas/L-068/ (versão 39253f4db1ba) |
+| 2026-12-11 17:24 | — | Onda 9 fechada: 0 aprovada(s), 3 no stage do CEO. | L-064, L-066, L-068 |
+| 2026-12-11 17:24 | 10 | Onda 10 aberta (só no quadro: o Sentinel não é tocado). | — |
+| 2026-12-11 17:24 | 10 | L-065 (arquitetura-dashboard) despachada para trabalhador-arquitetura-dashboard-1. | — |
+| 2026-12-11 17:24 | 10 | L-067 (backend-qualidade) despachada para trabalhador-backend-qualidade-1. | — |
+| 2026-12-11 17:24 | 10 | L-069 (regras-precisao) despachada para trabalhador-regras-precisao-1. | — |
+| 2026-12-11 17:24 | 10 | Backlog fino (0 lacuna(s) planejável(is)): caçador pedido para integracao-operacao, profundidade. | — |
+| 2026-12-11 17:30 | 10 | Proposta L-065 passou nos portões e entrou na peneira. | propostas/L-065/ (versão f85e99525c5d); sem número: recall_validacao_depois, falso_positivo_depois, regras_sem_teste, duplicacao_pct |
+| 2026-12-11 17:30 | 10 | Proposta L-069 passou nos portões e entrou na peneira. | propostas/L-069/ (versão dcf2bc0c1739); sem número: recall_validacao_antes, recall_validacao_depois, falso_positivo_antes, falso_positivo_depois, duplicacao_pct |
+| 2026-12-11 17:30 | 10 | Proposta L-065 passou na peneira (nota 54) e entrou no stage: espera o CEO. | propostas/L-065/ (versão f85e99525c5d) |
+| 2026-12-11 17:30 | 10 | Proposta L-061 passou na peneira (nota 53) e entrou no stage: espera o CEO. | propostas/L-061/ (versão 9d8a8ce36ed8) |
+| 2026-12-11 17:30 | 10 | Proposta L-069 passou na peneira (nota 51) e entrou no stage: espera o CEO. | propostas/L-069/ (versão dcf2bc0c1739) |
+| 2026-12-11 17:30 | — | Onda 10 fechada: 0 aprovada(s), 2 no stage do CEO. | L-065, L-069 |
+| 2026-12-11 17:30 | 11 | Onda 11 aberta (só no quadro: o Sentinel não é tocado). | — |
+| 2026-12-11 17:30 | 11 | Nenhuma lacuna nova despachada: 8 proposta(s) esperam o João (limite 8). | — |
+| 2026-12-11 17:32 | 11 | Rodada agendada: com o Maven liberado (200) e o JDK 25 instalado pelo apt (openjdk-25-jdk-headless, que o audit-api exige), 7 lacunas foram despachadas e viraram proposta; 3 caçadores (dashboard, backend, regras) + 2 (integração, profundidade) acharam 11 lacunas novas (L-064..L-074). Stage chegou a 8 (limite): L-051, L-056, L-061, L-064, L-065, L-066, L-068, L-069; todas aplicam na main 8c54784 sozinhas e juntas. Nenhuma pede segunda leitura. L-067 ficou bloqueada por área errada (resource/** é de integração) e foi recriada como L-070. Backlog: L-062/L-046 na peneira, L-070..L-074 no backlog. 270 testes ok. Escritório republicado. Atenção: as provas vermelhas foram gravadas como scripts no scratchpad da sessão, que é efêmero; o LOG do Sentinel (docs/evolucao/LOG.md, arquivo quente) fica para a subida. | conferir-main OK (8/8); ganho: 2 lotes, neutros |

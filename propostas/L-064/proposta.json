@@ -1,0 +1,54 @@
+{
+  "lacuna": "L-064",
+  "titulo": "Detalhe do sistema mostra 'Nenhuma auditoria encontrada' quando a API falha: SystemDetailPage.tsx:371 lê só {data,isLoading} de useAuditRuns; com 500 runs vira [] (:390), RunsBody diz 'Nenhuma auditoria encontrada.' (:177) e 'Atualizado agora' (:193). Pronto quando SystemDetailPage.test.tsx com /audits devolvendo 500 exigir alerta de erro e ausência dos dois textos (falha hoje). Pode reaproveitar LoadError (components/EngineRulesParts.tsx:25). Exige npm/Vitest. Fonte: caçador arquitetura-dashboard 11/12",
+  "area": "arquitetura-dashboard",
+  "agente": "trabalhador-arquitetura-dashboard-1",
+  "onda": 9,
+  "base": "8c54784622008886140650fb8b4d1191f54cb6c8",
+  "versao": "a5984e7d25a6",
+  "arquivos": [
+    "audit-dashboard/src/pages/SystemDetail/SystemDetailPage.test.tsx",
+    "audit-dashboard/src/pages/SystemDetail/SystemDetailPage.tsx"
+  ],
+  "testes": [
+    {
+      "comando": "cd /home/claude/sentinel-enxame/trabalho/L-064/audit-dashboard && npx vitest run src/pages/SystemDetail/SystemDetailPage.test.tsx",
+      "passou": true,
+      "codigo_saida": 0,
+      "saida_final": "\n RUN  v5.1.2 /home/claude/sentinel-enxame/trabalho/L-064/audit-dashboard\n\n\n Test Files  1 passed (1)\n      Tests  5 passed (5)\n   Start at  14:23:23\n   Duration  2.36s (tests 47%, import 25%, environment 22%, setup 4%, transform 2%)\n\n(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:\n  - ESM syntax in a file loaded as CommonJS (vite.config.ts:1:1). Use a `.mjs` extension or set `\"type\": \"module\"` in the closest package.json\nSet `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning."
+    },
+    {
+      "comando": "cd /home/claude/sentinel-enxame/trabalho/L-064/audit-dashboard && npx tsc --noEmit",
+      "passou": true,
+      "codigo_saida": 0,
+      "saida_final": ""
+    },
+    {
+      "comando": "cd /home/claude/sentinel-enxame/trabalho/L-064/audit-dashboard && npx eslint --max-warnings 0 src",
+      "passou": true,
+      "codigo_saida": 0,
+      "saida_final": ""
+    }
+  ],
+  "metricas_antes": {
+    "recall_validacao": 90.2,
+    "falso_positivo": 23.9,
+    "regras_sem_teste": [],
+    "duplicacao_pct": 0.0
+  },
+  "metricas_depois": {
+    "recall_validacao": null,
+    "falso_positivo": null,
+    "regras_sem_teste": null,
+    "duplicacao_pct": null
+  },
+  "nao_verificado": [
+    "Sem métricas antes/depois (duplicacao_pct, recall e falso positivo não se aplicam a correção de tela; Semgrep sem rede: semgrep.dev 403). npm run build não rodado (tsc e eslint passaram; suíte completa npm test: 96 arquivos, 655 testes verdes). Não verificado em navegador real nem com API Quarkus real; o 500 foi simulado pelo mesmo stub de fetch dos testes existentes. docs/evolucao/LOG.md não atualizado (arquivo quente, fora do patch por decisão da Cabeça). Com erro e dados anteriores em cache (refetch falhou), a tabela antiga continua visível abaixo do alerta: comportamento escolhido, sem teste dedicado."
+  ],
+  "excecoes": {},
+  "prova_vermelha": true,
+  "prova_vermelha_comandos": [
+    "/tmp/claude-0/-home-claude/444cec03-899d-5ab6-8d8d-fb774ffc8a0c/scratchpad/prova-vermelha-L064.sh"
+  ],
+  "criada_em": "2026-12-11T17:23:21.252673+00:00"
+}

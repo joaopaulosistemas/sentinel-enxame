@@ -1,0 +1,48 @@
+{
+  "lacuna": "L-069",
+  "titulo": "ARG com segredo no Dockerfile sai como dois achados ERROR: core-iac/rules/sentinel-dockerfile-extras.yml:32 (segredo-em-arg) e sentinel-dockerfile.yml:52 (segredo-em-env, regex (ENV|ARG)) casam a mesma linha; medido: ARG API_TOKEN=abc123456 gera os dois; core-iac/dedup.yml não tem tópico para eles. Pronto quando tests/sentinel-dockerfile-extras.dockerfile tiver '# ok: sentinel-docker-segredo-em-env' sobre o ARG DB_PASSWORD=admin123 (linha 11) e passar (falha hoje), tirando ARG da regra de ENV ou criando tópico no dedup.yml coberto por scripts/test_dedup.py. Exige Semgrep. Fonte: caçador regras-precisao 11/12",
+  "area": "regras-precisao",
+  "agente": "trabalhador-regras-precisao-1",
+  "onda": 10,
+  "base": "8c54784622008886140650fb8b4d1191f54cb6c8",
+  "versao": "dcf2bc0c1739",
+  "arquivos": [
+    "audit-rules/packs/core-iac/rules/sentinel-dockerfile.yml",
+    "audit-rules/packs/core-iac/tests/sentinel-dockerfile.dockerfile"
+  ],
+  "testes": [
+    {
+      "comando": "/tmp/claude-0/-home-claude/444cec03-899d-5ab6-8d8d-fb774ffc8a0c/scratchpad/testar-iac-L069.sh",
+      "passou": true,
+      "codigo_saida": 0,
+      "saida_final": "/home/claude/sentinel-enxame/trabalho/L-069/audit-rules/packs/core-iac/: 0 problema(s)\naviso: Opengrep não encontrado; rodando `semgrep --test` SEM --taint-intrafile (a CI usa o Opengrep: instale com scripts/instalar-opengrep.sh)"
+    },
+    {
+      "comando": "env -i HOME=/tmp/claude-0/-home-claude/444cec03-899d-5ab6-8d8d-fb774ffc8a0c/scratchpad PATH=/tmp/claude-0/-home-claude/444cec03-899d-5ab6-8d8d-fb774ffc8a0c/scratchpad/venv-semgrep/bin:/usr/bin:/bin /tmp/claude-0/-home-claude/444cec03-899d-5ab6-8d8d-fb774ffc8a0c/scratchpad/venv-semgrep/bin/python /home/claude/sentinel-enxame/trabalho/L-069/scripts/verificar-regras.py",
+      "passou": true,
+      "codigo_saida": 0,
+      "saida_final": "360 regras, 0 problema(s)"
+    }
+  ],
+  "metricas_antes": {
+    "recall_validacao": null,
+    "falso_positivo": null,
+    "regras_sem_teste": [],
+    "duplicacao_pct": null
+  },
+  "metricas_depois": {
+    "recall_validacao": null,
+    "falso_positivo": null,
+    "regras_sem_teste": [],
+    "duplicacao_pct": null
+  },
+  "nao_verificado": [
+    "Desvio do critério literal: o '# ok: sentinel-docker-segredo-em-env' NÃO foi posto em tests/sentinel-dockerfile-extras.dockerfile porque o harness pareia teste e regra pelo nome do arquivo. Com Semgrep isso dá 'rule id mismatch' antes e depois da correção; com Opengrep (o da CI) a anotação de regra de outro arquivo é ignorada e passa antes e depois. Ou seja, nos dois motores esse caso não distingue antes de depois. O caso decisivo foi para tests/sentinel-dockerfile.dockerfile, que é pareado com a regra de ENV: ARG DB_PASSWORD=admin123 e ARG API_TOKEN=abc123456 com 'ok: segredo-em-env' (vermelho na main com as linhas 32 e 34, verde depois), mais 'ruleid' para ENV API_TOKEN abc123456 (forma com espaço). Nenhum ruleid existente foi perdido: a regra de ENV não tinha ruleid em linha ARG. A sintaxe 'ARG NOME valor', sem '=', não é ARG válido no Docker, então a regra de ARG cobre o que a de ENV pegava em ARG. dedup.yml não foi mexido. Medido com Semgrep 1.189 local, sem Opengrep: a CI roda com Opengrep. recall_validacao, falso_positivo e duplicacao_pct ficaram sem número: o benchmark OWASP é Java, não exercita Dockerfile, e o jscpd não foi rodado. Não rodei a calibração (audit-rules/calibracao/), que cita essa regra em baselines e gabaritos; se algum gabarito esperar segredo-em-env numa linha ARG, ele passa a ver só segredo-em-arg. Maven e API não foram rodados: a mudança é só em yml de regra."
+  ],
+  "excecoes": {},
+  "prova_vermelha": true,
+  "prova_vermelha_comandos": [
+    "/tmp/claude-0/-home-claude/444cec03-899d-5ab6-8d8d-fb774ffc8a0c/scratchpad/prova-vermelha-L069.sh"
+  ],
+  "criada_em": "2026-12-11T17:27:05.422609+00:00"
+}

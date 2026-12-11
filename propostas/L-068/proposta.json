@@ -1,0 +1,48 @@
+{
+  "lacuna": "L-068",
+  "titulo": "sentinel-quarkus-segredo-em-properties (ERROR, CWE-798) acusa toda chave com token/secret/credentials: o regex em core-quarkus/rules/sentinel-quarkus-config.yml:4 só exclui -claim; medido com Semgrep 1.189: 9 chaves sem segredo do Quarkus OIDC (ex.: quarkus.oidc.token.lifespan-grace=10, token.issuer=https://..., credentials.client-secret.method=post, authentication.verify-access-token=true) são acusadas. Pronto quando essas linhas entrarem como ok: em tests/sentinel-quarkus-config.properties (conferir as chaves no guia oficial OIDC do Quarkus) e as linhas 3, 9 e 15 continuarem ruleid: (falha hoje). Exige Semgrep. Fonte: caçador regras-precisao 11/12",
+  "area": "regras-precisao",
+  "agente": "trabalhador-regras-precisao-1",
+  "onda": 9,
+  "base": "8c54784622008886140650fb8b4d1191f54cb6c8",
+  "versao": "39253f4db1ba",
+  "arquivos": [
+    "audit-rules/packs/core-quarkus/rules/sentinel-quarkus-config.yml",
+    "audit-rules/packs/core-quarkus/tests/sentinel-quarkus-config.properties"
+  ],
+  "testes": [
+    {
+      "comando": "/tmp/claude-0/-home-claude/444cec03-899d-5ab6-8d8d-fb774ffc8a0c/scratchpad/testar-quarkus.sh",
+      "passou": true,
+      "codigo_saida": 0,
+      "saida_final": "/home/claude/sentinel-enxame/trabalho/L-068/audit-rules/packs/core-quarkus/: 0 problema(s)\naviso: Opengrep não encontrado; rodando `semgrep --test` SEM --taint-intrafile (a CI usa o Opengrep: instale com scripts/instalar-opengrep.sh)"
+    },
+    {
+      "comando": "python3 /home/claude/sentinel-enxame/trabalho/L-068/scripts/verificar-regras.py",
+      "passou": true,
+      "codigo_saida": 0,
+      "saida_final": "360 regras, 0 problema(s)"
+    }
+  ],
+  "metricas_antes": {
+    "recall_validacao": null,
+    "falso_positivo": null,
+    "regras_sem_teste": [],
+    "duplicacao_pct": null
+  },
+  "metricas_depois": {
+    "recall_validacao": null,
+    "falso_positivo": null,
+    "regras_sem_teste": [],
+    "duplicacao_pct": null
+  },
+  "nao_verificado": [
+    "recall_validacao e falso_positivo: benchmark-owasp.py exige achados do OWASP Benchmark (Java) e o gabarito em audit-rules/calibracao/, que o trabalhador não pode ler; a regra é de .properties (CWE-798) e não deveria mexer no Benchmark Java, mas não foi medido. duplicacao_pct: jscpd não instalado (e só .yml/.properties mudaram, fora das extensões medidas). Opengrep não instalado: testar-pacote.py rodou com Semgrep 1.189.0 (a CI usa Opengrep) e paridade-motores.py não rodou. Calibração em repositórios reais não rodada (efeito sobre os .properties do próprio Sentinel: 0 achados antes e depois). Chaves de teste: oidc.token.issuer/audience/age/lifespan-grace/refresh-expired/header, token-state-manager.split-tokens, credentials.client-secret.method/value, credentials.jwt.secret/key-id, token-state-manager.encryption-secret e authentication.verify-access-token foram tiradas da memória do caçador e minha, sem documentação oficial no clone para conferir; valem como casos de configuração (não) secreta, não como afirmação de chave oficial. smallrye.jwt.token.header já não era acusada (regra só olha prefixo quarkus.), entra como ok de regressão. Perda de recall aceita por desenho: chave cujo último segmento não indica segredo (ex.: quarkus.x.token.foo=literal) deixa de ser acusada; valor numérico em chave secreta (password=123456) continua acusado de propósito (não excluí número/URL do valor, só booleano, para não perder senha numérica). Maven/JUnit e dashboard não rodados (nada de Java/TS mudou). docs/evolucao/LOG.md fora do patch (arquivo quente)."
+  ],
+  "excecoes": {},
+  "prova_vermelha": true,
+  "prova_vermelha_comandos": [
+    "/tmp/claude-0/-home-claude/444cec03-899d-5ab6-8d8d-fb774ffc8a0c/scratchpad/prova-vermelha-L068.sh"
+  ],
+  "criada_em": "2026-12-11T17:20:44.820051+00:00"
+}
