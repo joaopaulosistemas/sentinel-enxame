@@ -1,6 +1,6 @@
 {
   "versao": 1,
-  "atualizado_em": "2026-12-12T05:09:57.614235+00:00",
+  "atualizado_em": "2026-12-12T07:10:10.941192+00:00",
   "onda": 11,
   "agentes": [
     {
@@ -335,22 +335,12 @@
     "aprovadas": 0,
     "no_stage": 8,
     "backlog": 5,
-    "na_peneira": 1,
-    "descartadas": 1,
+    "na_peneira": 0,
+    "descartadas": 2,
     "bloqueadas": 1,
     "em_andamento": 0
   },
   "eventos": [
-    {
-      "em": "2026-12-10T16:02:39.898842+00:00",
-      "tipo": "recolhida",
-      "mensagem": "L-056 voltou ao backlog: ninguém reivindicou em 8h."
-    },
-    {
-      "em": "2026-12-10T16:02:39.898842+00:00",
-      "tipo": "onda-fechada",
-      "mensagem": "Onda 7 fechada: 0 aprovada(s), 2 no stage do CEO."
-    },
     {
       "em": "2026-12-10T16:02:39.898842+00:00",
       "tipo": "onda-aberta",
@@ -590,6 +580,16 @@
       "em": "2026-12-12T05:09:57.614235+00:00",
       "tipo": "fila-cheia",
       "mensagem": "Nenhuma lacuna nova despachada: 8 proposta(s) esperam o João (limite 8)."
+    },
+    {
+      "em": "2026-12-12T07:10:10.941192+00:00",
+      "tipo": "descartada",
+      "mensagem": "Proposta L-062 não passou na peneira."
+    },
+    {
+      "em": "2026-12-12T07:10:10.941192+00:00",
+      "tipo": "fila-cheia",
+      "mensagem": "Nenhuma lacuna nova despachada: 8 proposta(s) esperam o João (limite 8)."
     }
   ],
   "proxima_rodada": {
@@ -646,7 +646,6 @@
       "L-051",
       "L-056",
       "L-061",
-      "L-062",
       "L-064",
       "L-065",
       "L-066",
@@ -661,23 +660,20 @@
     ]
   },
   "peneira": {
-    "esperando": [
-      {
-        "lacuna": "L-062",
-        "titulo": "SARIF do audit-cli não atende o GitHub Code Scanning (eixo 3: SARIF aceito em execução real): SarifWriter.java:55 grava security-severity mas não properties.tags com 'security', e o GitHub só usa a nota em regras com essa tag; achados sem filePath (:67-75) saem sem locations e o GitHub não os exibe; não há corte em 25.000 resultados por run, acima disso o arquivo inteiro é rejeitado; ReportWritersTest.java:29-57 não confere tags. Pronto quando ReportWritersTest provar (falhando hoje): regra de categoria segurança sai com tags contendo security; achado sem arquivo ganha localização de reserva ou fica de fora com aviso; 25.001 achados viram no máximo 25.000 resultados por ordem de severidade. Exige JUnit. Fonte: caçador integracao-operacao 08/12; https://docs.github.com/en/code-security/reference/code-scanning/sarif-files/sarif-support",
-        "area": "integracao-operacao",
-        "nota": 37.0,
-        "disputa": null
-      }
-    ],
+    "esperando": [],
     "descartadas": [
       {
         "lacuna": "L-046",
         "titulo": "notifyUrl cifrada estoura a coluna: CreateSystemRequest.java:43 aceita @Size(max=800) mas a coluna notify_url_enc tem length 1000 (model/AuditedSystem.java:103) e SecretBox grava 'v2:'+Base64(IV12+texto+tag16): 3+4*ceil((n+28)/3)<=1000 só vale até n=719, então 720-800 caracteres passam no 400 e viram 500 de banco (mesmo risco em gitToken @Size 500 com texto multibyte, linha 39). Pronto quando um teste cifrar com SecretBox a notifyUrl de tamanho máximo permitido e provar que cabe em 1000 (falha hoje), com o @Size reduzido para o que cabe (ou migração V9, se a Cabeça preferir). Fonte: caçador backend-qualidade 07/12, conta feita sobre o código, não executada",
         "motivo": "nota 29 abaixo do mínimo 40; passou da validade de 96h na peneira"
+      },
+      {
+        "lacuna": "L-062",
+        "titulo": "SARIF do audit-cli não atende o GitHub Code Scanning (eixo 3: SARIF aceito em execução real): SarifWriter.java:55 grava security-severity mas não properties.tags com 'security', e o GitHub só usa a nota em regras com essa tag; achados sem filePath (:67-75) saem sem locations e o GitHub não os exibe; não há corte em 25.000 resultados por run, acima disso o arquivo inteiro é rejeitado; ReportWritersTest.java:29-57 não confere tags. Pronto quando ReportWritersTest provar (falhando hoje): regra de categoria segurança sai com tags contendo security; achado sem arquivo ganha localização de reserva ou fica de fora com aviso; 25.001 achados viram no máximo 25.000 resultados por ordem de severidade. Exige JUnit. Fonte: caçador integracao-operacao 08/12; https://docs.github.com/en/code-security/reference/code-scanning/sarif-files/sarif-support",
+        "motivo": "nota 37 abaixo do mínimo 40; passou da validade de 96h na peneira"
       }
     ],
-    "total_descartadas": 1
+    "total_descartadas": 2
   },
   "melhorias": {
     "propostas": [

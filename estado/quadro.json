@@ -3539,7 +3539,7 @@
       "area": "integracao-operacao",
       "eixo": "3",
       "prioridade": 2,
-      "status": "na-peneira",
+      "status": "descartada",
       "onda": 6,
       "agente": "trabalhador-integracao-operacao-1",
       "versao": "a048739cee64",
@@ -3568,6 +3568,12 @@
           "de": "em-andamento",
           "para": "na-peneira",
           "motivo": "proposta a048739cee64 passou nos portões"
+        },
+        {
+          "em": "2026-12-12T07:10:10.941192+00:00",
+          "de": "na-peneira",
+          "para": "descartada",
+          "motivo": "nota 37 abaixo do mínimo 40; passou da validade de 96h na peneira"
         }
       ],
       "depende_de": [],
