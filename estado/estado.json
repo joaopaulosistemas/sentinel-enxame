@@ -1,6 +1,6 @@
 {
   "versao": 1,
-  "atualizado_em": "2026-12-12T11:10:11.866090+00:00",
+  "atualizado_em": "2026-12-12T13:10:05.512010+00:00",
   "onda": 11,
   "agentes": [
     {
@@ -343,11 +343,6 @@
   "eventos": [
     {
       "em": "2026-12-11T02:02:47.885438+00:00",
-      "tipo": "recolhida",
-      "mensagem": "L-056 voltou ao backlog: ninguém reivindicou em 8h."
-    },
-    {
-      "em": "2026-12-11T02:02:47.885438+00:00",
       "tipo": "planejada",
       "mensagem": "L-056 (profundidade) despachada para trabalhador-profundidade-1."
     },
@@ -588,6 +583,11 @@
     },
     {
       "em": "2026-12-12T11:10:11.866090+00:00",
+      "tipo": "fila-cheia",
+      "mensagem": "Nenhuma lacuna nova despachada: 8 proposta(s) esperam o João (limite 8)."
+    },
+    {
+      "em": "2026-12-12T13:10:05.512010+00:00",
       "tipo": "fila-cheia",
       "mensagem": "Nenhuma lacuna nova despachada: 8 proposta(s) esperam o João (limite 8)."
     }
