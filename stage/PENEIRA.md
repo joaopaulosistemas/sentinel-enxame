@@ -1,6 +1,6 @@
 # Peneira: ideias testadas pelo enxame
 
-Atualizado em 2026-12-12T03:09:55.548420+00:00. Só as melhores sobem ao stage: nota mínima 40, até 3 por rodada. Variantes com o mesmo nome de disputa competem entre si.
+Atualizado em 2026-12-12T05:09:57.614235+00:00. Só as melhores sobem ao stage: nota mínima 40, até 3 por rodada. Variantes com o mesmo nome de disputa competem entre si.
 
 1. **L-062** · nota 37 · SARIF do audit-cli não atende o GitHub Code Scanning (eixo 3: SARIF aceito em execução real): SarifWriter.java:55 grava security-severity mas não properties.tags com 'security', e o GitHub só usa a nota em regras com essa tag; achados sem filePath (:67-75) saem sem locations e o GitHub não os exibe; não há corte em 25.000 resultados por run, acima disso o arquivo inteiro é rejeitado; ReportWritersTest.java:29-57 não confere tags. Pronto quando ReportWritersTest provar (falhando hoje): regra de categoria segurança sai com tags contendo security; achado sem arquivo ganha localização de reserva ou fica de fora com aviso; 25.001 achados viram no máximo 25.000 resultados por ordem de severidade. Exige JUnit. Fonte: caçador integracao-operacao 08/12; https://docs.github.com/en/code-security/reference/code-scanning/sarif-files/sarif-support (integracao-operacao) → nota 37 abaixo do mínimo 40
 
