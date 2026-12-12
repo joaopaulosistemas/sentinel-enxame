@@ -1,6 +1,6 @@
 {
   "versao": 1,
-  "atualizado_em": "2026-12-12T07:10:10.941192+00:00",
+  "atualizado_em": "2026-12-12T09:10:10.415476+00:00",
   "onda": 11,
   "agentes": [
     {
@@ -343,11 +343,6 @@
   "eventos": [
     {
       "em": "2026-12-10T16:02:39.898842+00:00",
-      "tipo": "onda-aberta",
-      "mensagem": "Onda 8 aberta (só no quadro: o Sentinel não é tocado)."
-    },
-    {
-      "em": "2026-12-10T16:02:39.898842+00:00",
       "tipo": "planejada",
       "mensagem": "L-056 (profundidade) despachada para trabalhador-profundidade-1."
     },
@@ -588,6 +583,11 @@
     },
     {
       "em": "2026-12-12T07:10:10.941192+00:00",
+      "tipo": "fila-cheia",
+      "mensagem": "Nenhuma lacuna nova despachada: 8 proposta(s) esperam o João (limite 8)."
+    },
+    {
+      "em": "2026-12-12T09:10:10.415476+00:00",
       "tipo": "fila-cheia",
       "mensagem": "Nenhuma lacuna nova despachada: 8 proposta(s) esperam o João (limite 8)."
     }
