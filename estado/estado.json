@@ -1,6 +1,6 @@
 {
   "versao": 1,
-  "atualizado_em": "2026-12-12T15:09:47.293202+00:00",
+  "atualizado_em": "2026-12-12T17:09:46.307342+00:00",
   "onda": 11,
   "agentes": [
     {
@@ -342,11 +342,6 @@
   },
   "eventos": [
     {
-      "em": "2026-12-11T05:19:04.636735+00:00",
-      "tipo": "aprovada",
-      "mensagem": "CEO aprovou a proposta L-063 (versão 9cef84ce1e3c). Sobe ao Sentinel só quando ele mandar."
-    },
-    {
       "em": "2026-12-11T05:19:04.714297+00:00",
       "tipo": "aprovada",
       "mensagem": "CEO aprovou a proposta L-053 (versão a3fcb08f5a5b). Sobe ao Sentinel só quando ele mandar."
@@ -588,6 +583,11 @@
     },
     {
       "em": "2026-12-12T15:09:47.293202+00:00",
+      "tipo": "fila-cheia",
+      "mensagem": "Nenhuma lacuna nova despachada: 8 proposta(s) esperam o João (limite 8)."
+    },
+    {
+      "em": "2026-12-12T17:09:46.307342+00:00",
       "tipo": "fila-cheia",
       "mensagem": "Nenhuma lacuna nova despachada: 8 proposta(s) esperam o João (limite 8)."
     }
