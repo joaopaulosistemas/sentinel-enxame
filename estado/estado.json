@@ -1,6 +1,6 @@
 {
   "versao": 1,
-  "atualizado_em": "2026-12-12T01:10:03.551074+00:00",
+  "atualizado_em": "2026-12-12T03:09:55.548420+00:00",
   "onda": 11,
   "agentes": [
     {
@@ -343,11 +343,6 @@
   "eventos": [
     {
       "em": "2026-12-10T06:14:05.034255+00:00",
-      "tipo": "na-peneira",
-      "mensagem": "Proposta L-060 passou nos portões e entrou na peneira."
-    },
-    {
-      "em": "2026-12-10T06:14:05.034255+00:00",
       "tipo": "aguardando-aprovacao",
       "mensagem": "Proposta L-060 passou na peneira (nota 58) e entrou no stage: espera o CEO."
     },
@@ -588,6 +583,11 @@
     },
     {
       "em": "2026-12-12T01:10:03.551074+00:00",
+      "tipo": "fila-cheia",
+      "mensagem": "Nenhuma lacuna nova despachada: 8 proposta(s) esperam o João (limite 8)."
+    },
+    {
+      "em": "2026-12-12T03:09:55.548420+00:00",
       "tipo": "fila-cheia",
       "mensagem": "Nenhuma lacuna nova despachada: 8 proposta(s) esperam o João (limite 8)."
     }
