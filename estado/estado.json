@@ -1,6 +1,6 @@
 {
   "versao": 1,
-  "atualizado_em": "2026-12-13T19:10:09.876653+00:00",
+  "atualizado_em": "2026-12-13T21:09:46.376264+00:00",
   "onda": 11,
   "agentes": [
     {
@@ -344,11 +344,6 @@
     {
       "em": "2026-12-11T17:15:44.969247+00:00",
       "tipo": "planejada",
-      "mensagem": "L-066 (backend-qualidade) despachada para trabalhador-backend-qualidade-1."
-    },
-    {
-      "em": "2026-12-11T17:15:44.969247+00:00",
-      "tipo": "planejada",
       "mensagem": "L-068 (regras-precisao) despachada para trabalhador-regras-precisao-1."
     },
     {
@@ -588,6 +583,11 @@
     },
     {
       "em": "2026-12-13T19:10:09.876653+00:00",
+      "tipo": "fila-cheia",
+      "mensagem": "Nenhuma lacuna nova despachada: 8 proposta(s) esperam o João (limite 8)."
+    },
+    {
+      "em": "2026-12-13T21:09:46.376264+00:00",
       "tipo": "fila-cheia",
       "mensagem": "Nenhuma lacuna nova despachada: 8 proposta(s) esperam o João (limite 8)."
     }
