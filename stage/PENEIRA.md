@@ -1,6 +1,6 @@
 # Peneira: ideias testadas pelo enxame
 
-Atualizado em 2026-12-13T01:10:20.791522+00:00. Só as melhores sobem ao stage: nota mínima 40, até 3 por rodada. Variantes com o mesmo nome de disputa competem entre si.
+Atualizado em 2026-12-13T03:09:51.904400+00:00. Só as melhores sobem ao stage: nota mínima 40, até 3 por rodada. Variantes com o mesmo nome de disputa competem entre si.
 
 Nenhuma proposta esperando na peneira.
 

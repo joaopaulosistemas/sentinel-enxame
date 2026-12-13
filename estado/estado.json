@@ -1,6 +1,6 @@
 {
   "versao": 1,
-  "atualizado_em": "2026-12-13T01:10:20.791522+00:00",
+  "atualizado_em": "2026-12-13T03:09:51.904400+00:00",
   "onda": 11,
   "agentes": [
     {
@@ -342,11 +342,6 @@
   },
   "eventos": [
     {
-      "em": "2026-12-11T17:09:47.314124+00:00",
-      "tipo": "pedir-caca",
-      "mensagem": "Backlog fino (1 lacuna(s) planejável(is)): caçador pedido para arquitetura-dashboard, backend-qualidade, regras-precisao."
-    },
-    {
       "em": "2026-12-11T17:15:44.969247+00:00",
       "tipo": "na-peneira",
       "mensagem": "Proposta L-051 passou nos portões e entrou na peneira."
@@ -588,6 +583,11 @@
     },
     {
       "em": "2026-12-13T01:10:20.791522+00:00",
+      "tipo": "fila-cheia",
+      "mensagem": "Nenhuma lacuna nova despachada: 8 proposta(s) esperam o João (limite 8)."
+    },
+    {
+      "em": "2026-12-13T03:09:51.904400+00:00",
       "tipo": "fila-cheia",
       "mensagem": "Nenhuma lacuna nova despachada: 8 proposta(s) esperam o João (limite 8)."
     }
