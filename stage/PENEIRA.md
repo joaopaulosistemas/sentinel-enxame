@@ -1,8 +1,8 @@
 # Peneira: ideias testadas pelo enxame
 
-Atualizado em 2026-12-14T13:22:37.954923+00:00. Só as melhores sobem ao stage: nota mínima 40, até 3 por rodada. Variantes com o mesmo nome de disputa competem entre si.
+Atualizado em 2026-12-14T16:02:46.490067+00:00. Só as melhores sobem ao stage: nota mínima 40, até 3 por rodada. Variantes com o mesmo nome de disputa competem entre si.
 
-Nenhuma proposta esperando na peneira.
+1. **L-071** · nota 56 · audit-cli sem timeout de requisição: AuditCli.java:72-74 só define connectTimeout e os HttpRequest.newBuilder() (:340, :351, :386, :408) não chamam .timeout(...); com API que aceita a conexão e não responde, send bloqueia para sempre (o limite de 15 min, :62, só conta entre consultas). CLAUDE.md do Sentinel exige timeout em toda chamada remota. Pronto quando AuditCliTest com HttpServer que não responde em /api/v1/audits/{id} e timeout configurável baixo fizer run devolver erro (2 ou 3) em poucos segundos (hoje trava / estoura @Timeout). Exige JUnit. Fonte: caçador integracao-operacao 11/12 (integracao-operacao) → sobe ao stage agora
 
 ## Descartadas (a proposta fica em `propostas/`; `quadro mover L-NNN backlog` reabre a ideia)
 

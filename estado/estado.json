@@ -1,7 +1,7 @@
 {
   "versao": 1,
-  "atualizado_em": "2026-12-14T15:34:05.557258+00:00",
-  "onda": 11,
+  "atualizado_em": "2026-12-14T16:02:46.490067+00:00",
+  "onda": 12,
   "agentes": [
     {
       "id": "trabalhador-regras-precisao-1",
@@ -48,63 +48,63 @@
       "nome": "Integração e operação",
       "area": "integracao-operacao",
       "vaga": 1,
-      "status": "aguardando-vaga",
-      "lacuna": null,
-      "lacuna_id": null,
+      "status": "planejando",
+      "lacuna": "Tendência ISO lê o banco duas vezes por ponto (N+1, até 60 pontos) [recria L-067 na área certa]: SystemViews.java:65,67 chama runCatalog.require e findingCatalog.byRun a cada ponto (ISO_TREND_MAX_POINTS=60, :59; comentário :58); FindingCatalog.byRuns (:24) já faz em lote (auditoria sem achados não aparece no mapa: usar getOrDefault). RunCatalog não tem busca por lista: manter require por ponto. Pronto quando SystemViewsTest com catálogos falsos que contam chamadas mostrar 3 pontos com byRun 0 vezes e byRuns 1 vez e notas iguais às de hoje (falha hoje). Exige JUnit. Fonte: caçador backend-qualidade 11/12",
+      "lacuna_id": "L-070",
       "proposta": null
     }
   ],
-  "stage": [],
+  "stage": [
+    {
+      "lacuna": "L-071",
+      "titulo": "audit-cli sem timeout de requisição: AuditCli.java:72-74 só define connectTimeout e os HttpRequest.newBuilder() (:340, :351, :386, :408) não chamam .timeout(...); com API que aceita a conexão e não responde, send bloqueia para sempre (o limite de 15 min, :62, só conta entre consultas). CLAUDE.md do Sentinel exige timeout em toda chamada remota. Pronto quando AuditCliTest com HttpServer que não responde em /api/v1/audits/{id} e timeout configurável baixo fizer run devolver erro (2 ou 3) em poucos segundos (hoje trava / estoura @Timeout). Exige JUnit. Fonte: caçador integracao-operacao 11/12",
+      "resumo": "audit-cli sem timeout de requisição",
+      "pr": null,
+      "area": "integracao-operacao",
+      "agente": "trabalhador-integracao-operacao-1",
+      "onda": 11,
+      "versao": "f703dbb361c8",
+      "entrou_em": "2026-12-14T16:02:46.490067+00:00",
+      "arquivos": [
+        "audit-cli/src/main/java/com/sentinel/audit/cli/AuditCli.java",
+        "audit-cli/src/main/java/com/sentinel/audit/cli/DeadlineHttp.java",
+        "audit-cli/src/test/java/com/sentinel/audit/cli/AuditCliTest.java"
+      ],
+      "testes": "1/1",
+      "metricas_depois": {
+        "recall_validacao": null,
+        "falso_positivo": null,
+        "regras_sem_teste": [],
+        "duplicacao_pct": 0.0
+      },
+      "pendencias": [
+        "recall_validacao_depois",
+        "falso_positivo_depois"
+      ],
+      "nao_verificado": [
+        "mvn verify completo (API/dashboard) e CI do PR não rodados: só mvn -pl audit-cli test, em JDK 25.0.5 local",
+        "Não testado contra uma API Sentinel real nem com proxy/rede lenta; o prazo padrão de 60 s por requisição (corpo incluído) não foi medido com lista de achados muito grande",
+        "O prazo não é configurável pelo usuário (campo interno, como pollSeconds): se o João quiser uma opção --request-timeout, é mudança de contrato do CLI à parte",
+        "Uma única requisição estourando o prazo durante a espera encerra o CLI com código 2 (sem repetição, fora do escopo desta lacuna), como já acontecia com erro de rede",
+        "docs/evolucao/LOG.md ficou fora do patch (arquivo quente)",
+        "recall e falso positivo (lição M-002) não medidos: a mudança não toca regras e não há Semgrep na máquina; regras_sem_teste e duplicacao_pct medidos como na CI"
+      ],
+      "conflitos": [],
+      "avisos": [],
+      "posicao": 1,
+      "segunda_leitura": "nao-precisa"
+    }
+  ],
   "metricas": {
     "aprovadas": 66,
-    "no_stage": 0,
-    "backlog": 5,
+    "no_stage": 1,
+    "backlog": 1,
     "na_peneira": 0,
     "descartadas": 2,
-    "bloqueadas": 1,
-    "em_andamento": 0
+    "bloqueadas": 3,
+    "em_andamento": 1
   },
   "eventos": [
-    {
-      "em": "2026-12-11T19:09:50.649796+00:00",
-      "tipo": "fila-cheia",
-      "mensagem": "Nenhuma lacuna nova despachada: 8 proposta(s) esperam o João (limite 8)."
-    },
-    {
-      "em": "2026-12-11T21:11:31.183507+00:00",
-      "tipo": "fila-cheia",
-      "mensagem": "Nenhuma lacuna nova despachada: 8 proposta(s) esperam o João (limite 8)."
-    },
-    {
-      "em": "2026-12-11T23:09:45.230341+00:00",
-      "tipo": "fila-cheia",
-      "mensagem": "Nenhuma lacuna nova despachada: 8 proposta(s) esperam o João (limite 8)."
-    },
-    {
-      "em": "2026-12-12T01:10:03.551074+00:00",
-      "tipo": "fila-cheia",
-      "mensagem": "Nenhuma lacuna nova despachada: 8 proposta(s) esperam o João (limite 8)."
-    },
-    {
-      "em": "2026-12-12T03:09:55.548420+00:00",
-      "tipo": "fila-cheia",
-      "mensagem": "Nenhuma lacuna nova despachada: 8 proposta(s) esperam o João (limite 8)."
-    },
-    {
-      "em": "2026-12-12T05:09:57.614235+00:00",
-      "tipo": "fila-cheia",
-      "mensagem": "Nenhuma lacuna nova despachada: 8 proposta(s) esperam o João (limite 8)."
-    },
-    {
-      "em": "2026-12-12T07:10:10.941192+00:00",
-      "tipo": "descartada",
-      "mensagem": "Proposta L-062 não passou na peneira."
-    },
-    {
-      "em": "2026-12-12T07:10:10.941192+00:00",
-      "tipo": "fila-cheia",
-      "mensagem": "Nenhuma lacuna nova despachada: 8 proposta(s) esperam o João (limite 8)."
-    },
     {
       "em": "2026-12-12T09:10:10.415476+00:00",
       "tipo": "fila-cheia",
@@ -314,6 +314,46 @@
       "em": "2026-12-14T15:34:05.557258+00:00",
       "tipo": "aprovada",
       "mensagem": "CEO aprovou a proposta L-069 (versão dcf2bc0c1739). Sobe ao Sentinel só quando ele mandar."
+    },
+    {
+      "em": "2026-12-14T15:37:38.377323+00:00",
+      "tipo": "planejada",
+      "mensagem": "L-071 (integracao-operacao) despachada para trabalhador-integracao-operacao-1."
+    },
+    {
+      "em": "2026-12-14T15:37:38.377323+00:00",
+      "tipo": "planejada",
+      "mensagem": "L-073 (profundidade) despachada para trabalhador-profundidade-1."
+    },
+    {
+      "em": "2026-12-14T16:02:46.490067+00:00",
+      "tipo": "na-peneira",
+      "mensagem": "Proposta L-071 passou nos portões e entrou na peneira."
+    },
+    {
+      "em": "2026-12-14T16:02:46.490067+00:00",
+      "tipo": "aguardando-aprovacao",
+      "mensagem": "Proposta L-071 passou na peneira (nota 56) e entrou no stage: espera o CEO."
+    },
+    {
+      "em": "2026-12-14T16:02:46.490067+00:00",
+      "tipo": "onda-fechada",
+      "mensagem": "Onda 11 fechada: 0 aprovada(s), 1 no stage do CEO."
+    },
+    {
+      "em": "2026-12-14T16:02:46.490067+00:00",
+      "tipo": "onda-aberta",
+      "mensagem": "Onda 12 aberta (só no quadro: o Sentinel não é tocado)."
+    },
+    {
+      "em": "2026-12-14T16:02:46.490067+00:00",
+      "tipo": "planejada",
+      "mensagem": "L-070 (integracao-operacao) despachada para trabalhador-integracao-operacao-1."
+    },
+    {
+      "em": "2026-12-14T16:02:46.490067+00:00",
+      "tipo": "pedir-caca",
+      "mensagem": "Backlog fino (1 lacuna(s) planejável(is)): caçador pedido para arquitetura-dashboard, backend-qualidade, profundidade, regras-precisao."
     }
   ],
   "proxima_rodada": {
@@ -321,8 +361,8 @@
     "motivo": "a cada 2 horas (só registra quando algo muda)"
   },
   "verificador": {
-    "conferidas": 0,
-    "sem_numero": 0,
+    "conferidas": 1,
+    "sem_numero": 1,
     "pendentes": [],
     "ok": [],
     "incertas": [],
@@ -413,5 +453,12 @@
         "efeito": "ainda sem medição"
       }
     ]
+  },
+  "ganho": {
+    "total": 21,
+    "com_prova": 21,
+    "lotes": {
+      "neutro": 3
+    }
   }
 }

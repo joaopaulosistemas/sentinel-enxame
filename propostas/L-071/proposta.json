@@ -1,0 +1,48 @@
+{
+  "lacuna": "L-071",
+  "titulo": "audit-cli sem timeout de requisição: AuditCli.java:72-74 só define connectTimeout e os HttpRequest.newBuilder() (:340, :351, :386, :408) não chamam .timeout(...); com API que aceita a conexão e não responde, send bloqueia para sempre (o limite de 15 min, :62, só conta entre consultas). CLAUDE.md do Sentinel exige timeout em toda chamada remota. Pronto quando AuditCliTest com HttpServer que não responde em /api/v1/audits/{id} e timeout configurável baixo fizer run devolver erro (2 ou 3) em poucos segundos (hoje trava / estoura @Timeout). Exige JUnit. Fonte: caçador integracao-operacao 11/12",
+  "area": "integracao-operacao",
+  "agente": "trabalhador-integracao-operacao-1",
+  "onda": 11,
+  "base": "a7be9bfc3e7cda4e9310aec5b8710e82b38c1ecd",
+  "versao": "f703dbb361c8",
+  "arquivos": [
+    "audit-cli/src/main/java/com/sentinel/audit/cli/AuditCli.java",
+    "audit-cli/src/main/java/com/sentinel/audit/cli/DeadlineHttp.java",
+    "audit-cli/src/test/java/com/sentinel/audit/cli/AuditCliTest.java"
+  ],
+  "testes": [
+    {
+      "comando": "env JAVA_HOME=/usr/lib/jvm/java-25-openjdk-amd64 mvn -B -ntp -f /home/claude/sentinel-enxame/trabalho/L-071/pom.xml -pl audit-cli test",
+      "passou": true,
+      "codigo_saida": 0,
+      "saida_final": "FALHA: 1 finding(s) com severidade LOW ou maior (--fail-on LOW); o mais grave é LOW\nErro ao executar auditoria: Falha ao criar auditoria (HTTP 401): {\"message\":\"nao\"}\nErro ao executar auditoria: A API não respondeu em 1 s: GET /api/v1/audits/5\nErro ao executar auditoria: A API não respondeu em 1 s: GET /api/v1/audits/5\n\nFALHA: 1 finding(s) com severidade HIGH ou maior (--fail-on HIGH); o mais grave é HIGH\nErro ao executar auditoria: Falha ao consultar /api/v1/audits/5/new-code-gate?threshold=HIGH (HTTP 500)\n\nFALHA: 1 finding(s) com severidade HIGH ou maior (--fail-on HIGH); o mais grave é HIGH\n\nFALHA: 1 finding(s) com severidade MEDIUM ou maior (--fail-on MEDIUM); o mais grave é HIGH\n\nFALHA: 1 finding(s) com severidade LOW ou maior (--fail-on LOW); o mais grave é LOW\n\nFALHA: 1 finding(s) NOVO(S) com severidade HIGH ou maior desde a auditoria #4; o mais grave é CRITICAL\n\nFALHA: 1 finding(s) com severidade HIGH ou maior (--fail-on HIGH); o mais grave é HIGH\n\nFALHA: 1 finding(s) NOVO(S) com severidade HIGH ou maior desde a auditoria #4; o mais grave é CRITICAL\n\nFALHA: score 80.00 está abaixo do threshold 90.00\n\nFALHA: 1 finding(s) NOVO(S) com severidade HIGH ou maior desde a auditoria #4; o mais grave é CRITICAL\n\nFALHA: score 80.00 está abaixo do threshold 90.00\n\nFALHA: a nota caiu 3.50 ponto(s) desde a auditoria #4 (permitido: 0.00)\n\nFALHA: a nota caiu 3.50 ponto(s) desde a auditoria #4 (permitido: 3.00)\n\nFALHA: 2 finding(s) NOVO(S) com severidade HIGH ou maior (gate de código novo: 2 novo(s), 7 legado(s)); o mais grave é CRITICAL\n\nFALHA: 2 finding(s) NOVO(S) com severidade HIGH ou maior (gate de código novo: 2 novo(s), 7 legado(s)); o mais grave é CRITICAL\nErro ao executar auditoria: A API não respondeu em 1 s: POST /api/v1/audits\nErro ao executar auditoria: A API não respondeu em 1 s: GET /api/v1/audits/5/findings\nErro ao executar auditoria: A API não respondeu em 1 s: GET /api/v1/audits/5/new-code-gate\n\nFALHA: Segurança (ISO/IEC 25010) com nota 70.0, abaixo da meta 90.0 (--fail-below-iso)\n\nFALHA: 1 finding(s) NOVO(S) com severidade MEDIUM ou maior desde a auditoria #4; o mais grave é CRITICAL"
+    }
+  ],
+  "metricas_antes": {
+    "recall_validacao": 90.2,
+    "falso_positivo": 21.4,
+    "regras_sem_teste": [],
+    "duplicacao_pct": 0.0
+  },
+  "metricas_depois": {
+    "recall_validacao": null,
+    "falso_positivo": null,
+    "regras_sem_teste": [],
+    "duplicacao_pct": 0.0
+  },
+  "nao_verificado": [
+    "mvn verify completo (API/dashboard) e CI do PR não rodados: só mvn -pl audit-cli test, em JDK 25.0.5 local",
+    "Não testado contra uma API Sentinel real nem com proxy/rede lenta; o prazo padrão de 60 s por requisição (corpo incluído) não foi medido com lista de achados muito grande",
+    "O prazo não é configurável pelo usuário (campo interno, como pollSeconds): se o João quiser uma opção --request-timeout, é mudança de contrato do CLI à parte",
+    "Uma única requisição estourando o prazo durante a espera encerra o CLI com código 2 (sem repetição, fora do escopo desta lacuna), como já acontecia com erro de rede",
+    "docs/evolucao/LOG.md ficou fora do patch (arquivo quente)",
+    "recall e falso positivo (lição M-002) não medidos: a mudança não toca regras e não há Semgrep na máquina; regras_sem_teste e duplicacao_pct medidos como na CI"
+  ],
+  "excecoes": {},
+  "prova_vermelha": true,
+  "prova_vermelha_comandos": [
+    "d=$(mktemp -d) && cp -r /home/claude/sentinel-enxame/trabalho/L-071/. \"$d\" && sed -E -i \"s/DeadlineHttp\\.send\\(httpClient, (builder\\.build\\(\\)|request), requestTimeout\\)/httpClient.send(\\1, HttpResponse.BodyHandlers.ofString())/\" \"$d/audit-cli/src/main/java/com/sentinel/audit/cli/AuditCli.java\" && env JAVA_HOME=/usr/lib/jvm/java-25-openjdk-amd64 mvn -B -ntp -f \"$d/pom.xml\" -pl audit-cli test; r=$?; rm -rf \"$d\"; exit $r"
+  ],
+  "criada_em": "2026-12-14T15:58:41.409385+00:00"
+}

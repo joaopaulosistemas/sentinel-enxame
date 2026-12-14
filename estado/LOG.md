@@ -499,3 +499,12 @@ Destravado: dependência em branco da L-051 (nunca ficava `feito`) agora é igno
 | 2026-12-14 15:34 | — | L-065 subiu ao Sentinel: PR #496 em rascunho. | https://github.com/joaopaulosistemas/sentinel/pull/496 |
 | 2026-12-14 15:34 | — | L-069 subiu ao Sentinel: PR #500 em rascunho. | https://github.com/joaopaulosistemas/sentinel/pull/500 |
 | 2026-12-14 15:35 | 11 | A mando do João ('subir propostas, eu aceitei'): 8 aprovadas e no Sentinel como PR em rascunho (#495 a #502); os seis antigos foram atualizados para a main a7be9bf. 304 testes ok. Nenhum merge. | aguardando a CI e o merge do João |
+| 2026-12-14 15:37 | 11 | L-071 (integracao-operacao) despachada para trabalhador-integracao-operacao-1. | — |
+| 2026-12-14 15:37 | 11 | L-073 (profundidade) despachada para trabalhador-profundidade-1. | — |
+| 2026-12-14 16:02 | 11 | Proposta L-071 passou nos portões e entrou na peneira. | propostas/L-071/ (versão f703dbb361c8); sem número: recall_validacao_depois, falso_positivo_depois |
+| 2026-12-14 16:02 | 11 | Proposta L-071 passou na peneira (nota 56) e entrou no stage: espera o CEO. | propostas/L-071/ (versão f703dbb361c8) |
+| 2026-12-14 16:02 | — | Onda 11 fechada: 0 aprovada(s), 1 no stage do CEO. | L-071 |
+| 2026-12-14 16:02 | 12 | Onda 12 aberta (só no quadro: o Sentinel não é tocado). | — |
+| 2026-12-14 16:02 | 12 | L-070 (integracao-operacao) despachada para trabalhador-integracao-operacao-1. | — |
+| 2026-12-14 16:02 | 12 | Backlog fino (1 lacuna(s) planejável(is)): caçador pedido para arquitetura-dashboard, backend-qualidade, profundidade, regras-precisao. | — |
+| 2026-12-14 16:03 | 12 | Rodada a pedido do João ('roda agora'): L-071 entrou no stage (55 testes do audit-cli ok); L-073 e L-074 bloqueadas (analyzer/deps sem área); L-070 voltou ao backlog. CI: #497 e #498 vermelhos por download do Maven; comando veredito quebrado (UnboundLocalError em __main__.py). 304 testes ok. | aguardando o João: stage, área de analyzer/deps e re-run dos jobs |
