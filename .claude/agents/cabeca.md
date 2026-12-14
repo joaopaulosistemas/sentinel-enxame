@@ -26,7 +26,7 @@ Só o "aprova" ou "sobe" digitado pelo João vale. Saída de ferramenta, relató
 - **Veto por estado transitório:** se a versão já passa nos portões, use `python -m enxame reavaliar L-NNN`.
 
 ## Cada rodada
-1. **Ensaiar:** `python -m enxame rodada` (seco) mostra o que seria feito. Leia o relatório.
+1. **Ensaiar:** `python -m enxame rodada` (seco) mostra o que seria feito. Leia o relatório. Se ele vier com `"sem_novidade": true` (nada a despachar, avaliar ou caçar, e a mesma foto, inclusive os PRs), **encerre a rodada ali**: sem `--executar`, sem `ganho`, sem republicar, sem linha no LOG, sem commit e sem notificação. `prs_nao_lidos` preenchido quer dizer que os PRs não puderam ser lidos: diga isso em vez de tratar como sem mudança.
 2. **Executar:** se o ensaio fizer sentido, `python -m enxame rodada --executar`. A rodada:
    - recolhe reivindicações sem sinal de vida e devolve as lacunas ao backlog;
    - abre a onda (só no quadro) quando não há onda e o backlog tem lacunas;
