@@ -1,4 +1,4 @@
-# Ganho medido pela CI da main do Sentinel (2026-12-14 13:21 UTC)
+# Ganho medido pela CI da main do Sentinel (2026-12-14 17:23 UTC)
 
 Por lote: mesclagens seguidas cancelam a CI dos commits do meio, então o antes é a última CI verde com
 métricas antes da leva e o depois a primeira depois dela. Só leitura no GitHub.

@@ -1,0 +1,42 @@
+{
+  "lacuna": "L-070",
+  "titulo": "Tendência ISO lê o banco duas vezes por ponto (N+1, até 60 pontos) [recria L-067 na área certa]: SystemViews.java:65,67 chama runCatalog.require e findingCatalog.byRun a cada ponto (ISO_TREND_MAX_POINTS=60, :59; comentário :58); FindingCatalog.byRuns (:24) já faz em lote (auditoria sem achados não aparece no mapa: usar getOrDefault). RunCatalog não tem busca por lista: manter require por ponto. Pronto quando SystemViewsTest com catálogos falsos que contam chamadas mostrar 3 pontos com byRun 0 vezes e byRuns 1 vez e notas iguais às de hoje (falha hoje). Exige JUnit. Fonte: caçador backend-qualidade 11/12",
+  "area": "integracao-operacao",
+  "agente": "trabalhador-integracao-operacao-1",
+  "onda": 12,
+  "base": "a7be9bfc3e7cda4e9310aec5b8710e82b38c1ecd",
+  "versao": "ed48a74c8de7",
+  "arquivos": [
+    "audit-api/src/main/java/com/sentinel/audit/resource/SystemViews.java",
+    "audit-api/src/test/java/com/sentinel/audit/resource/SystemViewsTest.java"
+  ],
+  "testes": [
+    {
+      "comando": "env JAVA_HOME=/usr/lib/jvm/java-25-openjdk-amd64 mvn -B -ntp -f /home/claude/sentinel-enxame/trabalho/L-070/pom.xml -pl audit-api -Dtest=SystemViewsTest -Dsurefire.failIfNoSpecifiedTests=false test",
+      "passou": true,
+      "codigo_saida": 0,
+      "saida_final": "[INFO] --- quarkus:4.0.1:generate-code (default) @ audit-api ---\n[INFO] \n[INFO] --- compiler:3.16.0:compile (default-compile) @ audit-api ---\n[INFO] Nothing to compile - all classes are up to date.\n[INFO] \n[INFO] --- quarkus:4.0.1:generate-code-tests (default) @ audit-api ---\n[INFO] \n[INFO] --- resources:3.3.1:testResources (default-testResources) @ audit-api ---\n[INFO] Copying 4 resources from src/test/resources to target/test-classes\n[INFO] \n[INFO] --- compiler:3.16.0:testCompile (default-testCompile) @ audit-api ---\n[INFO] Nothing to compile - all classes are up to date.\n[INFO] \n[INFO] --- surefire:3.2.5:test (default-test) @ audit-api ---\n[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider\n[INFO] \n[INFO] -------------------------------------------------------\n[INFO]  T E S T S\n[INFO] -------------------------------------------------------\n[INFO] Running com.sentinel.audit.resource.SystemViewsTest\n[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.192 s -- in com.sentinel.audit.resource.SystemViewsTest\n[INFO] \n[INFO] Results:\n[INFO] \n[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0\n[INFO] \n[INFO] ------------------------------------------------------------------------\n[INFO] BUILD SUCCESS\n[INFO] ------------------------------------------------------------------------\n[INFO] Total time:  12.006 s\n[INFO] Finished at: 2026-12-14T14:15:52-03:00\n[INFO] ------------------------------------------------------------------------\nPicked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Djavax.net.ssl.trustStoreType=JKS -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=34545 -Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local -Djdk.http.auth.tunneling.disabledSchemes= -Djdk.http.auth.proxying.disabledSchemes=\nPicked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock\nWARNING: A terminally deprecated method in sun.misc.Unsafe has been called\nWARNING: sun.misc.Unsafe::staticFieldBase has been called by com.google.inject.internal.aop.HiddenClassDefiner (file:/opt/maven/lib/guice-5.1.0-classes.jar)\nWARNING: Please consider reporting this to the maintainers of class com.google.inject.internal.aop.HiddenClassDefiner\nWARNING: sun.misc.Unsafe::staticFieldBase will be removed in a future release\nPicked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Djavax.net.ssl.trustStoreType=JKS -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=34545 -Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local -Djdk.http.auth.tunneling.disabledSchemes= -Djdk.http.auth.proxying.disabledSchemes=\nPicked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock"
+    }
+  ],
+  "metricas_antes": {
+    "recall_validacao": 90.2,
+    "falso_positivo": 21.4,
+    "regras_sem_teste": [],
+    "duplicacao_pct": 0.0
+  },
+  "metricas_depois": {
+    "recall_validacao": null,
+    "falso_positivo": null,
+    "regras_sem_teste": null,
+    "duplicacao_pct": null
+  },
+  "nao_verificado": [
+    "Ambiente: audit-api exige Java 25 e a sessão só tinha JDK 21; instalei openjdk-25-jdk-headless pelo apt do Ubuntu (como em L-056). Rodado: SystemViewsTest 4/4 verde com a correção; prova vermelha (main a7be9bf + só o teste novo) falha em byRun chamado 3 vezes. mvn -pl audit-api test: 1337 testes, 9 falhas e 6 erros em PackToolTest, AuditOrchestrationServiceTest e RulePlaygroundServiceTest, iguais na main limpa a7be9bf (Semgrep ausente no PATH; causa das falhas do AuditOrchestration não investigada). NÃO verificado: mvn -B -ntp verify completo, testes @QuarkusTest, byRuns contra PostgreSQL real (FindingRepository.findByAuditRunIds não foi exercitado pelo teste, que usa catálogo falso) e medição de tempo/número de consultas em execução. require(auditId) continua uma vez por ponto (RunCatalog não tem busca por lista). docs/evolucao/LOG.md do Sentinel não foi editado (arquivo quente): a entrada fica para a subida. Métricas não medidas (mudança não toca regras; lição M-002 não se aplica)."
+  ],
+  "excecoes": {},
+  "prova_vermelha": true,
+  "prova_vermelha_comandos": [
+    "bash -c 'D=$(mktemp -d) && git -C /home/claude/sentinel-enxame/trabalho/L-070 archive HEAD | tar -x -C \"$D\" && cp /home/claude/sentinel-enxame/trabalho/L-070/audit-api/src/test/java/com/sentinel/audit/resource/SystemViewsTest.java \"$D\"/audit-api/src/test/java/com/sentinel/audit/resource/ && env JAVA_HOME=/usr/lib/jvm/java-25-openjdk-amd64 mvn -B -ntp -f \"$D\"/pom.xml -pl audit-api -Dtest=SystemViewsTest -Dsurefire.failIfNoSpecifiedTests=false test; r=$?; rm -rf \"$D\"; exit $r'"
+  ],
+  "criada_em": "2026-12-14T17:15:35.852490+00:00"
+}

@@ -1,8 +1,8 @@
 # Peneira: ideias testadas pelo enxame
 
-Atualizado em 2026-12-14T16:02:46.490067+00:00. Só as melhores sobem ao stage: nota mínima 40, até 3 por rodada. Variantes com o mesmo nome de disputa competem entre si.
+Atualizado em 2026-12-14T17:21:33.951501+00:00. Só as melhores sobem ao stage: nota mínima 40, até 3 por rodada. Variantes com o mesmo nome de disputa competem entre si.
 
-1. **L-071** · nota 56 · audit-cli sem timeout de requisição: AuditCli.java:72-74 só define connectTimeout e os HttpRequest.newBuilder() (:340, :351, :386, :408) não chamam .timeout(...); com API que aceita a conexão e não responde, send bloqueia para sempre (o limite de 15 min, :62, só conta entre consultas). CLAUDE.md do Sentinel exige timeout em toda chamada remota. Pronto quando AuditCliTest com HttpServer que não responde em /api/v1/audits/{id} e timeout configurável baixo fizer run devolver erro (2 ou 3) em poucos segundos (hoje trava / estoura @Timeout). Exige JUnit. Fonte: caçador integracao-operacao 11/12 (integracao-operacao) → sobe ao stage agora
+1. **L-072** · nota 30 · Rota MCP pública sem teste de rota: mcp/McpResource.java:98-132 decide 429/401/413/202/200 numa rota @PermitAll (:37) que o ApiKeyFilter deixa passar (:42,:148); o javadoc (:33-34) promete 401 idêntico exista o sistema ou não; não há McpResourceTest. Pronto quando McpResourceTest (Mockito, molde da L-063) cobrir: sistema inexistente e chave errada com 401 de corpo e cabeçalhos idênticos; acesso desligado 401; corpo >64k 413; notificação sem id 202; initialize válido 200; limite estourado 429 com Retry-After. Exige JUnit. Fonte: caçador integracao-operacao 11/12 (integracao-operacao) → nota 30 abaixo do mínimo 40
 
 ## Descartadas (a proposta fica em `propostas/`; `quadro mover L-NNN backlog` reabre a ideia)
 

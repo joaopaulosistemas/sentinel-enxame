@@ -1,0 +1,190 @@
+diff --git a/audit-api/src/test/java/com/sentinel/audit/mcp/McpResourceTest.java b/audit-api/src/test/java/com/sentinel/audit/mcp/McpResourceTest.java
+new file mode 100644
+index 0000000..c2f42ed
+--- /dev/null
++++ b/audit-api/src/test/java/com/sentinel/audit/mcp/McpResourceTest.java
+@@ -0,0 +1,184 @@
++package com.sentinel.audit.mcp;
++
++import com.sentinel.audit.model.AuditedSystem;
++import com.sentinel.audit.service.SystemCatalog;
++import jakarta.ws.rs.core.Response;
++import org.junit.jupiter.api.BeforeEach;
++import org.junit.jupiter.api.Test;
++import tools.jackson.databind.JsonNode;
++import tools.jackson.databind.ObjectMapper;
++
++import java.util.List;
++import java.util.Optional;
++
++import static org.junit.jupiter.api.Assertions.assertEquals;
++import static org.junit.jupiter.api.Assertions.assertNotNull;
++import static org.junit.jupiter.api.Assertions.assertNull;
++import static org.junit.jupiter.api.Assertions.assertTrue;
++import static org.mockito.ArgumentMatchers.any;
++import static org.mockito.Mockito.mock;
++import static org.mockito.Mockito.never;
++import static org.mockito.Mockito.verify;
++import static org.mockito.Mockito.when;
++
++/**
++ * Rota pública do MCP ({@code @PermitAll}, sem a API key global): o que decide 429, 401, 413, 202 e 200.
++ * Catálogo e repositórios são Mockito; a conferência da chave ({@link McpGateService}) é a real.
++ */
++class McpResourceTest {
++
++    private static final String CHAVE = "snt_chave-certa-do-sistema";
++    private static final String SISTEMA = "loja";
++    private static final long ID = 7L;
++    private static final int MAX_CORPO = 64 * 1024;
++    private static final int LIMITE_DE_ERROS = 2;
++    private static final int LIMITE_DE_CHAMADAS = 2;
++    private static final String INITIALIZE = "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\",\"params\":{}}";
++    private static final String NOTIFICACAO = "{\"jsonrpc\":\"2.0\",\"method\":\"notifications/initialized\"}";
++
++    private final ObjectMapper mapper = new ObjectMapper();
++    private final SystemCatalog catalogo = mock(SystemCatalog.class);
++    private final McpAccessRepository acessos = mock(McpAccessRepository.class);
++    private final McpCallLogRepository registro = mock(McpCallLogRepository.class);
++    private final McpAccess acesso = new McpAccess();
++    private McpResource recurso;
++
++    @BeforeEach
++    void montar() {
++        AuditedSystem sistema = new AuditedSystem();
++        sistema.setId(ID);
++        when(catalogo.byLowerName(SISTEMA)).thenReturn(List.of(sistema));
++        when(catalogo.find(ID)).thenReturn(Optional.of(sistema));
++
++        acesso.setSystemId(ID);
++        acesso.setEnabled(true);
++        acesso.setKeyHash(McpGateService.hash(CHAVE));
++        when(acessos.findBySystemId(ID)).thenReturn(acesso);
++        when(registro.recent(ID, 1)).thenReturn(List.of());
++
++        McpGateService portao = new McpGateService();
++        portao.accessRepository = acessos;
++        portao.logRepository = registro;
++
++        recurso = new McpResource();
++        recurso.systemCatalog = catalogo;
++        recurso.gate = portao;
++        recurso.toolService = mock(McpToolService.class);
++        recurso.mapper = mapper;
++        recurso.version = "9.9.9";
++        recurso.ratePerMinute = LIMITE_DE_CHAMADAS;
++        recurso.failedPerMinute = LIMITE_DE_ERROS;
++        recurso.init();
++    }
++
++    private Response chamar(String sistema, String chave, String corpo) {
++        return recurso.post(sistema, chave == null ? null : "Bearer " + chave, corpo);
++    }
++
++    private static void assertMesmaResposta(Response esperada, Response obtida) {
++        assertEquals(esperada.getStatus(), obtida.getStatus());
++        assertEquals(esperada.getEntity(), obtida.getEntity());
++        assertEquals(esperada.getHeaders(), obtida.getHeaders());
++    }
++
++    @Test
++    void sistemaInexistenteEChaveErrada_respondemOMesmo401() {
++        Response inexistente = chamar("nao-existe", "snt_errada", INITIALIZE);
++        Response chaveErrada = chamar(SISTEMA, "snt_errada", INITIALIZE);
++
++        assertEquals(401, inexistente.getStatus());
++        assertEquals("Bearer", inexistente.getHeaderString("WWW-Authenticate"));
++        assertNotNull(inexistente.getEntity());
++        assertMesmaResposta(inexistente, chaveErrada);
++    }
++
++    @Test
++    void semChaveNoCabecalhoOuSemAcessoCadastrado_respondemOMesmo401() {
++        Response inexistente = chamar("nao-existe", CHAVE, INITIALIZE);
++        Response semCabecalho = chamar(SISTEMA, null, INITIALIZE);
++        when(acessos.findBySystemId(ID)).thenReturn(null);
++        Response semAcesso = chamar(SISTEMA, CHAVE, INITIALIZE);
++
++        assertEquals(401, inexistente.getStatus());
++        assertMesmaResposta(inexistente, semCabecalho);
++        assertMesmaResposta(inexistente, semAcesso);
++    }
++
++    @Test
++    void acessoDesligado_respondeOMesmo401MesmoComAChaveCerta() {
++        acesso.setEnabled(false);
++
++        Response desligado = chamar(SISTEMA, CHAVE, INITIALIZE);
++        Response inexistente = chamar("nao-existe", CHAVE, INITIALIZE);
++
++        assertEquals(401, desligado.getStatus());
++        assertMesmaResposta(inexistente, desligado);
++    }
++
++    @Test
++    void corpoAcimaDe64Mil_respondePayloadTooLarge() {
++        Response r = chamar(SISTEMA, CHAVE, "x".repeat(MAX_CORPO + 1));
++
++        assertEquals(413, r.getStatus());
++        verify(registro, never()).persist(any(McpCallLog.class));
++    }
++
++    @Test
++    void corpoDeExatamente64Mil_aindaEhAceito() {
++        String corpo = INITIALIZE + " ".repeat(MAX_CORPO - INITIALIZE.length());
++
++        Response r = chamar(SISTEMA, CHAVE, corpo);
++
++        assertEquals(200, r.getStatus());
++    }
++
++    @Test
++    void notificacaoSemId_respondeAcceptedSemCorpo() {
++        Response r = chamar(SISTEMA, CHAVE, NOTIFICACAO);
++
++        assertEquals(202, r.getStatus());
++        assertNull(r.getEntity());
++    }
++
++    @Test
++    void initializeValido_respondeOkComOServidorEAnotaAConexao() {
++        Response r = chamar(SISTEMA, CHAVE, INITIALIZE);
++
++        assertEquals(200, r.getStatus());
++        JsonNode resposta = mapper.readTree((String) r.getEntity());
++        assertEquals(1, resposta.path("id").asInt());
++        assertEquals("sentinel-audit", resposta.path("result").path("serverInfo").path("name").asString(""));
++        assertEquals("9.9.9", resposta.path("result").path("serverInfo").path("version").asString(""));
++        verify(registro).persist(any(McpCallLog.class));
++    }
++
++    @Test
++    void errosDemais_respondemTooManyRequestsComRetryAfter() {
++        for (int i = 0; i < LIMITE_DE_ERROS; i++) {
++            assertEquals(401, chamar(SISTEMA, "snt_errada", INITIALIZE).getStatus());
++        }
++
++        Response r = chamar(SISTEMA, "snt_errada", INITIALIZE);
++
++        assertLimiteEstourado(r);
++    }
++
++    @Test
++    void chamadasDemaisComChaveCerta_respondemTooManyRequestsComRetryAfter() {
++        for (int i = 0; i < LIMITE_DE_CHAMADAS; i++) {
++            assertEquals(200, chamar(SISTEMA, CHAVE, INITIALIZE).getStatus());
++        }
++
++        Response r = chamar(SISTEMA, CHAVE, INITIALIZE);
++
++        assertLimiteEstourado(r);
++    }
++
++    private static void assertLimiteEstourado(Response r) {
++        assertEquals(429, r.getStatus());
++        String espera = r.getHeaderString("Retry-After");
++        assertNotNull(espera);
++        int segundos = Integer.parseInt(espera);
++        assertTrue(segundos >= 1 && segundos <= 60, "Retry-After fora da janela de um minuto: " + segundos);
++    }
++}

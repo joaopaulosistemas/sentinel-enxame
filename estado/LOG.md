@@ -509,3 +509,15 @@ Destravado: dependência em branco da L-051 (nunca ficava `feito`) agora é igno
 | 2026-12-14 16:02 | 12 | Backlog fino (1 lacuna(s) planejável(is)): caçador pedido para arquitetura-dashboard, backend-qualidade, profundidade, regras-precisao. | — |
 | 2026-12-14 16:03 | 12 | Rodada a pedido do João ('roda agora'): L-071 entrou no stage (55 testes do audit-cli ok); L-073 e L-074 bloqueadas (analyzer/deps sem área); L-070 voltou ao backlog. CI: #497 e #498 vermelhos por download do Maven; comando veredito quebrado (UnboundLocalError em __main__.py). 304 testes ok. | aguardando o João: stage, área de analyzer/deps e re-run dos jobs |
 | 2026-12-14 16:24 | 12 | Vereditos da CI: L-051, L-064, L-065, L-066, L-068 e L-069 neutros, comentados nos PRs. L-056 (#497) e L-061 (#498) com CI vermelha por download do Maven: sem veredito comentado. O veredito rodou numa cópia temporária (comando quebrado no repositório). | aguardando o João: re-run dos jobs, merge e a correção do veredito |
+| 2026-12-14 17:09 | 12 | L-070 (integracao-operacao) despachada para trabalhador-integracao-operacao-1. | — |
+| 2026-12-14 17:16 | 12 | Reivindicação R-L-070 de trabalhador-integracao-operacao-1 recolhida: sem sinal de vida há mais de 8h. | — |
+| 2026-12-14 17:16 | 12 | L-070 (integracao-operacao) despachada para trabalhador-integracao-operacao-1. | — |
+| 2026-12-14 17:17 | 12 | Proposta L-070 passou nos portões e entrou na peneira. | propostas/L-070/ (versão ed48a74c8de7); sem número: recall_validacao_depois, falso_positivo_depois, regras_sem_teste, duplicacao_pct |
+| 2026-12-14 17:17 | 12 | Proposta L-070 passou na peneira (nota 54) e entrou no stage: espera o CEO. | propostas/L-070/ (versão ed48a74c8de7) |
+| 2026-12-14 17:17 | — | Onda 12 fechada: 0 aprovada(s), 1 no stage do CEO. | L-070 |
+| 2026-12-14 17:17 | 13 | Onda 13 aberta (só no quadro: o Sentinel não é tocado). | — |
+| 2026-12-14 17:17 | 13 | L-072 (integracao-operacao) despachada para trabalhador-integracao-operacao-1. | — |
+| 2026-12-14 17:21 | 13 | Proposta L-072 passou nos portões e entrou na peneira. | propostas/L-072/ (versão 467028e02f17); sem número: recall_validacao_depois, falso_positivo_depois, regras_sem_teste, duplicacao_pct |
+| 2026-12-14 17:21 | — | Onda 13 fechada: 0 aprovada(s), 0 no stage do CEO. | — |
+| 2026-12-14 17:21 | — | Backlog fino (0 lacuna(s) planejável(is)): caçador pedido para integracao-operacao. | — |
+| 2026-12-14 17:25 | 13 | Rodada agendada: L-070 entregue e no stage (nota 54), ao lado da L-071; L-072 (só teste) passou nos portões e ficou na peneira (nota 30, mínimo 40). A reivindicação da L-070 foi recolhida por engano (causa provável: data antiga) e refeita pela Cabeça antes de avaliar. L-075 criada (depende da L-071). Outros achados do caçador ficaram fora do repositório, que é público, e foram avisados ao João. 304 testes ok. Nada aprovado, subido nem comentado no Sentinel. | aguardando o João: L-070 e L-071 |

@@ -68,9 +68,15 @@
     },
     {
       "numero": 12,
-      "status": "aberta",
+      "status": "fechada",
       "aberta_em": "2026-12-14T16:02:46.490067+00:00",
-      "fechada_em": null
+      "fechada_em": "2026-12-14T17:17:59.271540+00:00"
+    },
+    {
+      "numero": 13,
+      "status": "fechada",
+      "aberta_em": "2026-12-14T17:17:59.271540+00:00",
+      "fechada_em": "2026-12-14T17:21:33.951501+00:00"
     }
   ],
   "lacunas": [
@@ -4007,10 +4013,10 @@
       "area": "integracao-operacao",
       "eixo": "9",
       "prioridade": 3,
-      "status": "backlog",
-      "onda": null,
-      "agente": null,
-      "versao": null,
+      "status": "aguardando-aprovacao",
+      "onda": 12,
+      "agente": "trabalhador-integracao-operacao-1",
+      "versao": "ed48a74c8de7",
       "versao_vetada": null,
       "historico": [
         {
@@ -4030,6 +4036,48 @@
           "de": "planejada",
           "para": "backlog",
           "motivo": "volta ao backlog: sem trabalhador nesta sessão, a próxima rodada despacha"
+        },
+        {
+          "em": "2026-12-14T17:09:53.304483+00:00",
+          "de": "backlog",
+          "para": "planejada",
+          "motivo": "onda 12"
+        },
+        {
+          "em": "2026-12-14T17:10:13.204612+00:00",
+          "de": "planejada",
+          "para": "em-andamento",
+          "motivo": "reivindicação R-L-070"
+        },
+        {
+          "em": "2026-12-14T17:16:31.979015+00:00",
+          "de": "em-andamento",
+          "para": "backlog",
+          "motivo": "reivindicação R-L-070 sem sinal de vida"
+        },
+        {
+          "em": "2026-12-14T17:16:31.979015+00:00",
+          "de": "backlog",
+          "para": "planejada",
+          "motivo": "onda 12"
+        },
+        {
+          "em": "2026-12-14T17:17:59.144408+00:00",
+          "de": "planejada",
+          "para": "em-andamento",
+          "motivo": "reivindicação R-L-070"
+        },
+        {
+          "em": "2026-12-14T17:17:59.271540+00:00",
+          "de": "em-andamento",
+          "para": "na-peneira",
+          "motivo": "proposta ed48a74c8de7 passou nos portões"
+        },
+        {
+          "em": "2026-12-14T17:17:59.271540+00:00",
+          "de": "na-peneira",
+          "para": "aguardando-aprovacao",
+          "motivo": "melhor da peneira (nota 54)"
         }
       ],
       "depende_de": [],
@@ -4038,7 +4086,7 @@
         "audit-api/src/test/java/com/sentinel/audit/resource/SystemViewsTest.java"
       ],
       "disputa": null,
-      "merito": null,
+      "merito": 54.0,
       "devolucoes": 0
     },
     {
@@ -4099,10 +4147,10 @@
       "area": "integracao-operacao",
       "eixo": "5",
       "prioridade": 3,
-      "status": "backlog",
-      "onda": null,
-      "agente": null,
-      "versao": null,
+      "status": "na-peneira",
+      "onda": 13,
+      "agente": "trabalhador-integracao-operacao-1",
+      "versao": "467028e02f17",
       "versao_vetada": null,
       "historico": [
         {
@@ -4110,6 +4158,24 @@
           "de": null,
           "para": "backlog",
           "motivo": "criada"
+        },
+        {
+          "em": "2026-12-14T17:17:59.271540+00:00",
+          "de": "backlog",
+          "para": "planejada",
+          "motivo": "onda 13"
+        },
+        {
+          "em": "2026-12-14T17:18:22.320785+00:00",
+          "de": "planejada",
+          "para": "em-andamento",
+          "motivo": "reivindicação R-L072"
+        },
+        {
+          "em": "2026-12-14T17:21:33.951501+00:00",
+          "de": "em-andamento",
+          "para": "na-peneira",
+          "motivo": "proposta 467028e02f17 passou nos portões"
         }
       ],
       "depende_de": [],
@@ -4117,7 +4183,7 @@
         "audit-api/src/test/java/com/sentinel/audit/mcp/McpResourceTest.java"
       ],
       "disputa": null,
-      "merito": null,
+      "merito": 30.0,
       "devolucoes": 0
     },
     {
@@ -4189,6 +4255,36 @@
       "arquivos_previstos": [
         "audit-api/src/main/java/com/sentinel/audit/analyzer/deps/DependencyExtractor.java",
         "audit-api/src/test/java/com/sentinel/audit/analyzer/deps/DependencyExtractorTest.java"
+      ],
+      "disputa": null,
+      "merito": null,
+      "devolucoes": 0
+    },
+    {
+      "id": "L-075",
+      "titulo": "audit-cli trata mal erro na consulta de status: AuditCli.java:414-420 (main a7be9bf) uma IOException isolada sai com 2 sem repetir, e 401/403/404 permanente segue consultando até o limite e sai 3 (timeout). Pronto quando AuditCliTest com HttpServer provar (falhando hoje): 1a consulta derruba a conexão e 2a responde COMPLETED => saída 0; 401 na consulta => saída 2 com uma única consulta. Repetição limitada, espera crescente com jitter. Exige JUnit. Fonte: caçador integracao-operacao 14/12",
+      "area": "integracao-operacao",
+      "eixo": "5",
+      "prioridade": 2,
+      "status": "backlog",
+      "onda": null,
+      "agente": null,
+      "versao": null,
+      "versao_vetada": null,
+      "historico": [
+        {
+          "em": "2026-12-14T17:23:41.130988+00:00",
+          "de": null,
+          "para": "backlog",
+          "motivo": "criada"
+        }
+      ],
+      "depende_de": [
+        "L-071"
+      ],
+      "arquivos_previstos": [
+        "audit-cli/src/main/java/com/sentinel/audit/cli/AuditCli.java",
+        "audit-cli/src/test/java/com/sentinel/audit/cli/AuditCliTest.java"
       ],
       "disputa": null,
       "merito": null,

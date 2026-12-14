@@ -1,0 +1,41 @@
+{
+  "lacuna": "L-072",
+  "titulo": "Rota MCP pública sem teste de rota: mcp/McpResource.java:98-132 decide 429/401/413/202/200 numa rota @PermitAll (:37) que o ApiKeyFilter deixa passar (:42,:148); o javadoc (:33-34) promete 401 idêntico exista o sistema ou não; não há McpResourceTest. Pronto quando McpResourceTest (Mockito, molde da L-063) cobrir: sistema inexistente e chave errada com 401 de corpo e cabeçalhos idênticos; acesso desligado 401; corpo >64k 413; notificação sem id 202; initialize válido 200; limite estourado 429 com Retry-After. Exige JUnit. Fonte: caçador integracao-operacao 11/12",
+  "area": "integracao-operacao",
+  "agente": "trabalhador-integracao-operacao-1",
+  "onda": 13,
+  "base": "a7be9bfc3e7cda4e9310aec5b8710e82b38c1ecd",
+  "versao": "467028e02f17",
+  "arquivos": [
+    "audit-api/src/test/java/com/sentinel/audit/mcp/McpResourceTest.java"
+  ],
+  "testes": [
+    {
+      "comando": "env JAVA_HOME=/usr/lib/jvm/java-25-openjdk-amd64 mvn -B -ntp -f /home/claude/sentinel-enxame/trabalho/L-072/pom.xml -pl audit-api -Dtest=McpResourceTest -Dsurefire.failIfNoSpecifiedTests=false test",
+      "passou": true,
+      "codigo_saida": 0,
+      "saida_final": "[INFO] \n[INFO] --- compiler:3.16.0:testCompile (default-testCompile) @ audit-api ---\n[INFO] Recompiling the module because of changed dependency.\n[INFO] Compiling 168 source files with javac [debug target 25] to target/test-classes\n[INFO] /home/claude/sentinel-enxame/trabalho/L-072/audit-api/src/test/java/com/sentinel/audit/analyzer/deps/SbomWriterTest.java: /home/claude/sentinel-enxame/trabalho/L-072/audit-api/src/test/java/com/sentinel/audit/analyzer/deps/SbomWriterTest.java uses unchecked or unsafe operations.\n[INFO] /home/claude/sentinel-enxame/trabalho/L-072/audit-api/src/test/java/com/sentinel/audit/analyzer/deps/SbomWriterTest.java: Recompile with -Xlint:unchecked for details.\n[INFO] \n[INFO] --- surefire:3.2.5:test (default-test) @ audit-api ---\n[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider\n[INFO] \n[INFO] -------------------------------------------------------\n[INFO]  T E S T S\n[INFO] -------------------------------------------------------\n[INFO] Running com.sentinel.audit.mcp.McpResourceTest\n[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.379 s -- in com.sentinel.audit.mcp.McpResourceTest\n[INFO] \n[INFO] Results:\n[INFO] \n[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0\n[INFO] \n[INFO] ------------------------------------------------------------------------\n[INFO] BUILD SUCCESS\n[INFO] ------------------------------------------------------------------------\n[INFO] Total time:  24.549 s\n[INFO] Finished at: 2026-12-14T14:21:23-03:00\n[INFO] ------------------------------------------------------------------------\nPicked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Djavax.net.ssl.trustStoreType=JKS -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=34545 -Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local -Djdk.http.auth.tunneling.disabledSchemes= -Djdk.http.auth.proxying.disabledSchemes=\nPicked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock\nWARNING: A terminally deprecated method in sun.misc.Unsafe has been called\nWARNING: sun.misc.Unsafe::staticFieldBase has been called by com.google.inject.internal.aop.HiddenClassDefiner (file:/opt/maven/lib/guice-5.1.0-classes.jar)\nWARNING: Please consider reporting this to the maintainers of class com.google.inject.internal.aop.HiddenClassDefiner\nWARNING: sun.misc.Unsafe::staticFieldBase will be removed in a future release\nPicked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Djavax.net.ssl.trustStoreType=JKS -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=34545 -Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local -Djdk.http.auth.tunneling.disabledSchemes= -Djdk.http.auth.proxying.disabledSchemes=\nPicked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock\nMockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3\nOpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended\nWARNING: A Java agent has been loaded dynamically (/root/.m2/repository/net/bytebuddy/byte-buddy-agent/1.18.17/byte-buddy-agent-1.18.17.jar)\nWARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning\nWARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information\nWARNING: Dynamic loading of agents will be disallowed by default in a future release"
+    }
+  ],
+  "metricas_antes": {
+    "recall_validacao": 90.2,
+    "falso_positivo": 21.4,
+    "regras_sem_teste": [],
+    "duplicacao_pct": 0.0
+  },
+  "metricas_depois": {
+    "recall_validacao": null,
+    "falso_positivo": null,
+    "regras_sem_teste": null,
+    "duplicacao_pct": null
+  },
+  "nao_verificado": [
+    "Lacuna só de teste: não há prova vermelha na main (nenhum defeito revelado, produção intocada). No lugar, três mutações locais temporárias em McpResource.java, todas derrubaram o teste e foram desfeitas: WWW-Authenticate diferente quando o sistema existe (3 falhas), limite do corpo > trocado por >= (1 falha), 429 de chamadas desligado (1 falha). Mutações nos ramos 202 e 429 de erros não foram feitas.",
+    "Só McpResourceTest rodou; mvn verify e a suíte completa do audit-api não. Sem Quarkus no ar: o teste chama o recurso direto (catálogo e repositórios Mockito, McpGateService real), então roteamento, ApiKeyFilter, @PermitAll, injeção CDI e valores padrão de configuração não são exercitados. Tempo de resposta (canal lateral entre sistema existente e inexistente) não medido; o 401 de sistema existente também grava no log de recusa.",
+    "Métricas (recall, falso positivo, duplicação, regras sem teste) não medidas (lição M-002): mudança só de teste, sem Semgrep/jscpd rodados. docs/evolucao/LOG.md do Sentinel não editado, por instrução da Cabeça."
+  ],
+  "excecoes": {},
+  "prova_vermelha": null,
+  "prova_vermelha_comandos": [],
+  "criada_em": "2026-12-14T17:20:55.332172+00:00"
+}
