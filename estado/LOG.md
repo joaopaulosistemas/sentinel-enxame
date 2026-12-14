@@ -482,3 +482,20 @@ Destravado: dependência em branco da L-051 (nunca ficava `feito`) agora é igno
 | 2026-12-14 13:22 | 11 | L-066 já tem PR #499 no Sentinel (rascunho); o quadro ainda espera a decisão do João. | — |
 | 2026-12-14 13:22 | 11 | L-069 já tem PR #500 no Sentinel (rascunho); o quadro ainda espera a decisão do João. | — |
 | 2026-12-14 13:22 | 11 | A pedido do João: escritório passa a ler os PRs do Sentinel, rodada sem novidade não grava, textos e cartões corrigidos, ganho por prova (21 de 21). Seis lacunas do stage têm PR em rascunho (#495 a #500); nenhuma aprovada nesta sessão. 304 testes ok. | aguardando o João confirmar as aprovações |
+| 2026-12-14 15:34 | 11 | CEO aprovou a proposta L-051 (versão c728c28e3f4f). Sobe ao Sentinel só quando ele mandar. | João na conversa de 14/12: 'subir propostas, eu aceitei' |
+| 2026-12-14 15:34 | 11 | CEO aprovou a proposta L-056 (versão 4ccb30e65f8a). Sobe ao Sentinel só quando ele mandar. | João na conversa de 14/12: 'subir propostas, eu aceitei' |
+| 2026-12-14 15:34 | 11 | CEO aprovou a proposta L-064 (versão a5984e7d25a6). Sobe ao Sentinel só quando ele mandar. | João na conversa de 14/12: 'subir propostas, eu aceitei' |
+| 2026-12-14 15:34 | 11 | CEO aprovou a proposta L-066 (versão 9d9f5b6f252b). Sobe ao Sentinel só quando ele mandar. | João na conversa de 14/12: 'subir propostas, eu aceitei' |
+| 2026-12-14 15:34 | 11 | CEO aprovou a proposta L-068 (versão 39253f4db1ba). Sobe ao Sentinel só quando ele mandar. | João na conversa de 14/12: 'subir propostas, eu aceitei' |
+| 2026-12-14 15:34 | 11 | CEO aprovou a proposta L-061 (versão 9d8a8ce36ed8). Sobe ao Sentinel só quando ele mandar. | João na conversa de 14/12: 'subir propostas, eu aceitei' |
+| 2026-12-14 15:34 | 11 | CEO aprovou a proposta L-065 (versão f85e99525c5d). Sobe ao Sentinel só quando ele mandar. | João na conversa de 14/12: 'subir propostas, eu aceitei' |
+| 2026-12-14 15:34 | 11 | CEO aprovou a proposta L-069 (versão dcf2bc0c1739). Sobe ao Sentinel só quando ele mandar. | João na conversa de 14/12: 'subir propostas, eu aceitei' |
+| 2026-12-14 15:34 | — | L-051 subiu ao Sentinel: PR #501 em rascunho. | https://github.com/joaopaulosistemas/sentinel/pull/501 |
+| 2026-12-14 15:34 | — | L-056 subiu ao Sentinel: PR #497 em rascunho. | https://github.com/joaopaulosistemas/sentinel/pull/497 |
+| 2026-12-14 15:34 | — | L-064 subiu ao Sentinel: PR #495 em rascunho. | https://github.com/joaopaulosistemas/sentinel/pull/495 |
+| 2026-12-14 15:34 | — | L-066 subiu ao Sentinel: PR #499 em rascunho. | https://github.com/joaopaulosistemas/sentinel/pull/499 |
+| 2026-12-14 15:34 | — | L-068 subiu ao Sentinel: PR #502 em rascunho. | https://github.com/joaopaulosistemas/sentinel/pull/502 |
+| 2026-12-14 15:34 | — | L-061 subiu ao Sentinel: PR #498 em rascunho. | https://github.com/joaopaulosistemas/sentinel/pull/498 |
+| 2026-12-14 15:34 | — | L-065 subiu ao Sentinel: PR #496 em rascunho. | https://github.com/joaopaulosistemas/sentinel/pull/496 |
+| 2026-12-14 15:34 | — | L-069 subiu ao Sentinel: PR #500 em rascunho. | https://github.com/joaopaulosistemas/sentinel/pull/500 |
+| 2026-12-14 15:35 | 11 | A mando do João ('subir propostas, eu aceitei'): 8 aprovadas e no Sentinel como PR em rascunho (#495 a #502); os seis antigos foram atualizados para a main a7be9bf. 304 testes ok. Nenhum merge. | aguardando a CI e o merge do João |

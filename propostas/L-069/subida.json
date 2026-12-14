@@ -1,0 +1,16 @@
+{
+  "lacuna": "L-069",
+  "branch": "enxame/L-069",
+  "base": "a7be9bfc3e7cda4e9310aec5b8710e82b38c1ecd",
+  "head": "19a39d2d59330b9c26d3809a5051ccb8e03a3fe3",
+  "aplicadas": [
+    "L-069"
+  ],
+  "ja_na_main": [],
+  "pr": {
+    "numero": 500,
+    "url": "https://github.com/joaopaulosistemas/sentinel/pull/500"
+  },
+  "em": "2026-12-14T15:34:46.486218+00:00",
+  "veredito": "aguardando"
+}

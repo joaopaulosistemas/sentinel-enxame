@@ -1,0 +1,16 @@
+{
+  "lacuna": "L-061",
+  "branch": "enxame/L-061",
+  "base": "a7be9bfc3e7cda4e9310aec5b8710e82b38c1ecd",
+  "head": "ce07347ddebd88c7e13e02324f37102b05a6318b",
+  "aplicadas": [
+    "L-061"
+  ],
+  "ja_na_main": [],
+  "pr": {
+    "numero": 498,
+    "url": "https://github.com/joaopaulosistemas/sentinel/pull/498"
+  },
+  "em": "2026-12-14T15:34:36.148007+00:00",
+  "veredito": "aguardando"
+}

@@ -2839,7 +2839,7 @@
       "area": "integracao-operacao",
       "eixo": "8 Operação",
       "prioridade": 1,
-      "status": "aguardando-aprovacao",
+      "status": "feito",
       "onda": 8,
       "agente": "trabalhador-integracao-operacao-1",
       "versao": "c728c28e3f4f",
@@ -2874,6 +2874,12 @@
           "de": "na-peneira",
           "para": "aguardando-aprovacao",
           "motivo": "melhor da peneira (nota 57)"
+        },
+        {
+          "em": "2026-12-14T15:34:04.854014+00:00",
+          "de": "aguardando-aprovacao",
+          "para": "feito",
+          "motivo": "João na conversa de 14/12: 'subir propostas, eu aceitei'"
         }
       ],
       "depende_de": [],
@@ -3123,7 +3129,7 @@
       "area": "profundidade",
       "eixo": "10",
       "prioridade": 2,
-      "status": "aguardando-aprovacao",
+      "status": "feito",
       "onda": 8,
       "agente": "trabalhador-profundidade-1",
       "versao": "4ccb30e65f8a",
@@ -3224,6 +3230,12 @@
           "de": "na-peneira",
           "para": "aguardando-aprovacao",
           "motivo": "melhor da peneira (nota 58)"
+        },
+        {
+          "em": "2026-12-14T15:34:04.979389+00:00",
+          "de": "aguardando-aprovacao",
+          "para": "feito",
+          "motivo": "João na conversa de 14/12: 'subir propostas, eu aceitei'"
         }
       ],
       "depende_de": [],
@@ -3475,7 +3487,7 @@
       "area": "profundidade",
       "eixo": "1",
       "prioridade": 2,
-      "status": "aguardando-aprovacao",
+      "status": "feito",
       "onda": 9,
       "agente": "trabalhador-profundidade-1",
       "versao": "9d8a8ce36ed8",
@@ -3522,6 +3534,12 @@
           "de": "na-peneira",
           "para": "aguardando-aprovacao",
           "motivo": "melhor da peneira (nota 53)"
+        },
+        {
+          "em": "2026-12-14T15:34:05.372606+00:00",
+          "de": "aguardando-aprovacao",
+          "para": "feito",
+          "motivo": "João na conversa de 14/12: 'subir propostas, eu aceitei'"
         }
       ],
       "depende_de": [],
@@ -3648,7 +3666,7 @@
       "area": "arquitetura-dashboard",
       "eixo": "7",
       "prioridade": 2,
-      "status": "aguardando-aprovacao",
+      "status": "feito",
       "onda": 9,
       "agente": "trabalhador-arquitetura-dashboard-1",
       "versao": "a5984e7d25a6",
@@ -3683,6 +3701,12 @@
           "de": "na-peneira",
           "para": "aguardando-aprovacao",
           "motivo": "melhor da peneira (nota 58)"
+        },
+        {
+          "em": "2026-12-14T15:34:05.076577+00:00",
+          "de": "aguardando-aprovacao",
+          "para": "feito",
+          "motivo": "João na conversa de 14/12: 'subir propostas, eu aceitei'"
         }
       ],
       "depende_de": [],
@@ -3700,7 +3724,7 @@
       "area": "arquitetura-dashboard",
       "eixo": "7",
       "prioridade": 3,
-      "status": "aguardando-aprovacao",
+      "status": "feito",
       "onda": 10,
       "agente": "trabalhador-arquitetura-dashboard-1",
       "versao": "f85e99525c5d",
@@ -3735,6 +3759,12 @@
           "de": "na-peneira",
           "para": "aguardando-aprovacao",
           "motivo": "melhor da peneira (nota 54)"
+        },
+        {
+          "em": "2026-12-14T15:34:05.460706+00:00",
+          "de": "aguardando-aprovacao",
+          "para": "feito",
+          "motivo": "João na conversa de 14/12: 'subir propostas, eu aceitei'"
         }
       ],
       "depende_de": [],
@@ -3756,7 +3786,7 @@
       "area": "backend-qualidade",
       "eixo": "9",
       "prioridade": 2,
-      "status": "aguardando-aprovacao",
+      "status": "feito",
       "onda": 9,
       "agente": "trabalhador-backend-qualidade-1",
       "versao": "9d9f5b6f252b",
@@ -3791,6 +3821,12 @@
           "de": "na-peneira",
           "para": "aguardando-aprovacao",
           "motivo": "melhor da peneira (nota 58)"
+        },
+        {
+          "em": "2026-12-14T15:34:05.183184+00:00",
+          "de": "aguardando-aprovacao",
+          "para": "feito",
+          "motivo": "João na conversa de 14/12: 'subir propostas, eu aceitei'"
         }
       ],
       "depende_de": [],
@@ -3848,7 +3884,7 @@
       "area": "regras-precisao",
       "eixo": "2",
       "prioridade": 2,
-      "status": "aguardando-aprovacao",
+      "status": "feito",
       "onda": 9,
       "agente": "trabalhador-regras-precisao-1",
       "versao": "39253f4db1ba",
@@ -3883,6 +3919,12 @@
           "de": "na-peneira",
           "para": "aguardando-aprovacao",
           "motivo": "melhor da peneira (nota 55)"
+        },
+        {
+          "em": "2026-12-14T15:34:05.278312+00:00",
+          "de": "aguardando-aprovacao",
+          "para": "feito",
+          "motivo": "João na conversa de 14/12: 'subir propostas, eu aceitei'"
         }
       ],
       "depende_de": [],
@@ -3900,7 +3942,7 @@
       "area": "regras-precisao",
       "eixo": "2",
       "prioridade": 3,
-      "status": "aguardando-aprovacao",
+      "status": "feito",
       "onda": 10,
       "agente": "trabalhador-regras-precisao-1",
       "versao": "dcf2bc0c1739",
@@ -3935,6 +3977,12 @@
           "de": "na-peneira",
           "para": "aguardando-aprovacao",
           "motivo": "melhor da peneira (nota 51)"
+        },
+        {
+          "em": "2026-12-14T15:34:05.557258+00:00",
+          "de": "aguardando-aprovacao",
+          "para": "feito",
+          "motivo": "João na conversa de 14/12: 'subir propostas, eu aceitei'"
         }
       ],
       "depende_de": [],

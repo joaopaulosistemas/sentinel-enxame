@@ -1,6 +1,6 @@
 {
   "versao": 1,
-  "atualizado_em": "2026-12-14T13:22:37.954923+00:00",
+  "atualizado_em": "2026-12-14T15:34:05.557258+00:00",
   "onda": 11,
   "agentes": [
     {
@@ -54,326 +54,10 @@
       "proposta": null
     }
   ],
-  "stage": [
-    {
-      "lacuna": "L-051",
-      "titulo": "Teste de carga k6 com limites de latência (eixo 8): PLACAR.md:23 exige teste de carga com limites e PLACAR.md:46 mantém o item aberto; busca por k6, gatling e jmeter no Sentinel não acha arquivo algum. Pronto quando existir deploy/carga/k6-api.js com thresholds (http_req_duration p(95) e http_req_failed<1%) sobre /q/health e GET /api/v1/audits, deploy/carga/README.md com os mesmos números, e um unittest em deploy/carga/testes/ que falha antes (arquivo ausente) e confere thresholds e README depois. Rodar no CI exige workflow novo: pedido ao João, fora desta lacuna. Fonte: caçador integracao-operacao 07/12",
-      "resumo": "Teste de carga k6 com limites de latência (eixo 8)",
-      "pr": null,
-      "area": "integracao-operacao",
-      "agente": "trabalhador-integracao-operacao-1",
-      "onda": 8,
-      "versao": "c728c28e3f4f",
-      "entrou_em": "2026-12-11T17:15:44.969247+00:00",
-      "arquivos": [
-        "deploy/carga/README.md",
-        "deploy/carga/k6-api.js",
-        "deploy/carga/testes/test_carga_k6.py"
-      ],
-      "testes": "2/2",
-      "metricas_depois": {
-        "recall_validacao": null,
-        "falso_positivo": null,
-        "regras_sem_teste": null,
-        "duplicacao_pct": null
-      },
-      "pendencias": [
-        "recall_validacao_depois",
-        "falso_positivo_depois",
-        "regras_sem_teste",
-        "duplicacao_pct"
-      ],
-      "nao_verificado": [
-        "k6 não está instalado aqui: o script nunca rodou contra uma API real; os limites (p(95)<500 global e audits, p(95)<200 health, rate<0.01) são proposta inicial sem medição e o README pede ajuste após a primeira execução. Sintaxe do JS conferida só com node --check (não com k6 inspect). Rodar no CI exige workflow novo em .github/: fora desta lacuna, decisão do João. Nome da rede do docker-compose no README (sentinel_default) depende da pasta do projeto; o README manda conferir com docker network ls. Entrada em docs/evolucao/LOG.md do Sentinel NÃO incluída: a reivindicação foi vetada (arquivo-quente, só a Cabeça mexe); a Cabeça precisa acrescentá-la na subida. Comando de aceite sem -t . (a pasta testes não é pacote), igual à convenção de deploy/helm/testes. Métricas do enxame (recall, FP, duplicação) não medidas: a mudança não toca regras nem código Java/TS; mvn e npm não rodados pelo mesmo motivo."
-      ],
-      "conflitos": [],
-      "avisos": [],
-      "posicao": 1,
-      "segunda_leitura": "nao-precisa"
-    },
-    {
-      "lacuna": "L-056",
-      "titulo": "Evidência corrompida aparece como lida: PlanChecks.java:36-38 devolve lista vazia com JSON inválido e CoverageChecks.java:74-75 faz o mesmo com XML JaCoCo inválido; depois EvidenceAnalyzer.java:91 faz read.add(fileName) e a nota diz 'leu 1: plano.json' sem achado, como se o plano estivesse saudável (o catch da linha 92 já sabe registrar como ignorado). Pronto quando EvidenceTest com .sentinel/evidence/plano.json contendo '{quebrado' (e um jacoco.xml inválido) exigir a nota 'ignorou 1: plano.json (não foi possível ler)' em vez de 'leu' (falha hoje). Fonte: caçador profundidade 08/12",
-      "resumo": "Evidência corrompida aparece como lida",
-      "pr": {
-        "numero": 497,
-        "estado": "rascunho",
-        "url": "https://github.com/joaopaulosistemas/sentinel/pull/497"
-      },
-      "area": "profundidade",
-      "agente": "trabalhador-profundidade-1",
-      "onda": 8,
-      "versao": "4ccb30e65f8a",
-      "entrou_em": "2026-12-11T17:15:44.969247+00:00",
-      "arquivos": [
-        "audit-api/src/main/java/com/sentinel/audit/analyzer/evidence/CoverageChecks.java",
-        "audit-api/src/main/java/com/sentinel/audit/analyzer/evidence/EvidenceAnalyzer.java",
-        "audit-api/src/main/java/com/sentinel/audit/analyzer/evidence/PlanChecks.java",
-        "audit-api/src/test/java/com/sentinel/audit/analyzer/evidence/EvidenceTest.java"
-      ],
-      "testes": "1/1",
-      "metricas_depois": {
-        "recall_validacao": null,
-        "falso_positivo": null,
-        "regras_sem_teste": null,
-        "duplicacao_pct": null
-      },
-      "pendencias": [
-        "recall_validacao_depois",
-        "falso_positivo_depois",
-        "regras_sem_teste",
-        "duplicacao_pct"
-      ],
-      "nao_verificado": [
-        "Ambiente: o audit-api compila em Java 25 (OpenPDF 4) e a sessão só tinha JDK 21 ('invalid target release: 25'); instalei openjdk-25-jdk-headless pelo apt do Ubuntu e os comandos usam JAVA_HOME=/usr/lib/jvm/java-25-openjdk-amd64. Quem reexecutar precisa desse JDK. Rodado: EvidenceTest 20/20 verde com a correção; prova vermelha (main 8c54784 limpa + só o EvidenceTest novo) falha em 2 testes pelo motivo esperado ('leu 1: plano.json' e 'leu 1: jacoco.xml' em vez de 'ignorou 1: ... (não foi possível ler)'). NÃO verificado: mvn -B -ntp verify completo (API e CLI) e testes @QuarkusTest. AuditOrchestrationServiceTest falha com 6 failures + 1 error tanto com a correção quanto na main limpa 8c54784 (mesmas asserções, ex.: :178 expected 4 but was 3; :361 cancelar), logo é pré-existente ou do ambiente e não desta mudança; não investiguei a causa (fora da área). docs/evolucao/LOG.md do Sentinel não foi atualizado (arquivo compartilhado, fora dos caminhos reivindicados): a entrada fica para a subida. Métricas (metricas-enxame.py, benchmark-owasp com Semgrep) não medidas: a mudança não toca regras e semgrep.dev é bloqueado pelo proxy. Lições aprendidas (M-002, métricas sem número): não se aplicam a esta lacuna, que não mexe em regras."
-      ],
-      "conflitos": [],
-      "avisos": [],
-      "posicao": 2,
-      "segunda_leitura": "nao-precisa"
-    },
-    {
-      "lacuna": "L-064",
-      "titulo": "Detalhe do sistema mostra 'Nenhuma auditoria encontrada' quando a API falha: SystemDetailPage.tsx:371 lê só {data,isLoading} de useAuditRuns; com 500 runs vira [] (:390), RunsBody diz 'Nenhuma auditoria encontrada.' (:177) e 'Atualizado agora' (:193). Pronto quando SystemDetailPage.test.tsx com /audits devolvendo 500 exigir alerta de erro e ausência dos dois textos (falha hoje). Pode reaproveitar LoadError (components/EngineRulesParts.tsx:25). Exige npm/Vitest. Fonte: caçador arquitetura-dashboard 11/12",
-      "resumo": "Detalhe do sistema mostra 'Nenhuma auditoria encontrada' quando a API falha",
-      "pr": {
-        "numero": 495,
-        "estado": "rascunho",
-        "url": "https://github.com/joaopaulosistemas/sentinel/pull/495"
-      },
-      "area": "arquitetura-dashboard",
-      "agente": "trabalhador-arquitetura-dashboard-1",
-      "onda": 9,
-      "versao": "a5984e7d25a6",
-      "entrou_em": "2026-12-11T17:24:32.701666+00:00",
-      "arquivos": [
-        "audit-dashboard/src/pages/SystemDetail/SystemDetailPage.test.tsx",
-        "audit-dashboard/src/pages/SystemDetail/SystemDetailPage.tsx"
-      ],
-      "testes": "3/3",
-      "metricas_depois": {
-        "recall_validacao": null,
-        "falso_positivo": null,
-        "regras_sem_teste": null,
-        "duplicacao_pct": null
-      },
-      "pendencias": [
-        "recall_validacao_depois",
-        "falso_positivo_depois",
-        "regras_sem_teste",
-        "duplicacao_pct"
-      ],
-      "nao_verificado": [
-        "Sem métricas antes/depois (duplicacao_pct, recall e falso positivo não se aplicam a correção de tela; Semgrep sem rede: semgrep.dev 403). npm run build não rodado (tsc e eslint passaram; suíte completa npm test: 96 arquivos, 655 testes verdes). Não verificado em navegador real nem com API Quarkus real; o 500 foi simulado pelo mesmo stub de fetch dos testes existentes. docs/evolucao/LOG.md não atualizado (arquivo quente, fora do patch por decisão da Cabeça). Com erro e dados anteriores em cache (refetch falhou), a tabela antiga continua visível abaixo do alerta: comportamento escolhido, sem teste dedicado."
-      ],
-      "conflitos": [],
-      "avisos": [],
-      "posicao": 3,
-      "segunda_leitura": "nao-precisa"
-    },
-    {
-      "lacuna": "L-066",
-      "titulo": "Veredito humano grava ruleId/filePath sem trim, mas remove e list aplicam trim: HumanVerdictService.java:44-46 usa request.ruleId()/filePath() crus (só reviewer passa por trim, :40); remove (:69) e list (:74) usam trim. Veredito salvo com 'r1 ' não é apagado (DELETE 204 silencioso) e 'r1'/'r1 ' viram duas linhas. Pronto quando HumanVerdictServiceTest (repositório em memória) provar que salvar ' r1 ' e remove('r1',...) não deixa nada e que 'r1' e 'r1 ' deixam uma linha só (falham hoje). Exige JUnit. Fonte: caçador backend-qualidade 11/12",
-      "resumo": "Veredito humano grava ruleId/filePath sem trim, mas remove e list aplicam trim",
-      "pr": {
-        "numero": 499,
-        "estado": "rascunho",
-        "url": "https://github.com/joaopaulosistemas/sentinel/pull/499"
-      },
-      "area": "backend-qualidade",
-      "agente": "trabalhador-backend-qualidade-1",
-      "onda": 9,
-      "versao": "9d9f5b6f252b",
-      "entrou_em": "2026-12-11T17:24:32.701666+00:00",
-      "arquivos": [
-        "audit-api/src/main/java/com/sentinel/audit/service/HumanVerdictService.java",
-        "audit-api/src/test/java/com/sentinel/audit/service/HumanVerdictServiceTest.java"
-      ],
-      "testes": "1/1",
-      "metricas_depois": {
-        "recall_validacao": null,
-        "falso_positivo": null,
-        "regras_sem_teste": null,
-        "duplicacao_pct": null
-      },
-      "pendencias": [
-        "recall_validacao_depois",
-        "falso_positivo_depois",
-        "regras_sem_teste",
-        "duplicacao_pct"
-      ],
-      "nao_verificado": [
-        "mvn -B -ntp verify completo (rodado só HumanVerdictServiceTest; AuditOrchestrationServiceTest já falha na main limpa neste ambiente). Fluxo REST real com @QuarkusTest e PostgreSQL. Vereditos já gravados com espaços no banco continuam como estão (sem migração, por decisão). Métricas (duplicacao_pct, falso_positivo, recall_validacao) sem número: a mudança não toca regras e Semgrep não alcança semgrep.dev neste ambiente; lição M-002 não se aplica a esta lacuna de backend. Entrada no docs/evolucao/LOG.md fica para a Cabeça (arquivo quente)."
-      ],
-      "conflitos": [],
-      "avisos": [],
-      "posicao": 4,
-      "segunda_leitura": "nao-precisa"
-    },
-    {
-      "lacuna": "L-068",
-      "titulo": "sentinel-quarkus-segredo-em-properties (ERROR, CWE-798) acusa toda chave com token/secret/credentials: o regex em core-quarkus/rules/sentinel-quarkus-config.yml:4 só exclui -claim; medido com Semgrep 1.189: 9 chaves sem segredo do Quarkus OIDC (ex.: quarkus.oidc.token.lifespan-grace=10, token.issuer=https://..., credentials.client-secret.method=post, authentication.verify-access-token=true) são acusadas. Pronto quando essas linhas entrarem como ok: em tests/sentinel-quarkus-config.properties (conferir as chaves no guia oficial OIDC do Quarkus) e as linhas 3, 9 e 15 continuarem ruleid: (falha hoje). Exige Semgrep. Fonte: caçador regras-precisao 11/12",
-      "resumo": "sentinel-quarkus-segredo-em-properties (ERROR, CWE-798) acusa toda chave com token/secret/credentials",
-      "pr": null,
-      "area": "regras-precisao",
-      "agente": "trabalhador-regras-precisao-1",
-      "onda": 9,
-      "versao": "39253f4db1ba",
-      "entrou_em": "2026-12-11T17:24:32.701666+00:00",
-      "arquivos": [
-        "audit-rules/packs/core-quarkus/rules/sentinel-quarkus-config.yml",
-        "audit-rules/packs/core-quarkus/tests/sentinel-quarkus-config.properties"
-      ],
-      "testes": "2/2",
-      "metricas_depois": {
-        "recall_validacao": null,
-        "falso_positivo": null,
-        "regras_sem_teste": [],
-        "duplicacao_pct": null
-      },
-      "pendencias": [
-        "recall_validacao_antes",
-        "recall_validacao_depois",
-        "falso_positivo_antes",
-        "falso_positivo_depois",
-        "duplicacao_pct"
-      ],
-      "nao_verificado": [
-        "recall_validacao e falso_positivo: benchmark-owasp.py exige achados do OWASP Benchmark (Java) e o gabarito em audit-rules/calibracao/, que o trabalhador não pode ler; a regra é de .properties (CWE-798) e não deveria mexer no Benchmark Java, mas não foi medido. duplicacao_pct: jscpd não instalado (e só .yml/.properties mudaram, fora das extensões medidas). Opengrep não instalado: testar-pacote.py rodou com Semgrep 1.189.0 (a CI usa Opengrep) e paridade-motores.py não rodou. Calibração em repositórios reais não rodada (efeito sobre os .properties do próprio Sentinel: 0 achados antes e depois). Chaves de teste: oidc.token.issuer/audience/age/lifespan-grace/refresh-expired/header, token-state-manager.split-tokens, credentials.client-secret.method/value, credentials.jwt.secret/key-id, token-state-manager.encryption-secret e authentication.verify-access-token foram tiradas da memória do caçador e minha, sem documentação oficial no clone para conferir; valem como casos de configuração (não) secreta, não como afirmação de chave oficial. smallrye.jwt.token.header já não era acusada (regra só olha prefixo quarkus.), entra como ok de regressão. Perda de recall aceita por desenho: chave cujo último segmento não indica segredo (ex.: quarkus.x.token.foo=literal) deixa de ser acusada; valor numérico em chave secreta (password=123456) continua acusado de propósito (não excluí número/URL do valor, só booleano, para não perder senha numérica). Maven/JUnit e dashboard não rodados (nada de Java/TS mudou). docs/evolucao/LOG.md fora do patch (arquivo quente)."
-      ],
-      "conflitos": [],
-      "avisos": [],
-      "posicao": 5,
-      "segunda_leitura": "nao-precisa"
-    },
-    {
-      "lacuna": "L-061",
-      "titulo": "SarifAnalyzer perde a regra em tool.extensions, ignora ruleIndex e não decodifica a URI: o mapa de regras (analyzer/SarifAnalyzer.java:310) só lê tool.driver.rules e a busca (:379-380) só usa ruleId/rule.id, ignorando ruleIndex e rule.toolComponent.index (SARIF 2.1.0 OASIS 3.27.6-3.27.7; o GitHub documenta tool.extensions[] com rules[]), então CWE, security-severity e helpUri vêm nulos e resultado só com ruleIndex é descartado; relativeUri (:564-578) não faz percent-decoding de artifactLocation.uri (SARIF 3.4.3). Pronto quando SarifAnalyzerTest provar: regra em extensions[0].rules com CWE-89 e security-severity 9.8 referenciada por rule.toolComponent.index sai com cveId=CWE-89 e CRITICAL; resultado só com ruleIndex:0 vira achado; uri src/main/java/Caf%C3%A9.java vira filePath com Café.java (os três falham hoje). Exige JUnit. Fonte: caçador profundidade 08/12; https://docs.github.com/en/code-security/reference/code-scanning/sarif-files/sarif-support",
-      "resumo": "SarifAnalyzer perde a regra em tool.extensions, ignora ruleIndex e não decodifica a URI",
-      "pr": {
-        "numero": 498,
-        "estado": "rascunho",
-        "url": "https://github.com/joaopaulosistemas/sentinel/pull/498"
-      },
-      "area": "profundidade",
-      "agente": "trabalhador-profundidade-1",
-      "onda": 9,
-      "versao": "9d8a8ce36ed8",
-      "entrou_em": "2026-12-11T17:30:50.638391+00:00",
-      "arquivos": [
-        "audit-api/src/main/java/com/sentinel/audit/analyzer/SarifAnalyzer.java",
-        "audit-api/src/main/java/com/sentinel/audit/analyzer/SarifFlow.java",
-        "audit-api/src/main/java/com/sentinel/audit/analyzer/SarifRules.java",
-        "audit-api/src/test/java/com/sentinel/audit/analyzer/SarifAnalyzerTest.java"
-      ],
-      "testes": "1/1",
-      "metricas_depois": {
-        "recall_validacao": null,
-        "falso_positivo": null,
-        "regras_sem_teste": null,
-        "duplicacao_pct": null
-      },
-      "pendencias": [
-        "recall_validacao_depois",
-        "falso_positivo_depois",
-        "regras_sem_teste",
-        "duplicacao_pct"
-      ],
-      "nao_verificado": [
-        "Métricas (recall, falso positivo, duplicação, regras sem teste) sem número: Semgrep/Opengrep não instalados e semgrep.dev dá 403 no proxy; scripts/metricas-enxame.py sem benchmark devolveu tudo nulo, então não passei --metricas-depois. Suíte completa do audit-api (mvn test): 1342 testes, só falham AuditOrchestrationServiceTest (7, conhecido), RulePlaygroundServiceTest (6) e PackToolTest (2), os três com as mesmas falhas na main limpa 8c54784 (Semgrep ausente no PATH). Não rodei mvn verify completo (audit-cli, empacotamento), nem o dashboard, nem SARIF real de CodeQL ponta a ponta (só SARIF montado no teste conforme a spec 2.1.0). toolComponent referenciado só por name/guid (sem index) não é resolvido: cai na busca por id no driver e nas extensões. docs/evolucao/LOG.md fica para a Cabeça (arquivo quente). Mudei também SarifFlow.java: o relativeUri que a lacuna cita (~564-578) foi movido para lá na main de hoje; declarado na reivindicação R-L061-1. Lição M-002 (métricas) aplicada só como declaração aqui: não deu para medir."
-      ],
-      "conflitos": [],
-      "avisos": [],
-      "posicao": 6,
-      "segunda_leitura": "nao-precisa"
-    },
-    {
-      "lacuna": "L-065",
-      "titulo": "DiffSummary fica carregando para sempre, SuppressionsList some e AuditHistoryChart diz 'primeira auditoria' quando a consulta falha: DiffSummary.tsx:26,31-32 ignora error; SuppressionsList.tsx:51,55 devolve null; AuditHistoryChart.tsx:169,190 mostra texto falso. Pronto quando DiffSummary.test.tsx e SuppressionsList.test.tsx (novos) e AuditHistoryChart.test.tsx, com a consulta rejeitando, exigirem role=alert e ausência do esqueleto/contêiner vazio/texto 'primeira auditoria' (falham hoje); incluir casos sem baseline e lista vazia. Exige npm/Vitest. Fonte: caçador arquitetura-dashboard 11/12",
-      "resumo": "DiffSummary fica carregando para sempre, SuppressionsList some e AuditHistoryChart diz 'primeira auditoria' q…",
-      "pr": {
-        "numero": 496,
-        "estado": "rascunho",
-        "url": "https://github.com/joaopaulosistemas/sentinel/pull/496"
-      },
-      "area": "arquitetura-dashboard",
-      "agente": "trabalhador-arquitetura-dashboard-1",
-      "onda": 10,
-      "versao": "f85e99525c5d",
-      "entrou_em": "2026-12-11T17:30:50.638391+00:00",
-      "arquivos": [
-        "audit-dashboard/src/components/AuditHistoryChart.test.tsx",
-        "audit-dashboard/src/components/AuditHistoryChart.tsx",
-        "audit-dashboard/src/components/DiffSummary.test.tsx",
-        "audit-dashboard/src/components/DiffSummary.tsx",
-        "audit-dashboard/src/components/SuppressionsList.test.tsx",
-        "audit-dashboard/src/components/SuppressionsList.tsx"
-      ],
-      "testes": "3/3",
-      "metricas_depois": {
-        "recall_validacao": null,
-        "falso_positivo": null,
-        "regras_sem_teste": null,
-        "duplicacao_pct": null
-      },
-      "pendencias": [
-        "recall_validacao_depois",
-        "falso_positivo_depois",
-        "regras_sem_teste",
-        "duplicacao_pct"
-      ],
-      "nao_verificado": [
-        "Métricas de regras (recall, falso positivo, duplicacao_pct) não medidas: a mudança é só de tela no dashboard e não afeta regras nem benchmark; a lição M-002 não se aplica aqui, a CI (job metricas-enxame) mede. Maven/API não rodados (nada mudou em Java). Comportamento visual real no navegador não conferido (só jsdom/vitest). Rodados localmente fora do --teste: suíte completa do dashboard (98 arquivos, 660 testes verdes) e npm run build (ok). docs/evolucao/LOG.md fica de fora (arquivo quente): a entrada no LOG fica para a Cabeça."
-      ],
-      "conflitos": [],
-      "avisos": [],
-      "posicao": 7,
-      "segunda_leitura": "nao-precisa"
-    },
-    {
-      "lacuna": "L-069",
-      "titulo": "ARG com segredo no Dockerfile sai como dois achados ERROR: core-iac/rules/sentinel-dockerfile-extras.yml:32 (segredo-em-arg) e sentinel-dockerfile.yml:52 (segredo-em-env, regex (ENV|ARG)) casam a mesma linha; medido: ARG API_TOKEN=abc123456 gera os dois; core-iac/dedup.yml não tem tópico para eles. Pronto quando tests/sentinel-dockerfile-extras.dockerfile tiver '# ok: sentinel-docker-segredo-em-env' sobre o ARG DB_PASSWORD=admin123 (linha 11) e passar (falha hoje), tirando ARG da regra de ENV ou criando tópico no dedup.yml coberto por scripts/test_dedup.py. Exige Semgrep. Fonte: caçador regras-precisao 11/12",
-      "resumo": "ARG com segredo no Dockerfile sai como dois achados ERROR",
-      "pr": {
-        "numero": 500,
-        "estado": "rascunho",
-        "url": "https://github.com/joaopaulosistemas/sentinel/pull/500"
-      },
-      "area": "regras-precisao",
-      "agente": "trabalhador-regras-precisao-1",
-      "onda": 10,
-      "versao": "dcf2bc0c1739",
-      "entrou_em": "2026-12-11T17:30:50.638391+00:00",
-      "arquivos": [
-        "audit-rules/packs/core-iac/rules/sentinel-dockerfile.yml",
-        "audit-rules/packs/core-iac/tests/sentinel-dockerfile.dockerfile"
-      ],
-      "testes": "2/2",
-      "metricas_depois": {
-        "recall_validacao": null,
-        "falso_positivo": null,
-        "regras_sem_teste": [],
-        "duplicacao_pct": null
-      },
-      "pendencias": [
-        "recall_validacao_antes",
-        "recall_validacao_depois",
-        "falso_positivo_antes",
-        "falso_positivo_depois",
-        "duplicacao_pct"
-      ],
-      "nao_verificado": [
-        "Desvio do critério literal: o '# ok: sentinel-docker-segredo-em-env' NÃO foi posto em tests/sentinel-dockerfile-extras.dockerfile porque o harness pareia teste e regra pelo nome do arquivo. Com Semgrep isso dá 'rule id mismatch' antes e depois da correção; com Opengrep (o da CI) a anotação de regra de outro arquivo é ignorada e passa antes e depois. Ou seja, nos dois motores esse caso não distingue antes de depois. O caso decisivo foi para tests/sentinel-dockerfile.dockerfile, que é pareado com a regra de ENV: ARG DB_PASSWORD=admin123 e ARG API_TOKEN=abc123456 com 'ok: segredo-em-env' (vermelho na main com as linhas 32 e 34, verde depois), mais 'ruleid' para ENV API_TOKEN abc123456 (forma com espaço). Nenhum ruleid existente foi perdido: a regra de ENV não tinha ruleid em linha ARG. A sintaxe 'ARG NOME valor', sem '=', não é ARG válido no Docker, então a regra de ARG cobre o que a de ENV pegava em ARG. dedup.yml não foi mexido. Medido com Semgrep 1.189 local, sem Opengrep: a CI roda com Opengrep. recall_validacao, falso_positivo e duplicacao_pct ficaram sem número: o benchmark OWASP é Java, não exercita Dockerfile, e o jscpd não foi rodado. Não rodei a calibração (audit-rules/calibracao/), que cita essa regra em baselines e gabaritos; se algum gabarito esperar segredo-em-env numa linha ARG, ele passa a ver só segredo-em-arg. Maven e API não foram rodados: a mudança é só em yml de regra."
-      ],
-      "conflitos": [],
-      "avisos": [],
-      "posicao": 8,
-      "segunda_leitura": "nao-precisa"
-    }
-  ],
+  "stage": [],
   "metricas": {
-    "aprovadas": 58,
-    "no_stage": 8,
+    "aprovadas": 66,
+    "no_stage": 0,
     "backlog": 5,
     "na_peneira": 0,
     "descartadas": 2,
@@ -381,46 +65,6 @@
     "em_andamento": 0
   },
   "eventos": [
-    {
-      "em": "2026-12-11T17:30:50.638391+00:00",
-      "tipo": "na-peneira",
-      "mensagem": "Proposta L-069 passou nos portões e entrou na peneira."
-    },
-    {
-      "em": "2026-12-11T17:30:50.638391+00:00",
-      "tipo": "aguardando-aprovacao",
-      "mensagem": "Proposta L-065 passou na peneira (nota 54) e entrou no stage: espera o CEO."
-    },
-    {
-      "em": "2026-12-11T17:30:50.638391+00:00",
-      "tipo": "aguardando-aprovacao",
-      "mensagem": "Proposta L-061 passou na peneira (nota 53) e entrou no stage: espera o CEO."
-    },
-    {
-      "em": "2026-12-11T17:30:50.638391+00:00",
-      "tipo": "aguardando-aprovacao",
-      "mensagem": "Proposta L-069 passou na peneira (nota 51) e entrou no stage: espera o CEO."
-    },
-    {
-      "em": "2026-12-11T17:30:50.638391+00:00",
-      "tipo": "onda-fechada",
-      "mensagem": "Onda 10 fechada: 0 aprovada(s), 2 no stage do CEO."
-    },
-    {
-      "em": "2026-12-11T17:30:50.638391+00:00",
-      "tipo": "onda-aberta",
-      "mensagem": "Onda 11 aberta (só no quadro: o Sentinel não é tocado)."
-    },
-    {
-      "em": "2026-12-11T17:30:50.638391+00:00",
-      "tipo": "fila-cheia",
-      "mensagem": "Nenhuma lacuna nova despachada: 8 proposta(s) esperam o João (limite 8)."
-    },
-    {
-      "em": "2026-12-11T19:09:50.649796+00:00",
-      "tipo": "descartada",
-      "mensagem": "Proposta L-046 não passou na peneira."
-    },
     {
       "em": "2026-12-11T19:09:50.649796+00:00",
       "tipo": "fila-cheia",
@@ -630,6 +274,46 @@
       "em": "2026-12-14T13:22:37.954923+00:00",
       "tipo": "alerta",
       "mensagem": "L-069 já tem PR #500 no Sentinel (rascunho); o quadro ainda espera a decisão do João."
+    },
+    {
+      "em": "2026-12-14T15:34:04.854014+00:00",
+      "tipo": "aprovada",
+      "mensagem": "CEO aprovou a proposta L-051 (versão c728c28e3f4f). Sobe ao Sentinel só quando ele mandar."
+    },
+    {
+      "em": "2026-12-14T15:34:04.979389+00:00",
+      "tipo": "aprovada",
+      "mensagem": "CEO aprovou a proposta L-056 (versão 4ccb30e65f8a). Sobe ao Sentinel só quando ele mandar."
+    },
+    {
+      "em": "2026-12-14T15:34:05.076577+00:00",
+      "tipo": "aprovada",
+      "mensagem": "CEO aprovou a proposta L-064 (versão a5984e7d25a6). Sobe ao Sentinel só quando ele mandar."
+    },
+    {
+      "em": "2026-12-14T15:34:05.183184+00:00",
+      "tipo": "aprovada",
+      "mensagem": "CEO aprovou a proposta L-066 (versão 9d9f5b6f252b). Sobe ao Sentinel só quando ele mandar."
+    },
+    {
+      "em": "2026-12-14T15:34:05.278312+00:00",
+      "tipo": "aprovada",
+      "mensagem": "CEO aprovou a proposta L-068 (versão 39253f4db1ba). Sobe ao Sentinel só quando ele mandar."
+    },
+    {
+      "em": "2026-12-14T15:34:05.372606+00:00",
+      "tipo": "aprovada",
+      "mensagem": "CEO aprovou a proposta L-061 (versão 9d8a8ce36ed8). Sobe ao Sentinel só quando ele mandar."
+    },
+    {
+      "em": "2026-12-14T15:34:05.460706+00:00",
+      "tipo": "aprovada",
+      "mensagem": "CEO aprovou a proposta L-065 (versão f85e99525c5d). Sobe ao Sentinel só quando ele mandar."
+    },
+    {
+      "em": "2026-12-14T15:34:05.557258+00:00",
+      "tipo": "aprovada",
+      "mensagem": "CEO aprovou a proposta L-069 (versão dcf2bc0c1739). Sobe ao Sentinel só quando ele mandar."
     }
   ],
   "proxima_rodada": {
@@ -637,8 +321,8 @@
     "motivo": "a cada 2 horas (só registra quando algo muda)"
   },
   "verificador": {
-    "conferidas": 8,
-    "sem_numero": 8,
+    "conferidas": 0,
+    "sem_numero": 0,
     "pendentes": [],
     "ok": [],
     "incertas": [],
@@ -683,15 +367,7 @@
       "L-074"
     ],
     "abertas": [
-      "L-051",
-      "L-056",
-      "L-061",
-      "L-064",
-      "L-065",
-      "L-066",
       "L-067",
-      "L-068",
-      "L-069",
       "L-070",
       "L-071",
       "L-072",
@@ -737,12 +413,5 @@
         "efeito": "ainda sem medição"
       }
     ]
-  },
-  "ganho": {
-    "total": 21,
-    "com_prova": 21,
-    "lotes": {
-      "neutro": 3
-    }
   }
 }
