@@ -5,6 +5,8 @@
     "_nota": "O enxame clona, propõe e o João aprova. Escrita no Sentinel só por `subir` (branch enxame/L-NNN + PR em rascunho), quando o João mandar; merge é sempre do João."
   },
   "trabalhadores_ativos": 4,
+  "ler_prs": true,
+  "agenda_rodadas": "a cada 2 horas (só registra quando algo muda)",
   "prazo_reivindicacao_horas": 8,
   "cota": {
     "limite_por_janela": 60

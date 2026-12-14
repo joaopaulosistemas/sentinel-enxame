@@ -97,7 +97,8 @@ def _registrar_decisao(raiz: Path, quadro: Quadro, mapa: MapaDeAreas, agora: dat
     foto = estado.montar_do_quadro(quadro, mapa, [evento], estado.eventos_anteriores(raiz / "estado/estado.json"), agora, pilha,
                                    _ler(raiz / "config/enxame.json", {}).get("trabalhadores_por_area", 1),
                                    _ler(raiz / "config/enxame.json", {}).get("intervalo_rodada_minutos"),
-                                   retro.resumo_para_o_escritorio(quadro, raiz))
+                                   retro.resumo_para_o_escritorio(quadro, raiz),
+                                   _ler(raiz / "config/enxame.json", {}).get("agenda_rodadas"))
     estado.gravar(foto, raiz / "estado/estado.json")
     stage.escrever(pilha, raiz / "stage/PILHA.md", agora.isoformat())
     if (raiz / "escritorio/modelo.html").exists():
@@ -315,6 +316,7 @@ def _executar(args) -> int:
         from .gh import GitHub
         repo = config["alvo"]["repositorio"]
         resultado = ganho.medir(GitHub(repo), quadro, config["portoes"], config["alvo"].get("branch_base", "main"), args.paginas)
+        resultado["prova"] = ganho.provas(raiz, [x["lacuna"] for x in resultado["lacunas"]])
         if args.gravar:
             ganho.gravar(raiz, resultado, agora.isoformat())
         print(ganho.relatorio(resultado, agora.isoformat()))
@@ -529,7 +531,12 @@ def _executar(args) -> int:
         return 0
 
     if args.comando == "rodada":
-        relatorio = Rodada(raiz, args.executar, agora).rodar()
+        leitor = None
+        if config.get("ler_prs"):
+            from . import prs
+            from .gh import GitHub
+            leitor = lambda: prs.ler_do_github(GitHub(config["alvo"]["repositorio"]))
+        relatorio = Rodada(raiz, args.executar, agora, leitor).rodar()
         relatorio.pop("estado")
         print(json.dumps(relatorio, ensure_ascii=False, indent=2))
         return 0
@@ -539,9 +546,12 @@ def _executar(args) -> int:
         if foto is None:
             # Antes da primeira rodada executada: o escritório mostra o quadro como está (sem onda, sem eventos).
             foto = estado.montar_do_quadro(quadro, mapa, [], [], agora, stage.itens(quadro, raiz, mapa),
-                                           config.get("trabalhadores_por_area", 1), config.get("intervalo_rodada_minutos"))
+                                           config.get("trabalhadores_por_area", 1), config.get("intervalo_rodada_minutos"),
+                                           agenda=config.get("agenda_rodadas"))
             print("Sem estado/estado.json: escritório montado direto do quadro.")
         foto.update(retro.resumo_para_o_escritorio(quadro, raiz))  # peneira e melhorias sempre frescas
+        from . import ganho
+        foto["ganho"] = ganho.resumo_para_o_escritorio(raiz)
         escritorio.gerar(foto, raiz / "escritorio/modelo.html", raiz / "escritorio/index.html")
         print("escritorio/index.html gerado.")
         return 0

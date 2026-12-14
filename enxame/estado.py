@@ -39,8 +39,11 @@ def resumo_cacador(quadro) -> dict:
             "abertas": [l.id for l in achadas if l.status not in ("feito", "descartada", "rejeitada")]}
 
 
-def proxima_rodada(metricas: dict, agora: datetime, intervalo_minutos: int | None = None) -> dict:
-    """Quando a Cabeça roda de novo: no horário agendado, se houver, ou no próximo gatilho do enxame."""
+def proxima_rodada(metricas: dict, agora: datetime, intervalo_minutos: int | None = None,
+                   agenda: str | None = None) -> dict:
+    """Quando a Cabeça roda de novo: a agenda configurada, o horário calculado ou o próximo gatilho do enxame."""
+    if agenda:
+        return {"em": None, "motivo": agenda}
     if intervalo_minutos:
         return {"em": (agora + timedelta(minutes=intervalo_minutos)).isoformat(), "motivo": "agendada"}
     if metricas.get("em_andamento"):
@@ -66,7 +69,7 @@ def eventos_anteriores(caminho: Path) -> list[dict]:
 
 def montar_do_quadro(quadro, mapa, eventos_novos: list[dict], anteriores: list[dict], agora: datetime | None = None,
                      stage: list[dict] | None = None, por_area: int = 1, intervalo_minutos: int | None = None,
-                     extras: dict | None = None) -> dict:
+                     extras: dict | None = None, agenda: str | None = None) -> dict:
     """Uma mesa por vaga (`por_area` por área); o status vem da lacuna mais recente daquela vaga.
 
     As mesas saem vaga por vaga (todas as vagas 1, depois as 2...), para o escritório pôr cada área numa coluna.
@@ -94,7 +97,7 @@ def montar_do_quadro(quadro, mapa, eventos_novos: list[dict], anteriores: list[d
         stage = [{"posicao": n + 1, "lacuna": l.id, "area": l.area, "titulo": l.titulo, "versao": l.versao}
                  for n, l in enumerate(quadro.por_status("aguardando-aprovacao"))]
     metricas = {
-        "aprovadas": sum(1 for l in quadro.lacunas if onda and l.onda == onda.numero and l.status == "feito"),
+        "aprovadas": len(quadro.por_status("feito")),
         "no_stage": len(stage),
         "backlog": len(quadro.por_status("backlog")),
         "na_peneira": len(quadro.por_status("na-peneira")),
@@ -105,9 +108,25 @@ def montar_do_quadro(quadro, mapa, eventos_novos: list[dict], anteriores: list[d
     eventos = [{"em": e["em"], "tipo": e["tipo"], "mensagem": e["mensagem"]} for e in eventos_novos]
     agora = agora or datetime.now(timezone.utc)
     foto = montar(onda.numero if onda else None, agentes, stage, metricas, anteriores + eventos, agora,
-                  proxima_rodada(metricas, agora, intervalo_minutos), resumo_cacador(quadro))
+                  proxima_rodada(metricas, agora, intervalo_minutos, agenda), resumo_cacador(quadro))
     foto.update(extras or {})  # peneira e melhorias (retro.resumo_para_o_escritorio)
     return foto
+
+
+_SEMPRE_MUDA = ("atualizado_em", "eventos", "proxima_rodada")
+
+
+def mesma_foto(nova: dict, caminho: Path) -> bool:
+    """A foto nova só difere da gravada no relógio e no mural?"""
+    caminho = Path(caminho)
+    if not caminho.exists():
+        return False
+    try:
+        anterior = json.loads(caminho.read_text(encoding="utf-8"))
+    except json.JSONDecodeError:
+        return False
+    limpa = lambda f: {k: v for k, v in f.items() if k not in _SEMPRE_MUDA}
+    return limpa(json.loads(json.dumps(nova))) == limpa(anterior)
 
 
 def gravar(foto: dict, caminho: Path) -> None:

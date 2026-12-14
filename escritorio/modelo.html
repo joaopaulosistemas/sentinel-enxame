@@ -147,7 +147,7 @@ h1{margin:0;font-size:16px;line-height:1.4;color:#FFF;text-shadow:4px 4px 0 #6D2
 </style>
 <aside class="lado" aria-label="Painel">
   <div class="panel metricas">
-    <div><p class="rot">Aprovadas</p><p class="px num" id="mMerge">—</p></div>
+    <div><p class="rot">Aprovadas (total)</p><p class="px num" id="mMerge">—</p></div>
     <div><p class="rot">No stage</p><p class="px num" id="mFila">—</p></div>
     <div><p class="rot">Em andamento</p><p class="px num" id="mAnd">—</p></div>
     <div><p class="rot">Backlog</p><p class="px num" id="mBack">—</p></div>
@@ -155,6 +155,11 @@ h1{margin:0;font-size:16px;line-height:1.4;color:#FFF;text-shadow:4px 4px 0 #6D2
   <div class="panel" style="display:flex;flex-direction:column;gap:10px">
     <h2 class="px" style="margin:0;font-size:12px;line-height:1.5">Mesa do arquiteto · stage</h2>
     <ol class="pilha" id="pilha"></ol>
+  </div>
+  <div class="panel" id="painelGanho" style="display:flex;flex-direction:column;gap:10px" hidden>
+    <h2 class="px" style="margin:0;font-size:12px;line-height:1.5">Ganho na main</h2>
+    <p id="ganhoProva" style="margin:0"></p>
+    <p id="ganhoBench" style="margin:0;font-size:18px;color:#475569"></p>
   </div>
   <div class="panel" style="display:flex;flex-direction:column;gap:10px">
     <h2 class="px" style="margin:0;font-size:12px;line-height:1.5">Peneira · ideias em teste</h2>
@@ -313,7 +318,7 @@ const PROX = ESTADO.proxima_rodada || {};
 const proxTexto = PROX.em
   ? new Date(PROX.em).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })
   : (PROX.motivo || "sem agendamento");
-texto("carimbo", (quando ? "Foto da rodada de " + quando.toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }) : "")
+texto("carimbo", (quando ? "Última mudança em " + quando.toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }) : "")
   + " · Próxima rodada: " + proxTexto);
 
 const M = ESTADO.metricas || {};
@@ -440,7 +445,14 @@ if (!fila.length) el("li", { textContent: "Stage vazio: nada esperando sua aprov
 fila.forEach(f => {
   const li = el("li", {}, listaPilha);
   el("strong", { textContent: (f.posicao || "") + ". " + f.lacuna + " · " + f.area }, li);
-  el("div", { textContent: f.titulo || "" }, li);
+  el("div", { textContent: f.resumo || f.titulo || "" }, li);
+  const noSentinel = el("div", { textContent: f.pr ? "já tem PR #" + f.pr.numero + " (" + f.pr.estado + ")" : "sem PR" }, li);
+  if (f.pr) noSentinel.className = "e-warn";
+  if (f.titulo && f.titulo !== f.resumo) {
+    const mais = el("details", {}, li);
+    el("summary", { textContent: "evidência e critério de aceite" }, mais);
+    el("div", { textContent: f.titulo }, mais);
+  }
   const det = [];
   if (f.testes) det.push("testes " + f.testes);
   if (f.arquivos) det.push(f.arquivos.length + " arquivo(s)");
@@ -455,6 +467,15 @@ fila.forEach(f => {
   const cmd = el("div", {}, li);
   el("code", { textContent: "python -m enxame aprovar " + f.lacuna }, cmd);
 });
+
+// ---------- ganho ----------
+const G = ESTADO.ganho;
+if (G) {
+  document.getElementById("painelGanho").hidden = false;
+  texto("ganhoProva", G.com_prova + " de " + G.total + " mescladas com teste que falhava antes");
+  const L = G.lotes || {};
+  texto("ganhoBench", "benchmark, por lote: " + (L.vale || 0) + " vale · " + (L.neutro || 0) + " neutro · " + (L["nao-vale"] || 0) + " não vale");
+}
 
 // ---------- peneira e melhorias ----------
 const PEN = ESTADO.peneira || { esperando: [], descartadas: [], total_descartadas: 0 };
@@ -489,7 +510,10 @@ MEL.aplicadas.forEach(m => {
 const TOM_EVENTO = { "aprovada": "ok", "onda-fechada": "ok", "onda-aberta": "ok", "vetado": "bad", "alerta": "bad", "erro": "bad",
                      "recolhida": "warn", "aguardando-aprovacao": "warn", "na-peneira": "warn", "descartada": "warn", "retro": "ok" };
 const mural = document.getElementById("mural");
-const recentes = (ESTADO.eventos || []).slice(-7).reverse();
+// mensagem repetida rodada após rodada aparece uma vez só (a mais nova)
+const vistas = new Set();
+const recentes = (ESTADO.eventos || []).slice().reverse()
+  .filter(e => !vistas.has(e.mensagem) && vistas.add(e.mensagem)).slice(0, 7);
 if (!recentes.length) el("li", { textContent: "Nada ainda: a primeira rodada do team leader escreve aqui." }, mural);
 recentes.forEach(e => {
   const li = el("li", {}, mural);

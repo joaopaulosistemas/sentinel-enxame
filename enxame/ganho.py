@@ -15,7 +15,7 @@ import re
 from collections import Counter
 from pathlib import Path
 
-from . import subida
+from . import proposta, subida
 from .gh import ErroGh, GitHub
 
 TITULO = re.compile(r"^enxame: (L-\d{3,})\b")
@@ -124,6 +124,22 @@ def medir(gh: GitHub, quadro, limites: dict, branch: str = "main", paginas: int 
 NOMES = {"recall_validacao": "recall (validação)", "falso_positivo": "falso positivo", "duplicacao_pct": "duplicação"}
 
 
+def provas(raiz: Path, lacunas: list[str]) -> dict:
+    """Ganho que o benchmark não enxerga: quantas mescladas têm teste que falhava antes da mudança (`prova_vermelha`)."""
+    sem = [i for i in lacunas if not (proposta.carregar(raiz, i) or {}).get("prova_vermelha")]
+    return {"total": len(lacunas), "com_prova": len(lacunas) - len(sem), "sem_prova": sem}
+
+
+def resumo_para_o_escritorio(raiz: Path) -> dict | None:
+    caminho = Path(raiz) / "estado/ganho.json"
+    if not caminho.exists():
+        return None
+    r = json.loads(caminho.read_text(encoding="utf-8"))
+    if not r.get("prova"):
+        return None
+    return {"total": r["prova"]["total"], "com_prova": r["prova"]["com_prova"], "lotes": r.get("contagem", {})}
+
+
 def relatorio(r: dict, quando: str) -> str:
     linhas = [f"# Ganho medido pela CI da main do Sentinel ({quando[:16].replace('T', ' ')} UTC)", "",
               "Por lote: mesclagens seguidas cancelam a CI dos commits do meio, então o antes é a última CI verde com",
@@ -131,6 +147,12 @@ def relatorio(r: dict, quando: str) -> str:
     c = r["contagem"]
     linhas.append(f"**Vereditos por lote:** {c.get('vale', 0)} vale, {c.get('neutro', 0)} neutro, {c.get('nao-vale', 0)} não vale, "
                   f"{c.get('sem-numero', 0)} sem número ({len(r['lotes'])} lote(s), {len(r['lacunas'])} lacuna(s) aprovadas achadas na main).")
+    if r.get("prova"):
+        p = r["prova"]
+        linhas += ["", f"**Defeitos com prova:** {p['com_prova']} de {p['total']} mescladas tinham teste que falhava antes "
+                   "e passa com a mudança (registro da proposta, não da CI da main)."]
+        if p["sem_prova"]:
+            linhas.append("Sem prova registrada: " + ", ".join(p["sem_prova"]) + ".")
     if r["acumulado"]:
         linhas += ["", "**Acumulado** (antes do primeiro lote medido até depois do último):"]
         for campo, v in r["acumulado"].items():

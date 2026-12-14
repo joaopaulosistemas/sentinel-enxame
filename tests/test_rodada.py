@@ -24,7 +24,7 @@ def projeto_temporario(pasta: Path, ativos: int = 2, por_area: int = 1) -> Path:
     for sub in ("config", "escritorio"):
         shutil.copytree(RAIZ / sub, pasta / sub)
     config = json.loads((pasta / "config/enxame.json").read_text(encoding="utf-8"))
-    config.update(trabalhadores_ativos=ativos, trabalhadores_por_area=por_area)
+    config.update(trabalhadores_ativos=ativos, trabalhadores_por_area=por_area, ler_prs=False)  # testes sem rede
     config["peneira"] = {"ativa": False}  # os testes antigos medem o caminho direto ao stage; test_peneira.py liga o funil
     (pasta / "config/enxame.json").write_text(json.dumps(config), encoding="utf-8")
     (pasta / "estado").mkdir()

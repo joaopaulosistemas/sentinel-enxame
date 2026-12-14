@@ -12,15 +12,19 @@ import json
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from . import aplicacao, copia, escritorio, estado, log, peneira, portoes, proposta, reivindicacoes, retro, stage, verificacao
+from . import aplicacao, copia, escritorio, estado, ganho, log, peneira, portoes, proposta, prs, reivindicacoes, retro, stage, verificacao
 from .areas import MapaDeAreas
+from .gh import ErroGh
 from .quadro import Quadro
 from .reivindicacoes import Reivindicacao, Veto
 
 
 class Rodada:
-    def __init__(self, raiz: Path, executar: bool = False, agora: datetime | None = None):
+    def __init__(self, raiz: Path, executar: bool = False, agora: datetime | None = None, leitor_prs=None):
         self.raiz = Path(raiz)
+        self.leitor_prs = leitor_prs  # função que lê os PRs no GitHub; None = vale o que já está em estado/prs.json
+        self.prs: dict[str, dict] = prs.carregar(self.raiz)
+        self.prs_nao_lidos = ""
         self.executar = executar
         self.agora = agora or datetime.now(timezone.utc)
         self.config = json.loads((self.raiz / "config/enxame.json").read_text(encoding="utf-8"))
@@ -247,6 +251,22 @@ class Rodada:
             self._evento("pedir-caca", f"Backlog fino ({len(planejaveis)} lacuna(s) planejável(is)): caçador pedido para "
                          f"{', '.join(self.cacar)}.")
 
+    def atualizar_prs(self) -> None:
+        """Só leitura. PR novo ou que mudou de estado numa lacuna do stage vira aviso; nada é aprovado."""
+        if self.leitor_prs is None:
+            return
+        try:
+            lidos = self.leitor_prs()
+        except (ErroGh, ValueError) as erro:
+            self.prs_nao_lidos = str(erro)
+            return
+        for l in self.quadro.por_status("aguardando-aprovacao"):
+            pr = lidos.get(l.id)
+            if pr and pr != self.prs.get(l.id):
+                self._evento("alerta", f"{l.id} já tem PR #{pr['numero']} no Sentinel ({pr['estado']}); o quadro ainda "
+                             "espera a decisão do João.")
+        self.prs = lidos
+
     # ---------- execução ----------
     def parada_pedida(self) -> bool:
         """Botão de parada: a existência de `estado/STOP` faz a rodada não mexer em nada (nem quadro, nem reivindicações)."""
@@ -277,16 +297,25 @@ class Rodada:
             if onda is not None and onda.status == "aberta":
                 self.planejar(onda)
         self.pedir_caca()
-        self.pilha = stage.itens(self.quadro, self.raiz, self.mapa)
+        self.atualizar_prs()
+        self.pilha = stage.itens(self.quadro, self.raiz, self.mapa, self.prs)
         foto = estado.montar_do_quadro(self.quadro, self.mapa, self.eventos,
                                        estado.eventos_anteriores(self.raiz / "estado/estado.json"), self.agora, self.pilha,
                                        self.config.get("trabalhadores_por_area", 1),
                                        self.config.get("intervalo_rodada_minutos"),
-                                       retro.resumo_para_o_escritorio(self.quadro, self.raiz))
-        if self.executar:
+                                       {**retro.resumo_para_o_escritorio(self.quadro, self.raiz),
+                                        "ganho": ganho.resumo_para_o_escritorio(self.raiz)},
+                                       self.config.get("agenda_rodadas"))
+        # Sem novidade: nada despachado, avaliado ou caçado, só o aviso de fila cheia e a mesma foto. Não grava, para a
+        # sessão agendada poder encerrar sem commit.
+        sem_novidade = (not (self.despachar or self.cacar or self.pareceres)
+                        and all(e["tipo"] == "fila-cheia" for e in self.eventos)
+                        and estado.mesma_foto(foto, self.raiz / "estado/estado.json"))
+        if self.executar and not sem_novidade:
             self.gravar(foto)
         atual = self.quadro.onda_atual()
-        return {"executado": self.executar, "onda": atual.numero if atual else None, "despachar": self.despachar,
+        return {"executado": self.executar, "sem_novidade": sem_novidade, "prs_nao_lidos": self.prs_nao_lidos,
+                "onda": atual.numero if atual else None, "despachar": self.despachar,
                 "cacar": self.cacar,
                 "stage": [i["lacuna"] for i in self.pilha],
                 "devolvidas": [l.id for l in self.quadro.por_status("devolvida")],
@@ -302,6 +331,8 @@ class Rodada:
         (self.raiz / "estado/reivindicacoes.json").write_text(
             json.dumps({"ativas": [r.para_dict() for r in self.reivs]}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         estado.gravar(foto, self.raiz / "estado/estado.json")
+        if self.leitor_prs is not None and not self.prs_nao_lidos:
+            prs.gravar(self.raiz, self.prs)
         if self.caca_pedida:
             (self.raiz / "estado/caca.json").write_text(json.dumps(self.caca_pedida, ensure_ascii=False, indent=2) + "\n",
                                                         encoding="utf-8")

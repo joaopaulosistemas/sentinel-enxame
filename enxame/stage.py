@@ -11,15 +11,25 @@ from __future__ import annotations
 from pathlib import Path
 
 from . import portoes, proposta, verificacao
+from .prs import carregar as carregar_prs
+
+MAX_RESUMO = 110
+
+
+def resumo(titulo: str) -> str:
+    """A frase do cartão: o que muda, sem a evidência que vem depois de ': '."""
+    frase = titulo.split(": ", 1)[0].strip()
+    return frase if len(frase) <= MAX_RESUMO else frase[:MAX_RESUMO - 1].rstrip() + "…"
 
 
 def _entrou_em(lacuna) -> str:
     return next((h["em"] for h in reversed(lacuna.historico) if h.get("para") == "aguardando-aprovacao"), "")
 
 
-def itens(quadro, raiz: Path, mapa=None) -> list[dict]:
+def itens(quadro, raiz: Path, mapa=None, prs: dict | None = None) -> list[dict]:
     """Propostas no stage, da mais antiga para a mais nova."""
     pilha = []
+    prs = carregar_prs(raiz) if prs is None else prs
     for l in sorted(quadro.por_status("aguardando-aprovacao"), key=lambda x: (_entrou_em(x), x.id)):
         dados = proposta.carregar(raiz, l.id) or {}
         resultado = proposta.resultado(dados) if dados else None
@@ -27,6 +37,8 @@ def itens(quadro, raiz: Path, mapa=None) -> list[dict]:
         pilha.append({
             "lacuna": l.id,
             "titulo": l.titulo,
+            "resumo": resumo(l.titulo),
+            "pr": prs.get(l.id),
             "area": l.area,
             "agente": l.agente,
             "onda": l.onda,
@@ -65,6 +77,7 @@ def escrever(pilha: list[dict], destino: Path, quando: str) -> None:
             f"## {item['posicao']}. {item['lacuna']} · {item['titulo']}", "",
             f"- Área: {item['area']} · agente: {item['agente']} · onda {item['onda']} · versão {item['versao']}",
             f"- Entrou no stage: {item['entrou_em']}",
+            "- No Sentinel: " + (f"PR #{item['pr']['numero']} ({item['pr']['estado']})" if item.get("pr") else "sem PR"),
             f"- Arquivos ({len(item['arquivos'])}): " + ", ".join(f"`{a}`" for a in item["arquivos"]),
             f"- Testes que passaram: {item['testes']}",
             f"- Depois: recall de validação {m.get('recall_validacao')}, falso positivo {m.get('falso_positivo')}, "
