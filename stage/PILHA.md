@@ -1,6 +1,6 @@
 # Stage: propostas esperando o CEO
 
-Atualizado em 2026-12-14T13:10:42.898669+00:00. 8 proposta(s) na pilha, da mais antiga para a mais nova.
+Atualizado em 2026-12-14T13:22:37.954923+00:00. 8 proposta(s) na pilha, da mais antiga para a mais nova.
 
 Aprovar não muda o Sentinel: o patch só é aplicado quando o CEO pedir.
 
@@ -8,6 +8,7 @@ Aprovar não muda o Sentinel: o patch só é aplicado quando o CEO pedir.
 
 - Área: integracao-operacao · agente: trabalhador-integracao-operacao-1 · onda 8 · versão c728c28e3f4f
 - Entrou no stage: 2026-12-11T17:15:44.969247+00:00
+- No Sentinel: sem PR
 - Arquivos (3): `deploy/carga/README.md`, `deploy/carga/k6-api.js`, `deploy/carga/testes/test_carga_k6.py`
 - Testes que passaram: 2/2
 - Depois: recall de validação None, falso positivo None, duplicação None
@@ -22,6 +23,7 @@ Aprovar não muda o Sentinel: o patch só é aplicado quando o CEO pedir.
 
 - Área: profundidade · agente: trabalhador-profundidade-1 · onda 8 · versão 4ccb30e65f8a
 - Entrou no stage: 2026-12-11T17:15:44.969247+00:00
+- No Sentinel: PR #497 (rascunho)
 - Arquivos (4): `audit-api/src/main/java/com/sentinel/audit/analyzer/evidence/CoverageChecks.java`, `audit-api/src/main/java/com/sentinel/audit/analyzer/evidence/EvidenceAnalyzer.java`, `audit-api/src/main/java/com/sentinel/audit/analyzer/evidence/PlanChecks.java`, `audit-api/src/test/java/com/sentinel/audit/analyzer/evidence/EvidenceTest.java`
 - Testes que passaram: 1/1
 - Depois: recall de validação None, falso positivo None, duplicação None
@@ -36,6 +38,7 @@ Aprovar não muda o Sentinel: o patch só é aplicado quando o CEO pedir.
 
 - Área: arquitetura-dashboard · agente: trabalhador-arquitetura-dashboard-1 · onda 9 · versão a5984e7d25a6
 - Entrou no stage: 2026-12-11T17:24:32.701666+00:00
+- No Sentinel: PR #495 (rascunho)
 - Arquivos (2): `audit-dashboard/src/pages/SystemDetail/SystemDetailPage.test.tsx`, `audit-dashboard/src/pages/SystemDetail/SystemDetailPage.tsx`
 - Testes que passaram: 3/3
 - Depois: recall de validação None, falso positivo None, duplicação None
@@ -50,6 +53,7 @@ Aprovar não muda o Sentinel: o patch só é aplicado quando o CEO pedir.
 
 - Área: backend-qualidade · agente: trabalhador-backend-qualidade-1 · onda 9 · versão 9d9f5b6f252b
 - Entrou no stage: 2026-12-11T17:24:32.701666+00:00
+- No Sentinel: PR #499 (rascunho)
 - Arquivos (2): `audit-api/src/main/java/com/sentinel/audit/service/HumanVerdictService.java`, `audit-api/src/test/java/com/sentinel/audit/service/HumanVerdictServiceTest.java`
 - Testes que passaram: 1/1
 - Depois: recall de validação None, falso positivo None, duplicação None
@@ -64,6 +68,7 @@ Aprovar não muda o Sentinel: o patch só é aplicado quando o CEO pedir.
 
 - Área: regras-precisao · agente: trabalhador-regras-precisao-1 · onda 9 · versão 39253f4db1ba
 - Entrou no stage: 2026-12-11T17:24:32.701666+00:00
+- No Sentinel: sem PR
 - Arquivos (2): `audit-rules/packs/core-quarkus/rules/sentinel-quarkus-config.yml`, `audit-rules/packs/core-quarkus/tests/sentinel-quarkus-config.properties`
 - Testes que passaram: 2/2
 - Depois: recall de validação None, falso positivo None, duplicação None
@@ -78,6 +83,7 @@ Aprovar não muda o Sentinel: o patch só é aplicado quando o CEO pedir.
 
 - Área: profundidade · agente: trabalhador-profundidade-1 · onda 9 · versão 9d8a8ce36ed8
 - Entrou no stage: 2026-12-11T17:30:50.638391+00:00
+- No Sentinel: PR #498 (rascunho)
 - Arquivos (4): `audit-api/src/main/java/com/sentinel/audit/analyzer/SarifAnalyzer.java`, `audit-api/src/main/java/com/sentinel/audit/analyzer/SarifFlow.java`, `audit-api/src/main/java/com/sentinel/audit/analyzer/SarifRules.java`, `audit-api/src/test/java/com/sentinel/audit/analyzer/SarifAnalyzerTest.java`
 - Testes que passaram: 1/1
 - Depois: recall de validação None, falso positivo None, duplicação None
@@ -92,6 +98,7 @@ Aprovar não muda o Sentinel: o patch só é aplicado quando o CEO pedir.
 
 - Área: arquitetura-dashboard · agente: trabalhador-arquitetura-dashboard-1 · onda 10 · versão f85e99525c5d
 - Entrou no stage: 2026-12-11T17:30:50.638391+00:00
+- No Sentinel: PR #496 (rascunho)
 - Arquivos (6): `audit-dashboard/src/components/AuditHistoryChart.test.tsx`, `audit-dashboard/src/components/AuditHistoryChart.tsx`, `audit-dashboard/src/components/DiffSummary.test.tsx`, `audit-dashboard/src/components/DiffSummary.tsx`, `audit-dashboard/src/components/SuppressionsList.test.tsx`, `audit-dashboard/src/components/SuppressionsList.tsx`
 - Testes que passaram: 3/3
 - Depois: recall de validação None, falso positivo None, duplicação None
@@ -106,6 +113,7 @@ Aprovar não muda o Sentinel: o patch só é aplicado quando o CEO pedir.
 
 - Área: regras-precisao · agente: trabalhador-regras-precisao-1 · onda 10 · versão dcf2bc0c1739
 - Entrou no stage: 2026-12-11T17:30:50.638391+00:00
+- No Sentinel: PR #500 (rascunho)
 - Arquivos (2): `audit-rules/packs/core-iac/rules/sentinel-dockerfile.yml`, `audit-rules/packs/core-iac/tests/sentinel-dockerfile.dockerfile`
 - Testes que passaram: 2/2
 - Depois: recall de validação None, falso positivo None, duplicação None

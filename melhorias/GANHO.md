@@ -1,9 +1,11 @@
-# Ganho medido pela CI da main do Sentinel (2026-12-14 13:10 UTC)
+# Ganho medido pela CI da main do Sentinel (2026-12-14 13:21 UTC)
 
 Por lote: mesclagens seguidas cancelam a CI dos commits do meio, então o antes é a última CI verde com
 métricas antes da leva e o depois a primeira depois dela. Só leitura no GitHub.
 
 **Vereditos por lote:** 0 vale, 3 neutro, 0 não vale, 0 sem número (3 lote(s), 21 lacuna(s) aprovadas achadas na main).
+
+**Defeitos com prova:** 21 de 21 mescladas tinham teste que falhava antes e passa com a mudança (registro da proposta, não da CI da main).
 
 **Acumulado** (antes do primeiro lote medido até depois do último):
 - recall (validação): 90.2 → 90.2 (+0.0 ponto(s))

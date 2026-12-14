@@ -1,6 +1,6 @@
 {
   "versao": 1,
-  "atualizado_em": "2026-12-14T13:10:42.898669+00:00",
+  "atualizado_em": "2026-12-14T13:22:37.954923+00:00",
   "onda": 11,
   "agentes": [
     {
@@ -58,6 +58,8 @@
     {
       "lacuna": "L-051",
       "titulo": "Teste de carga k6 com limites de latência (eixo 8): PLACAR.md:23 exige teste de carga com limites e PLACAR.md:46 mantém o item aberto; busca por k6, gatling e jmeter no Sentinel não acha arquivo algum. Pronto quando existir deploy/carga/k6-api.js com thresholds (http_req_duration p(95) e http_req_failed<1%) sobre /q/health e GET /api/v1/audits, deploy/carga/README.md com os mesmos números, e um unittest em deploy/carga/testes/ que falha antes (arquivo ausente) e confere thresholds e README depois. Rodar no CI exige workflow novo: pedido ao João, fora desta lacuna. Fonte: caçador integracao-operacao 07/12",
+      "resumo": "Teste de carga k6 com limites de latência (eixo 8)",
+      "pr": null,
       "area": "integracao-operacao",
       "agente": "trabalhador-integracao-operacao-1",
       "onda": 8,
@@ -92,6 +94,12 @@
     {
       "lacuna": "L-056",
       "titulo": "Evidência corrompida aparece como lida: PlanChecks.java:36-38 devolve lista vazia com JSON inválido e CoverageChecks.java:74-75 faz o mesmo com XML JaCoCo inválido; depois EvidenceAnalyzer.java:91 faz read.add(fileName) e a nota diz 'leu 1: plano.json' sem achado, como se o plano estivesse saudável (o catch da linha 92 já sabe registrar como ignorado). Pronto quando EvidenceTest com .sentinel/evidence/plano.json contendo '{quebrado' (e um jacoco.xml inválido) exigir a nota 'ignorou 1: plano.json (não foi possível ler)' em vez de 'leu' (falha hoje). Fonte: caçador profundidade 08/12",
+      "resumo": "Evidência corrompida aparece como lida",
+      "pr": {
+        "numero": 497,
+        "estado": "rascunho",
+        "url": "https://github.com/joaopaulosistemas/sentinel/pull/497"
+      },
       "area": "profundidade",
       "agente": "trabalhador-profundidade-1",
       "onda": 8,
@@ -127,6 +135,12 @@
     {
       "lacuna": "L-064",
       "titulo": "Detalhe do sistema mostra 'Nenhuma auditoria encontrada' quando a API falha: SystemDetailPage.tsx:371 lê só {data,isLoading} de useAuditRuns; com 500 runs vira [] (:390), RunsBody diz 'Nenhuma auditoria encontrada.' (:177) e 'Atualizado agora' (:193). Pronto quando SystemDetailPage.test.tsx com /audits devolvendo 500 exigir alerta de erro e ausência dos dois textos (falha hoje). Pode reaproveitar LoadError (components/EngineRulesParts.tsx:25). Exige npm/Vitest. Fonte: caçador arquitetura-dashboard 11/12",
+      "resumo": "Detalhe do sistema mostra 'Nenhuma auditoria encontrada' quando a API falha",
+      "pr": {
+        "numero": 495,
+        "estado": "rascunho",
+        "url": "https://github.com/joaopaulosistemas/sentinel/pull/495"
+      },
       "area": "arquitetura-dashboard",
       "agente": "trabalhador-arquitetura-dashboard-1",
       "onda": 9,
@@ -160,6 +174,12 @@
     {
       "lacuna": "L-066",
       "titulo": "Veredito humano grava ruleId/filePath sem trim, mas remove e list aplicam trim: HumanVerdictService.java:44-46 usa request.ruleId()/filePath() crus (só reviewer passa por trim, :40); remove (:69) e list (:74) usam trim. Veredito salvo com 'r1 ' não é apagado (DELETE 204 silencioso) e 'r1'/'r1 ' viram duas linhas. Pronto quando HumanVerdictServiceTest (repositório em memória) provar que salvar ' r1 ' e remove('r1',...) não deixa nada e que 'r1' e 'r1 ' deixam uma linha só (falham hoje). Exige JUnit. Fonte: caçador backend-qualidade 11/12",
+      "resumo": "Veredito humano grava ruleId/filePath sem trim, mas remove e list aplicam trim",
+      "pr": {
+        "numero": 499,
+        "estado": "rascunho",
+        "url": "https://github.com/joaopaulosistemas/sentinel/pull/499"
+      },
       "area": "backend-qualidade",
       "agente": "trabalhador-backend-qualidade-1",
       "onda": 9,
@@ -193,6 +213,8 @@
     {
       "lacuna": "L-068",
       "titulo": "sentinel-quarkus-segredo-em-properties (ERROR, CWE-798) acusa toda chave com token/secret/credentials: o regex em core-quarkus/rules/sentinel-quarkus-config.yml:4 só exclui -claim; medido com Semgrep 1.189: 9 chaves sem segredo do Quarkus OIDC (ex.: quarkus.oidc.token.lifespan-grace=10, token.issuer=https://..., credentials.client-secret.method=post, authentication.verify-access-token=true) são acusadas. Pronto quando essas linhas entrarem como ok: em tests/sentinel-quarkus-config.properties (conferir as chaves no guia oficial OIDC do Quarkus) e as linhas 3, 9 e 15 continuarem ruleid: (falha hoje). Exige Semgrep. Fonte: caçador regras-precisao 11/12",
+      "resumo": "sentinel-quarkus-segredo-em-properties (ERROR, CWE-798) acusa toda chave com token/secret/credentials",
+      "pr": null,
       "area": "regras-precisao",
       "agente": "trabalhador-regras-precisao-1",
       "onda": 9,
@@ -227,6 +249,12 @@
     {
       "lacuna": "L-061",
       "titulo": "SarifAnalyzer perde a regra em tool.extensions, ignora ruleIndex e não decodifica a URI: o mapa de regras (analyzer/SarifAnalyzer.java:310) só lê tool.driver.rules e a busca (:379-380) só usa ruleId/rule.id, ignorando ruleIndex e rule.toolComponent.index (SARIF 2.1.0 OASIS 3.27.6-3.27.7; o GitHub documenta tool.extensions[] com rules[]), então CWE, security-severity e helpUri vêm nulos e resultado só com ruleIndex é descartado; relativeUri (:564-578) não faz percent-decoding de artifactLocation.uri (SARIF 3.4.3). Pronto quando SarifAnalyzerTest provar: regra em extensions[0].rules com CWE-89 e security-severity 9.8 referenciada por rule.toolComponent.index sai com cveId=CWE-89 e CRITICAL; resultado só com ruleIndex:0 vira achado; uri src/main/java/Caf%C3%A9.java vira filePath com Café.java (os três falham hoje). Exige JUnit. Fonte: caçador profundidade 08/12; https://docs.github.com/en/code-security/reference/code-scanning/sarif-files/sarif-support",
+      "resumo": "SarifAnalyzer perde a regra em tool.extensions, ignora ruleIndex e não decodifica a URI",
+      "pr": {
+        "numero": 498,
+        "estado": "rascunho",
+        "url": "https://github.com/joaopaulosistemas/sentinel/pull/498"
+      },
       "area": "profundidade",
       "agente": "trabalhador-profundidade-1",
       "onda": 9,
@@ -262,6 +290,12 @@
     {
       "lacuna": "L-065",
       "titulo": "DiffSummary fica carregando para sempre, SuppressionsList some e AuditHistoryChart diz 'primeira auditoria' quando a consulta falha: DiffSummary.tsx:26,31-32 ignora error; SuppressionsList.tsx:51,55 devolve null; AuditHistoryChart.tsx:169,190 mostra texto falso. Pronto quando DiffSummary.test.tsx e SuppressionsList.test.tsx (novos) e AuditHistoryChart.test.tsx, com a consulta rejeitando, exigirem role=alert e ausência do esqueleto/contêiner vazio/texto 'primeira auditoria' (falham hoje); incluir casos sem baseline e lista vazia. Exige npm/Vitest. Fonte: caçador arquitetura-dashboard 11/12",
+      "resumo": "DiffSummary fica carregando para sempre, SuppressionsList some e AuditHistoryChart diz 'primeira auditoria' q…",
+      "pr": {
+        "numero": 496,
+        "estado": "rascunho",
+        "url": "https://github.com/joaopaulosistemas/sentinel/pull/496"
+      },
       "area": "arquitetura-dashboard",
       "agente": "trabalhador-arquitetura-dashboard-1",
       "onda": 10,
@@ -299,6 +333,12 @@
     {
       "lacuna": "L-069",
       "titulo": "ARG com segredo no Dockerfile sai como dois achados ERROR: core-iac/rules/sentinel-dockerfile-extras.yml:32 (segredo-em-arg) e sentinel-dockerfile.yml:52 (segredo-em-env, regex (ENV|ARG)) casam a mesma linha; medido: ARG API_TOKEN=abc123456 gera os dois; core-iac/dedup.yml não tem tópico para eles. Pronto quando tests/sentinel-dockerfile-extras.dockerfile tiver '# ok: sentinel-docker-segredo-em-env' sobre o ARG DB_PASSWORD=admin123 (linha 11) e passar (falha hoje), tirando ARG da regra de ENV ou criando tópico no dedup.yml coberto por scripts/test_dedup.py. Exige Semgrep. Fonte: caçador regras-precisao 11/12",
+      "resumo": "ARG com segredo no Dockerfile sai como dois achados ERROR",
+      "pr": {
+        "numero": 500,
+        "estado": "rascunho",
+        "url": "https://github.com/joaopaulosistemas/sentinel/pull/500"
+      },
       "area": "regras-precisao",
       "agente": "trabalhador-regras-precisao-1",
       "onda": 10,
@@ -332,7 +372,7 @@
     }
   ],
   "metricas": {
-    "aprovadas": 0,
+    "aprovadas": 58,
     "no_stage": 8,
     "backlog": 5,
     "na_peneira": 0,
@@ -341,41 +381,6 @@
     "em_andamento": 0
   },
   "eventos": [
-    {
-      "em": "2026-12-11T17:24:32.701666+00:00",
-      "tipo": "onda-fechada",
-      "mensagem": "Onda 9 fechada: 0 aprovada(s), 3 no stage do CEO."
-    },
-    {
-      "em": "2026-12-11T17:24:32.701666+00:00",
-      "tipo": "onda-aberta",
-      "mensagem": "Onda 10 aberta (só no quadro: o Sentinel não é tocado)."
-    },
-    {
-      "em": "2026-12-11T17:24:32.701666+00:00",
-      "tipo": "planejada",
-      "mensagem": "L-065 (arquitetura-dashboard) despachada para trabalhador-arquitetura-dashboard-1."
-    },
-    {
-      "em": "2026-12-11T17:24:32.701666+00:00",
-      "tipo": "planejada",
-      "mensagem": "L-067 (backend-qualidade) despachada para trabalhador-backend-qualidade-1."
-    },
-    {
-      "em": "2026-12-11T17:24:32.701666+00:00",
-      "tipo": "planejada",
-      "mensagem": "L-069 (regras-precisao) despachada para trabalhador-regras-precisao-1."
-    },
-    {
-      "em": "2026-12-11T17:24:32.701666+00:00",
-      "tipo": "pedir-caca",
-      "mensagem": "Backlog fino (0 lacuna(s) planejável(is)): caçador pedido para integracao-operacao, profundidade."
-    },
-    {
-      "em": "2026-12-11T17:30:50.638391+00:00",
-      "tipo": "na-peneira",
-      "mensagem": "Proposta L-065 passou nos portões e entrou na peneira."
-    },
     {
       "em": "2026-12-11T17:30:50.638391+00:00",
       "tipo": "na-peneira",
@@ -590,11 +595,46 @@
       "em": "2026-12-14T13:10:42.898669+00:00",
       "tipo": "fila-cheia",
       "mensagem": "Nenhuma lacuna nova despachada: 8 proposta(s) esperam o João (limite 8)."
+    },
+    {
+      "em": "2026-12-14T13:22:37.954923+00:00",
+      "tipo": "fila-cheia",
+      "mensagem": "Nenhuma lacuna nova despachada: 8 proposta(s) esperam o João (limite 8)."
+    },
+    {
+      "em": "2026-12-14T13:22:37.954923+00:00",
+      "tipo": "alerta",
+      "mensagem": "L-056 já tem PR #497 no Sentinel (rascunho); o quadro ainda espera a decisão do João."
+    },
+    {
+      "em": "2026-12-14T13:22:37.954923+00:00",
+      "tipo": "alerta",
+      "mensagem": "L-061 já tem PR #498 no Sentinel (rascunho); o quadro ainda espera a decisão do João."
+    },
+    {
+      "em": "2026-12-14T13:22:37.954923+00:00",
+      "tipo": "alerta",
+      "mensagem": "L-064 já tem PR #495 no Sentinel (rascunho); o quadro ainda espera a decisão do João."
+    },
+    {
+      "em": "2026-12-14T13:22:37.954923+00:00",
+      "tipo": "alerta",
+      "mensagem": "L-065 já tem PR #496 no Sentinel (rascunho); o quadro ainda espera a decisão do João."
+    },
+    {
+      "em": "2026-12-14T13:22:37.954923+00:00",
+      "tipo": "alerta",
+      "mensagem": "L-066 já tem PR #499 no Sentinel (rascunho); o quadro ainda espera a decisão do João."
+    },
+    {
+      "em": "2026-12-14T13:22:37.954923+00:00",
+      "tipo": "alerta",
+      "mensagem": "L-069 já tem PR #500 no Sentinel (rascunho); o quadro ainda espera a decisão do João."
     }
   ],
   "proxima_rodada": {
     "em": null,
-    "motivo": "quando o CEO aprovar ou rejeitar uma proposta do stage"
+    "motivo": "a cada 2 horas (só registra quando algo muda)"
   },
   "verificador": {
     "conferidas": 8,
@@ -697,5 +737,12 @@
         "efeito": "ainda sem medição"
       }
     ]
+  },
+  "ganho": {
+    "total": 21,
+    "com_prova": 21,
+    "lotes": {
+      "neutro": 3
+    }
   }
 }
