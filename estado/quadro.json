@@ -77,6 +77,12 @@
       "status": "fechada",
       "aberta_em": "2026-12-14T17:17:59.271540+00:00",
       "fechada_em": "2026-12-14T17:21:33.951501+00:00"
+    },
+    {
+      "numero": 14,
+      "status": "aberta",
+      "aberta_em": "2026-12-14T19:09:49.509217+00:00",
+      "fechada_em": null
     }
   ],
   "lacunas": [

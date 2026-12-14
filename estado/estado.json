@@ -1,7 +1,7 @@
 {
   "versao": 1,
-  "atualizado_em": "2026-12-14T17:21:33.951501+00:00",
-  "onda": null,
+  "atualizado_em": "2026-12-14T19:09:49.509217+00:00",
+  "onda": 14,
   "agentes": [
     {
       "id": "trabalhador-regras-precisao-1",
@@ -133,18 +133,13 @@
   "metricas": {
     "aprovadas": 66,
     "no_stage": 2,
-    "backlog": 0,
+    "backlog": 1,
     "na_peneira": 1,
     "descartadas": 2,
     "bloqueadas": 3,
     "em_andamento": 0
   },
   "eventos": [
-    {
-      "em": "2026-12-13T07:10:07.829573+00:00",
-      "tipo": "fila-cheia",
-      "mensagem": "Nenhuma lacuna nova despachada: 8 proposta(s) esperam o João (limite 8)."
-    },
     {
       "em": "2026-12-13T09:09:54.811673+00:00",
       "tipo": "fila-cheia",
@@ -389,6 +384,11 @@
       "em": "2026-12-14T17:21:33.951501+00:00",
       "tipo": "pedir-caca",
       "mensagem": "Backlog fino (0 lacuna(s) planejável(is)): caçador pedido para integracao-operacao."
+    },
+    {
+      "em": "2026-12-14T19:09:49.509217+00:00",
+      "tipo": "onda-aberta",
+      "mensagem": "Onda 14 aberta (só no quadro: o Sentinel não é tocado)."
     }
   ],
   "proxima_rodada": {
@@ -439,7 +439,8 @@
       "L-071",
       "L-072",
       "L-073",
-      "L-074"
+      "L-074",
+      "L-075"
     ],
     "abertas": [
       "L-067",
@@ -447,7 +448,8 @@
       "L-071",
       "L-072",
       "L-073",
-      "L-074"
+      "L-074",
+      "L-075"
     ]
   },
   "peneira": {
