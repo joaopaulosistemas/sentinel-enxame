@@ -12,5 +12,20 @@
     "url": "https://github.com/joaopaulosistemas/sentinel/pull/499"
   },
   "em": "2026-12-14T15:34:23.528792+00:00",
-  "veredito": "aguardando"
+  "veredito": "neutro",
+  "detalhe": {
+    "veredito": "neutro",
+    "motivos": [
+      "CI verde e nada piorou, mas os números não mostram ganho"
+    ],
+    "ganhos": [],
+    "sem_numero": []
+  },
+  "ci": {
+    "execucao": 49323425936,
+    "status": "completed",
+    "conclusao": "success"
+  },
+  "verificado_em": "2026-12-14T16:24:12.461221+00:00",
+  "comentado_em_head": "1397ddd8cdb289e3553463c1347077ec80d3750a"
 }

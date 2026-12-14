@@ -12,5 +12,20 @@
     "url": "https://github.com/joaopaulosistemas/sentinel/pull/500"
   },
   "em": "2026-12-14T15:34:46.486218+00:00",
-  "veredito": "aguardando"
+  "veredito": "neutro",
+  "detalhe": {
+    "veredito": "neutro",
+    "motivos": [
+      "CI verde e nada piorou, mas os números não mostram ganho"
+    ],
+    "ganhos": [],
+    "sem_numero": []
+  },
+  "ci": {
+    "execucao": 49323520437,
+    "status": "completed",
+    "conclusao": "success"
+  },
+  "verificado_em": "2026-12-14T16:24:23.436534+00:00",
+  "comentado_em_head": "19a39d2d59330b9c26d3809a5051ccb8e03a3fe3"
 }
