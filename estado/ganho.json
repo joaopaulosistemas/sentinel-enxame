@@ -1,5 +1,5 @@
 {
-  "medido_em": "2026-12-14T19:09:51.850388+00:00",
+  "medido_em": "2026-12-15T05:25:49.919098+00:00",
   "lacunas": [
     {
       "lacuna": "L-032",
@@ -168,6 +168,70 @@
       "em": "2026-12-11T05:25:39Z",
       "lote": "lote-3",
       "veredito": "neutro"
+    },
+    {
+      "lacuna": "L-068",
+      "sha": "f9c74409066fee9ada5d7062fdf38153869680a3",
+      "pr": 502,
+      "em": "2026-12-15T04:07:28Z",
+      "lote": "lote-4",
+      "veredito": "neutro"
+    },
+    {
+      "lacuna": "L-069",
+      "sha": "2a5b5fc2f862fc875ca19be910df8ed287d07cc8",
+      "pr": 500,
+      "em": "2026-12-15T04:07:34Z",
+      "lote": "lote-4",
+      "veredito": "neutro"
+    },
+    {
+      "lacuna": "L-066",
+      "sha": "315091e9b57f516758da98eafd17314ba9800184",
+      "pr": 499,
+      "em": "2026-12-15T04:07:40Z",
+      "lote": "lote-4",
+      "veredito": "neutro"
+    },
+    {
+      "lacuna": "L-061",
+      "sha": "34a09f87222d351d752f11e117322cdff8af9ce8",
+      "pr": 498,
+      "em": "2026-12-15T04:07:46Z",
+      "lote": "lote-4",
+      "veredito": "neutro"
+    },
+    {
+      "lacuna": "L-056",
+      "sha": "9c7a22dd25877f331d8def7921a899eb249b31c1",
+      "pr": 497,
+      "em": "2026-12-15T04:07:52Z",
+      "lote": "lote-4",
+      "veredito": "neutro"
+    },
+    {
+      "lacuna": "L-065",
+      "sha": "76e29e330de3f84fbf61f5fe9d13d12120f33ecc",
+      "pr": 496,
+      "em": "2026-12-15T04:07:58Z",
+      "lote": "lote-4",
+      "veredito": "neutro"
+    },
+    {
+      "lacuna": "L-064",
+      "sha": "171e41db6b44e44a0ce7089dc19229058ce99538",
+      "pr": 495,
+      "em": "2026-12-15T04:08:04Z",
+      "lote": "lote-4",
+      "veredito": "neutro"
+    },
+    {
+      "lacuna": "L-051",
+      "sha": "9c58866e36072b023da77fc249f631c50dcade45",
+      "pr": 501,
+      "em": "2026-12-15T04:08:11Z",
+      "lote": "lote-4",
+      "veredito": "neutro"
     }
   ],
   "lotes": [
@@ -305,10 +369,58 @@
       "antes_sha": "4438a6c666567626548dbd0bf20fce04ba026e86",
       "depois_sha": "d3e07a647fc96ca32007974c4f1d5773b9826987",
       "isolado": false
+    },
+    {
+      "id": "lote-4",
+      "lacunas": [
+        "L-068",
+        "L-069",
+        "L-066",
+        "L-061",
+        "L-056",
+        "L-065",
+        "L-064",
+        "L-051"
+      ],
+      "outros": [
+        "f83e645881 chore(deps): Bump the minor-patch group (#508)",
+        "9d7342815b chore(deps): Bump the minor-patch group (#504)",
+        "dfbfdccf30 chore(deps): Bump dependency-cruiser in /audit-rules/lint/extras (#507",
+        "809ab828ca chore(deps): Bump the minor-patch group in /audit-api with 2 updates ("
+      ],
+      "veredito": "neutro",
+      "ganhos": [],
+      "motivos": [
+        "CI verde e nada piorou, mas os números não mostram ganho"
+      ],
+      "antes": {
+        "commit": "a7be9bfc3e7cda4e9310aec5b8710e82b38c1ecd",
+        "duplicacao_pct": 0.0,
+        "falso_positivo": 21.4,
+        "recall_validacao": 90.2,
+        "regras_sem_teste": [],
+        "versao": 1
+      },
+      "depois": {
+        "commit": "f83e6458816ffa337c31e2d19c92842415827e11",
+        "duplicacao_pct": 0.0,
+        "falso_positivo": 21.4,
+        "recall_validacao": 90.2,
+        "regras_sem_teste": [],
+        "versao": 1
+      },
+      "delta": {
+        "recall_validacao": 0.0,
+        "falso_positivo": 0.0,
+        "duplicacao_pct": 0.0
+      },
+      "antes_sha": "a7be9bfc3e7cda4e9310aec5b8710e82b38c1ecd",
+      "depois_sha": "f83e6458816ffa337c31e2d19c92842415827e11",
+      "isolado": false
     }
   ],
   "contagem": {
-    "neutro": 3
+    "neutro": 4
   },
   "no_stage_ja_na_main": [],
   "acumulado": {
@@ -319,8 +431,8 @@
     },
     "falso_positivo": {
       "antes": 23.9,
-      "depois": 23.9,
-      "delta": 0.0
+      "depois": 21.4,
+      "delta": -2.5
     },
     "duplicacao_pct": {
       "antes": 0.0,
@@ -329,8 +441,8 @@
     }
   },
   "prova": {
-    "total": 21,
-    "com_prova": 21,
+    "total": 29,
+    "com_prova": 29,
     "sem_prova": []
   }
 }

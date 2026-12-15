@@ -1,0 +1,69 @@
+{
+  "lacuna": "L-076",
+  "titulo": "XSS não vê writer guardado em variável: sentinel-xss.yml:55 só casa $RESP.getWriter().$W(...), então 'PrintWriter out = response.getWriter(); out.println(request.getParameter(\"q\"))' e getOutputStream().print dão 0 achados (medido pelos dois caçadores). Pronto quando os dois casos forem ruleid em tests/sentinel-xss.java (falham hoje) e um PrintWriter de arquivo for ok. Objetivo do João (15/12): mover o benchmark OWASP Java (recall de validação 90,2; falso positivo 21,4). Padrão geral, sem ajustar ao benchmark; não ler calibracao/. A CI roda Opengrep --taint-intrafile: medir com ele (versão e SHA do Dockerfile) e manter paridade com o Semgrep.",
+  "area": "regras-precisao",
+  "agente": "trabalhador-regras-precisao-1",
+  "onda": 14,
+  "base": "c402ef18f142e154d7dc1e6c7445ae9e3ce15791",
+  "versao": "b34a4006056c",
+  "arquivos": [
+    "audit-rules/packs/core-security/rules/sentinel-xss.yml",
+    "audit-rules/packs/core-security/tests/sentinel-xss.java"
+  ],
+  "testes": [
+    {
+      "comando": "PATH=/root/.local/bin:$PATH LC_ALL=C.UTF-8 python3 /home/claude/sentinel-enxame/trabalho/L-076/scripts/testar-pacote.py /home/claude/sentinel-enxame/trabalho/L-076/audit-rules/packs/core-security",
+      "passou": true,
+      "codigo_saida": 0,
+      "saida_final": "/home/claude/sentinel-enxame/trabalho/L-076/audit-rules/packs/core-security: 0 problema(s)"
+    },
+    {
+      "comando": "PATH=/root/.local/bin:$PATH LC_ALL=C.UTF-8 TESTAR_PACOTE_MOTOR=semgrep python3 /home/claude/sentinel-enxame/trabalho/L-076/scripts/testar-pacote.py /home/claude/sentinel-enxame/trabalho/L-076/audit-rules/packs/core-security",
+      "passou": true,
+      "codigo_saida": 0,
+      "saida_final": "/home/claude/sentinel-enxame/trabalho/L-076/audit-rules/packs/core-security: 0 problema(s)"
+    },
+    {
+      "comando": "PATH=/root/.local/bin:$PATH LC_ALL=C.UTF-8 python3 /home/claude/sentinel-enxame/trabalho/L-076/scripts/paridade-motores.py /home/claude/sentinel-enxame/trabalho/L-076/audit-rules/packs",
+      "passou": true,
+      "codigo_saida": 0,
+      "saida_final": "Opengrep: 1331 achados, 0 erro(s) de regra | Semgrep: 1331 achados, 0 erro(s) de regra\nOs dois motores concordam em todos os achados."
+    },
+    {
+      "comando": "PATH=/root/.local/bin:$PATH LC_ALL=C.UTF-8 python3 /home/claude/sentinel-enxame/trabalho/L-076/scripts/verificar-regras.py",
+      "passou": true,
+      "codigo_saida": 0,
+      "saida_final": "361 regras, 0 problema(s)"
+    },
+    {
+      "comando": "PATH=/root/.local/bin:$PATH LC_ALL=C.UTF-8 bash /home/claude/sentinel-enxame/trabalho/L-076/scripts/auditar-sentinel.sh",
+      "passou": true,
+      "codigo_saida": 0,
+      "saida_final": "Auto-auditoria: {'INFO': 34, 'WARNING': 10}"
+    }
+  ],
+  "metricas_antes": {
+    "recall_validacao": 90.2,
+    "falso_positivo": 21.4,
+    "regras_sem_teste": [],
+    "duplicacao_pct": null
+  },
+  "metricas_depois": {
+    "recall_validacao": 90.9,
+    "falso_positivo": 21.6,
+    "regras_sem_teste": [],
+    "duplicacao_pct": null
+  },
+  "nao_verificado": [
+    "Falso positivo de validação sobe 21,4 -> 21,6 (recall 90,2 -> 90,9; categoria xss: TPR 96->100%, FPR 23->25%). Medido localmente com Opengrep v1.30.0 (SHA do Dockerfile) --taint-intrafile, BenchmarkJava 6fa3c606; não investiguei caso a caso (conjunto de validação).",
+    "CI do Sentinel, Maven (testes Java que carregam os pacotes) e build Docker não rodados; duplicação (jscpd) não medida.",
+    "docs/evolucao/LOG.md não atualizado (fora dos arquivos permitidos à vaga).",
+    "Limites da regra, não cobertos: append encadeado (out.append(\"x\").append(p)), new PrintWriter(response.getOutputStream()), writer em campo atribuído em outro método, stream em variável cujo receptor não tem nome de resposta; variável reatribuída para outro writer depois de getWriter() ainda é apontada."
+  ],
+  "excecoes": {},
+  "prova_vermelha": true,
+  "prova_vermelha_comandos": [
+    "export PATH=/root/.local/bin:$PATH LC_ALL=C.UTF-8; d=$(mktemp -d) && cp -r /home/claude/sentinel-enxame/trabalho/L-076/audit-rules/packs/core-security $d/ && git -C /home/claude/sentinel-enxame/trabalho/L-076 show HEAD:audit-rules/packs/core-security/rules/sentinel-xss.yml > $d/core-security/rules/sentinel-xss.yml && python3 /home/claude/sentinel-enxame/trabalho/L-076/scripts/testar-pacote.py $d/core-security"
+  ],
+  "criada_em": "2026-12-15T05:22:08.651422+00:00"
+}

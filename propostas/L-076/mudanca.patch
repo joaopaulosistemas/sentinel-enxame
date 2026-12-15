@@ -1,0 +1,135 @@
+diff --git a/audit-rules/packs/core-security/rules/sentinel-xss.yml b/audit-rules/packs/core-security/rules/sentinel-xss.yml
+index 295eddf..627059d 100644
+--- a/audit-rules/packs/core-security/rules/sentinel-xss.yml
++++ b/audit-rules/packs/core-security/rules/sentinel-xss.yml
+@@ -52,7 +52,43 @@ rules:
+           - focus-metavariable: $P
+     pattern-sinks:
+       - patterns:
+-          - pattern: $RESP.getWriter().$W(...)
++          - pattern-either:
++              - pattern: $RESP.getWriter().$W(...)
++              # writer da resposta guardado em variável (declaração, atribuição posterior ou try-with-resources);
++              # PrintWriter de arquivo ou de outra origem não casa
++              - patterns:
++                  - pattern-either:
++                      - pattern-inside: |
++                          $OUT = $RESP.getWriter();
++                          ...
++                      - pattern-inside: |
++                          try (PrintWriter $OUT = $RESP.getWriter()) { ... }
++                  - pattern: $OUT.$W(...)
++              # ServletOutputStream declarado: o tipo já diz que é o corpo da resposta
++              - pattern: "(ServletOutputStream $OUT).$W(...)"
++              # getOutputStream() também existe em Socket, Process e URLConnection: só vale com receptor que é a resposta,
++              # pelo tipo ou pelo nome (`response`, `resp`, `res`, `getResponse()`...)
++              - patterns:
++                  - pattern-either:
++                      - pattern: $RESP.getOutputStream().$W(...)
++                      - patterns:
++                          - pattern-either:
++                              - pattern-inside: |
++                                  $OUT = $RESP.getOutputStream();
++                                  ...
++                              - pattern-inside: |
++                                  try (OutputStream $OUT = $RESP.getOutputStream()) { ... }
++                          - pattern: $OUT.$W(...)
++                  - metavariable-regex:
++                      metavariable: $RESP
++                      regex: (?i)^(.*\.)?(get)?(\w*response|\w*resp|res)(\(\))?$
++              - patterns:
++                  - pattern-either:
++                      - pattern: "(HttpServletResponse $RESP).getOutputStream().$W(...)"
++                      - pattern: "(ServletResponse $RESP).getOutputStream().$W(...)"
++                      # nome qualificado no lugar do import
++                      - pattern: "(javax.servlet.http.HttpServletResponse $RESP).getOutputStream().$W(...)"
++                      - pattern: "(jakarta.servlet.http.HttpServletResponse $RESP).getOutputStream().$W(...)"
+           - metavariable-regex:
+               metavariable: $W
+               regex: ^(print|println|write|append|printf|format)$
+diff --git a/audit-rules/packs/core-security/tests/sentinel-xss.java b/audit-rules/packs/core-security/tests/sentinel-xss.java
+index 177f793..6bdc761 100644
+--- a/audit-rules/packs/core-security/tests/sentinel-xss.java
++++ b/audit-rules/packs/core-security/tests/sentinel-xss.java
+@@ -28,3 +28,81 @@ class XssRamoMorto {
+         resp.getWriter().println(bar);
+     }
+ }
++
++// Writer ou stream da resposta guardado em variável, e getOutputStream() direto.
++class XssWriterEmVariavel {
++    void writerEmVariavel(HttpServletRequest request, HttpServletResponse response) throws Exception {
++        PrintWriter out = response.getWriter();
++        // ruleid: sentinel-xss-response-write
++        out.println(request.getParameter("q"));
++        // ruleid: sentinel-xss-response-write
++        out.printf("<p>%s</p>", request.getHeader("X-Nome"));
++        // ok: sentinel-xss-response-write
++        out.println("<h1>Olá</h1>");
++        // ok: sentinel-xss-response-write
++        out.println(Encode.forHtml(request.getParameter("q")));
++    }
++
++    void atribuidoDepois(HttpServletResponse resp, String nome) throws Exception {
++        PrintWriter out;
++        out = resp.getWriter();
++        // ruleid: sentinel-xss-response-write
++        out.write(nome);
++    }
++
++    void tryComRecursos(javax.servlet.http.HttpServletResponse resp, String nome) throws Exception {
++        try (PrintWriter out = resp.getWriter()) {
++            // ruleid: sentinel-xss-response-write
++            out.print(nome);
++        }
++    }
++
++    void streamDireto(HttpServletRequest request, HttpServletResponse response) throws Exception {
++        // ruleid: sentinel-xss-response-write
++        response.getOutputStream().print(request.getParameter("q"));
++    }
++
++    void streamQualificado(jakarta.servlet.http.HttpServletResponse saida, String nome) throws Exception {
++        // ruleid: sentinel-xss-response-write
++        saida.getOutputStream().println(nome);
++    }
++
++    void streamDoContexto(Contexto contexto, String nome) throws Exception {
++        // ruleid: sentinel-xss-response-write
++        contexto.getResponse().getOutputStream().print(nome);
++    }
++
++    void streamEmVariavel(HttpServletResponse response, String nome) throws Exception {
++        ServletOutputStream saida = response.getOutputStream();
++        // ruleid: sentinel-xss-response-write
++        saida.println(nome);
++    }
++
++    void streamGenericoEmVariavel(HttpServletResponse response, String nome) throws Exception {
++        OutputStream saida = response.getOutputStream();
++        // ruleid: sentinel-xss-response-write
++        saida.write(nome.getBytes());
++    }
++}
++
++// Writer e stream que não são a resposta HTTP.
++class XssOutroDestino {
++    void arquivo(HttpServletRequest request, File destino) throws Exception {
++        PrintWriter out = new PrintWriter(destino);
++        // ok: sentinel-xss-response-write
++        out.println(request.getParameter("q"));
++    }
++
++    void socket(Socket socket, String nome) throws Exception {
++        // ok: sentinel-xss-response-write
++        socket.getOutputStream().write(nome.getBytes());
++        OutputStream saida = socket.getOutputStream();
++        // ok: sentinel-xss-response-write
++        saida.write(nome.getBytes());
++    }
++
++    void processo(Process processo, String nome) throws Exception {
++        // ok: sentinel-xss-response-write
++        processo.getOutputStream().write(nome.getBytes());
++    }
++}
