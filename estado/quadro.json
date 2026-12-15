@@ -4019,7 +4019,7 @@
       "area": "integracao-operacao",
       "eixo": "9",
       "prioridade": 3,
-      "status": "aguardando-aprovacao",
+      "status": "feito",
       "onda": 12,
       "agente": "trabalhador-integracao-operacao-1",
       "versao": "ed48a74c8de7",
@@ -4084,6 +4084,12 @@
           "de": "na-peneira",
           "para": "aguardando-aprovacao",
           "motivo": "melhor da peneira (nota 54)"
+        },
+        {
+          "em": "2026-12-15T05:36:50.182110+00:00",
+          "de": "aguardando-aprovacao",
+          "para": "feito",
+          "motivo": "aprovada pelo João"
         }
       ],
       "depende_de": [],
@@ -4101,7 +4107,7 @@
       "area": "integracao-operacao",
       "eixo": "5",
       "prioridade": 2,
-      "status": "aguardando-aprovacao",
+      "status": "feito",
       "onda": 11,
       "agente": "trabalhador-integracao-operacao-1",
       "versao": "f703dbb361c8",
@@ -4136,6 +4142,12 @@
           "de": "na-peneira",
           "para": "aguardando-aprovacao",
           "motivo": "melhor da peneira (nota 56)"
+        },
+        {
+          "em": "2026-12-15T05:36:50.102372+00:00",
+          "de": "aguardando-aprovacao",
+          "para": "feito",
+          "motivo": "aprovada pelo João"
         }
       ],
       "depende_de": [],

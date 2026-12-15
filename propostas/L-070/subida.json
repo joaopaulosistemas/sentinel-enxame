@@ -1,0 +1,16 @@
+{
+  "lacuna": "L-070",
+  "branch": "enxame/L-070",
+  "base": "ffb5abe5f5d113f37402ba75ebc9151bf4649c16",
+  "head": "8766e9c96b4222273ad924ec9a53d61d223bec21",
+  "aplicadas": [
+    "L-070"
+  ],
+  "ja_na_main": [],
+  "pr": {
+    "numero": 513,
+    "url": "https://github.com/joaopaulosistemas/sentinel/pull/513"
+  },
+  "em": "2026-12-15T05:43:32.304628+00:00",
+  "veredito": "aguardando"
+}

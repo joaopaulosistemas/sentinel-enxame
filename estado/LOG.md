@@ -531,3 +531,7 @@ Destravado: dependência em branco da L-051 (nunca ficava `feito`) agora é igno
 | 2026-12-15 05:25 | 14 | Proposta L-076 (versão b34a4006056c) devolvida a trabalhador-regras-precisao-1. | falso-positivo-subiu |
 | 2026-12-15 05:27 | 14 | Rodada agendada: L-076 despachada e entregue (testes 5/5, prova vermelha), vetada por falso-positivo-subiu (recall de validação 90,2 -> 90,9; falso positivo 21,4 -> 21,6; medido localmente, não na CI). Nenhuma exceção usada; L-076 marcada como bloqueada para liberar a área. Ganho medido: 4 lotes, neutros (29 lacunas aprovadas já na main). Stage segue com L-070 e L-071. Escritório não republicado (stage sem mudança). Nada aprovado, subido nem comentado. | aguardando o João: L-076, L-070 e L-071 |
 | 2026-12-15 05:29 | 14 | A pedido do João: corrigido o comando veredito (UnboundLocalError por import local de GitHub em __main__.py), com teste que falhava antes. 305 testes ok. | — |
+| 2026-12-15 05:36 | 14 | CEO aprovou a proposta L-071 (versão f703dbb361c8). Sobe ao Sentinel só quando ele mandar. | aprovada pelo João |
+| 2026-12-15 05:36 | 14 | CEO aprovou a proposta L-070 (versão ed48a74c8de7). Sobe ao Sentinel só quando ele mandar. | aprovada pelo João |
+| 2026-12-15 05:43 | — | L-071 subiu ao Sentinel: PR #512 em rascunho. | https://github.com/joaopaulosistemas/sentinel/pull/512 |
+| 2026-12-15 05:43 | — | L-070 subiu ao Sentinel: PR #513 em rascunho. | https://github.com/joaopaulosistemas/sentinel/pull/513 |
