@@ -1,0 +1,248 @@
+diff --git a/audit-rules/packs/core-security/rules/sentinel-injection.yml b/audit-rules/packs/core-security/rules/sentinel-injection.yml
+index 5306170..268772e 100644
+--- a/audit-rules/packs/core-security/rules/sentinel-injection.yml
++++ b/audit-rules/packs/core-security/rules/sentinel-injection.yml
+@@ -63,6 +63,15 @@ rules:
+               metavariable: $M
+               regex: ^(execute|update|query)$
+     pattern-sanitizers:
++      # conversão para tipo numérico ou lógico (parse*, valueOf) descarta aspas, metacaracteres e `../` (L-077)
++      - patterns:
++          - pattern: $T.$F(...)
++          - metavariable-regex:
++              metavariable: $T
++              regex: ^(java\.lang\.)?(Integer|Long|Short|Byte|Double|Float|Boolean)$
++          - metavariable-regex:
++              metavariable: $F
++              regex: ^(valueOf|parse(Int|Long|Short|Byte|Double|Float|Boolean))$
+       # Ramo que nunca executa: condição feita só de literais e constantes locais (o motor avalia com a propagação de
+       # constantes). O valor do ramo morto não chega ao destino; condição que depende de dado externo não é avaliada.
+       - patterns:
+@@ -95,8 +104,6 @@ rules:
+               ...
+           - pattern: $MAP.get("$CHAVE")
+       # conversão para número ou booleano descarta aspas e comandos SQL
+-      - pattern: Integer.parseInt(...)
+-      - pattern: Long.parseLong(...)
+       - pattern: Double.parseDouble(...)
+       - pattern: Boolean.parseBoolean(...)
+       - pattern: java.util.UUID.fromString(...)
+@@ -228,6 +235,15 @@ rules:
+                   - pattern: $E.put($K, $ENV)
+           - focus-metavariable: $ENV
+     pattern-sanitizers:
++      # conversão para tipo numérico ou lógico (parse*, valueOf) descarta aspas, metacaracteres e `../` (L-077)
++      - patterns:
++          - pattern: $T.$F(...)
++          - metavariable-regex:
++              metavariable: $T
++              regex: ^(java\.lang\.)?(Integer|Long|Short|Byte|Double|Float|Boolean)$
++          - metavariable-regex:
++              metavariable: $F
++              regex: ^(valueOf|parse(Int|Long|Short|Byte|Double|Float|Boolean))$
+       # Ramo que nunca executa: condição feita só de literais e constantes locais (o motor avalia com a propagação de
+       # constantes). O valor do ramo morto não chega ao destino; condição que depende de dado externo não é avaliada.
+       - patterns:
+@@ -264,8 +280,6 @@ rules:
+               metavariable: $F
+               regex: ^(encodeFor(OS|Shell)|quote|escapeShell.*)$
+       # conversão para número ou booleano descarta qualquer metacaractere de shell
+-      - pattern: Integer.parseInt(...)
+-      - pattern: Long.parseLong(...)
+       - pattern: Double.parseDouble(...)
+       - pattern: Boolean.parseBoolean(...)
+       - pattern: java.util.UUID.fromString(...)
+@@ -417,6 +431,15 @@ rules:
+               regex: (?i)^(.*\.)?(\w*(ldap|dirctx|dircontext|ctx|context|jndi)\w*|idc)$
+     # escape próprio do projeto (Security.escapeXPath, LdapUtils.escapeFilter...) neutraliza o valor
+     pattern-sanitizers:
++      # conversão para tipo numérico ou lógico (parse*, valueOf) descarta aspas, metacaracteres e `../` (L-077)
++      - patterns:
++          - pattern: $T.$F(...)
++          - metavariable-regex:
++              metavariable: $T
++              regex: ^(java\.lang\.)?(Integer|Long|Short|Byte|Double|Float|Boolean)$
++          - metavariable-regex:
++              metavariable: $F
++              regex: ^(valueOf|parse(Int|Long|Short|Byte|Double|Float|Boolean))$
+       # Ramo que nunca executa: condição feita só de literais e constantes locais (o motor avalia com a propagação de
+       # constantes). O valor do ramo morto não chega ao destino; condição que depende de dado externo não é avaliada.
+       - patterns:
+@@ -499,6 +522,15 @@ rules:
+               regex: (?i)^(.*\.)?(\w*xpath\w*|xp\w*)$
+     # escape próprio do projeto (Security.escapeXPath, LdapUtils.escapeFilter...) neutraliza o valor
+     pattern-sanitizers:
++      # conversão para tipo numérico ou lógico (parse*, valueOf) descarta aspas, metacaracteres e `../` (L-077)
++      - patterns:
++          - pattern: $T.$F(...)
++          - metavariable-regex:
++              metavariable: $T
++              regex: ^(java\.lang\.)?(Integer|Long|Short|Byte|Double|Float|Boolean)$
++          - metavariable-regex:
++              metavariable: $F
++              regex: ^(valueOf|parse(Int|Long|Short|Byte|Double|Float|Boolean))$
+       # Ramo que nunca executa: condição feita só de literais e constantes locais (o motor avalia com a propagação de
+       # constantes). O valor do ramo morto não chega ao destino; condição que depende de dado externo não é avaliada.
+       - patterns:
+diff --git a/audit-rules/packs/core-security/rules/sentinel-taint.yml b/audit-rules/packs/core-security/rules/sentinel-taint.yml
+index 45e8f7a..760d0fc 100644
+--- a/audit-rules/packs/core-security/rules/sentinel-taint.yml
++++ b/audit-rules/packs/core-security/rules/sentinel-taint.yml
+@@ -11,6 +11,15 @@ rules:
+               - pattern-inside: |
+                   $RET $M(..., @RequestParam(...) $T $P, ...) { ... }
+     pattern-sanitizers:
++      # conversão para tipo numérico ou lógico (parse*, valueOf) descarta aspas, metacaracteres e `../` (L-077)
++      - patterns:
++          - pattern: $T.$F(...)
++          - metavariable-regex:
++              metavariable: $T
++              regex: ^(java\.lang\.)?(Integer|Long|Short|Byte|Double|Float|Boolean)$
++          - metavariable-regex:
++              metavariable: $F
++              regex: ^(valueOf|parse(Int|Long|Short|Byte|Double|Float|Boolean))$
+       # Ramo que nunca executa: condição feita só de literais e constantes locais (o motor avalia com a propagação de
+       # constantes). O valor do ramo morto não chega ao destino; condição que depende de dado externo não é avaliada.
+       - patterns:
+@@ -29,8 +38,6 @@ rules:
+           - metavariable-comparison:
+               comparison: not $COND
+           - focus-metavariable: $X
+-      - pattern: Integer.parseInt(...)
+-      - pattern: Long.parseLong(...)
+     pattern-sinks:
+       - patterns:
+           - focus-metavariable: $Q
+@@ -131,6 +138,15 @@ rules:
+       - pattern: new FileInputStream(...)
+       - pattern: new FileOutputStream(...)
+     pattern-sanitizers:
++      # conversão para tipo numérico ou lógico (parse*, valueOf) descarta aspas, metacaracteres e `../` (L-077)
++      - patterns:
++          - pattern: $T.$F(...)
++          - metavariable-regex:
++              metavariable: $T
++              regex: ^(java\.lang\.)?(Integer|Long|Short|Byte|Double|Float|Boolean)$
++          - metavariable-regex:
++              metavariable: $F
++              regex: ^(valueOf|parse(Int|Long|Short|Byte|Double|Float|Boolean))$
+       # Ramo que nunca executa: condição feita só de literais e constantes locais (o motor avalia com a propagação de
+       # constantes). O valor do ramo morto não chega ao destino; condição que depende de dado externo não é avaliada.
+       - patterns:
+diff --git a/audit-rules/packs/core-security/tests/sentinel-injection.java b/audit-rules/packs/core-security/tests/sentinel-injection.java
+index 4f05b6e..d92859a 100644
+--- a/audit-rules/packs/core-security/tests/sentinel-injection.java
++++ b/audit-rules/packs/core-security/tests/sentinel-injection.java
+@@ -672,3 +672,72 @@ class RamoMortoInjecao {
+         Runtime.getRuntime().exec(bar, new String[]{"A=1"});
+     }
+ }
++
++// L-077: a conversão para tipo numérico (parse* ou valueOf) descarta aspas, metacaracteres e comandos em todas as regras de injeção
++class ConversaoNumericaLimpaODado {
++    void sqlValueOf(Statement st, String idTexto) throws Exception {
++        Long id = Long.valueOf(idTexto);
++        // só a regra de qualidade da concatenação marca; a de injeção não (dado convertido)
++        // ruleid: sentinel-sql-concatenado-executado
++        st.executeQuery("SELECT * FROM usuario WHERE id = " + id);
++    }
++
++    void sqlParse(Statement st, String idTexto) throws Exception {
++        int id = Integer.parseInt(idTexto);
++        // só a regra de qualidade da concatenação marca; a de injeção não (dado convertido)
++        // ruleid: sentinel-sql-concatenado-executado
++        st.executeQuery("SELECT * FROM usuario WHERE id = " + id);
++    }
++
++    void sqlSemConversao(Statement st, String idTexto) throws Exception {
++        // ruleid: sentinel-sql-injection, sentinel-sql-concatenado-executado
++        st.executeQuery("SELECT * FROM usuario WHERE id = " + idTexto);
++    }
++
++    void comandoValueOf(javax.servlet.http.HttpServletRequest request) throws Exception {
++        Integer n = Integer.valueOf(request.getParameter("n"));
++        // só a regra genérica da concatenação marca; a da requisição não (dado convertido)
++        // ruleid: sentinel-command-injection
++        Runtime.getRuntime().exec("ping -c " + n);
++    }
++
++    void comandoSemConversao(javax.servlet.http.HttpServletRequest request) throws Exception {
++        String n = request.getParameter("n");
++        // ruleid: sentinel-command-injection, sentinel-command-injection-requisicao
++        Runtime.getRuntime().exec("ping -c " + n);
++    }
++
++    void ldapParse(javax.naming.directory.DirContext ctx, String idTexto) throws Exception {
++        int id = Integer.parseInt(idTexto);
++        // ok: sentinel-ldap-injection
++        ctx.search("dc=empresa", "(uidNumber=" + id + ")", null);
++    }
++
++    void ldapValueOf(javax.naming.directory.DirContext ctx, String idTexto) throws Exception {
++        Long id = Long.valueOf(idTexto);
++        // ok: sentinel-ldap-injection
++        ctx.search("dc=empresa", "(uidNumber=" + id + ")", null);
++    }
++
++    void ldapSemConversao(javax.naming.directory.DirContext ctx, String idTexto) throws Exception {
++        // ruleid: sentinel-ldap-injection
++        ctx.search("dc=empresa", "(uidNumber=" + idTexto + ")", null);
++    }
++
++    void xpathParse(javax.xml.xpath.XPath xp, String idTexto, org.w3c.dom.Document doc) throws Exception {
++        long id = Long.parseLong(idTexto);
++        // ok: sentinel-xpath-injection
++        xp.evaluate("//usuario[@id=" + id + "]", doc);
++    }
++
++    void xpathValueOf(javax.xml.xpath.XPath xp, String idTexto, org.w3c.dom.Document doc) throws Exception {
++        Integer id = Integer.valueOf(idTexto);
++        // ok: sentinel-xpath-injection
++        xp.evaluate("//usuario[@id=" + id + "]", doc);
++    }
++
++    void xpathSemConversao(javax.xml.xpath.XPath xp, String idTexto, org.w3c.dom.Document doc) throws Exception {
++        // ruleid: sentinel-xpath-injection
++        xp.evaluate("//usuario[@id=" + idTexto + "]", doc);
++    }
++}
+diff --git a/audit-rules/packs/core-security/tests/sentinel-taint.java b/audit-rules/packs/core-security/tests/sentinel-taint.java
+index a233ece..02b0681 100644
+--- a/audit-rules/packs/core-security/tests/sentinel-taint.java
++++ b/audit-rules/packs/core-security/tests/sentinel-taint.java
+@@ -256,3 +256,35 @@ class RamoMortoTaint {
+         return jdbc.queryForObject("select * from c where nome = '" + bar + "'", Object.class);
+     }
+ }
++
++// L-077: a conversão para tipo numérico (parse* ou valueOf) descarta aspas e `../` nas regras de taint da requisição
++class ConversaoNumericaNoTaint {
++    Object sqlValueOf(@RequestParam String nome) {
++        Long id = Long.valueOf(nome);
++        // ok: sentinel-taint-sql-parametro-http
++        return jdbc.queryForObject("select * from c where id = " + id, Object.class);
++    }
++
++    Object sqlSemConversao(@RequestParam String nome) {
++        // ruleid: sentinel-taint-sql-parametro-http
++        return jdbc.queryForObject("select * from c where id = " + nome, Object.class);
++    }
++
++    void caminhoParse(javax.servlet.http.HttpServletRequest request) {
++        int id = Integer.parseInt(request.getParameter("id"));
++        // ok: sentinel-servlet-path-traversal
++        new java.io.File("/dados/" + id);
++    }
++
++    void caminhoValueOf(javax.servlet.http.HttpServletRequest request) {
++        Long id = Long.valueOf(request.getParameter("id"));
++        // ok: sentinel-servlet-path-traversal
++        new java.io.File("/dados/" + id);
++    }
++
++    void caminhoSemConversao(javax.servlet.http.HttpServletRequest request) {
++        String id = request.getParameter("id");
++        // ruleid: sentinel-servlet-path-traversal
++        new java.io.File("/dados/" + id);
++    }
++}

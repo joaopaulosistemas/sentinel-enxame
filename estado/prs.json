@@ -328,5 +328,15 @@
     "estado": "mesclado",
     "numero": 500,
     "url": "https://github.com/joaopaulosistemas/sentinel/pull/500"
+  },
+  "L-070": {
+    "estado": "rascunho",
+    "numero": 513,
+    "url": "https://github.com/joaopaulosistemas/sentinel/pull/513"
+  },
+  "L-071": {
+    "estado": "rascunho",
+    "numero": 512,
+    "url": "https://github.com/joaopaulosistemas/sentinel/pull/512"
   }
 }

@@ -1,0 +1,42 @@
+{
+  "lacuna": "L-075",
+  "titulo": "audit-cli trata mal erro na consulta de status: AuditCli.java:414-420 (main a7be9bf) uma IOException isolada sai com 2 sem repetir, e 401/403/404 permanente segue consultando até o limite e sai 3 (timeout). Pronto quando AuditCliTest com HttpServer provar (falhando hoje): 1a consulta derruba a conexão e 2a responde COMPLETED => saída 0; 401 na consulta => saída 2 com uma única consulta. Repetição limitada, espera crescente com jitter. Exige JUnit. Fonte: caçador integracao-operacao 14/12",
+  "area": "integracao-operacao",
+  "agente": "trabalhador-integracao-operacao-1",
+  "onda": 14,
+  "base": "a21aa45535933f7a6e121fdf5bd3b2c374e5c8c6",
+  "versao": "2304a998e609",
+  "arquivos": [
+    "audit-cli/src/main/java/com/sentinel/audit/cli/AuditCli.java",
+    "audit-cli/src/test/java/com/sentinel/audit/cli/AuditCliTest.java"
+  ],
+  "testes": [
+    {
+      "comando": "bash -c 'cd /home/claude/sentinel-enxame/trabalho/L-075 && mvn -B -ntp -q -s /home/claude/sentinel/settings-local.xml -pl audit-cli -Dtest=AuditCliTest test'",
+      "passou": true,
+      "codigo_saida": 0,
+      "saida_final": "\nFALHA: 1 finding(s) com severidade HIGH ou maior (--fail-on HIGH); o mais grave é HIGH\nErro ao executar auditoria: Falha ao consultar /api/v1/audits/5/new-code-gate?threshold=HIGH (HTTP 500)\n\nFALHA: 1 finding(s) com severidade HIGH ou maior (--fail-on HIGH); o mais grave é HIGH\n\nFALHA: 1 finding(s) com severidade MEDIUM ou maior (--fail-on MEDIUM); o mais grave é HIGH\n\nFALHA: 1 finding(s) com severidade LOW ou maior (--fail-on LOW); o mais grave é LOW\nErro ao consultar auditoria (HTTP 503)\nErro ao consultar auditoria (HTTP 503)\nErro ao consultar auditoria (HTTP 503)\nErro ao executar auditoria: consulta de status falhou 3 vezes seguidas\n\nFALHA: 1 finding(s) NOVO(S) com severidade HIGH ou maior desde a auditoria #4; o mais grave é CRITICAL\n\nFALHA: 1 finding(s) com severidade HIGH ou maior (--fail-on HIGH); o mais grave é HIGH\n\nFALHA: 1 finding(s) NOVO(S) com severidade HIGH ou maior desde a auditoria #4; o mais grave é CRITICAL\n\nFALHA: score 80.00 está abaixo do threshold 90.00\n\nFALHA: 1 finding(s) NOVO(S) com severidade HIGH ou maior desde a auditoria #4; o mais grave é CRITICAL\n\nFALHA: score 80.00 está abaixo do threshold 90.00\n\nFALHA: a nota caiu 3.50 ponto(s) desde a auditoria #4 (permitido: 0.00)\n\nFALHA: a nota caiu 3.50 ponto(s) desde a auditoria #4 (permitido: 3.00)\n\nFALHA: 2 finding(s) NOVO(S) com severidade HIGH ou maior (gate de código novo: 2 novo(s), 7 legado(s)); o mais grave é CRITICAL\n\nFALHA: 2 finding(s) NOVO(S) com severidade HIGH ou maior (gate de código novo: 2 novo(s), 7 legado(s)); o mais grave é CRITICAL\nErro ao executar auditoria: A API não respondeu em 1 s: POST /api/v1/audits\nErro ao executar auditoria: A API não respondeu em 1 s: GET /api/v1/audits/5/findings\nErro ao executar auditoria: A API não respondeu em 1 s: GET /api/v1/audits/5/new-code-gate\n\nFALHA: Segurança (ISO/IEC 25010) com nota 70.0, abaixo da meta 90.0 (--fail-below-iso)\n\nFALHA: 1 finding(s) NOVO(S) com severidade MEDIUM ou maior desde a auditoria #4; o mais grave é CRITICAL"
+    }
+  ],
+  "metricas_antes": {
+    "recall_validacao": 90.2,
+    "falso_positivo": 21.4,
+    "regras_sem_teste": [],
+    "duplicacao_pct": 0.0
+  },
+  "metricas_depois": {
+    "recall_validacao": null,
+    "falso_positivo": null,
+    "regras_sem_teste": null,
+    "duplicacao_pct": null
+  },
+  "nao_verificado": [
+    "Maven so resolve com -s /home/claude/sentinel/settings-local.xml (sem ele o reactor falha no quarkus-maven-plugin por proxy). Patch e delta sobre main+L-071 (propostas/L-071/mudanca.patch); a cópia foi rebaseada localmente (commit local + .git/enxame-base) e depende da L-071 aplicada antes. Prova vermelha e de compilacao (sem sleeper/backoff o teste nao compila), nao de comportamento. HttpClient do JDK refaz sozinho um GET derrubado, por isso a queda isolada derruba 2 conexoes. mvn verify completo, PMD/lint e metricas nao rodados. LOG.md nao atualizado (fora dos caminhos permitidos). Timeout por chamada vem da L-071 (DeadlineHttp), nao duplicado."
+  ],
+  "excecoes": {},
+  "prova_vermelha": true,
+  "prova_vermelha_comandos": [
+    "/tmp/claude-0/-home-claude/25921e9c-895c-5a17-84d1-55006da1b5ee/scratchpad/vermelha-l075.sh"
+  ],
+  "criada_em": "2026-12-15T14:21:51.399402+00:00"
+}

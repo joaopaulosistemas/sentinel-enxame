@@ -1,18 +1,3 @@
 {
-  "ativas": [
-    {
-      "id": "R-L076",
-      "agente": "trabalhador-regras-precisao-1",
-      "area": "regras-precisao",
-      "lacuna": "XSS não vê writer guardado em variável nem getOutputStream().print",
-      "caminhos": [
-        "audit-rules/packs/core-security/rules/sentinel-xss.yml",
-        "audit-rules/packs/core-security/tests/sentinel-xss.java"
-      ],
-      "criada_em": "2026-12-15T05:15:00+00:00",
-      "regras": [],
-      "lacuna_id": "L-076",
-      "renovada_em": null
-    }
-  ]
+  "ativas": []
 }

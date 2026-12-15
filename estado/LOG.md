@@ -535,3 +535,13 @@ Destravado: dependência em branco da L-051 (nunca ficava `feito`) agora é igno
 | 2026-12-15 05:36 | 14 | CEO aprovou a proposta L-070 (versão ed48a74c8de7). Sobe ao Sentinel só quando ele mandar. | aprovada pelo João |
 | 2026-12-15 05:43 | — | L-071 subiu ao Sentinel: PR #512 em rascunho. | https://github.com/joaopaulosistemas/sentinel/pull/512 |
 | 2026-12-15 05:43 | — | L-070 subiu ao Sentinel: PR #513 em rascunho. | https://github.com/joaopaulosistemas/sentinel/pull/513 |
+| 2026-12-15 14:02 | 14 | Reivindicação R-L076 de trabalhador-regras-precisao-1 recolhida: sem sinal de vida há mais de 8h. | — |
+| 2026-12-15 14:02 | 14 | L-077 (regras-precisao) despachada para trabalhador-regras-precisao-1. | — |
+| 2026-12-15 14:02 | 14 | L-075 (integracao-operacao) despachada para trabalhador-integracao-operacao-1. | — |
+| 2026-12-15 14:19 | 14 | Proposta L-075 (versão 5ead97ca5388) devolvida a trabalhador-integracao-operacao-1. | nao-aplica-na-main |
+| 2026-12-15 14:19 | 14 | Proposta L-077 passou nos portões e entrou na peneira. | propostas/L-077/ (versão c9e3c20b9d1a); sem número: recall_validacao_depois, falso_positivo_depois, regras_sem_teste, duplicacao_pct |
+| 2026-12-15 14:19 | 14 | Proposta L-077 passou na peneira (nota 62) e entrou no stage: espera o CEO. | propostas/L-077/ (versão c9e3c20b9d1a) |
+| 2026-12-15 14:22 | 14 | Proposta L-075 passou nos portões e entrou na peneira. | propostas/L-075/ (versão 2304a998e609); sem número: recall_validacao_depois, falso_positivo_depois, regras_sem_teste, duplicacao_pct |
+| 2026-12-15 14:22 | 14 | Proposta L-075 passou na peneira (nota 58) e entrou no stage: espera o CEO. | propostas/L-075/ (versão 2304a998e609) |
+| 2026-12-15 14:22 | — | Onda 14 fechada: 0 aprovada(s), 2 no stage do CEO. | L-075, L-077 |
+| 2026-12-15 14:22 | 15 | Onda 15 aberta (só no quadro: o Sentinel não é tocado). | — |

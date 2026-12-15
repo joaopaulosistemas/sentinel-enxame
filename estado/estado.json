@@ -1,7 +1,7 @@
 {
   "versao": 1,
-  "atualizado_em": "2026-12-15T05:36:50.182110+00:00",
-  "onda": 14,
+  "atualizado_em": "2026-12-15T14:22:35.965025+00:00",
+  "onda": 15,
   "agentes": [
     {
       "id": "trabalhador-regras-precisao-1",
@@ -54,67 +54,90 @@
       "proposta": null
     }
   ],
-  "stage": [],
+  "stage": [
+    {
+      "lacuna": "L-077",
+      "titulo": "Conversão para número não limpa o dado em injeção: sentinel-injection.yml:98-99 e :267-268 só listam parse*; Integer.valueOf dispara SQL e cmdi, e parseInt/parseLong dispara em XSS, LDAP, XPath e path (falso positivo medido); sentinel-taint.yml:326 já tem a forma completa com valueOf. Pronto quando houver um ok por regra afetada que falha hoje, com os ruleid atuais mantidos. Objetivo do João (15/12): mover o benchmark OWASP Java (recall de validação 90,2; falso positivo 21,4). Padrão geral, sem ajustar ao benchmark; não ler calibracao/. A CI roda Opengrep --taint-intrafile: medir com ele (versão e SHA do Dockerfile) e manter paridade com o Semgrep.",
+      "resumo": "Conversão para número não limpa o dado em injeção",
+      "pr": null,
+      "area": "regras-precisao",
+      "agente": "trabalhador-regras-precisao-1",
+      "onda": 14,
+      "versao": "c9e3c20b9d1a",
+      "entrou_em": "2026-12-15T14:19:57.620182+00:00",
+      "arquivos": [
+        "audit-rules/packs/core-security/rules/sentinel-injection.yml",
+        "audit-rules/packs/core-security/rules/sentinel-taint.yml",
+        "audit-rules/packs/core-security/tests/sentinel-injection.java",
+        "audit-rules/packs/core-security/tests/sentinel-taint.java"
+      ],
+      "testes": "1/1",
+      "metricas_depois": {
+        "recall_validacao": null,
+        "falso_positivo": null,
+        "regras_sem_teste": null,
+        "duplicacao_pct": null
+      },
+      "pendencias": [
+        "recall_validacao_depois",
+        "falso_positivo_depois",
+        "regras_sem_teste",
+        "duplicacao_pct"
+      ],
+      "nao_verificado": [
+        "XSS (sentinel-xss.yml, regras Java) fica de fora por causa da L-076 bloqueada: lá o parseInt/valueOf ainda dispara e precisa de lacuna própria. Recall/falso positivo do conjunto de validação não medidos (benchmark-owasp.py exige arquivo de achados posicional e não rodei o scan na calibração). Cobertura: sentinel-sql-injection, sentinel-command-injection-requisicao, sentinel-ldap-injection, sentinel-xpath-injection, sentinel-taint-sql-parametro-http, sentinel-servlet-path-traversal. As regras sentinel-sql-concatenado-executado e sentinel-command-injection (fonte é a própria concatenação) seguem marcando, de propósito. Medido com Opengrep v1.30.0 (SHA conferido) e paridade com Semgrep 1.189 via paridade-motores.py no pacote core-security (533 achados iguais). Maven/Docker/dashboard não verificados."
+      ],
+      "conflitos": [],
+      "avisos": [],
+      "posicao": 1,
+      "segunda_leitura": "nao-precisa"
+    },
+    {
+      "lacuna": "L-075",
+      "titulo": "audit-cli trata mal erro na consulta de status: AuditCli.java:414-420 (main a7be9bf) uma IOException isolada sai com 2 sem repetir, e 401/403/404 permanente segue consultando até o limite e sai 3 (timeout). Pronto quando AuditCliTest com HttpServer provar (falhando hoje): 1a consulta derruba a conexão e 2a responde COMPLETED => saída 0; 401 na consulta => saída 2 com uma única consulta. Repetição limitada, espera crescente com jitter. Exige JUnit. Fonte: caçador integracao-operacao 14/12",
+      "resumo": "audit-cli trata mal erro na consulta de status",
+      "pr": null,
+      "area": "integracao-operacao",
+      "agente": "trabalhador-integracao-operacao-1",
+      "onda": 14,
+      "versao": "2304a998e609",
+      "entrou_em": "2026-12-15T14:22:35.965025+00:00",
+      "arquivos": [
+        "audit-cli/src/main/java/com/sentinel/audit/cli/AuditCli.java",
+        "audit-cli/src/test/java/com/sentinel/audit/cli/AuditCliTest.java"
+      ],
+      "testes": "1/1",
+      "metricas_depois": {
+        "recall_validacao": null,
+        "falso_positivo": null,
+        "regras_sem_teste": null,
+        "duplicacao_pct": null
+      },
+      "pendencias": [
+        "recall_validacao_depois",
+        "falso_positivo_depois",
+        "regras_sem_teste",
+        "duplicacao_pct"
+      ],
+      "nao_verificado": [
+        "Maven so resolve com -s /home/claude/sentinel/settings-local.xml (sem ele o reactor falha no quarkus-maven-plugin por proxy). Patch e delta sobre main+L-071 (propostas/L-071/mudanca.patch); a cópia foi rebaseada localmente (commit local + .git/enxame-base) e depende da L-071 aplicada antes. Prova vermelha e de compilacao (sem sleeper/backoff o teste nao compila), nao de comportamento. HttpClient do JDK refaz sozinho um GET derrubado, por isso a queda isolada derruba 2 conexoes. mvn verify completo, PMD/lint e metricas nao rodados. LOG.md nao atualizado (fora dos caminhos permitidos). Timeout por chamada vem da L-071 (DeadlineHttp), nao duplicado."
+      ],
+      "conflitos": [],
+      "avisos": [],
+      "posicao": 2,
+      "segunda_leitura": "nao-precisa"
+    }
+  ],
   "metricas": {
     "aprovadas": 68,
-    "no_stage": 0,
-    "backlog": 6,
+    "no_stage": 2,
+    "backlog": 4,
     "na_peneira": 1,
     "descartadas": 2,
     "bloqueadas": 4,
     "em_andamento": 0
   },
   "eventos": [
-    {
-      "em": "2026-12-13T17:10:03.431086+00:00",
-      "tipo": "fila-cheia",
-      "mensagem": "Nenhuma lacuna nova despachada: 8 proposta(s) esperam o João (limite 8)."
-    },
-    {
-      "em": "2026-12-13T19:10:09.876653+00:00",
-      "tipo": "fila-cheia",
-      "mensagem": "Nenhuma lacuna nova despachada: 8 proposta(s) esperam o João (limite 8)."
-    },
-    {
-      "em": "2026-12-13T21:09:46.376264+00:00",
-      "tipo": "fila-cheia",
-      "mensagem": "Nenhuma lacuna nova despachada: 8 proposta(s) esperam o João (limite 8)."
-    },
-    {
-      "em": "2026-12-13T23:10:34.466456+00:00",
-      "tipo": "fila-cheia",
-      "mensagem": "Nenhuma lacuna nova despachada: 8 proposta(s) esperam o João (limite 8)."
-    },
-    {
-      "em": "2026-12-14T01:10:08.717857+00:00",
-      "tipo": "fila-cheia",
-      "mensagem": "Nenhuma lacuna nova despachada: 8 proposta(s) esperam o João (limite 8)."
-    },
-    {
-      "em": "2026-12-14T03:09:49.045389+00:00",
-      "tipo": "fila-cheia",
-      "mensagem": "Nenhuma lacuna nova despachada: 8 proposta(s) esperam o João (limite 8)."
-    },
-    {
-      "em": "2026-12-14T05:09:54.986051+00:00",
-      "tipo": "fila-cheia",
-      "mensagem": "Nenhuma lacuna nova despachada: 8 proposta(s) esperam o João (limite 8)."
-    },
-    {
-      "em": "2026-12-14T07:09:58.931024+00:00",
-      "tipo": "fila-cheia",
-      "mensagem": "Nenhuma lacuna nova despachada: 8 proposta(s) esperam o João (limite 8)."
-    },
-    {
-      "em": "2026-12-14T09:09:52.394123+00:00",
-      "tipo": "fila-cheia",
-      "mensagem": "Nenhuma lacuna nova despachada: 8 proposta(s) esperam o João (limite 8)."
-    },
-    {
-      "em": "2026-12-14T11:10:09.284146+00:00",
-      "tipo": "fila-cheia",
-      "mensagem": "Nenhuma lacuna nova despachada: 8 proposta(s) esperam o João (limite 8)."
-    },
     {
       "em": "2026-12-14T13:10:42.898669+00:00",
       "tipo": "fila-cheia",
@@ -314,6 +337,56 @@
       "em": "2026-12-15T05:36:50.182110+00:00",
       "tipo": "aprovada",
       "mensagem": "CEO aprovou a proposta L-070 (versão ed48a74c8de7). Sobe ao Sentinel só quando ele mandar."
+    },
+    {
+      "em": "2026-12-15T14:02:04.027117+00:00",
+      "tipo": "recolhida",
+      "mensagem": "Reivindicação R-L076 de trabalhador-regras-precisao-1 recolhida: sem sinal de vida há mais de 8h."
+    },
+    {
+      "em": "2026-12-15T14:02:04.027117+00:00",
+      "tipo": "planejada",
+      "mensagem": "L-077 (regras-precisao) despachada para trabalhador-regras-precisao-1."
+    },
+    {
+      "em": "2026-12-15T14:02:04.027117+00:00",
+      "tipo": "planejada",
+      "mensagem": "L-075 (integracao-operacao) despachada para trabalhador-integracao-operacao-1."
+    },
+    {
+      "em": "2026-12-15T14:19:57.620182+00:00",
+      "tipo": "vetado",
+      "mensagem": "Proposta L-075 (versão 5ead97ca5388) devolvida a trabalhador-integracao-operacao-1."
+    },
+    {
+      "em": "2026-12-15T14:19:57.620182+00:00",
+      "tipo": "na-peneira",
+      "mensagem": "Proposta L-077 passou nos portões e entrou na peneira."
+    },
+    {
+      "em": "2026-12-15T14:19:57.620182+00:00",
+      "tipo": "aguardando-aprovacao",
+      "mensagem": "Proposta L-077 passou na peneira (nota 62) e entrou no stage: espera o CEO."
+    },
+    {
+      "em": "2026-12-15T14:22:35.965025+00:00",
+      "tipo": "na-peneira",
+      "mensagem": "Proposta L-075 passou nos portões e entrou na peneira."
+    },
+    {
+      "em": "2026-12-15T14:22:35.965025+00:00",
+      "tipo": "aguardando-aprovacao",
+      "mensagem": "Proposta L-075 passou na peneira (nota 58) e entrou no stage: espera o CEO."
+    },
+    {
+      "em": "2026-12-15T14:22:35.965025+00:00",
+      "tipo": "onda-fechada",
+      "mensagem": "Onda 14 fechada: 0 aprovada(s), 2 no stage do CEO."
+    },
+    {
+      "em": "2026-12-15T14:22:35.965025+00:00",
+      "tipo": "onda-aberta",
+      "mensagem": "Onda 15 aberta (só no quadro: o Sentinel não é tocado)."
     }
   ],
   "proxima_rodada": {
@@ -321,8 +394,8 @@
     "motivo": "a cada 2 horas (só registra quando algo muda)"
   },
   "verificador": {
-    "conferidas": 0,
-    "sem_numero": 0,
+    "conferidas": 2,
+    "sem_numero": 2,
     "pendentes": [],
     "ok": [],
     "incertas": [],
@@ -421,5 +494,12 @@
         "efeito": "ainda sem medição"
       }
     ]
+  },
+  "ganho": {
+    "total": 29,
+    "com_prova": 29,
+    "lotes": {
+      "neutro": 4
+    }
   }
 }

@@ -80,8 +80,14 @@
     },
     {
       "numero": 14,
-      "status": "aberta",
+      "status": "fechada",
       "aberta_em": "2026-12-14T19:09:49.509217+00:00",
+      "fechada_em": "2026-12-15T14:22:35.965025+00:00"
+    },
+    {
+      "numero": 15,
+      "status": "aberta",
+      "aberta_em": "2026-12-15T14:22:35.965025+00:00",
       "fechada_em": null
     }
   ],
@@ -4284,17 +4290,47 @@
       "area": "integracao-operacao",
       "eixo": "5",
       "prioridade": 2,
-      "status": "backlog",
-      "onda": null,
-      "agente": null,
-      "versao": null,
-      "versao_vetada": null,
+      "status": "aguardando-aprovacao",
+      "onda": 14,
+      "agente": "trabalhador-integracao-operacao-1",
+      "versao": "2304a998e609",
+      "versao_vetada": "5ead97ca5388",
       "historico": [
         {
           "em": "2026-12-14T17:23:41.130988+00:00",
           "de": null,
           "para": "backlog",
           "motivo": "criada"
+        },
+        {
+          "em": "2026-12-15T14:02:04.027117+00:00",
+          "de": "backlog",
+          "para": "planejada",
+          "motivo": "onda 14"
+        },
+        {
+          "em": "2026-12-15T14:06:37.829222+00:00",
+          "de": "planejada",
+          "para": "em-andamento",
+          "motivo": "reivindicação R-L075"
+        },
+        {
+          "em": "2026-12-15T14:19:57.620182+00:00",
+          "de": "em-andamento",
+          "para": "devolvida",
+          "motivo": "nao-aplica-na-main"
+        },
+        {
+          "em": "2026-12-15T14:22:35.965025+00:00",
+          "de": "devolvida",
+          "para": "na-peneira",
+          "motivo": "proposta 2304a998e609 passou nos portões"
+        },
+        {
+          "em": "2026-12-15T14:22:35.965025+00:00",
+          "de": "na-peneira",
+          "para": "aguardando-aprovacao",
+          "motivo": "melhor da peneira (nota 58)"
         }
       ],
       "depende_de": [
@@ -4305,8 +4341,8 @@
         "audit-cli/src/test/java/com/sentinel/audit/cli/AuditCliTest.java"
       ],
       "disputa": null,
-      "merito": null,
-      "devolucoes": 0
+      "merito": 58.0,
+      "devolucoes": 1
     },
     {
       "id": "L-076",
@@ -4366,10 +4402,10 @@
       "area": "regras-precisao",
       "eixo": "",
       "prioridade": 1,
-      "status": "backlog",
-      "onda": null,
-      "agente": null,
-      "versao": null,
+      "status": "aguardando-aprovacao",
+      "onda": 14,
+      "agente": "trabalhador-regras-precisao-1",
+      "versao": "c9e3c20b9d1a",
       "versao_vetada": null,
       "historico": [
         {
@@ -4377,6 +4413,30 @@
           "de": null,
           "para": "backlog",
           "motivo": "criada"
+        },
+        {
+          "em": "2026-12-15T14:02:04.027117+00:00",
+          "de": "backlog",
+          "para": "planejada",
+          "motivo": "onda 14"
+        },
+        {
+          "em": "2026-12-15T14:05:14.322938+00:00",
+          "de": "planejada",
+          "para": "em-andamento",
+          "motivo": "reivindicação R-L077"
+        },
+        {
+          "em": "2026-12-15T14:19:57.620182+00:00",
+          "de": "em-andamento",
+          "para": "na-peneira",
+          "motivo": "proposta c9e3c20b9d1a passou nos portões"
+        },
+        {
+          "em": "2026-12-15T14:19:57.620182+00:00",
+          "de": "na-peneira",
+          "para": "aguardando-aprovacao",
+          "motivo": "melhor da peneira (nota 62)"
         }
       ],
       "depende_de": [],
@@ -4387,7 +4447,7 @@
         "audit-rules/packs/core-security/tests"
       ],
       "disputa": null,
-      "merito": null,
+      "merito": 62.0,
       "devolucoes": 0
     },
     {
