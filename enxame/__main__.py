@@ -37,7 +37,7 @@ from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 
-from . import aplicacao, copia, escritorio, estado, extrair_regras, leituras, log, peneira, portoes, proposta, reivindicacoes, retro, stage, subida, verificacao
+from . import aplicacao, copia, escritorio, estado, extrair_regras, ganho, leituras, log, peneira, portoes, proposta, prs, reivindicacoes, retro, stage, subida, verificacao
 from .areas import MapaDeAreas
 from .gh import ErroGh, GitHub
 from .quadro import ErroDeQuadro, Quadro
@@ -312,8 +312,6 @@ def _executar(args) -> int:
         return 0
 
     if args.comando == "ganho":
-        from . import ganho
-        from .gh import GitHub
         repo = config["alvo"]["repositorio"]
         resultado = ganho.medir(GitHub(repo), quadro, config["portoes"], config["alvo"].get("branch_base", "main"), args.paginas)
         resultado["prova"] = ganho.provas(raiz, [x["lacuna"] for x in resultado["lacunas"]])
@@ -533,8 +531,6 @@ def _executar(args) -> int:
     if args.comando == "rodada":
         leitor = None
         if config.get("ler_prs"):
-            from . import prs
-            from .gh import GitHub
             leitor = lambda: prs.ler_do_github(GitHub(config["alvo"]["repositorio"]))
         relatorio = Rodada(raiz, args.executar, agora, leitor).rodar()
         relatorio.pop("estado")
@@ -550,7 +546,6 @@ def _executar(args) -> int:
                                            agenda=config.get("agenda_rodadas"))
             print("Sem estado/estado.json: escritório montado direto do quadro.")
         foto.update(retro.resumo_para_o_escritorio(quadro, raiz))  # peneira e melhorias sempre frescas
-        from . import ganho
         foto["ganho"] = ganho.resumo_para_o_escritorio(raiz)
         escritorio.gerar(foto, raiz / "escritorio/modelo.html", raiz / "escritorio/index.html")
         print("escritorio/index.html gerado.")
