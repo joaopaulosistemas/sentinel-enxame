@@ -1,7 +1,7 @@
 {
   "versao": 1,
-  "atualizado_em": "2026-12-17T05:41:54.184184+00:00",
-  "onda": 15,
+  "atualizado_em": "2026-12-17T13:30:23.007200+00:00",
+  "onda": 16,
   "agentes": [
     {
       "id": "trabalhador-regras-precisao-1",
@@ -54,10 +54,43 @@
       "proposta": null
     }
   ],
-  "stage": [],
+  "stage": [
+    {
+      "lacuna": "L-078",
+      "titulo": "Lista permitida com throw/return é ignorada em SQL, LDAP, XPath e cmdi: 'if (!Set.of(\"a\",\"b\").contains(o)) throw' e 'if (!o.matches(\"[a-z]+\")) return' ainda acusam; o sanitizador by-side-effect existe em sentinel-taint.yml:157-171 e falta em sentinel-injection.yml (e na regra sentinel-sql-concatenado-executado). Pronto quando esses casos forem ok (falham hoje), sem a interrupção continuar ruleid e matches(\".*\") não limpar. Objetivo do João (15/12): mover o benchmark OWASP Java (recall de validação 90,2; falso positivo 21,4). Padrão geral, sem ajustar ao benchmark; não ler calibracao/. A CI roda Opengrep --taint-intrafile: medir com ele (versão e SHA do Dockerfile) e manter paridade com o Semgrep.",
+      "resumo": "Lista permitida com throw/return é ignorada em SQL, LDAP, XPath e cmdi",
+      "pr": null,
+      "area": "regras-precisao",
+      "agente": "trabalhador-regras-precisao-1",
+      "onda": 15,
+      "versao": "f5a279666ff4",
+      "entrou_em": "2026-12-17T06:18:31.936746+00:00",
+      "arquivos": [
+        "audit-rules/packs/core-security/rules/sentinel-injection.yml",
+        "audit-rules/packs/core-security/tests/sentinel-injection.java"
+      ],
+      "testes": "2/2",
+      "metricas_depois": {
+        "recall_validacao": 90.2,
+        "falso_positivo": 21.4,
+        "regras_sem_teste": [],
+        "duplicacao_pct": 0.0
+      },
+      "pendencias": [],
+      "nao_verificado": [
+        "Base: a cópia tem a L-077 (PR 519 aberto, fora da main) aplicada em commit LOCAL; o patch contém só a L-078 e depende da L-077 ser mesclada antes. Validação do OWASP Benchmark (Opengrep 1.30.0 com --taint-intrafile, SHA conferido, BenchmarkJava 5131fb4): recall 90,2 e falso positivo 21,4 antes e depois, ou seja, sem ganho e sem perda no benchmark; o 'antes' é a base com a L-077, medido aqui e não na CI. Paridade com Semgrep 1.172.0 em todos os pacotes (1370 achados iguais).",
+        "Limites do sanitizador (sondados): (1) o dado usado DENTRO do próprio ramo de falha, antes do throw/return, deixa de ser acusado (by-side-effect; o mesmo já acontece em sentinel-taint.yml); (2) 'if (!x.contains(o)) throw' vale para qualquer receptor, inclusive coleção ou texto que venha do usuário; (3) regex limpa só se for literal ou constante com letras, dígitos, _ @ - e classes disso: com espaço, ponto, barra ou classe negada continua acusando; (4) não cobre condição composta (o == null || ...), Pattern.matches nem Pattern.matcher.",
+        "Continuam marcando de propósito os avisos sintáticos sentinel-sql-concatenado-executado, sentinel-command-injection (concatenação) e sentinel-command-injection-variable (exec de variável, mesmo validada). sentinel-taint.yml não foi alterado e ainda aceita matches(\".*\") como limpeza em sentinel-taint-sql-parametro-http e sentinel-servlet-path-traversal (sugiro lacuna própria). XSS fora (L-076). Maven, Docker, dashboard e a entrada no docs/evolucao/LOG.md não verificados/não feitos (fora dos arquivos permitidos)."
+      ],
+      "conflitos": [],
+      "avisos": [],
+      "posicao": 1,
+      "segunda_leitura": "nao-precisa"
+    }
+  ],
   "metricas": {
     "aprovadas": 70,
-    "no_stage": 0,
+    "no_stage": 1,
     "backlog": 5,
     "na_peneira": 1,
     "descartadas": 2,
@@ -65,21 +98,6 @@
     "em_andamento": 2
   },
   "eventos": [
-    {
-      "em": "2026-12-14T13:22:37.954923+00:00",
-      "tipo": "alerta",
-      "mensagem": "L-056 já tem PR #497 no Sentinel (rascunho); o quadro ainda espera a decisão do João."
-    },
-    {
-      "em": "2026-12-14T13:22:37.954923+00:00",
-      "tipo": "alerta",
-      "mensagem": "L-061 já tem PR #498 no Sentinel (rascunho); o quadro ainda espera a decisão do João."
-    },
-    {
-      "em": "2026-12-14T13:22:37.954923+00:00",
-      "tipo": "alerta",
-      "mensagem": "L-064 já tem PR #495 no Sentinel (rascunho); o quadro ainda espera a decisão do João."
-    },
     {
       "em": "2026-12-14T13:22:37.954923+00:00",
       "tipo": "alerta",
@@ -306,14 +324,29 @@
       "mensagem": "Onda 15 aberta (só no quadro: o Sentinel não é tocado)."
     },
     {
-      "em": "2026-12-17T05:41:54.184184+00:00",
+      "em": "2026-12-17T06:01:46.152667+00:00",
       "tipo": "planejada",
-      "mensagem": "L-076 (regras-precisao) despachada para trabalhador-regras-precisao-1."
+      "mensagem": "L-078 (regras-precisao) despachada para trabalhador-regras-precisao-1."
     },
     {
-      "em": "2026-12-17T05:41:54.184184+00:00",
-      "tipo": "planejada",
-      "mensagem": "L-073 (profundidade) despachada para trabalhador-profundidade-1."
+      "em": "2026-12-17T06:18:31.936746+00:00",
+      "tipo": "na-peneira",
+      "mensagem": "Proposta L-078 passou nos portões e entrou na peneira."
+    },
+    {
+      "em": "2026-12-17T06:18:31.936746+00:00",
+      "tipo": "aguardando-aprovacao",
+      "mensagem": "Proposta L-078 passou na peneira (nota 61) e entrou no stage: espera o CEO."
+    },
+    {
+      "em": "2026-12-17T06:18:31.936746+00:00",
+      "tipo": "onda-fechada",
+      "mensagem": "Onda 15 fechada: 0 aprovada(s), 1 no stage do CEO."
+    },
+    {
+      "em": "2026-12-17T06:18:31.936746+00:00",
+      "tipo": "onda-aberta",
+      "mensagem": "Onda 16 aberta (só no quadro: o Sentinel não é tocado)."
     }
   ],
   "proxima_rodada": {
@@ -321,7 +354,7 @@
     "motivo": "a cada 2 horas (só registra quando algo muda)"
   },
   "verificador": {
-    "conferidas": 0,
+    "conferidas": 1,
     "sem_numero": 0,
     "pendentes": [],
     "ok": [],

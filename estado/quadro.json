@@ -86,8 +86,14 @@
     },
     {
       "numero": 15,
-      "status": "aberta",
+      "status": "fechada",
       "aberta_em": "2026-12-15T14:22:35.965025+00:00",
+      "fechada_em": "2026-12-17T06:18:31.936746+00:00"
+    },
+    {
+      "numero": 16,
+      "status": "aberta",
+      "aberta_em": "2026-12-17T06:18:31.936746+00:00",
       "fechada_em": null
     }
   ],
@@ -4498,10 +4504,10 @@
       "area": "regras-precisao",
       "eixo": "",
       "prioridade": 2,
-      "status": "backlog",
-      "onda": null,
-      "agente": null,
-      "versao": null,
+      "status": "aguardando-aprovacao",
+      "onda": 15,
+      "agente": "trabalhador-regras-precisao-1",
+      "versao": "f5a279666ff4",
       "versao_vetada": null,
       "historico": [
         {
@@ -4509,15 +4515,41 @@
           "de": null,
           "para": "backlog",
           "motivo": "criada"
+        },
+        {
+          "em": "2026-12-17T06:01:46.152667+00:00",
+          "de": "backlog",
+          "para": "planejada",
+          "motivo": "onda 15"
+        },
+        {
+          "em": "2026-12-17T06:02:21.049563+00:00",
+          "de": "planejada",
+          "para": "em-andamento",
+          "motivo": "reivindicação R-L078"
+        },
+        {
+          "em": "2026-12-17T06:18:31.936746+00:00",
+          "de": "em-andamento",
+          "para": "na-peneira",
+          "motivo": "proposta f5a279666ff4 passou nos portões"
+        },
+        {
+          "em": "2026-12-17T06:18:31.936746+00:00",
+          "de": "na-peneira",
+          "para": "aguardando-aprovacao",
+          "motivo": "melhor da peneira (nota 61)"
         }
       ],
-      "depende_de": [],
+      "depende_de": [
+        "L-077"
+      ],
       "arquivos_previstos": [
         "audit-rules/packs/core-security/rules/sentinel-injection.yml",
         "audit-rules/packs/core-security/tests"
       ],
       "disputa": null,
-      "merito": null,
+      "merito": 61.0,
       "devolucoes": 0
     },
     {
@@ -4600,6 +4632,36 @@
       "arquivos_previstos": [
         "audit-rules/packs/core-security/rules/sentinel-java-extras.yml",
         "audit-rules/packs/core-security/tests/sentinel-java-extras.java"
+      ],
+      "disputa": null,
+      "merito": null,
+      "devolucoes": 0
+    },
+    {
+      "id": "L-082",
+      "titulo": "matches(\".*\") limpa o dado em sentinel-taint.yml: as formas 'if (!$X.matches($RE)) throw|return' (linhas 184-191 e perto da 341) aceitam qualquer regex nas regras sentinel-taint-sql-parametro-http e sentinel-servlet-path-traversal (falso negativo). Pronto quando matches(\".*\"), matches(\".+\") e classe negada continuarem ruleid nas duas (falham hoje) e regex restritiva continuar ok, como a L-078 fez em sentinel-injection.yml. Medir com o Opengrep da CI.",
+      "area": "regras-precisao",
+      "eixo": "",
+      "prioridade": 2,
+      "status": "backlog",
+      "onda": null,
+      "agente": null,
+      "versao": null,
+      "versao_vetada": null,
+      "historico": [
+        {
+          "em": "2026-12-17T06:20:53.508924+00:00",
+          "de": null,
+          "para": "backlog",
+          "motivo": "criada"
+        }
+      ],
+      "depende_de": [
+        "L-078"
+      ],
+      "arquivos_previstos": [
+        "audit-rules/packs/core-security/rules/sentinel-taint.yml",
+        "audit-rules/packs/core-security/tests"
       ],
       "disputa": null,
       "merito": null,
