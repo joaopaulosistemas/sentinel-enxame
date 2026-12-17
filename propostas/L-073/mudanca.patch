@@ -1,0 +1,298 @@
+diff --git a/audit-api/src/main/java/com/sentinel/audit/analyzer/deps/OsvClient.java b/audit-api/src/main/java/com/sentinel/audit/analyzer/deps/OsvClient.java
+index 81ebfae..ea53a22 100644
+--- a/audit-api/src/main/java/com/sentinel/audit/analyzer/deps/OsvClient.java
++++ b/audit-api/src/main/java/com/sentinel/audit/analyzer/deps/OsvClient.java
+@@ -18,6 +18,7 @@ import java.net.http.HttpResponse;
+ import java.time.Duration;
+ import java.util.ArrayList;
+ import java.util.Collection;
++import java.util.Comparator;
+ import java.util.LinkedHashMap;
+ import java.util.LinkedHashSet;
+ import java.util.List;
+@@ -195,23 +196,79 @@ public class OsvClient {
+         return best >= CVSS_CRITICAL_FROM ? Severity.CRITICAL : best >= CVSS_HIGH_FROM ? Severity.HIGH : best >= CVSS_MEDIUM_FROM ? Severity.MEDIUM : Severity.LOW;
+     }
+ 
++    /**
++     * Versão corrigida da faixa que contém a versão instalada; havendo mais de uma faixa assim, a maior.
++     * Sem faixa que a contenha (ou sem {@code fixed} nela), {@code null}: a correção de outra linha de
++     * release poderia ser um rebaixamento.
++     */
+     static String fixedIn(JsonNode v, Dependency dep) {
++        ReleaseVersion installed = ReleaseVersion.parse(dep.version()).orElse(null);
++        if (installed == null) {
++            return null;
++        }
++        RangeEvent best = null;
+         for (JsonNode affected : v.path("affected")) {
+-            JsonNode pkg = affected.path("package");
+-            if (!dep.name().equalsIgnoreCase(pkg.path("name").asString(""))) {
++            if (!dep.name().equalsIgnoreCase(affected.path("package").path("name").asString(""))) {
+                 continue;
+             }
+             for (JsonNode range : affected.path("ranges")) {
+-                for (JsonNode event : range.path("events")) {
+-                    if (event.has("fixed")) {
+-                        return event.path("fixed").asString("");
+-                    }
++                RangeEvent fix = fixFor(range, installed);
++                if (fix != null && (best == null || fix.version().compareTo(best.version()) > 0)) {
++                    best = fix;
++                }
++            }
++        }
++        return best == null ? null : best.text();
++    }
++
++    /** Um evento de faixa do OSV ({@code introduced}, {@code fixed}, {@code last_affected}). */
++    private record RangeEvent(String type, String text, ReleaseVersion version) {}
++
++    /** O {@code fixed} que fecha o intervalo {@code [introduced, fixed)} onde a versão está, ou {@code null}. */
++    private static RangeEvent fixFor(JsonNode range, ReleaseVersion installed) {
++        boolean inside = false;
++        for (RangeEvent event : sortedEvents(range)) {
++            boolean reached = event.version().compareTo(installed) <= 0;
++            if ("introduced".equals(event.type())) {
++                inside |= reached;
++            } else if ("fixed".equals(event.type())) {
++                if (inside && !reached) {
++                    return event;
+                 }
++                inside &= !reached;
++            } else {
++                inside &= event.version().compareTo(installed) >= 0;
+             }
+         }
+         return null;
+     }
+ 
++    /**
++     * Eventos em ordem de versão (o OSV não garante a ordem). Faixa de commits ({@code GIT}) ou com
++     * versão ilegível não é avaliada: lista vazia.
++     */
++    private static List<RangeEvent> sortedEvents(JsonNode range) {
++        List<RangeEvent> events = new ArrayList<>();
++        if ("GIT".equals(range.path("type").asString(""))) {
++            return events;
++        }
++        for (JsonNode node : range.path("events")) {
++            for (String type : List.of("introduced", "fixed", "last_affected")) {
++                if (!node.has(type)) {
++                    continue;
++                }
++                String text = node.path(type).asString("");
++                ReleaseVersion version = ReleaseVersion.parse(text).orElse(null);
++                if (version == null) {
++                    return List.of();
++                }
++                events.add(new RangeEvent(type, text, version));
++            }
++        }
++        events.sort(Comparator.comparing(RangeEvent::version));
++        return events;
++    }
++
+     // ------------------------------------------------------------------ HTTP (sobrescrevível em testes)
+ 
+     /** No Jackson 3 a falha de leitura não é IOException; aqui volta a ser, como o contrato de {@code query} promete. */
+diff --git a/audit-api/src/main/java/com/sentinel/audit/analyzer/deps/OsvVulnerability.java b/audit-api/src/main/java/com/sentinel/audit/analyzer/deps/OsvVulnerability.java
+index 08e3683..55cad88 100644
+--- a/audit-api/src/main/java/com/sentinel/audit/analyzer/deps/OsvVulnerability.java
++++ b/audit-api/src/main/java/com/sentinel/audit/analyzer/deps/OsvVulnerability.java
+@@ -9,6 +9,6 @@ import com.sentinel.audit.model.Severity;
+  * @param cve          CVE equivalente, se houver (senão {@code null})
+  * @param summary      resumo curto
+  * @param severity     severidade normalizada
+- * @param fixedVersion primeira versão corrigida conhecida (ou {@code null})
++ * @param fixedVersion versão corrigida da faixa que contém a versão instalada (ou {@code null})
+  */
+ public record OsvVulnerability(String id, String cve, String summary, Severity severity, String fixedVersion) {}
+diff --git a/audit-api/src/main/java/com/sentinel/audit/analyzer/deps/ReleaseVersion.java b/audit-api/src/main/java/com/sentinel/audit/analyzer/deps/ReleaseVersion.java
+new file mode 100644
+index 0000000..c149ceb
+--- /dev/null
++++ b/audit-api/src/main/java/com/sentinel/audit/analyzer/deps/ReleaseVersion.java
+@@ -0,0 +1,79 @@
++package com.sentinel.audit.analyzer.deps;
++
++import java.math.BigInteger;
++import java.util.ArrayList;
++import java.util.List;
++import java.util.Locale;
++import java.util.Map;
++import java.util.Optional;
++import java.util.regex.Matcher;
++import java.util.regex.Pattern;
++
++/**
++ * Versão comparável para situar a dependência nas faixas do OSV: números de release e, em seguida, o
++ * estágio de pré-versão (dev, alpha, beta, milestone, rc, snapshot), que vem antes da versão final.
++ * Qualificador desconhecido ({@code jre}, {@code android}, {@code sp}) conta como versão final.
++ * É uma aproximação: não reproduz toda a ordem do Maven, do SemVer nem da PEP 440.
++ *
++ * @param numbers     componentes numéricos iniciais, sem os zeros finais
++ * @param stage       posição do estágio; a versão final vem depois de todas as pré-versões
++ * @param stageNumber número do estágio ({@code rc2} → 2), zero quando não há
++ */
++record ReleaseVersion(List<BigInteger> numbers, int stage, BigInteger stageNumber)
++        implements Comparable<ReleaseVersion> {
++
++    private static final Pattern TOKEN = Pattern.compile("\\d+|[a-z]+");
++    private static final int FINAL_STAGE = 6;
++    private static final Map<String, Integer> PRE_RELEASE_STAGES = Map.ofEntries(
++            Map.entry("dev", 0), Map.entry("alpha", 1), Map.entry("a", 1), Map.entry("beta", 2),
++            Map.entry("b", 2), Map.entry("milestone", 3), Map.entry("m", 3), Map.entry("rc", 4),
++            Map.entry("cr", 4), Map.entry("pre", 4), Map.entry("preview", 4), Map.entry("snapshot", 5));
++
++    ReleaseVersion {
++        numbers = List.copyOf(numbers);
++    }
++
++    /** Vazio quando o texto não começa por número ({@code latest}, {@code ${x}}). */
++    static Optional<ReleaseVersion> parse(String text) {
++        Matcher m = TOKEN.matcher(text.strip().toLowerCase(Locale.ROOT).replaceFirst("^v(?=\\d)", ""));
++        List<String> tokens = new ArrayList<>();
++        while (m.find()) {
++            tokens.add(m.group());
++        }
++        List<BigInteger> numbers = new ArrayList<>();
++        int i = 0;
++        while (i < tokens.size() && isNumber(tokens.get(i))) {
++            numbers.add(new BigInteger(tokens.get(i++)));
++        }
++        if (numbers.isEmpty()) {
++            return Optional.empty();
++        }
++        while (!numbers.isEmpty() && numbers.get(numbers.size() - 1).signum() == 0) {
++            numbers.remove(numbers.size() - 1);
++        }
++        int stage = i < tokens.size() ? PRE_RELEASE_STAGES.getOrDefault(tokens.get(i), FINAL_STAGE) : FINAL_STAGE;
++        boolean numbered = stage != FINAL_STAGE && i + 1 < tokens.size() && isNumber(tokens.get(i + 1));
++        BigInteger stageNumber = numbered ? new BigInteger(tokens.get(i + 1)) : BigInteger.ZERO;
++        return Optional.of(new ReleaseVersion(numbers, stage, stageNumber));
++    }
++
++    private static boolean isNumber(String token) {
++        return Character.isDigit(token.charAt(0));
++    }
++
++    @Override
++    public int compareTo(ReleaseVersion other) {
++        for (int i = 0; i < Math.max(numbers.size(), other.numbers.size()); i++) {
++            int byNumber = numberAt(i).compareTo(other.numberAt(i));
++            if (byNumber != 0) {
++                return byNumber;
++            }
++        }
++        int byStage = Integer.compare(stage, other.stage);
++        return byStage != 0 ? byStage : stageNumber.compareTo(other.stageNumber);
++    }
++
++    private BigInteger numberAt(int index) {
++        return index < numbers.size() ? numbers.get(index) : BigInteger.ZERO;
++    }
++}
+diff --git a/audit-api/src/test/java/com/sentinel/audit/analyzer/deps/OsvClientTest.java b/audit-api/src/test/java/com/sentinel/audit/analyzer/deps/OsvClientTest.java
+index 480c353..05857c8 100644
+--- a/audit-api/src/test/java/com/sentinel/audit/analyzer/deps/OsvClientTest.java
++++ b/audit-api/src/test/java/com/sentinel/audit/analyzer/deps/OsvClientTest.java
+@@ -172,6 +172,98 @@ class OsvClientTest {
+         }
+     }
+ 
++    /** Uma entrada {@code affected} do jackson-databind com os eventos dados (pares chave/valor já em JSON). */
++    private static String jacksonAffected(String rangeType, String events) {
++        return "{\"package\":{\"name\":\"com.fasterxml.jackson.core:jackson-databind\",\"ecosystem\":\"Maven\"},"
++                + "\"ranges\":[{\"type\":\"" + rangeType + "\",\"events\":[" + events + "]}]}";
++    }
++
++    private static String fixedInFor(String version, String... affected) throws IOException {
++        Dependency jackson = new Dependency("Maven", "com.fasterxml.jackson.core:jackson-databind", version, "pom.xml");
++        String json = "{\"id\":\"GHSA-x\",\"affected\":[" + String.join(",", affected) + "]}";
++        return OsvClient.parse(OsvClient.readJson(json), jackson).fixedVersion();
++    }
++
++    private static final String LINE_2_12 = "{\"introduced\":\"0\"},{\"fixed\":\"2.12.6.1\"}";
++    private static final String LINE_2_13 = "{\"introduced\":\"2.13.0\"},{\"fixed\":\"2.13.2.1\"}";
++
++    @Test
++    void versaoCorrigidaVemDaFaixaQueContemAVersaoInstalada() throws Exception {
++        String a = jacksonAffected("ECOSYSTEM", LINE_2_12);
++        String b = jacksonAffected("ECOSYSTEM", LINE_2_13);
++
++        assertEquals("2.13.2.1", fixedInFor("2.13.1", a, b));
++        assertEquals("2.13.2.1", fixedInFor("2.13.0", a, b));   // introduced é inclusivo
++        assertEquals("2.12.6.1", fixedInFor("2.12.1", a, b));
++    }
++
++    @Test
++    void variosIntervalosNaMesmaFaixaForaDeOrdem() throws Exception {
++        String range = jacksonAffected("ECOSYSTEM", LINE_2_13 + "," + LINE_2_12);
++
++        assertEquals("2.13.2.1", fixedInFor("2.13.1", range));
++        assertEquals("2.12.6.1", fixedInFor("2.9.10.8", range));
++    }
++
++    @Test
++    void semFaixaQueContenhaAVersaoNaoInventaCorrecao() throws Exception {
++        String a = jacksonAffected("ECOSYSTEM", LINE_2_12);
++        String b = jacksonAffected("ECOSYSTEM", LINE_2_13);
++
++        assertNull(fixedInFor("2.14.0", a, b));
++        assertNull(fixedInFor("2.13.2.1", a, b));               // fixed é exclusivo
++        assertNull(fixedInFor("2.12.7", a, b));                 // entre as duas faixas
++        assertNull(fixedInFor("latest", a, b));
++        assertNull(fixedInFor("2.13.1", jacksonAffected("ECOSYSTEM",
++                "{\"introduced\":\"2.13.0\"},{\"last_affected\":\"2.13.3\"}")));
++    }
++
++    @Test
++    void faixaDeCommitsNaoViraVersao() throws Exception {
++        String git = jacksonAffected("GIT", "{\"introduced\":\"0\"},{\"fixed\":\"9f3b1c2d\"}");
++
++        assertEquals("2.13.2.1", fixedInFor("2.13.1", git, jacksonAffected("ECOSYSTEM", LINE_2_13)));
++        assertNull(fixedInFor("2.13.1", git));
++    }
++
++    @Test
++    void preVersaoVemAntesDaVersaoFinal() throws Exception {
++        String a = jacksonAffected("ECOSYSTEM", "{\"introduced\":\"2.0.0-rc2\"},{\"fixed\":\"2.13.0\"}");
++
++        assertEquals("2.13.0", fixedInFor("2.13.0-rc1", a));
++        assertEquals("2.13.0", fixedInFor("2.0.0", a));
++        assertEquals("2.13.0", fixedInFor("2.0.0-rc10", a));
++        assertNull(fixedInFor("2.0.0-rc1", a));
++        assertNull(fixedInFor("2.0.0-beta9", a));
++        assertNull(fixedInFor("2.13.0.RELEASE", a));
++    }
++
++    @Test
++    void analisadorNaoRecomendaRebaixarAVersao() throws Exception {
++        Files.writeString(dir.resolve("pom.xml"), "<project><dependencies><dependency>"
++                + "<groupId>com.fasterxml.jackson.core</groupId><artifactId>jackson-databind</artifactId>"
++                + "<version>2.13.1</version></dependency></dependencies></project>");
++        OsvClient duasLinhas = new OsvClient() {
++            @Override
++            protected String post(String path, String json) {
++                return "{\"results\":[{\"vulns\":[{\"id\":\"GHSA-57j2\"}]}]}";
++            }
++
++            @Override
++            protected String get(String path) {
++                return "{\"id\":\"GHSA-57j2\",\"affected\":[" + jacksonAffected("ECOSYSTEM", LINE_2_12) + ","
++                        + jacksonAffected("ECOSYSTEM", LINE_2_13) + "]}";
++            }
++        };
++        duasLinhas.enabled = true;
++        OWASPDependencyAnalyzer analyzer = new OWASPDependencyAnalyzer();
++        setOsv(analyzer, duasLinhas);
++
++        String description = analyzer.analyze(dir, new AuditRun()).findings().get(0).getDescription();
++
++        assertTrue(description.contains("Atualize para 2.13.2.1 "), description);
++    }
++
+     private static void setOsv(OWASPDependencyAnalyzer analyzer, OsvClient osv) throws Exception {
+         var f = OWASPDependencyAnalyzer.class.getDeclaredField("osv");
+         f.setAccessible(true);

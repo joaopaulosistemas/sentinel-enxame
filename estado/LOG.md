@@ -554,3 +554,16 @@ Destravado: dependência em branco da L-051 (nunca ficava `feito`) agora é igno
 | 2026-12-17 06:18 | 16 | Onda 16 aberta (só no quadro: o Sentinel não é tocado). | — |
 | 2026-12-17 06:21 | 16 | Rodada agendada: L-078 despachada, passou nos portões e entrou no stage (nota 61); depende da L-077 (PR 519). Benchmark sem ganho nem perda (recall 90,2; falso positivo 21,4). L-082 criada (matches(".*") em sentinel-taint.yml). PRs #518 e #519 com CI sem falha. Ganho: 4 lotes, neutros. 309 testes ok. Nada aprovado, subido nem comentado no Sentinel. | aguardando o João: L-078 e o merge dos PRs #518 e #519 |
 | 2026-12-17 08:04 | 16 | Rodada agendada: nada a despachar, caçar, verificar ou devolver (backlog: L-079 a L-082). L-078 aplica na main atual (dd182184). PRs #518 e #519 em rascunho, abertos, sem check com falha. Ganho: 4 lotes, neutros. 309 testes ok. Nada aprovado, subido nem comentado no Sentinel. | aguardando o João: L-078 e o merge dos PRs #518 e #519 |
+| 2026-12-17 14:03 | 16 | L-073 voltou ao backlog: ninguém reivindicou em 8h. | — |
+| 2026-12-17 14:03 | 16 | L-076 voltou ao backlog: ninguém reivindicou em 8h. | — |
+| 2026-12-17 14:03 | 16 | L-073 (profundidade) despachada para trabalhador-profundidade-1. | — |
+| 2026-12-17 14:09 | 16 | Proposta L-073 passou nos portões e entrou na peneira. | propostas/L-073/ (versão 063713451e0b); sem número: recall_validacao_depois, falso_positivo_depois, duplicacao_pct |
+| 2026-12-17 14:09 | 16 | Proposta L-073 passou na peneira (nota 56) e entrou no stage: espera o CEO. | propostas/L-073/ (versão 063713451e0b) |
+| 2026-12-17 14:09 | — | Onda 16 fechada: 0 aprovada(s), 1 no stage do CEO. | L-073 |
+| 2026-12-17 14:09 | 17 | Onda 17 aberta (só no quadro: o Sentinel não é tocado). | — |
+| 2026-12-17 14:09 | 17 | L-074 (profundidade) despachada para trabalhador-profundidade-1. | — |
+| 2026-12-17 14:15 | 17 | Proposta L-074 passou nos portões e entrou na peneira. | propostas/L-074/ (versão 2fbc7e9eca11); sem número: recall_validacao_depois, falso_positivo_depois, regras_sem_teste, duplicacao_pct |
+| 2026-12-17 14:15 | 17 | Proposta L-074 passou na peneira (nota 49) e entrou no stage: espera o CEO. | propostas/L-074/ (versão 2fbc7e9eca11) |
+| 2026-12-17 14:15 | — | Onda 17 fechada: 0 aprovada(s), 1 no stage do CEO. | L-074 |
+| 2026-12-17 14:15 | 18 | Onda 18 aberta (só no quadro: o Sentinel não é tocado). | — |
+| 2026-12-17 14:20 | 18 | Rodada agendada: L-073 (nota 56) e L-074 (nota 49) despachadas, passaram nos portões e entraram no stage (aplicam juntas na main c473e0c). L-078 depende da L-077 (PR #519): o patch dela só aplica na main com a L-077 antes (conferido à mão, com as duas, sem conflito); conferir-main não a conferiu por falta da cópia. Recall e falso positivo sem medida nas duas novas; mvn verify completo não rodou. Nada aprovado, subido nem comentado no Sentinel. | aguardando o João: L-073, L-074, L-078 e o merge dos PRs #518 e #519 |

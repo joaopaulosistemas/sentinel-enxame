@@ -1,0 +1,345 @@
+diff --git a/audit-api/src/main/java/com/sentinel/audit/analyzer/deps/DependencyExtractor.java b/audit-api/src/main/java/com/sentinel/audit/analyzer/deps/DependencyExtractor.java
+index 5f38a59..ae5b87e 100644
+--- a/audit-api/src/main/java/com/sentinel/audit/analyzer/deps/DependencyExtractor.java
++++ b/audit-api/src/main/java/com/sentinel/audit/analyzer/deps/DependencyExtractor.java
+@@ -14,6 +14,7 @@ import javax.xml.parsers.DocumentBuilderFactory;
+ import java.io.IOException;
+ import java.nio.charset.StandardCharsets;
+ import java.nio.file.Files;
++import java.nio.file.LinkOption;
+ import java.nio.file.Path;
+ import java.util.ArrayList;
+ import java.util.HashMap;
+@@ -30,8 +31,8 @@ import java.util.stream.Stream;
+ /**
+  * Lê os manifestos e lockfiles de um projeto e devolve as dependências com versão conhecida.
+  * <p>
+- * Suporta: {@code pom.xml}, {@code package-lock.json} (v1/v2/v3), {@code package.json} (só quando não há
+- * lockfile ao lado), {@code build.gradle[.kts]}, {@code requirements*.txt} e {@code *.csproj}.
++ * Suporta: {@code pom.xml}, {@code package-lock.json} (v1/v2/v3), {@code yarn.lock}, {@code pnpm-lock.yaml}
++ * (v6/v9), {@code package.json} (só quando não há lockfile legível ao lado), {@code build.gradle[.kts]}, {@code requirements*.txt} e {@code *.csproj}.
+  * Versões que dependem de BOM/parent/variável não resolvida são ignoradas (não há como saber a versão real).
+  */
+ public final class DependencyExtractor {
+@@ -116,7 +117,8 @@ public final class DependencyExtractor {
+         return switch (name) {
+             case "pom.xml" -> fromPom(file, rel);
+             case "package-lock.json" -> fromPackageLock(file, rel);
+-            case "package.json" -> Files.exists(file.resolveSibling("package-lock.json")) ? List.<Dependency>of() : fromPackageJson(file, rel);
++            case "yarn.lock", "pnpm-lock.yaml" -> hasPackageLock(file) ? List.<Dependency>of() : fromOtherNodeLock(file, rel);
++            case "package.json" -> isLocked(file) ? List.<Dependency>of() : fromPackageJson(file, rel);
+             default -> dependenciesByName(file, lower, rel);
+         };
+     }
+@@ -260,6 +262,37 @@ public final class DependencyExtractor {
+         return out;
+     }
+ 
++    /** O {@code package-lock.json} ao lado tem precedência sobre os lockfiles do Yarn e do pnpm. */
++    private static boolean hasPackageLock(Path file) {
++        return Files.exists(file.resolveSibling("package-lock.json"));
++    }
++
++    private static List<Dependency> fromOtherNodeLock(Path file, String rel) throws IOException {
++        return file.getFileName().toString().equals("yarn.lock")
++                ? YarnLockReader.read(file, rel)
++                : PnpmLockReader.read(file, rel);
++    }
++
++    /** Há lockfile que substitui o {@code package.json}? Um lockfile do Yarn/pnpm ilegível não substitui. */
++    private static boolean isLocked(Path packageJson) {
++        return hasPackageLock(packageJson)
++                || Stream.of("yarn.lock", "pnpm-lock.yaml")
++                        .map(packageJson::resolveSibling)
++                        .anyMatch(DependencyExtractor::hasResolvedVersions);
++    }
++
++    private static boolean hasResolvedVersions(Path lock) {
++        if (!Files.isRegularFile(lock, LinkOption.NOFOLLOW_LINKS)) {
++            return false;
++        }
++        try {
++            return Files.size(lock) <= MAX_FILE_BYTES && !fromOtherNodeLock(lock, "").isEmpty();
++        } catch (Exception e) {
++            LOG.debugf("Lockfile %s ilegível: %s", lock.getFileName(), e.getMessage()); // extract() já avisa
++            return false;
++        }
++    }
++
+     // ------------------------------------------------------------------ Gradle / pip / NuGet
+ 
+     static List<Dependency> fromGradle(Path file, String rel) throws IOException {
+diff --git a/audit-api/src/main/java/com/sentinel/audit/analyzer/deps/PnpmLockReader.java b/audit-api/src/main/java/com/sentinel/audit/analyzer/deps/PnpmLockReader.java
+new file mode 100644
+index 0000000..5ac5126
+--- /dev/null
++++ b/audit-api/src/main/java/com/sentinel/audit/analyzer/deps/PnpmLockReader.java
+@@ -0,0 +1,47 @@
++package com.sentinel.audit.analyzer.deps;
++
++import org.yaml.snakeyaml.LoaderOptions;
++import org.yaml.snakeyaml.Yaml;
++import org.yaml.snakeyaml.constructor.SafeConstructor;
++
++import java.io.IOException;
++import java.nio.charset.StandardCharsets;
++import java.nio.file.Files;
++import java.nio.file.Path;
++import java.util.ArrayList;
++import java.util.List;
++import java.util.Map;
++import java.util.regex.Matcher;
++import java.util.regex.Pattern;
++
++/**
++ * Lê o {@code pnpm-lock.yaml} (lockfileVersion 6 e 9): as chaves de {@code packages} são
++ * {@code nome@versão}, na v6 com {@code /} na frente e os pares entre parênteses. Chaves sem versão numérica
++ * (diretório, tarball, git) ficam de fora.
++ */
++final class PnpmLockReader {
++
++    private static final Pattern PACKAGE_KEY =
++            Pattern.compile("^/?((?:@[^/@]+/)?[^/@(]+)@(\\d[\\w.+\\-]*)(?:\\(.*)?$");
++
++    private PnpmLockReader() {}
++
++    static List<Dependency> read(Path file, String rel) throws IOException {
++        LoaderOptions options = new LoaderOptions();
++        options.setCodePointLimit(Math.toIntExact(Files.size(file)) + 1); // quem chama já limitou o tamanho
++        Yaml yaml = new Yaml(new SafeConstructor(options));
++        List<Dependency> out = new ArrayList<>();
++        // O pnpm pode gravar mais de um documento no mesmo arquivo.
++        for (Object document : yaml.loadAll(Files.readString(file, StandardCharsets.UTF_8))) {
++            if (document instanceof Map<?, ?> root && root.get("packages") instanceof Map<?, ?> packages) {
++                for (Object key : packages.keySet()) {
++                    Matcher m = PACKAGE_KEY.matcher(String.valueOf(key));
++                    if (m.matches()) {
++                        out.add(new Dependency("npm", m.group(1), m.group(2), rel));
++                    }
++                }
++            }
++        }
++        return out;
++    }
++}
+diff --git a/audit-api/src/main/java/com/sentinel/audit/analyzer/deps/YarnLockReader.java b/audit-api/src/main/java/com/sentinel/audit/analyzer/deps/YarnLockReader.java
+new file mode 100644
+index 0000000..446d8fe
+--- /dev/null
++++ b/audit-api/src/main/java/com/sentinel/audit/analyzer/deps/YarnLockReader.java
+@@ -0,0 +1,66 @@
++package com.sentinel.audit.analyzer.deps;
++
++import java.io.IOException;
++import java.nio.charset.StandardCharsets;
++import java.nio.file.Files;
++import java.nio.file.Path;
++import java.util.ArrayList;
++import java.util.List;
++import java.util.regex.Matcher;
++import java.util.regex.Pattern;
++
++/**
++ * Lê o {@code yarn.lock} (formato v1 e o YAML do Yarn 2+): cada bloco tem um cabeçalho com as faixas pedidas
++ * ({@code lodash@^4.0.0, lodash@^4.1.0:}) e, abaixo, a versão instalada. Pacotes locais (arquivo, link,
++ * workspace) não vêm do registro npm e ficam de fora.
++ */
++final class YarnLockReader {
++
++    private static final Pattern VERSION_LINE = Pattern.compile("^ {2}version:? +\"?([^\"\\s]+)\"?\\s*$");
++    private static final List<String> LOCAL_PROTOCOLS = List.of("file:", "link:", "portal:", "workspace:");
++    private static final String ALIAS_PROTOCOL = "npm:";
++
++    private YarnLockReader() {}
++
++    static List<Dependency> read(Path file, String rel) throws IOException {
++        List<Dependency> out = new ArrayList<>();
++        String name = null;
++        for (String line : Files.readAllLines(file, StandardCharsets.UTF_8)) {
++            if (!line.isBlank() && !Character.isWhitespace(line.charAt(0))) {
++                name = packageName(line);
++                continue;
++            }
++            Matcher version = VERSION_LINE.matcher(line);
++            if (name != null && version.matches()) {
++                out.add(new Dependency("npm", name, version.group(1), rel));
++                name = null;
++            }
++        }
++        return out;
++    }
++
++    /** Nome no registro npm do cabeçalho de um bloco, ou {@code null} se a linha não é de um pacote dele. */
++    private static String packageName(String header) {
++        if (!header.endsWith(":")) {
++            return null;
++        }
++        String spec = header.substring(0, header.length() - 1).replace("\"", "").split(",", 2)[0].strip();
++        int at = spec.indexOf('@', 1);
++        if (at < 0) {
++            return null;
++        }
++        String range = spec.substring(at + 1);
++        if (LOCAL_PROTOCOLS.stream().anyMatch(range::startsWith)) {
++            return null;
++        }
++        // Apelido ("meu-chalk@npm:chalk@^4"): o que está instalado é o pacote depois do "npm:".
++        if (range.startsWith(ALIAS_PROTOCOL)) {
++            String target = range.substring(ALIAS_PROTOCOL.length());
++            int targetAt = target.indexOf('@', 1);
++            if (targetAt > 0) {
++                return target.substring(0, targetAt);
++            }
++        }
++        return spec.substring(0, at);
++    }
++}
+diff --git a/audit-api/src/test/java/com/sentinel/audit/analyzer/deps/DependencyExtractorTest.java b/audit-api/src/test/java/com/sentinel/audit/analyzer/deps/DependencyExtractorTest.java
+index 79b55e8..4ca33d9 100644
+--- a/audit-api/src/test/java/com/sentinel/audit/analyzer/deps/DependencyExtractorTest.java
++++ b/audit-api/src/test/java/com/sentinel/audit/analyzer/deps/DependencyExtractorTest.java
+@@ -109,4 +109,144 @@ class DependencyExtractorTest {
+         write("sub/pom.xml", "<!DOCTYPE foo [<!ENTITY xxe SYSTEM \"file:///etc/passwd\">]><project>&xxe;</project>");
+         assertTrue(DependencyExtractor.extract(dir).isEmpty());
+     }
++
++    private static final String PACKAGE_JSON = "{\"dependencies\":{\"lodash\":\"^4.0.0\"}}";
++
++    @Test
++    void leYarnLockV1ComTransitivasEmVersaoExata() throws IOException {
++        write("package.json", PACKAGE_JSON);
++        write("yarn.lock", """
++                # THIS IS AN AUTOGENERATED FILE. DO NOT EDIT THIS FILE DIRECTLY.
++                # yarn lockfile v1
++
++
++                lodash@^4.0.0:
++                  version "4.17.20"
++                  resolved "https://registry.yarnpkg.com/lodash/-/lodash-4.17.20.tgz"
++                  dependencies:
++                    minimist "^1.2.0"
++
++                minimist@^1.2.0, minimist@^1.2.5:
++                  version "1.2.5"
++
++                "@babel/code-frame@^7.0.0":
++                  version "7.12.11"
++
++                "cores-cjs@npm:chalk@^4.0.0":
++                  version "4.1.2"
++
++                "local@file:./libs/local":
++                  version "1.0.0"
++                """);
++        List<Dependency> deps = DependencyExtractor.extract(dir);
++        assertEquals(4, deps.size(), deps.toString());
++        assertTrue(has(deps, "npm", "lodash", "4.17.20"));
++        assertTrue(has(deps, "npm", "minimist", "1.2.5"));
++        assertTrue(has(deps, "npm", "@babel/code-frame", "7.12.11"));
++        assertTrue(has(deps, "npm", "chalk", "4.1.2"));
++    }
++
++    @Test
++    void leYarnLockBerry() throws IOException {
++        write("package.json", PACKAGE_JSON);
++        write("yarn.lock", """
++                __metadata:
++                  version: 8
++                  cacheKey: 10c0
++
++                "app@workspace:.":
++                  version: 0.0.0-use.local
++                  resolution: "app@workspace:."
++
++                "lodash@npm:^4.0.0, lodash@npm:^4.17.0":
++                  version: 4.17.20
++                  resolution: "lodash@npm:4.17.20"
++                """);
++        List<Dependency> deps = DependencyExtractor.extract(dir);
++        assertEquals(1, deps.size(), deps.toString());
++        assertTrue(has(deps, "npm", "lodash", "4.17.20"));
++    }
++
++    @Test
++    void lePnpmLockV9ComTransitivasEmVersaoExata() throws IOException {
++        write("package.json", PACKAGE_JSON);
++        write("pnpm-lock.yaml", """
++                lockfileVersion: '9.0'
++
++                importers:
++
++                  .:
++                    dependencies:
++                      lodash:
++                        specifier: ^4.0.0
++                        version: 4.17.20
++
++                packages:
++
++                  lodash@4.17.20:
++                    resolution: {integrity: sha512-x}
++
++                  minimist@1.2.5:
++                    resolution: {integrity: sha512-y}
++
++                  '@babel/code-frame@7.12.11':
++                    resolution: {integrity: sha512-z}
++
++                  local@file:libs/local:
++                    resolution: {directory: libs/local, type: directory}
++
++                snapshots:
++
++                  lodash@4.17.20:
++                    dependencies:
++                      minimist: 1.2.5
++
++                  minimist@1.2.5: {}
++                """);
++        List<Dependency> deps = DependencyExtractor.extract(dir);
++        assertEquals(3, deps.size(), deps.toString());
++        assertTrue(has(deps, "npm", "lodash", "4.17.20"));
++        assertTrue(has(deps, "npm", "minimist", "1.2.5"));
++        assertTrue(has(deps, "npm", "@babel/code-frame", "7.12.11"));
++    }
++
++    @Test
++    void lePnpmLockV6ComSufixoDePeer() throws IOException {
++        write("pnpm-lock.yaml", """
++                lockfileVersion: '6.0'
++                packages:
++                  /react-dom@18.2.0(react@18.2.0):
++                    dev: false
++                """);
++        List<Dependency> deps = DependencyExtractor.extract(dir);
++        assertEquals(1, deps.size(), deps.toString());
++        assertTrue(has(deps, "npm", "react-dom", "18.2.0"));
++    }
++
++    @Test
++    void lockfileSemEntradaLegivelMantemAsDiretasDoPackageJson() throws IOException {
++        write("a/package.json", PACKAGE_JSON);
++        write("a/pnpm-lock.yaml", "lockfileVersion: 5.4\npackages:\n  /lodash/4.17.20:\n    dev: false\n"
++                + "  /react-dom/18.2.0_react@18.2.0:\n    dev: false\n");
++        write("b/package.json", "{\"dependencies\":{\"minimist\":\"~1.2.0\"}}");
++        write("b/yarn.lock", "<<<<<<< conflito\n");
++        write("c/package.json", "{\"dependencies\":{\"axios\":\"0.21.0\"}}");
++        write("c/pnpm-lock.yaml", "packages: [quebrado");
++        List<Dependency> deps = DependencyExtractor.extract(dir);
++        assertEquals(3, deps.size(), deps.toString());
++        assertTrue(has(deps, "npm", "lodash", "4.0.0"));
++        assertTrue(has(deps, "npm", "minimist", "1.2.0"));
++        assertTrue(has(deps, "npm", "axios", "0.21.0"));
++    }
++
++    @Test
++    void packageLockTemPrecedenciaSobreYarnEPnpm() throws IOException {
++        write("package.json", PACKAGE_JSON);
++        write("package-lock.json", "{\"lockfileVersion\":3,\"packages\":{\"node_modules/lodash\":{\"version\":\"4.17.21\"}}}");
++        write("yarn.lock", "lodash@^4.0.0:\n  version \"4.17.20\"\n");
++        write("pnpm-lock.yaml", "packages:\n  lodash@4.17.19: {}\n");
++        List<Dependency> deps = DependencyExtractor.extract(dir);
++        assertEquals(1, deps.size(), deps.toString());
++        assertTrue(has(deps, "npm", "lodash", "4.17.21"));
++    }
+ }
