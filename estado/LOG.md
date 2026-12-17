@@ -545,3 +545,5 @@ Destravado: dependência em branco da L-051 (nunca ficava `feito`) agora é igno
 | 2026-12-15 14:22 | 14 | Proposta L-075 passou na peneira (nota 58) e entrou no stage: espera o CEO. | propostas/L-075/ (versão 2304a998e609) |
 | 2026-12-15 14:22 | — | Onda 14 fechada: 0 aprovada(s), 2 no stage do CEO. | L-075, L-077 |
 | 2026-12-15 14:22 | 15 | Onda 15 aberta (só no quadro: o Sentinel não é tocado). | — |
+| 2026-12-17 05:12 | — | L-075 subiu ao Sentinel: PR #518 em rascunho. | https://github.com/joaopaulosistemas/sentinel/pull/518 |
+| 2026-12-17 05:12 | — | L-077 subiu ao Sentinel: PR #519 em rascunho. | https://github.com/joaopaulosistemas/sentinel/pull/519 |
