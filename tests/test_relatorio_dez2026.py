@@ -222,5 +222,19 @@ class TestRetroAprovacaoEEvidenciaFraca(unittest.TestCase):
         self.assertFalse(any("Evidência fraca" in i.evidencia for i in melhorias))
 
 
+
+class TestProporGravaMedidoCom(unittest.TestCase):
+    def test_medido_com_vai_para_o_proposta_json(self):
+        with tempfile.TemporaryDirectory() as pasta:
+            raiz = projeto_temporario(Path(pasta), ativos=6)
+            Rodada(raiz, True, T0).rodar()
+            reivindicar(raiz, "R-1", "L-001", "regras-precisao", "audit-rules/packs/java-cert-sonar/rules/nova.yml")
+            escrever(copia_local(raiz, "L-001"), "audit-rules/packs/java-cert-sonar/rules/nova.yml", "rules: []\n")
+            self.assertEqual(cli(raiz, "propor", "L-001", "--teste", "true", "--medido-com", "ci-opengrep")[0], 0)
+            self.assertEqual(proposta.carregar(raiz, "L-001")["medido_com"], "ci-opengrep")
+            self.assertEqual(cli(raiz, "propor", "L-001", "--teste", "true")[0], 0)
+            self.assertIsNone(proposta.carregar(raiz, "L-001")["medido_com"])
+
+
 if __name__ == "__main__":
     unittest.main()

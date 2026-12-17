@@ -53,7 +53,8 @@ def executar_testes(pasta_copia: Path, comandos: list[str], rodar: Rodar = rodar
 
 def propor(raiz: Path, lacuna, testes: list[str], metricas_antes: dict | None, metricas_depois: dict | None,
            nao_verificado: list[str], quando: str, git: copia.ExecutorGit = copia.git_real, rodar: Rodar = rodar_real,
-           excecoes: dict | None = None, prova_vermelha: list[str] | None = None) -> dict:
+           excecoes: dict | None = None, prova_vermelha: list[str] | None = None,
+           medido_com: str | None = None) -> dict:
     """Gera propostas/<lacuna>/ a partir da cópia local trabalho/<lacuna>/."""
     if lacuna.status not in ("em-andamento", "devolvida"):
         raise ErroDeProposta(f"{lacuna.id} está em '{lacuna.status}': só se propõe lacuna reivindicada (em-andamento ou devolvida).")
@@ -84,6 +85,7 @@ def propor(raiz: Path, lacuna, testes: list[str], metricas_antes: dict | None, m
         "metricas_depois": _metricas(metricas_depois),
         "nao_verificado": list(nao_verificado),
         "excecoes": {k: v for k, v in (excecoes or {}).items() if str(v).strip()},
+        "medido_com": (medido_com or "").strip() or None,  # ferramenta da medição; "ci-opengrep" = a mesma que a CI usa
         "prova_vermelha": prova,
         "prova_vermelha_comandos": list(prova_vermelha or []),
         "criada_em": quando,

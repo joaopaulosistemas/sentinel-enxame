@@ -344,5 +344,37 @@ class TestComandosDaPeneira(unittest.TestCase):
         self.assertEqual(Quadro.carregar(self.raiz / "estado/quadro.json").lacuna("L-001").status, "na-peneira")
 
 
+class TestGanhoSoValeInteiroMedidoComACI(unittest.TestCase):
+    def setUp(self):
+        q = Quadro()
+        self.l = q.adicionar("x", "regras-precisao", AREAS, prioridade=3, quando=T0.isoformat())
+        self.antes = {**BOM, "recall_validacao": 90.0, "falso_positivo": 20.0}
+        self.depois = {**BOM, "recall_validacao": 92.0, "falso_positivo": 19.0}
+
+    def nota(self, **extra):
+        dados = {**dados_da_proposta("L-001", antes=self.antes, depois=self.depois), **extra}
+        return peneira.pontuar(self.l, dados, PATCH_PEQUENO)
+
+    def test_medicao_da_ci_vale_inteira_e_local_vale_metade(self):
+        ci = self.nota(medido_com=peneira.FERRAMENTA_DA_CI)
+        local = self.nota(medido_com="semgrep-local")
+        sem_campo = self.nota()
+        self.assertEqual(ci.nota - local.nota, (2 * 4 + 1 * 8) / 2)  # recall +2, falso positivo -1, metade do ganho
+        self.assertEqual(local.nota, sem_campo.nota)  # proposta antiga, sem o campo, é tratada como local
+        self.assertTrue(any("medido local" in r for r in local.razoes))
+        self.assertFalse(any("medido local" in r for r in ci.razoes))
+
+    def test_sem_ganho_o_fator_nao_muda_a_nota(self):
+        igual = dados_da_proposta("L-001")
+        self.assertEqual(peneira.pontuar(self.l, {**igual, "medido_com": peneira.FERRAMENTA_DA_CI}, PATCH_PEQUENO).nota,
+                         peneira.pontuar(self.l, igual, PATCH_PEQUENO).nota)
+
+    def test_o_fator_vem_da_config(self):
+        dados = {**dados_da_proposta("L-001", antes=self.antes, depois=self.depois), "medido_com": "local"}
+        zero = peneira.pontuar(self.l, dados, PATCH_PEQUENO, pesos={"ganho_so_local": 0})
+        meio = peneira.pontuar(self.l, dados, PATCH_PEQUENO)
+        self.assertEqual(meio.nota - zero.nota, (2 * 4 + 1 * 8) / 2)
+        self.assertFalse(any("subiu" in r or "caiu" in r for r in zero.razoes))
+
 if __name__ == "__main__":
     unittest.main()

@@ -152,6 +152,8 @@ Fonte: `reports/Engenharia de agentes de IA melhores práticas.md` (16 mudanças
 
 **Ficou aberto (não aplicado por falta de base ou decisão do João):** (a) se `claude -p` e tarefas agendadas consomem os limites da assinatura: a página oficial de suporte diz que sim (pausa de 15/06/2026), um post secundário diz que iria para crédito separado; conferir em `/usage` após a primeira rodada agendada real e **não** ativar uso extra nem chave de API; (b) o `--permission-mode dontAsk` com `--allowedTools` explícito na tarefa agendada (item 11): vale propor ao João, porque muda o que a tarefa de 2h pode fazer sozinha; (c) conjunto retido de lacunas que a retro nunca usa para propor (item 14); (d) tamanho ideal da fila do João e do WIP não têm fonte: o teto de 8 segue sendo inferência.
 
+**Ganho que conta (17/12):** a nota da peneira dá o ganho de recall e de falso positivo inteiro só quando a proposta declara `--medido-com ci-opengrep` (a ferramenta da CI); medição local vale metade (`pesos.ganho_so_local`). Motivo: a L-076 subiu o recall e o falso positivo medidos localmente sem a CI ter confirmado, e todos os 29 vereditos medidos na main foram neutros. O ganho real continua sendo o do `ganho --gravar`, medido na CI depois do merge; mesclar um PR por vez permite atribuí-lo (hoje os lotes misturam várias lacunas e commits de fora).
+
 **Regra para evoluir os próprios papéis (item 14):** cada mudança em `.claude/agents/` é um commit separado e pequeno, para poder reverter; o veredito do Verificador nunca entra como métrica de efeito de uma lição (otimizar contra juízes chegou a 55% de aceitos-mas-errados).
 
 ## 9. O que a Cabeça nunca faz

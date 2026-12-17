@@ -20,6 +20,8 @@ from datetime import datetime, timedelta
 from . import patch as lerpatch
 from . import portoes
 
+FERRAMENTA_DA_CI = "ci-opengrep"  # Opengrep com --taint-intrafile, como a CI do Sentinel mede
+
 PADRAO = {
     "ativa": True,
     "merito_minimo": 40,
@@ -33,6 +35,7 @@ PADRAO = {
         "queda_falso_positivo": 8, # por ponto de falso positivo a menos (teto 20)
         "prioridade": 4,           # (5 - prioridade) * peso; prioridade 1 vale mais
         "patch_pequeno": 10,       # até 100 linhas de código fora de testes (5 até 250)
+        "ganho_so_local": 0.5,     # fator do ganho de recall/falso positivo medido fora da ferramenta da CI
         "por_excecao": -10,
         "por_nao_verificado": -2,  # teto de -10
         "por_pendencia": -3,
@@ -72,12 +75,17 @@ def pontuar(lacuna, dados: dict, patch: str | None, mapa=None, pesos: dict | Non
 
     if resultado.prova_vermelha:
         soma(p["prova_vermelha"], "prova vermelha (o teste novo falha sem a mudança)")
+    # Só o que a ferramenta da CI mede conta inteiro: a medição local já deu número que a CI não confirmou (L-076).
+    fator = 1.0 if dados.get("medido_com") == FERRAMENTA_DA_CI else p["ganho_so_local"]
+    aviso = "" if fator == 1.0 else f" (medido local, vale {fator:g} até medir com {FERRAMENTA_DA_CI})"
     r_antes, r_depois = resultado.recall_validacao_antes, resultado.recall_validacao_depois
     if r_antes is not None and r_depois is not None and r_depois > r_antes:
-        soma(min(20, round((r_depois - r_antes) * p["ganho_recall"], 1)), f"recall de validação subiu {r_depois - r_antes:.1f} ponto(s)")
+        soma(min(20, round((r_depois - r_antes) * p["ganho_recall"] * fator, 1)),
+             f"recall de validação subiu {r_depois - r_antes:.1f} ponto(s){aviso}")
     f_antes, f_depois = resultado.falso_positivo_antes, resultado.falso_positivo_depois
     if f_antes is not None and f_depois is not None and f_depois < f_antes:
-        soma(min(20, round((f_antes - f_depois) * p["queda_falso_positivo"], 1)), f"falso positivo caiu {f_antes - f_depois:.1f} ponto(s)")
+        soma(min(20, round((f_antes - f_depois) * p["queda_falso_positivo"] * fator, 1)),
+             f"falso positivo caiu {f_antes - f_depois:.1f} ponto(s){aviso}")
     soma((5 - min(5, max(1, lacuna.prioridade))) * p["prioridade"], f"prioridade {lacuna.prioridade}")
     if patch is not None:
         linhas = lerpatch.linhas_de_codigo(patch)

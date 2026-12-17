@@ -160,6 +160,8 @@ def main(argv: list[str] | None = None) -> int:
     pr.add_argument("--teste", action="append", default=[], help="comando rodado na cópia; repita para vários")
     pr.add_argument("--metricas-antes", type=Path); pr.add_argument("--metricas-depois", type=Path)
     pr.add_argument("--nao-verificado", action="append", default=[])
+    pr.add_argument("--medido-com", default=None,
+                    help="ferramenta que mediu recall/falso positivo; 'ci-opengrep' = a da CI (ganho vale inteiro na peneira)")
     pr.add_argument("--excecao", action="append", default=[], metavar="CODIGO=JUSTIFICATIVA",
                     help="libera um veto (ex.: teste-existente-alterado) com justificativa; o João vê no parecer")
     pr.add_argument("--prova-vermelha", action="append", default=[], metavar="COMANDO",
@@ -377,7 +379,7 @@ def _executar(args) -> int:
                     raise proposta.ErroDeProposta(f"--excecao {codigo}: falta a justificativa (CODIGO=JUSTIFICATIVA).")
                 excecoes[codigo.strip()] = motivo.strip()
             dados = proposta.propor(raiz, l, args.teste, antes, depois, args.nao_verificado, agora.isoformat(),
-                                    excecoes=excecoes, prova_vermelha=args.prova_vermelha)
+                                    excecoes=excecoes, prova_vermelha=args.prova_vermelha, medido_com=args.medido_com)
         except (ErroDeQuadro, proposta.ErroDeProposta, copia.ErroDeCopia) as erro:
             print(f"ERRO {erro}")
             return 2
