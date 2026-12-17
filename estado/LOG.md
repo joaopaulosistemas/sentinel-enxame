@@ -547,3 +547,5 @@ Destravado: dependência em branco da L-051 (nunca ficava `feito`) agora é igno
 | 2026-12-15 14:22 | 15 | Onda 15 aberta (só no quadro: o Sentinel não é tocado). | — |
 | 2026-12-17 05:12 | — | L-075 subiu ao Sentinel: PR #518 em rascunho. | https://github.com/joaopaulosistemas/sentinel/pull/518 |
 | 2026-12-17 05:12 | — | L-077 subiu ao Sentinel: PR #519 em rascunho. | https://github.com/joaopaulosistemas/sentinel/pull/519 |
+| 2026-12-17 05:41 | 15 | L-076 (regras-precisao) despachada para trabalhador-regras-precisao-1. | — |
+| 2026-12-17 05:41 | 15 | L-073 (profundidade) despachada para trabalhador-profundidade-1. | — |

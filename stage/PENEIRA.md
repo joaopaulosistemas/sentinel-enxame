@@ -1,9 +1,8 @@
 # Peneira: ideias testadas pelo enxame
 
-Atualizado em 2026-12-15T14:22:35.965025+00:00. Só as melhores sobem ao stage: nota mínima 40, até 3 por rodada. Variantes com o mesmo nome de disputa competem entre si.
+Atualizado em 2026-12-17T05:41:54.184184+00:00. Só as melhores sobem ao stage: nota mínima 40, até 3 por rodada. Variantes com o mesmo nome de disputa competem entre si.
 
-1. **L-075** · nota 58 · audit-cli trata mal erro na consulta de status: AuditCli.java:414-420 (main a7be9bf) uma IOException isolada sai com 2 sem repetir, e 401/403/404 permanente segue consultando até o limite e sai 3 (timeout). Pronto quando AuditCliTest com HttpServer provar (falhando hoje): 1a consulta derruba a conexão e 2a responde COMPLETED => saída 0; 401 na consulta => saída 2 com uma única consulta. Repetição limitada, espera crescente com jitter. Exige JUnit. Fonte: caçador integracao-operacao 14/12 (integracao-operacao) → sobe ao stage agora
-2. **L-072** · nota 30 · Rota MCP pública sem teste de rota: mcp/McpResource.java:98-132 decide 429/401/413/202/200 numa rota @PermitAll (:37) que o ApiKeyFilter deixa passar (:42,:148); o javadoc (:33-34) promete 401 idêntico exista o sistema ou não; não há McpResourceTest. Pronto quando McpResourceTest (Mockito, molde da L-063) cobrir: sistema inexistente e chave errada com 401 de corpo e cabeçalhos idênticos; acesso desligado 401; corpo >64k 413; notificação sem id 202; initialize válido 200; limite estourado 429 com Retry-After. Exige JUnit. Fonte: caçador integracao-operacao 11/12 (integracao-operacao) → nota 30 abaixo do mínimo 40
+1. **L-072** · nota 30 · Rota MCP pública sem teste de rota: mcp/McpResource.java:98-132 decide 429/401/413/202/200 numa rota @PermitAll (:37) que o ApiKeyFilter deixa passar (:42,:148); o javadoc (:33-34) promete 401 idêntico exista o sistema ou não; não há McpResourceTest. Pronto quando McpResourceTest (Mockito, molde da L-063) cobrir: sistema inexistente e chave errada com 401 de corpo e cabeçalhos idênticos; acesso desligado 401; corpo >64k 413; notificação sem id 202; initialize válido 200; limite estourado 429 com Retry-After. Exige JUnit. Fonte: caçador integracao-operacao 11/12 (integracao-operacao) → nota 30 abaixo do mínimo 40
 
 ## Descartadas (a proposta fica em `propostas/`; `quadro mover L-NNN backlog` reabre a ideia)
 

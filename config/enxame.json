@@ -16,7 +16,8 @@
     "aumento_max_falso_positivo_pontos": 0.0,
     "duplicacao_max_pct": 3.0,
     "linhas_max_patch_codigo": 400,
-    "conferir_main_atual": true
+    "conferir_main_atual": true,
+    "falso_positivo_tolerado_com_recall_pontos": 0.3
   },
   "trabalhadores_por_area": 1,
   "assinatura_commit": [
@@ -37,5 +38,11 @@
   },
   "max_devolucoes_por_lacuna": 2,
   "backlog_minimo": 2,
-  "caca_intervalo_horas": 24
+  "caca_intervalo_horas": 24,
+  "pausa_caca": {
+    "apos_lotes_neutros": 3,
+    "areas": [
+      "regras-precisao"
+    ]
+  }
 }

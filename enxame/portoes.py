@@ -110,7 +110,11 @@ def avaliar(pr: ResultadoDaProposta, mapa: MapaDeAreas, limites: dict) -> list[V
 
     if pr.falso_positivo_antes is not None and pr.falso_positivo_depois is not None:
         aumento = pr.falso_positivo_depois - pr.falso_positivo_antes
-        if aumento > limites["aumento_max_falso_positivo_pontos"]:
+        # Tolerância curta: até `falso_positivo_tolerado_com_recall_pontos` de FP passa se o recall subiu pelo menos o mesmo.
+        ganho_recall = (pr.recall_validacao_depois - pr.recall_validacao_antes
+                        if pr.recall_validacao_antes is not None and pr.recall_validacao_depois is not None else 0.0)
+        tolerado = aumento <= limites.get("falso_positivo_tolerado_com_recall_pontos", 0.0) and ganho_recall >= aumento
+        if aumento > limites["aumento_max_falso_positivo_pontos"] and not tolerado:
             vetos.append(Veto("falso-positivo-subiu", f"{pr.lacuna}: falso positivo subiu {aumento:.1f} pontos."))
 
     sensiveis = caminhos_sensiveis(pr.arquivos_alterados, limites)

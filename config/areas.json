@@ -64,7 +64,9 @@
         "audit-api/src/test/java/com/sentinel/audit/analyzer/Semgrep*",
         "audit-api/src/test/java/com/sentinel/audit/analyzer/Structural*",
         "audit-api/src/test/java/com/sentinel/audit/analyzer/structure/**",
-        "audit-api/src/test/java/com/sentinel/audit/analyzer/evidence/**"
+        "audit-api/src/test/java/com/sentinel/audit/analyzer/evidence/**",
+        "audit-api/src/main/java/com/sentinel/audit/analyzer/deps/**",
+        "audit-api/src/test/java/com/sentinel/audit/analyzer/deps/**"
       ]
     },
     "arquitetura-dashboard": {

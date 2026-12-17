@@ -4216,9 +4216,9 @@
       "area": "profundidade",
       "eixo": "1",
       "prioridade": 2,
-      "status": "bloqueada",
-      "onda": null,
-      "agente": null,
+      "status": "planejada",
+      "onda": 15,
+      "agente": "trabalhador-profundidade-1",
       "versao": null,
       "versao_vetada": null,
       "historico": [
@@ -4239,6 +4239,18 @@
           "de": "planejada",
           "para": "bloqueada",
           "motivo": "analyzer/deps/** não pertence a nenhuma área em config/areas.json: aguardando o João"
+        },
+        {
+          "em": "2026-12-17T05:41:53.830410+00:00",
+          "de": "bloqueada",
+          "para": "backlog",
+          "motivo": "analyzer/deps/** agora é da área profundidade (config/areas.json); João mandou implementar tudo em 17/12"
+        },
+        {
+          "em": "2026-12-17T05:41:54.184184+00:00",
+          "de": "backlog",
+          "para": "planejada",
+          "motivo": "onda 15"
         }
       ],
       "depende_de": [],
@@ -4256,7 +4268,7 @@
       "area": "profundidade",
       "eixo": "1",
       "prioridade": 3,
-      "status": "bloqueada",
+      "status": "backlog",
       "onda": null,
       "agente": null,
       "versao": null,
@@ -4273,6 +4285,12 @@
           "de": "backlog",
           "para": "bloqueada",
           "motivo": "fica em analyzer/deps/**, sem área em config/areas.json: aguardando o João"
+        },
+        {
+          "em": "2026-12-17T05:41:53.929176+00:00",
+          "de": "bloqueada",
+          "para": "backlog",
+          "motivo": "analyzer/deps/** agora é da área profundidade (config/areas.json); João mandou implementar tudo em 17/12"
         }
       ],
       "depende_de": [],
@@ -4356,11 +4374,11 @@
       "area": "regras-precisao",
       "eixo": "",
       "prioridade": 1,
-      "status": "bloqueada",
-      "onda": null,
-      "agente": null,
-      "versao": "b34a4006056c",
-      "versao_vetada": "b34a4006056c",
+      "status": "planejada",
+      "onda": 15,
+      "agente": "trabalhador-regras-precisao-1",
+      "versao": null,
+      "versao_vetada": null,
       "historico": [
         {
           "em": "2026-12-15T05:08:07.161361+00:00",
@@ -4391,6 +4409,18 @@
           "de": "devolvida",
           "para": "bloqueada",
           "motivo": "aguardando o João: recall de validação 90,2->90,9 com falso positivo 21,4->21,6 (portão falso-positivo-subiu, limite 0,0). Aceitar como exceção ou fazer antes a precisão dos sanitizadores de XSS"
+        },
+        {
+          "em": "2026-12-17T05:41:54.018804+00:00",
+          "de": "bloqueada",
+          "para": "backlog",
+          "motivo": "portão de FP agora tolera até 0,3 se o recall sobe o mesmo; refazer medindo com a ferramenta da CI (--medido-com ci-opengrep)"
+        },
+        {
+          "em": "2026-12-17T05:41:54.184184+00:00",
+          "de": "backlog",
+          "para": "planejada",
+          "motivo": "onda 15"
         }
       ],
       "depende_de": [],

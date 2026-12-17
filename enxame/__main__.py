@@ -182,7 +182,7 @@ def main(argv: list[str] | None = None) -> int:
     rb.add_argument("lacuna"); rb.add_argument("--motivo", required=True)
     ra = sub.add_parser("reavaliar", help="solta a versão vetada de uma devolvida cujos portões hoje passam (ex.: veto por corrida)")
     ra.add_argument("lacuna")
-    ap = sub.add_parser("aprovar"); ap.add_argument("lacuna"); ap.add_argument("--motivo", default="aprovada pelo João")
+    ap = sub.add_parser("aprovar"); ap.add_argument("lacuna", nargs="+", help="uma ou mais lacunas do stage"); ap.add_argument("--motivo", default="aprovada pelo João")
     rj = sub.add_parser("rejeitar"); rj.add_argument("lacuna"); rj.add_argument("--motivo", required=True)
     rd = sub.add_parser("rodada"); rd.add_argument("--executar", action="store_true", help="grava o estado (nunca escreve no Sentinel)")
     sub.add_parser("escritorio")
@@ -513,21 +513,22 @@ def _executar(args) -> int:
         return 0
 
     if args.comando in ("aprovar", "rejeitar"):
-        try:
-            l = quadro.lacuna(args.lacuna)
-            if l.status != "aguardando-aprovacao":
-                raise ErroDeQuadro(f"{l.id} está em '{l.status}': só se decide proposta que está no stage.")
-            if args.comando == "aprovar":
-                quadro.mover(l.id, "feito", args.motivo, agora.isoformat())
-                mensagem = f"CEO aprovou a proposta {l.id} (versão {l.versao}). Sobe ao Sentinel só quando ele mandar."
-            else:
-                quadro.mover(l.id, "devolvida", args.motivo, agora.isoformat(), versao_vetada=l.versao)
-                mensagem = f"CEO rejeitou a proposta {l.id} (versão {l.versao}): volta para {l.agente}."
-        except ErroDeQuadro as erro:
-            print(f"ERRO {erro}")
-            return 2
-        _registrar_decisao(raiz, quadro, mapa, agora, "aprovada" if args.comando == "aprovar" else "vetado", mensagem, args.motivo)
-        print(mensagem)
+        for id_lacuna in (args.lacuna if isinstance(args.lacuna, list) else [args.lacuna]):
+            try:
+                l = quadro.lacuna(id_lacuna)
+                if l.status != "aguardando-aprovacao":
+                    raise ErroDeQuadro(f"{l.id} está em '{l.status}': só se decide proposta que está no stage.")
+                if args.comando == "aprovar":
+                    quadro.mover(l.id, "feito", args.motivo, agora.isoformat())
+                    mensagem = f"CEO aprovou a proposta {l.id} (versão {l.versao}). Sobe ao Sentinel só quando ele mandar."
+                else:
+                    quadro.mover(l.id, "devolvida", args.motivo, agora.isoformat(), versao_vetada=l.versao)
+                    mensagem = f"CEO rejeitou a proposta {l.id} (versão {l.versao}): volta para {l.agente}."
+            except ErroDeQuadro as erro:
+                print(f"ERRO {erro}")
+                return 2
+            _registrar_decisao(raiz, quadro, mapa, agora, "aprovada" if args.comando == "aprovar" else "vetado", mensagem, args.motivo)
+            print(mensagem)
         return 0
 
     if args.comando == "rodada":
@@ -562,6 +563,11 @@ def _executar(args) -> int:
             return 2
         print(f"Plano: branch {subida.branch_de(args.lacuna)} a partir da main de {repo}, com {', '.join(ordem)}; "
               "PR em rascunho para a main. O enxame nunca faz merge.")
+        abertos = sorted(k for k, v in prs.carregar(raiz).items()
+                         if v.get("estado") == "rascunho" and k not in ordem)
+        if abertos:
+            print(f"AVISO: já há PR do enxame sem mesclar ({', '.join(abertos)}). Mesclar um por vez deixa a CI da main atribuir o "
+                  "ganho a cada lacuna; vários juntos viram um lote misturado.")
         if not args.executar:
             print("Seco: nada foi escrito. Rode com --executar quando o João mandar subir.")
             return 0

@@ -238,9 +238,17 @@ class Rodada:
         intervalo = timedelta(hours=self.config.get("caca_intervalo_horas", 24))
         ocupadas = self.quadro.areas_ocupadas()
         com_backlog = {l.area for l in planejaveis}
+        pausa = self.config.get("pausa_caca") or {}
+        pausada = set()
+        if pausa and ganho.lotes_neutros_seguidos(self.raiz) >= pausa.get("apos_lotes_neutros", 3):
+            pausada = set(pausa.get("areas", []))
+            self._evento("caca-pausada", f"{pausa.get('apos_lotes_neutros', 3)} lotes seguidos sem ganho medido na CI: caça pausada em "
+                         f"{', '.join(sorted(pausada))} até um lote dar ganho. Decisão do João: mudar o critério ou seguir.")
         for area in sorted(self.mapa.areas):
             if len(self.cacar) >= self.config["trabalhadores_ativos"]:
                 break
+            if area in pausada:
+                continue
             if area in ocupadas or area in com_backlog:
                 continue
             if area in anteriores and self.agora - datetime.fromisoformat(anteriores[area]) < intervalo:

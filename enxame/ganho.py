@@ -183,3 +183,20 @@ def gravar(raiz: Path, r: dict, quando: str) -> None:
     (raiz / "estado/ganho.json").write_text(json.dumps({"medido_em": quando, **r}, ensure_ascii=False, indent=2) + "\n",
                                             encoding="utf-8")
     (raiz / "melhorias/GANHO.md").write_text(relatorio(r, quando), encoding="utf-8")
+
+
+def lotes_neutros_seguidos(raiz: Path) -> int:
+    """Quantos lotes medidos, do mais novo para trás, deram 'neutro' em sequência (para na primeira vitória)."""
+    caminho = raiz / "estado/ganho.json"
+    if not caminho.exists():
+        return 0
+    try:
+        lotes = json.loads(caminho.read_text(encoding="utf-8")).get("lotes", [])
+    except ValueError:
+        return 0
+    n = 0
+    for lote in reversed([l for l in lotes if l.get("veredito") != "sem-numero"]):
+        if lote.get("veredito") != "neutro":
+            break
+        n += 1
+    return n
