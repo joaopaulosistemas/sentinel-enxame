@@ -1,6 +1,6 @@
 {
   "versao": 1,
-  "atualizado_em": "2026-12-17T06:18:31.936746+00:00",
+  "atualizado_em": "2026-12-17T08:01:58.299746+00:00",
   "onda": 16,
   "agentes": [
     {
@@ -91,7 +91,7 @@
   "metricas": {
     "aprovadas": 70,
     "no_stage": 1,
-    "backlog": 3,
+    "backlog": 4,
     "na_peneira": 1,
     "descartadas": 2,
     "bloqueadas": 4,
