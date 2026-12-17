@@ -547,3 +547,9 @@ Destravado: dependência em branco da L-051 (nunca ficava `feito`) agora é igno
 | 2026-12-15 14:22 | 15 | Onda 15 aberta (só no quadro: o Sentinel não é tocado). | — |
 | 2026-12-17 05:12 | — | L-075 subiu ao Sentinel: PR #518 em rascunho. | https://github.com/joaopaulosistemas/sentinel/pull/518 |
 | 2026-12-17 05:12 | — | L-077 subiu ao Sentinel: PR #519 em rascunho. | https://github.com/joaopaulosistemas/sentinel/pull/519 |
+| 2026-12-17 06:01 | 15 | L-078 (regras-precisao) despachada para trabalhador-regras-precisao-1. | — |
+| 2026-12-17 06:18 | 15 | Proposta L-078 passou nos portões e entrou na peneira. | propostas/L-078/ (versão f5a279666ff4) |
+| 2026-12-17 06:18 | 15 | Proposta L-078 passou na peneira (nota 61) e entrou no stage: espera o CEO. | propostas/L-078/ (versão f5a279666ff4) |
+| 2026-12-17 06:18 | — | Onda 15 fechada: 0 aprovada(s), 1 no stage do CEO. | L-078 |
+| 2026-12-17 06:18 | 16 | Onda 16 aberta (só no quadro: o Sentinel não é tocado). | — |
+| 2026-12-17 06:21 | 16 | Rodada agendada: L-078 despachada, passou nos portões e entrou no stage (nota 61); depende da L-077 (PR 519). Benchmark sem ganho nem perda (recall 90,2; falso positivo 21,4). L-082 criada (matches(".*") em sentinel-taint.yml). PRs #518 e #519 com CI sem falha. Ganho: 4 lotes, neutros. 309 testes ok. Nada aprovado, subido nem comentado no Sentinel. | aguardando o João: L-078 e o merge dos PRs #518 e #519 |
