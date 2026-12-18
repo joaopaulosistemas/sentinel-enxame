@@ -567,3 +567,4 @@ Destravado: dependência em branco da L-051 (nunca ficava `feito`) agora é igno
 | 2026-12-17 14:15 | — | Onda 17 fechada: 0 aprovada(s), 1 no stage do CEO. | L-074 |
 | 2026-12-17 14:15 | 18 | Onda 18 aberta (só no quadro: o Sentinel não é tocado). | — |
 | 2026-12-17 14:20 | 18 | Rodada agendada: L-073 (nota 56) e L-074 (nota 49) despachadas, passaram nos portões e entraram no stage (aplicam juntas na main c473e0c). L-078 depende da L-077 (PR #519): o patch dela só aplica na main com a L-077 antes (conferido à mão, com as duas, sem conflito); conferir-main não a conferiu por falta da cópia. Recall e falso positivo sem medida nas duas novas; mvn verify completo não rodou. Nada aprovado, subido nem comentado no Sentinel. | aguardando o João: L-073, L-074, L-078 e o merge dos PRs #518 e #519 |
+| 2026-12-18 18:01 | 18 | Proposta L-072 não passou na peneira. | nota 30 abaixo do mínimo 40; passou da validade de 96h na peneira |
