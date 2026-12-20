@@ -571,3 +571,10 @@ Destravado: dependência em branco da L-051 (nunca ficava `feito`) agora é igno
 | 2026-12-20 21:34 | 18 | CEO aprovou a proposta L-078 (versão f5a279666ff4). Sobe ao Sentinel só quando ele mandar. | aprovado pelo João na conversa (Aprova) |
 | 2026-12-20 21:34 | 18 | CEO aprovou a proposta L-073 (versão 063713451e0b). Sobe ao Sentinel só quando ele mandar. | aprovado pelo João na conversa (Aprova) |
 | 2026-12-20 21:34 | 18 | CEO aprovou a proposta L-074 (versão 2fbc7e9eca11). Sobe ao Sentinel só quando ele mandar. | aprovado pelo João na conversa (Aprova) |
+| 2026-12-20 22:01 | 18 | L-076 (regras-precisao) despachada para trabalhador-regras-precisao-1. | — |
+| 2026-12-20 22:19 | 18 | Proposta L-076 passou nos portões e entrou na peneira. | propostas/L-076/ (versão b34a4006056c); sem número: duplicacao_pct |
+| 2026-12-20 22:19 | 18 | Proposta L-076 passou na peneira (nota 73.8) e entrou no stage: espera o CEO. | propostas/L-076/ (versão b34a4006056c) |
+| 2026-12-20 22:19 | — | Onda 18 fechada: 0 aprovada(s), 1 no stage do CEO. | L-076 |
+| 2026-12-20 22:19 | 19 | Onda 19 aberta (só no quadro: o Sentinel não é tocado). | — |
+| 2026-12-20 22:19 | 19 | L-081 (regras-precisao) despachada para trabalhador-regras-precisao-1. | — |
+| 2026-12-20 22:22 | 19 | Rodada agendada: L-076 refeita (nota 73,8) passou nos portões e entrou no stage; recall 90,2->90,9 e falso positivo 21,4->21,6 medidos com Opengrep v1.30.0 (local, não confirmado pela CI; commit do BenchmarkJava pode diferir). L-081 planejada para a próxima rodada. Ganho: lotes neutros. 317 testes ok. Nada aprovado, subido nem comentado no Sentinel. | aguardando o João: L-076, e a subida de L-073, L-074 e L-078 aprovadas |

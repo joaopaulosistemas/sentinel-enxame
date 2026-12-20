@@ -104,8 +104,14 @@
     },
     {
       "numero": 18,
-      "status": "aberta",
+      "status": "fechada",
       "aberta_em": "2026-12-17T14:15:34.501036+00:00",
+      "fechada_em": "2026-12-20T22:19:12.385911+00:00"
+    },
+    {
+      "numero": 19,
+      "status": "aberta",
+      "aberta_em": "2026-12-20T22:19:12.385911+00:00",
       "fechada_em": null
     }
   ],
@@ -4464,10 +4470,10 @@
       "area": "regras-precisao",
       "eixo": "",
       "prioridade": 1,
-      "status": "backlog",
-      "onda": null,
-      "agente": null,
-      "versao": null,
+      "status": "aguardando-aprovacao",
+      "onda": 18,
+      "agente": "trabalhador-regras-precisao-1",
+      "versao": "b34a4006056c",
       "versao_vetada": null,
       "historico": [
         {
@@ -4517,6 +4523,30 @@
           "de": "planejada",
           "para": "backlog",
           "motivo": "planejada sem reivindicação no prazo"
+        },
+        {
+          "em": "2026-12-20T22:01:54.613350+00:00",
+          "de": "backlog",
+          "para": "planejada",
+          "motivo": "onda 18"
+        },
+        {
+          "em": "2026-12-20T22:10:42.212647+00:00",
+          "de": "planejada",
+          "para": "em-andamento",
+          "motivo": "reivindicação R-L076"
+        },
+        {
+          "em": "2026-12-20T22:19:12.385911+00:00",
+          "de": "em-andamento",
+          "para": "na-peneira",
+          "motivo": "proposta b34a4006056c passou nos portões"
+        },
+        {
+          "em": "2026-12-20T22:19:12.385911+00:00",
+          "de": "na-peneira",
+          "para": "aguardando-aprovacao",
+          "motivo": "melhor da peneira (nota 73.8)"
         }
       ],
       "depende_de": [],
@@ -4525,7 +4555,7 @@
         "audit-rules/packs/core-security/tests/sentinel-xss.java"
       ],
       "disputa": null,
-      "merito": null,
+      "merito": 73.8,
       "devolucoes": 1
     },
     {
@@ -4711,9 +4741,9 @@
       "area": "regras-precisao",
       "eixo": "",
       "prioridade": 3,
-      "status": "backlog",
-      "onda": null,
-      "agente": null,
+      "status": "planejada",
+      "onda": 19,
+      "agente": "trabalhador-regras-precisao-1",
       "versao": null,
       "versao_vetada": null,
       "historico": [
@@ -4722,6 +4752,12 @@
           "de": null,
           "para": "backlog",
           "motivo": "criada"
+        },
+        {
+          "em": "2026-12-20T22:19:12.385911+00:00",
+          "de": "backlog",
+          "para": "planejada",
+          "motivo": "onda 19"
         }
       ],
       "depende_de": [],
