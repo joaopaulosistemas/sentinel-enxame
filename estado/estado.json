@@ -1,6 +1,6 @@
 {
   "versao": 1,
-  "atualizado_em": "2026-12-18T18:01:47.119522+00:00",
+  "atualizado_em": "2026-12-20T21:34:30.480352+00:00",
   "onda": 18,
   "agentes": [
     {
@@ -54,116 +54,10 @@
       "proposta": null
     }
   ],
-  "stage": [
-    {
-      "lacuna": "L-078",
-      "titulo": "Lista permitida com throw/return é ignorada em SQL, LDAP, XPath e cmdi: 'if (!Set.of(\"a\",\"b\").contains(o)) throw' e 'if (!o.matches(\"[a-z]+\")) return' ainda acusam; o sanitizador by-side-effect existe em sentinel-taint.yml:157-171 e falta em sentinel-injection.yml (e na regra sentinel-sql-concatenado-executado). Pronto quando esses casos forem ok (falham hoje), sem a interrupção continuar ruleid e matches(\".*\") não limpar. Objetivo do João (15/12): mover o benchmark OWASP Java (recall de validação 90,2; falso positivo 21,4). Padrão geral, sem ajustar ao benchmark; não ler calibracao/. A CI roda Opengrep --taint-intrafile: medir com ele (versão e SHA do Dockerfile) e manter paridade com o Semgrep.",
-      "resumo": "Lista permitida com throw/return é ignorada em SQL, LDAP, XPath e cmdi",
-      "pr": null,
-      "area": "regras-precisao",
-      "agente": "trabalhador-regras-precisao-1",
-      "onda": 15,
-      "versao": "f5a279666ff4",
-      "entrou_em": "2026-12-17T06:18:31.936746+00:00",
-      "arquivos": [
-        "audit-rules/packs/core-security/rules/sentinel-injection.yml",
-        "audit-rules/packs/core-security/tests/sentinel-injection.java"
-      ],
-      "testes": "2/2",
-      "metricas_depois": {
-        "recall_validacao": 90.2,
-        "falso_positivo": 21.4,
-        "regras_sem_teste": [],
-        "duplicacao_pct": 0.0
-      },
-      "pendencias": [],
-      "nao_verificado": [
-        "Base: a cópia tem a L-077 (PR 519 aberto, fora da main) aplicada em commit LOCAL; o patch contém só a L-078 e depende da L-077 ser mesclada antes. Validação do OWASP Benchmark (Opengrep 1.30.0 com --taint-intrafile, SHA conferido, BenchmarkJava 5131fb4): recall 90,2 e falso positivo 21,4 antes e depois, ou seja, sem ganho e sem perda no benchmark; o 'antes' é a base com a L-077, medido aqui e não na CI. Paridade com Semgrep 1.172.0 em todos os pacotes (1370 achados iguais).",
-        "Limites do sanitizador (sondados): (1) o dado usado DENTRO do próprio ramo de falha, antes do throw/return, deixa de ser acusado (by-side-effect; o mesmo já acontece em sentinel-taint.yml); (2) 'if (!x.contains(o)) throw' vale para qualquer receptor, inclusive coleção ou texto que venha do usuário; (3) regex limpa só se for literal ou constante com letras, dígitos, _ @ - e classes disso: com espaço, ponto, barra ou classe negada continua acusando; (4) não cobre condição composta (o == null || ...), Pattern.matches nem Pattern.matcher.",
-        "Continuam marcando de propósito os avisos sintáticos sentinel-sql-concatenado-executado, sentinel-command-injection (concatenação) e sentinel-command-injection-variable (exec de variável, mesmo validada). sentinel-taint.yml não foi alterado e ainda aceita matches(\".*\") como limpeza em sentinel-taint-sql-parametro-http e sentinel-servlet-path-traversal (sugiro lacuna própria). XSS fora (L-076). Maven, Docker, dashboard e a entrada no docs/evolucao/LOG.md não verificados/não feitos (fora dos arquivos permitidos)."
-      ],
-      "conflitos": [],
-      "avisos": [],
-      "posicao": 1,
-      "segunda_leitura": "nao-precisa"
-    },
-    {
-      "lacuna": "L-073",
-      "titulo": "fixedIn do OSV vem da primeira faixa, não da faixa da versão instalada: deps/OsvClient.java:198-213 devolve o primeiro evento fixed do primeiro affected e ignora introduced e dep.version(); com faixas [0,2.12.6.1) e [2.13.0,2.13.2.1) e dependência 2.13.1 a remediação diz 'Atualize para 2.12.6.1' (rebaixamento; OWASPDependencyAnalyzer.java:169). Pronto quando OsvClientTest exigir 2.13.2.1 nesse caso (hoje 2.12.6.1) e o teste existente (:56/:62) seguir verde. Exige JUnit. Fonte: caçador profundidade 11/12",
-      "resumo": "fixedIn do OSV vem da primeira faixa, não da faixa da versão instalada",
-      "pr": null,
-      "area": "profundidade",
-      "agente": "trabalhador-profundidade-1",
-      "onda": 16,
-      "versao": "063713451e0b",
-      "entrou_em": "2026-12-17T14:09:14.307606+00:00",
-      "arquivos": [
-        "audit-api/src/main/java/com/sentinel/audit/analyzer/deps/OsvClient.java",
-        "audit-api/src/main/java/com/sentinel/audit/analyzer/deps/OsvVulnerability.java",
-        "audit-api/src/main/java/com/sentinel/audit/analyzer/deps/ReleaseVersion.java",
-        "audit-api/src/test/java/com/sentinel/audit/analyzer/deps/OsvClientTest.java"
-      ],
-      "testes": "2/2",
-      "metricas_depois": {
-        "recall_validacao": null,
-        "falso_positivo": null,
-        "regras_sem_teste": [],
-        "duplicacao_pct": null
-      },
-      "pendencias": [
-        "recall_validacao_depois",
-        "falso_positivo_depois",
-        "duplicacao_pct"
-      ],
-      "nao_verificado": [
-        "Prova vermelha: o clone da main c473e0c com so o OsvClientTest novo da 12 testes e 6 falhas (ex.: esperado 2.13.2.1, veio 2.12.6.1). AuditOrchestrationServiceTest tem 6 falhas e 1 erro IGUAIS na main limpa c473e0c neste ambiente (causa nao investigada; ficou fora do segundo comando). mvn verify completo, PMD/SpotBugs, build Docker e consulta ao OSV.dev real nao rodaram; os JSON de teste sao montados a mao. Recall, falso positivo e duplicacao sem medida (mudanca nao toca regras; jscpd nao rodado). docs/evolucao/LOG.md nao alterado (arquivo quente). A ordem de versoes (ReleaseVersion) e aproximada: nao cobre toda a ordem do Maven, SemVer (-next etc.) nem PEP 440 (post). Sem faixa que contenha a versao, a remediacao passa a dizer 'Ainda sem versao corrigida informada' (texto de OWASPDependencyAnalyzer, fora da area, nao alterado). Ja existente e nao tratado: bestFix pega a maior correcao entre as vulnerabilidades e ignora as que nao tem correcao."
-      ],
-      "conflitos": [],
-      "avisos": [],
-      "posicao": 2,
-      "segunda_leitura": "nao-precisa"
-    },
-    {
-      "lacuna": "L-074",
-      "titulo": "yarn.lock e pnpm-lock.yaml ignorados: deps/DependencyExtractor.java:116-131 não lê esses lockfiles e cai em fromPackageJson (só diretas, com o limite inferior da faixa, :65), enquanto HygieneAnalyzer.java:82 os considera lockfiles válidos; OSV, política de componentes e SBOM perdem as transitivas. Pronto quando DependencyExtractorTest com package.json (lodash ^4.0.0) e yarn.lock v1 resolvendo lodash 4.17.20 e minimist 1.2.5 devolver as duas com versões exatas (hoje só lodash 4.0.0); idem pnpm-lock.yaml v9 se houver leitor YAML já no pom (sem dependência nova). Exige JUnit. Fonte: caçador profundidade 11/12",
-      "resumo": "yarn.lock e pnpm-lock.yaml ignorados",
-      "pr": null,
-      "area": "profundidade",
-      "agente": "trabalhador-profundidade-1",
-      "onda": 17,
-      "versao": "2fbc7e9eca11",
-      "entrou_em": "2026-12-17T14:15:34.501036+00:00",
-      "arquivos": [
-        "audit-api/src/main/java/com/sentinel/audit/analyzer/deps/DependencyExtractor.java",
-        "audit-api/src/main/java/com/sentinel/audit/analyzer/deps/PnpmLockReader.java",
-        "audit-api/src/main/java/com/sentinel/audit/analyzer/deps/YarnLockReader.java",
-        "audit-api/src/test/java/com/sentinel/audit/analyzer/deps/DependencyExtractorTest.java"
-      ],
-      "testes": "2/2",
-      "metricas_depois": {
-        "recall_validacao": null,
-        "falso_positivo": null,
-        "regras_sem_teste": null,
-        "duplicacao_pct": null
-      },
-      "pendencias": [
-        "recall_validacao_depois",
-        "falso_positivo_depois",
-        "regras_sem_teste",
-        "duplicacao_pct"
-      ],
-      "nao_verificado": [
-        "mvn -pl audit-api test inteiro: 1360 testes, 9 falhas e 6 erros em PackToolTest, AuditOrchestrationServiceTest e RulePlaygroundServiceTest; as mesmas tres classes dao 9+6 na main limpa c473e0c (ambiente sem Semgrep). mvn verify completo (inclui audit-cli), PMD/SpotBugs, build Docker e consulta ao OSV.dev real nao rodaram. Os lockfiles de teste sao montados a mao, nao gerados por yarn/pnpm reais. docs/evolucao/LOG.md nao alterado (arquivo quente). Fora do escopo: pnpm lockfileVersion 5 nao e lido (cai no package.json, como hoje); em monorepo, package.json de subpasta com lockfile so na raiz continua lido pela faixa (mesmo comportamento de hoje com package-lock); com package-lock.json ao lado, yarn.lock e pnpm-lock.yaml sao ignorados. Com as transitivas, projetos grandes podem passar do limite ja existente de 5000 dependencias do OsvClient (so as primeiras sao consultadas). Recall, falso positivo e duplicacao sem medida (nao toca regras)."
-      ],
-      "conflitos": [],
-      "avisos": [],
-      "posicao": 3,
-      "segunda_leitura": "nao-precisa"
-    }
-  ],
+  "stage": [],
   "metricas": {
-    "aprovadas": 70,
-    "no_stage": 3,
+    "aprovadas": 73,
+    "no_stage": 0,
     "backlog": 5,
     "na_peneira": 0,
     "descartadas": 3,
@@ -171,21 +65,6 @@
     "em_andamento": 0
   },
   "eventos": [
-    {
-      "em": "2026-12-14T16:02:46.490067+00:00",
-      "tipo": "na-peneira",
-      "mensagem": "Proposta L-071 passou nos portões e entrou na peneira."
-    },
-    {
-      "em": "2026-12-14T16:02:46.490067+00:00",
-      "tipo": "aguardando-aprovacao",
-      "mensagem": "Proposta L-071 passou na peneira (nota 56) e entrou no stage: espera o CEO."
-    },
-    {
-      "em": "2026-12-14T16:02:46.490067+00:00",
-      "tipo": "onda-fechada",
-      "mensagem": "Onda 11 fechada: 0 aprovada(s), 1 no stage do CEO."
-    },
     {
       "em": "2026-12-14T16:02:46.490067+00:00",
       "tipo": "onda-aberta",
@@ -420,6 +299,21 @@
       "em": "2026-12-18T18:01:47.119522+00:00",
       "tipo": "descartada",
       "mensagem": "Proposta L-072 não passou na peneira."
+    },
+    {
+      "em": "2026-12-20T21:34:30.480352+00:00",
+      "tipo": "aprovada",
+      "mensagem": "CEO aprovou a proposta L-078 (versão f5a279666ff4). Sobe ao Sentinel só quando ele mandar."
+    },
+    {
+      "em": "2026-12-20T21:34:30.480352+00:00",
+      "tipo": "aprovada",
+      "mensagem": "CEO aprovou a proposta L-073 (versão 063713451e0b). Sobe ao Sentinel só quando ele mandar."
+    },
+    {
+      "em": "2026-12-20T21:34:30.480352+00:00",
+      "tipo": "aprovada",
+      "mensagem": "CEO aprovou a proposta L-074 (versão 2fbc7e9eca11). Sobe ao Sentinel só quando ele mandar."
     }
   ],
   "proxima_rodada": {
@@ -427,8 +321,8 @@
     "motivo": "a cada 2 horas (só registra quando algo muda)"
   },
   "verificador": {
-    "conferidas": 3,
-    "sem_numero": 2,
+    "conferidas": 0,
+    "sem_numero": 0,
     "pendentes": [],
     "ok": [],
     "incertas": [],
@@ -474,9 +368,7 @@
       "L-075"
     ],
     "abertas": [
-      "L-067",
-      "L-073",
-      "L-074"
+      "L-067"
     ]
   },
   "peneira": {
@@ -522,12 +414,5 @@
         "efeito": "ainda sem medição"
       }
     ]
-  },
-  "ganho": {
-    "total": 29,
-    "com_prova": 29,
-    "lotes": {
-      "neutro": 4
-    }
   }
 }

@@ -4240,7 +4240,7 @@
       "area": "profundidade",
       "eixo": "1",
       "prioridade": 2,
-      "status": "aguardando-aprovacao",
+      "status": "feito",
       "onda": 16,
       "agente": "trabalhador-profundidade-1",
       "versao": "063713451e0b",
@@ -4305,6 +4305,12 @@
           "de": "na-peneira",
           "para": "aguardando-aprovacao",
           "motivo": "melhor da peneira (nota 56)"
+        },
+        {
+          "em": "2026-12-20T21:34:30.480352+00:00",
+          "de": "aguardando-aprovacao",
+          "para": "feito",
+          "motivo": "aprovado pelo João na conversa (Aprova)"
         }
       ],
       "depende_de": [],
@@ -4322,7 +4328,7 @@
       "area": "profundidade",
       "eixo": "1",
       "prioridade": 3,
-      "status": "aguardando-aprovacao",
+      "status": "feito",
       "onda": 17,
       "agente": "trabalhador-profundidade-1",
       "versao": "2fbc7e9eca11",
@@ -4369,6 +4375,12 @@
           "de": "na-peneira",
           "para": "aguardando-aprovacao",
           "motivo": "melhor da peneira (nota 49)"
+        },
+        {
+          "em": "2026-12-20T21:34:30.480352+00:00",
+          "de": "aguardando-aprovacao",
+          "para": "feito",
+          "motivo": "aprovado pelo João na conversa (Aprova)"
         }
       ],
       "depende_de": [],
@@ -4582,7 +4594,7 @@
       "area": "regras-precisao",
       "eixo": "",
       "prioridade": 2,
-      "status": "aguardando-aprovacao",
+      "status": "feito",
       "onda": 15,
       "agente": "trabalhador-regras-precisao-1",
       "versao": "f5a279666ff4",
@@ -4617,6 +4629,12 @@
           "de": "na-peneira",
           "para": "aguardando-aprovacao",
           "motivo": "melhor da peneira (nota 61)"
+        },
+        {
+          "em": "2026-12-20T21:34:30.480352+00:00",
+          "de": "aguardando-aprovacao",
+          "para": "feito",
+          "motivo": "aprovado pelo João na conversa (Aprova)"
         }
       ],
       "depende_de": [
