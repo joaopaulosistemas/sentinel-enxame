@@ -581,3 +581,12 @@ Destravado: dependência em branco da L-051 (nunca ficava `feito`) agora é igno
 | 2026-12-21 02:11 | — | L-073 subiu ao Sentinel: PR #523 em rascunho. | https://github.com/joaopaulosistemas/sentinel/pull/523 |
 | 2026-12-21 02:11 | — | L-074 subiu ao Sentinel: PR #524 em rascunho. | https://github.com/joaopaulosistemas/sentinel/pull/524 |
 | 2026-12-21 02:11 | — | L-078 subiu ao Sentinel: PR #525 em rascunho. | https://github.com/joaopaulosistemas/sentinel/pull/525 |
+| 2026-12-21 08:02 | 19 | L-081 voltou ao backlog: ninguém reivindicou em 8h. | — |
+| 2026-12-21 08:02 | 19 | L-081 (regras-precisao) despachada para trabalhador-regras-precisao-1. | — |
+| 2026-12-21 08:16 | 19 | Proposta L-081 (versão e49a3f38fc03) devolvida a trabalhador-regras-precisao-1. | teste-existente-alterado |
+| 2026-12-21 08:22 | 19 | L-081: os portões passam hoje na versão e49a3f38fc03; a próxima rodada a leva ao stage. | veto anterior era de estado transitório da proposta |
+| 2026-12-21 08:22 | 19 | Proposta L-081 passou nos portões e entrou na peneira. | propostas/L-081/ (versão e49a3f38fc03); sem número: duplicacao_pct |
+| 2026-12-21 08:22 | 19 | Proposta L-081 passou na peneira (nota 45) e entrou no stage: espera o CEO. | propostas/L-081/ (versão e49a3f38fc03) |
+| 2026-12-21 08:22 | — | Onda 19 fechada: 0 aprovada(s), 1 no stage do CEO. | L-081 |
+| 2026-12-21 08:22 | 20 | Onda 20 aberta (só no quadro: o Sentinel não é tocado). | — |
+| 2026-12-21 08:25 | 20 | Rodada agendada: L-081 devolvida (teste-existente-alterado), reenviada com exceção justificada (anotação ficou mais exigente) e liberada por reavaliar; o motivo fixo do reavaliar ("estado transitório") não vale aqui: o veto era válido. L-081 no stage (nota 45): benchmark sem ganho (recall 90,2; falso positivo 21,4). L-076 não conferida contra a main pelo conferir-main (sem a cópia local). PRs #518 e #519 mesclados (19/12); #523, #524 e #525 em rascunho, sem check com falha. Ganho: 4 lotes, neutros. Nada aprovado, subido nem comentado no Sentinel. | aguardando o João: L-076, L-081 (ver a exceção) e o merge dos PRs #523, #524 e #525 |

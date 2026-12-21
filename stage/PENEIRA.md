@@ -1,8 +1,8 @@
 # Peneira: ideias testadas pelo enxame
 
-Atualizado em 2026-12-20T22:19:12.385911+00:00. Só as melhores sobem ao stage: nota mínima 40, até 3 por rodada. Variantes com o mesmo nome de disputa competem entre si.
+Atualizado em 2026-12-21T08:22:22.210708+00:00. Só as melhores sobem ao stage: nota mínima 40, até 3 por rodada. Variantes com o mesmo nome de disputa competem entre si.
 
-1. **L-076** · nota 73.8 · XSS não vê writer guardado em variável: sentinel-xss.yml:55 só casa $RESP.getWriter().$W(...), então 'PrintWriter out = response.getWriter(); out.println(request.getParameter("q"))' e getOutputStream().print dão 0 achados (medido pelos dois caçadores). Pronto quando os dois casos forem ruleid em tests/sentinel-xss.java (falham hoje) e um PrintWriter de arquivo for ok. Objetivo do João (15/12): mover o benchmark OWASP Java (recall de validação 90,2; falso positivo 21,4). Padrão geral, sem ajustar ao benchmark; não ler calibracao/. A CI roda Opengrep --taint-intrafile: medir com ele (versão e SHA do Dockerfile) e manter paridade com o Semgrep. (regras-precisao) → sobe ao stage agora
+1. **L-081** · nota 45 · Cookie sem Secure escapa em duas formas: sentinel-java-extras.yml:404-413 só casa 'Tipo c = new Cookie(...)'; 'c = new Cookie(...)' e resp.addCookie(new Cookie(...)) não geram o achado de secure. Pronto quando os dois forem ruleid em tests/sentinel-java-extras.java (falham hoje) e setSecure(true) for ok. Objetivo do João (15/12): mover o benchmark OWASP Java (recall de validação 90,2; falso positivo 21,4). Padrão geral, sem ajustar ao benchmark; não ler calibracao/. A CI roda Opengrep --taint-intrafile: medir com ele (versão e SHA do Dockerfile) e manter paridade com o Semgrep. (regras-precisao) → sobe ao stage agora
 
 ## Descartadas (a proposta fica em `propostas/`; `quadro mover L-NNN backlog` reabre a ideia)
 

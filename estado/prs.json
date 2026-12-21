@@ -339,6 +339,16 @@
     "numero": 512,
     "url": "https://github.com/joaopaulosistemas/sentinel/pull/512"
   },
+  "L-073": {
+    "estado": "rascunho",
+    "numero": 523,
+    "url": "https://github.com/joaopaulosistemas/sentinel/pull/523"
+  },
+  "L-074": {
+    "estado": "rascunho",
+    "numero": 524,
+    "url": "https://github.com/joaopaulosistemas/sentinel/pull/524"
+  },
   "L-075": {
     "estado": "mesclado",
     "numero": 518,
@@ -348,5 +358,10 @@
     "estado": "mesclado",
     "numero": 519,
     "url": "https://github.com/joaopaulosistemas/sentinel/pull/519"
+  },
+  "L-078": {
+    "estado": "rascunho",
+    "numero": 525,
+    "url": "https://github.com/joaopaulosistemas/sentinel/pull/525"
   }
 }

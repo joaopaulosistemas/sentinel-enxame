@@ -1,0 +1,67 @@
+{
+  "lacuna": "L-081",
+  "titulo": "Cookie sem Secure escapa em duas formas: sentinel-java-extras.yml:404-413 só casa 'Tipo c = new Cookie(...)'; 'c = new Cookie(...)' e resp.addCookie(new Cookie(...)) não geram o achado de secure. Pronto quando os dois forem ruleid em tests/sentinel-java-extras.java (falham hoje) e setSecure(true) for ok. Objetivo do João (15/12): mover o benchmark OWASP Java (recall de validação 90,2; falso positivo 21,4). Padrão geral, sem ajustar ao benchmark; não ler calibracao/. A CI roda Opengrep --taint-intrafile: medir com ele (versão e SHA do Dockerfile) e manter paridade com o Semgrep.",
+  "area": "regras-precisao",
+  "agente": "trabalhador-regras-precisao-1",
+  "onda": 19,
+  "base": "34dfc8357b13447304d157ef9faa481b133a9eab",
+  "versao": "e49a3f38fc03",
+  "arquivos": [
+    "audit-rules/packs/core-security/rules/sentinel-java-extras.yml",
+    "audit-rules/packs/core-security/tests/sentinel-java-extras.java"
+  ],
+  "testes": [
+    {
+      "comando": "PATH=/root/l081-tools/bin:$PATH LC_ALL=C.UTF-8 python3 /home/claude/sentinel-enxame/trabalho/L-081/scripts/testar-pacote.py /home/claude/sentinel-enxame/trabalho/L-081/audit-rules/packs/core-security",
+      "passou": true,
+      "codigo_saida": 0,
+      "saida_final": "/home/claude/sentinel-enxame/trabalho/L-081/audit-rules/packs/core-security: 0 problema(s)"
+    },
+    {
+      "comando": "PATH=/root/l081-tools/sg/bin:/root/l081-tools/bin:$PATH LC_ALL=C.UTF-8 TESTAR_PACOTE_MOTOR=semgrep /root/l081-tools/sg/bin/python /home/claude/sentinel-enxame/trabalho/L-081/scripts/testar-pacote.py /home/claude/sentinel-enxame/trabalho/L-081/audit-rules/packs/core-security",
+      "passou": true,
+      "codigo_saida": 0,
+      "saida_final": "/home/claude/sentinel-enxame/trabalho/L-081/audit-rules/packs/core-security: 0 problema(s)"
+    },
+    {
+      "comando": "PATH=/root/l081-tools/sg/bin:/root/l081-tools/bin:$PATH LC_ALL=C.UTF-8 /root/l081-tools/sg/bin/python /home/claude/sentinel-enxame/trabalho/L-081/scripts/paridade-motores.py /home/claude/sentinel-enxame/trabalho/L-081/audit-rules/packs",
+      "passou": true,
+      "codigo_saida": 0,
+      "saida_final": "Opengrep: 1387 achados, 0 erro(s) de regra | Semgrep: 1387 achados, 0 erro(s) de regra\nOs dois motores concordam em todos os achados."
+    },
+    {
+      "comando": "PATH=/root/l081-tools/bin:$PATH LC_ALL=C.UTF-8 python3 /home/claude/sentinel-enxame/trabalho/L-081/scripts/verificar-regras.py",
+      "passou": true,
+      "codigo_saida": 0,
+      "saida_final": "370 regras, 0 problema(s)"
+    }
+  ],
+  "metricas_antes": {
+    "recall_validacao": 90.2,
+    "falso_positivo": 21.4,
+    "regras_sem_teste": [],
+    "duplicacao_pct": 0.0
+  },
+  "metricas_depois": {
+    "recall_validacao": 90.2,
+    "falso_positivo": 21.4,
+    "regras_sem_teste": [],
+    "duplicacao_pct": null
+  },
+  "nao_verificado": [
+    "Ganho no benchmark: nenhum (recall 90,2 e falso positivo 21,4 antes e depois; o Benchmark não usa essas duas formas de cookie). Medição local com o comando da CI, Opengrep v1.30.0 e BenchmarkJava 86d670ff (HEAD de 18/12); a CI ainda não rodou este patch.",
+    "Maven, dashboard e build Docker não rodados (mudança só em regra YAML e no teste da regra).",
+    "docs/evolucao/LOG.md do Sentinel não atualizado (fora dos arquivos permitidos à lacuna).",
+    "Anotação de um caso antigo mudou (addCookie(new Cookie(\"accountType\",...)) passou de só httponly para httponly e secure), como pede o critério de aceite.",
+    "Limites que ficam: sentinel-cookie-sem-httponly continua sem pegar 'c = new Cookie(...)' (fora da lacuna); setSecure(true) no mesmo bloco antes de uma reatribuição ainda silencia o achado (comportamento anterior do pattern-not-inside)."
+  ],
+  "excecoes": {
+    "teste-existente-alterado": "A unica linha de teste trocada e a anotacao do caso antigo resp.addCookie(new Cookie(\"accountType\", \"personal\")): passou de \"ruleid: sentinel-cookie-sem-httponly\" para \"ruleid: sentinel-cookie-sem-httponly, sentinel-cookie-sem-secure\". O teste ficou mais exigente, nao mais fraco: nenhum caso ou assercao foi apagado ou desativado. E o que o criterio de aceite da L-081 pede (addCookie(new Cookie(...)) como ruleid de secure)."
+  },
+  "medido_com": "ci-opengrep",
+  "prova_vermelha": true,
+  "prova_vermelha_comandos": [
+    "d=$(mktemp -d) && cp -r /home/claude/sentinel-enxame/trabalho/L-081/audit-rules/packs/core-security $d/core-security && git -C /home/claude/sentinel-enxame/trabalho/L-081 show HEAD:audit-rules/packs/core-security/rules/sentinel-java-extras.yml > $d/core-security/rules/sentinel-java-extras.yml && PATH=/root/l081-tools/bin:$PATH LC_ALL=C.UTF-8 python3 /home/claude/sentinel-enxame/trabalho/L-081/scripts/testar-pacote.py $d/core-security"
+  ],
+  "criada_em": "2026-12-21T08:18:55.963361+00:00"
+}

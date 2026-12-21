@@ -1,0 +1,95 @@
+diff --git a/audit-rules/packs/core-security/rules/sentinel-java-extras.yml b/audit-rules/packs/core-security/rules/sentinel-java-extras.yml
+index 9cd0f68..d591e05 100644
+--- a/audit-rules/packs/core-security/rules/sentinel-java-extras.yml
++++ b/audit-rules/packs/core-security/rules/sentinel-java-extras.yml
+@@ -402,15 +402,21 @@ rules:
+       category: quality
+ 
+   - id: sentinel-cookie-sem-secure
+-    patterns:
+-      - pattern-either:
+-          - pattern: $T $C = new Cookie(...);
+-          - pattern: $T $C = new javax.servlet.http.Cookie(...);
+-          - pattern: $T $C = new jakarta.servlet.http.Cookie(...);
+-      - pattern-not-inside: |
+-          ...
+-          $C.setSecure(true);
+-          ...
++    pattern-either:
++      - patterns:
++          # `$C = new Cookie(...)` casa a atribuição e também a declaração `Cookie c = new Cookie(...)`
++          - pattern-either:
++              - pattern: $C = new Cookie(...)
++              - pattern: $C = new javax.servlet.http.Cookie(...)
++              - pattern: $C = new jakarta.servlet.http.Cookie(...)
++          - pattern-not-inside: |
++              ...
++              $C.setSecure(true);
++              ...
++      # cookie criado dentro do addCookie não tem como receber setSecure(true) antes de sair
++      - pattern: $R.addCookie(new Cookie(...))
++      - pattern: $R.addCookie(new javax.servlet.http.Cookie(...))
++      - pattern: $R.addCookie(new jakarta.servlet.http.Cookie(...))
+     message: >
+       Cookie criado sem setSecure(true): vai também por HTTP puro e pode ser interceptado. Defina Secure e HttpOnly
+       (e SameSite) em cookies de sessão ou autenticação.
+diff --git a/audit-rules/packs/core-security/tests/sentinel-java-extras.java b/audit-rules/packs/core-security/tests/sentinel-java-extras.java
+index c256729..038bebf 100644
+--- a/audit-rules/packs/core-security/tests/sentinel-java-extras.java
++++ b/audit-rules/packs/core-security/tests/sentinel-java-extras.java
+@@ -189,7 +189,7 @@ class Extras {
+     }
+ 
+     void cookieSemHttpOnly(HttpServletResponse resp) {
+-        // ruleid: sentinel-cookie-sem-httponly
++        // ruleid: sentinel-cookie-sem-httponly, sentinel-cookie-sem-secure
+         resp.addCookie(new Cookie("accountType", "personal"));
+         // ruleid: sentinel-cookie-sem-httponly, sentinel-cookie-sem-secure
+         Cookie c = new Cookie("sid", "1");
+@@ -211,6 +211,46 @@ class Extras {
+         c.setSecure(true);
+         resp.addCookie(c);
+     }
++
++    void cookieEmAtribuicao(HttpServletResponse resp) {
++        Cookie c;
++        // ruleid: sentinel-cookie-sem-secure
++        c = new Cookie("sid", "1");
++        resp.addCookie(c);
++    }
++
++    void cookieEmAtribuicaoQualificado(HttpServletResponse resp) {
++        javax.servlet.http.Cookie c = null;
++        jakarta.servlet.http.Cookie j = null;
++        // ruleid: sentinel-cookie-sem-secure
++        c = new javax.servlet.http.Cookie("sid", "1");
++        // ruleid: sentinel-cookie-sem-secure
++        j = new jakarta.servlet.http.Cookie("sid", "1");
++    }
++
++    void cookieDiretoQualificado(HttpServletResponse resp) {
++        // ruleid: sentinel-cookie-sem-secure, sentinel-cookie-sem-httponly
++        resp.addCookie(new javax.servlet.http.Cookie("sid", "1"));
++        // ruleid: sentinel-cookie-sem-secure, sentinel-cookie-sem-httponly
++        resp.addCookie(new jakarta.servlet.http.Cookie("sid", "1"));
++    }
++
++    void cookieEmAtribuicaoSeguro(HttpServletResponse resp, boolean criar) {
++        Cookie c = null;
++        if (criar) {
++            // ok: sentinel-cookie-sem-secure
++            c = new Cookie("sid", "1");
++        }
++        c.setSecure(true);
++        resp.addCookie(c);
++    }
++
++    void cookieEmCampoSeguro(HttpServletResponse resp) {
++        // ok: sentinel-cookie-sem-secure
++        this.sessao = new Cookie("sid", "1");
++        this.sessao.setSecure(true);
++        resp.addCookie(this.sessao);
++    }
+ }
+ 
+ import java.net.URI;
