@@ -578,3 +578,6 @@ Destravado: dependência em branco da L-051 (nunca ficava `feito`) agora é igno
 | 2026-12-20 22:19 | 19 | Onda 19 aberta (só no quadro: o Sentinel não é tocado). | — |
 | 2026-12-20 22:19 | 19 | L-081 (regras-precisao) despachada para trabalhador-regras-precisao-1. | — |
 | 2026-12-20 22:22 | 19 | Rodada agendada: L-076 refeita (nota 73,8) passou nos portões e entrou no stage; recall 90,2->90,9 e falso positivo 21,4->21,6 medidos com Opengrep v1.30.0 (local, não confirmado pela CI; commit do BenchmarkJava pode diferir). L-081 planejada para a próxima rodada. Ganho: lotes neutros. 317 testes ok. Nada aprovado, subido nem comentado no Sentinel. | aguardando o João: L-076, e a subida de L-073, L-074 e L-078 aprovadas |
+| 2026-12-21 02:11 | — | L-073 subiu ao Sentinel: PR #523 em rascunho. | https://github.com/joaopaulosistemas/sentinel/pull/523 |
+| 2026-12-21 02:11 | — | L-074 subiu ao Sentinel: PR #524 em rascunho. | https://github.com/joaopaulosistemas/sentinel/pull/524 |
+| 2026-12-21 02:11 | — | L-078 subiu ao Sentinel: PR #525 em rascunho. | https://github.com/joaopaulosistemas/sentinel/pull/525 |

@@ -1,0 +1,18 @@
+{
+  "lacuna": "L-078",
+  "branch": "enxame/L-078",
+  "base": "305e53a26fd3118b485023a9c34bf4ae0600f6d6",
+  "head": "961a8ec2c0f80588f50fd140e47eca631fdc9aed",
+  "aplicadas": [
+    "L-078"
+  ],
+  "ja_na_main": [
+    "L-077"
+  ],
+  "pr": {
+    "numero": 525,
+    "url": "https://github.com/joaopaulosistemas/sentinel/pull/525"
+  },
+  "em": "2026-12-21T02:11:14.991058+00:00",
+  "veredito": "aguardando"
+}
