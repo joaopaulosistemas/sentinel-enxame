@@ -12,18 +12,20 @@
     "url": "https://github.com/joaopaulosistemas/sentinel/pull/524"
   },
   "em": "2026-12-21T02:11:09.577595+00:00",
-  "veredito": "aguardando",
+  "veredito": "neutro",
   "detalhe": {
-    "veredito": "aguardando",
+    "veredito": "neutro",
     "motivos": [
-      "a CI do PR ainda não terminou"
+      "CI verde e nada piorou, mas os números não mostram ganho"
     ],
-    "ganhos": []
+    "ganhos": [],
+    "sem_numero": []
   },
   "ci": {
     "execucao": 50712477895,
-    "status": "in_progress",
-    "conclusao": ""
+    "status": "completed",
+    "conclusao": "success"
   },
-  "verificado_em": "2026-12-21T02:17:15.224331+00:00"
+  "verificado_em": "2026-12-21T02:17:53.771012+00:00",
+  "comentado_em_head": "3d42e13e0736fc690044e8baf88337801add4338"
 }
