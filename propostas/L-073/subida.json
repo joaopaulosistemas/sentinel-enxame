@@ -12,5 +12,18 @@
     "url": "https://github.com/joaopaulosistemas/sentinel/pull/523"
   },
   "em": "2026-12-21T02:11:03.883268+00:00",
-  "veredito": "aguardando"
+  "veredito": "aguardando",
+  "detalhe": {
+    "veredito": "aguardando",
+    "motivos": [
+      "a CI do PR ainda não terminou"
+    ],
+    "ganhos": []
+  },
+  "ci": {
+    "execucao": 50712465641,
+    "status": "in_progress",
+    "conclusao": ""
+  },
+  "verificado_em": "2026-12-21T02:17:10.416052+00:00"
 }
