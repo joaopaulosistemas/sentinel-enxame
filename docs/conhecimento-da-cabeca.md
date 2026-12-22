@@ -56,6 +56,16 @@ O João quer que o enxame teste várias ideias, mas que só as melhores cheguem 
 - **A nota ordena, não decide.** O João continua aprovando; a nota só evita que ele gaste atenção com a proposta mais fraca. Pesos ajustáveis em `peneira.pesos`; se a nota errar o ranking que o João teria feito, recalibrar os pesos com os casos reais.
 - **Ranking:** `stage/PENEIRA.md` e `python -m enxame peneira` (só leitura).
 
+### O que `rodada --executar` faz (referência)
+
+- Recolhe reivindicações sem sinal de vida e devolve as lacunas ao backlog.
+- Abre a onda (só no quadro) quando não há onda e o backlog tem lacunas; fecha a onda quando todas as lacunas dela estão no stage ou aprovadas (o enxame não espera o CEO).
+- Avalia cada proposta nova (`propostas/L-NNN/proposta.json`): portões de área, arquivos quentes, caminhos proibidos, testes, regras sem teste, recall, falso positivo e duplicação. Veto devolve a lacuna ao trabalhador; sem veto, a proposta entra na peneira (acima) e a reivindicação acaba. Grava `propostas/L-NNN/parecer.md` com as métricas que ficaram sem número.
+- Proposta devolvida só volta com versão nova do patch; na segunda devolução (`max_devolucoes_por_lacuna`) a rodada escala ao João.
+- Planeja uma lacuna por área livre e devolve a lista `despachar`.
+- Grava `estado/quadro.json`, `estado/estado.json`, `stage/PILHA.md`, `escritorio/index.html` e `estado/LOG.md`.
+- Novos portões automáticos: `teste-existente-alterado`, `proposta-grande`, `nao-aplica-na-main` (confere na main de hoje, com as dependências e junto com as propostas do stage), `caminho-sensivel-no-patch` (`.claude/`, `.mcp.json`, `.vscode/`, `.cursor/`, hooks, manifestos: o clone é código não confiável) e a pendência `prova_vermelha`. `python -m enxame conferir-main [L-NNN]` confere o stage inteiro sem escrever. Com 8 ou mais propostas esperando o João, a rodada não despacha lacuna nova. Veto por estado transitório: `python -m enxame reavaliar L-NNN`.
+
 ## 5. Lições operacionais (com evidência)
 
 | Lição | Evidência | Regra |
